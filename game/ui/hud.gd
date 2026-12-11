@@ -67,26 +67,6 @@ func _draw():
 	if not run or not $Play.visible or run.state in ["talk", "talk_reply"]: return
 	draw_set_transform(Vector2.ZERO,0,size/Vector2(540,1170))
 	if run.success>0: draw_arc(Vector2(270,491),6+(0.3-run.success)*648,0,TAU,72,Color.WHITE,2)
-	var branch_choices: Array = run.choices()
-	if branch_choices.size() > 1:
-		var font := get_theme_default_font()
-		for dir in branch_choices:
-			var cx := 105.0 if dir < 0 else (270.0 if dir == 0 else 435.0)
-			var cy := 205.0
-			var selected: bool = (run.pending == dir)
-			var pts: PackedVector2Array
-			if dir < 0:
-				pts = PackedVector2Array([Vector2(cx + 14.0, cy - 16.0), Vector2(cx - 14.0, cy), Vector2(cx + 14.0, cy + 16.0)])
-			elif dir > 0:
-				pts = PackedVector2Array([Vector2(cx - 14.0, cy - 16.0), Vector2(cx + 14.0, cy), Vector2(cx - 14.0, cy + 16.0)])
-			else:
-				pts = PackedVector2Array([Vector2(cx - 16.0, cy + 12.0), Vector2(cx, cy - 14.0), Vector2(cx + 16.0, cy + 12.0)])
-			draw_polyline(pts, Color.BLACK, 6.0, true)
-			draw_polyline(pts, Color.WHITE, 4.5 if selected else 3.0, true)
-			var label := "LEFT" if dir < 0 else ("AHEAD" if dir == 0 else "RIGHT")
-			var label_pos := Vector2(cx - 60.0, cy + 40.0)
-			draw_string_outline(font, label_pos, label, HORIZONTAL_ALIGNMENT_CENTER, 120, 17, 4, Color.BLACK)
-			draw_string(font, label_pos, label, HORIZONTAL_ALIGNMENT_CENTER, 120, 17, Color.WHITE)
 	if run.fight<0: return
 	var enemy=run.tiles[run.fight].obj
 	var center=run.cam.unproject_position(enemy.glow.global_position)*Vector2(540,1170)/size

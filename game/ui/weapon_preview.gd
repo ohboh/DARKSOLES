@@ -22,10 +22,43 @@ func _ready():
 func show_weapon(kind: String):
 	if kind==current_kind: return
 	current_kind=kind
-	pivot.rotation.y=PI/2 if kind=="shield" else 0.
+	pivot.rotation.y=PI/2 if kind=="shield" else (-0.35 if kind in ["tome", "cross"] else 0.)
 	for child in pivot.get_children():
 		pivot.remove_child(child)
 		child.queue_free()
+	if kind in ["tome", "cross"]:
+		var scene := preload("res://game/player/weapons/dusty_tome.tscn") if kind == "tome" else preload("res://game/player/weapons/stick_cross.tscn")
+		var source := scene.instantiate()
+		var meshes := source.find_children("*", "MeshInstance3D")
+		var bounds := AABB()
+		var has_bounds := false
+		for mesh in meshes:
+			var aabb: AABB = mesh.transform * mesh.get_aabb()
+			bounds = aabb if not has_bounds else bounds.merge(aabb)
+			has_bounds = true
+		var center := bounds.get_center() if has_bounds else Vector3.ZERO
+		for mesh in meshes:
+			var model := MeshInstance3D.new()
+			model.mesh = mesh.mesh
+			model.transform = mesh.transform
+			model.position -= center
+			var mat := ShaderMaterial.new()
+			mat.shader = preload("res://game/rendering/shaders/preview.gdshader")
+			var src_mat = mesh.material_override if mesh.material_override else mesh.get_active_material(0)
+			if src_mat is ShaderMaterial:
+				var pigment = src_mat.get_shader_parameter("pigment")
+				if pigment is Color:
+					mat.set_shader_parameter("pigment", pigment)
+				var atlas = src_mat.get_shader_parameter("atlas")
+				if atlas is Texture2D:
+					mat.set_shader_parameter("atlas", atlas)
+			var outline := ShaderMaterial.new()
+			outline.shader = preload("res://game/rendering/shaders/contour.gdshader")
+			mat.next_pass = outline
+			model.material_override = mat
+			pivot.add_child(model)
+		source.free()
+		return
 	var source=preload("res://art/models/weapons_runtime.glb").instantiate()
 	var mesh_name="Sword" if kind=="sword" else "Shield"
 	for mesh in source.find_children("*","MeshInstance3D"):

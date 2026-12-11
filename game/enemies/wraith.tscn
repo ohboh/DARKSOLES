@@ -11,6 +11,7 @@ shader = ExtResource("ink")
 shader_parameter/illustration = ExtResource("art")
 
 [node name="Wraith" instance=ExtResource("base")]
+enemy_type = "undead"
 impact_material = "spectral"
 
 [node name="Illustration" parent="." index="0"]

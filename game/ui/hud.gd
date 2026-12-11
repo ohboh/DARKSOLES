@@ -1,7 +1,7 @@
 extends Control
 
 var run
-@export var descriptions={"Shield Bash":"Staggers a foe.","Fireball":"Burns the nearest foe.","Mend":"Restores one life."}
+@export var descriptions={"Shield Bash":"Staggers a foe.","Fireball":"Burns the nearest foe.","Mend":"Restores one life.","Banish":"Oneshot undead. Does nothing to other foes."}
 
 func bind(controller):
 	run=controller
@@ -112,7 +112,7 @@ func pickup_button(index: int):
 func refresh_pickup():
 	$Relic/Heading.text="WEAPON FOUND"
 	$Relic/Offer.text=run.offer
-	$Relic/Description.text="Slash / Parry" if run.offered_weapon=="sword" else "Guard / Bash / Parry"
+	$Relic/Description.text=run.weapon_summary(run.offered_weapon)
 	$Relic/Leave.visible=false
 	var labels: Array = []
 	var disabled := [false,false,false]

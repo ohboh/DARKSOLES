@@ -18,5 +18,8 @@ func _draw():
 			draw_polyline(PackedVector2Array([Vector2(-13,-12),Vector2(13,-12),Vector2(11,4),Vector2(0,16),Vector2(-11,4),Vector2(-13,-12)]),col,3)
 		"Fireball":
 			draw_colored_polygon(PackedVector2Array([Vector2(-9,4),Vector2(4,-17),Vector2(10,3),Vector2(0,12)]),col)
+		"Banish":
+			draw_line(Vector2(0, -15), Vector2(0, 15), col, 3)
+			draw_line(Vector2(-10, -5), Vector2(10, -5), col, 3)
 		_:
 			draw_polyline(PackedVector2Array([Vector2(0,-15),Vector2(11,0),Vector2(0,15),Vector2(-11,0),Vector2(0,-15)]),col,3)

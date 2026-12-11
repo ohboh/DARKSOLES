@@ -14,11 +14,11 @@ extends Camera3D
 @export_range(1,20) var fireball_damage := 2
 @export_range(.05,2,.01) var flight_duration := .28
 @export_range(1,20) var flask_healing := 1
-@export var cooldowns := {"Slash":.7,"Shield":1.3,"Sword Parry":1.2,"Shield Parry":1.2,"Shield Bash":2.0,"Fireball":4.5,"Mend":7.}
+@export var cooldowns := {"Slash":.7,"Shield":1.3,"Sword Parry":1.2,"Shield Parry":1.2,"Shield Bash":2.0,"Fireball":4.5,"Mend":7.,"Banish":3.0}
 @export_range(0,20) var arm_loss_health := 2
-@export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball") var first_action := "Slash"
-@export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball") var second_action := "Shield"
-@export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball") var third_action := "Sword Parry"
+@export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball","Banish") var first_action := "Slash"
+@export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball","Banish") var second_action := "Shield"
+@export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball","Banish") var third_action := "Sword Parry"
 
 func action_name(action: String) -> String:
 	return {"Sword":"Slash", "Parry":"Sword Parry"}.get(action, action)

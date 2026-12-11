@@ -111,9 +111,57 @@ func clear_outgoing_corridor():
 	light_dirty=true
 	outgoing_corridor.clear()
 
+const WEAPONS := {
+	"sword": {"name": "Broken Sword", "summary": "Slash / Parry", "actions": ["Slash", "Sword Parry"]},
+	"shield": {"name": "Shield", "summary": "Guard / Bash / Parry", "actions": ["Shield", "Shield Bash", "Shield Parry"]},
+	"tome": {"name": "Dusty Tome", "summary": "Fireball / Mend", "actions": ["Fireball", "Mend"]},
+	"cross": {"name": "Stick Cross", "summary": "Banish undead", "actions": ["Banish"]},
+}
+
+func weapon_name(kind: String) -> String:
+	return WEAPONS.get(kind, WEAPONS["sword"]).name
+
+func weapon_summary(kind: String) -> String:
+	return WEAPONS.get(kind, WEAPONS["sword"]).summary
+
+func action_weapon_kind(action: String) -> String:
+	for kind in WEAPONS:
+		if action in WEAPONS[kind].actions:
+			return kind
+	return "sword"
+
 func reset_run(with_music: bool = true):
-	equipped = ["sword", "shield"]
-	slot_hands = [0, 1, 0]
+	slots=[cam.action_name(cam.first_action),cam.action_name(cam.second_action),cam.action_name(cam.third_action)]; cd=[0.,0.,0.]
+	var starting_kinds: Array[String] = []
+	for action in slots:
+		if action.is_empty(): continue
+		var kind := action_weapon_kind(action)
+		if kind not in starting_kinds:
+			starting_kinds.append(kind)
+	if starting_kinds.all(func(k): return k in ["sword", "shield"]):
+		equipped = ["sword", "shield"]
+	else:
+		equipped = ["", ""]
+		if "shield" in starting_kinds:
+			equipped[1] = "shield"
+			starting_kinds.erase("shield")
+		for kind in starting_kinds:
+			if equipped[0].is_empty():
+				equipped[0] = kind
+			elif equipped[1].is_empty():
+				equipped[1] = kind
+		if equipped[0].is_empty():
+			equipped[0] = "sword"
+		if equipped[1].is_empty():
+			equipped[1] = "shield"
+	for i in 3:
+		var kind := action_weapon_kind(slots[i])
+		if kind == equipped[0]:
+			slot_hands[i] = 0
+		elif kind == equipped[1]:
+			slot_hands[i] = 1
+		else:
+			slot_hands[i] = 1 if kind == "shield" else 0
 	weapons.configure(equipped)
 	if with_music: audio.start_gameplay_music()
 	audio.reset()
@@ -126,9 +174,7 @@ func reset_run(with_music: bool = true):
 	world.reset()
 	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
 	near=-1; fight=-1; projectile=-1; pending=9; jt=-1
-	notice_t=0.; slots=[cam.action_name(cam.first_action),cam.action_name(cam.second_action),cam.action_name(cam.third_action)]; cd=[0.,0.,0.]
-	for i in 3:
-		slot_hands[i] = 1 if slots[i] in ["Shield", "Shield Bash", "Shield Parry"] else 0
+	notice_t=0.
 	origin=Vector3.ZERO; heading=0.; anchor=0.; state="run"
 	generate()
 func at(distance_:float):
@@ -213,9 +259,19 @@ func act(i):
 			if fight<0: return
 			pass
 		"Fireball":
-			if near<0: return
+			if near<0 or projectile>=0: return
 			projectile=near; flight=cam.flight_duration
-		"Mend": hp=mini(maximum,hp+cam.flask_healing); say("Blood flask")
+		"Mend": hp=mini(maximum,hp+cam.flask_healing); say("Mended")
+		"Banish":
+			if fight<0: return
+			var foe=tiles[fight].obj
+			if foe.is_undead():
+				hit(fight,maxi(foe.hp,1))
+				say("Banished")
+				audio.play("banish")
+			else:
+				say("No effect")
+				audio.play("banish_fail")
 	cd[i]=cam.action_cooldown(id)
 	weapons.cue(StringName(id.to_lower().replace(" ","_")),arm)
 	if id == "Fireball": audio.play("cast")
@@ -266,11 +322,12 @@ func decide_treasure(open:bool):
 		chest.dead=false
 		return
 	offered_weapon = chest.obj.weapon_pool.pick_random() if not chest.obj.weapon_pool.is_empty() else "sword"
-	offer = "Broken Sword" if offered_weapon == "sword" else "Shield"
+	offer = weapon_name(offered_weapon)
 	state = "weapon_offer"
 
-func weapon_actions() -> Array:
-	return ["Slash", "Sword Parry"] if offered_weapon == "sword" else ["Shield", "Shield Bash", "Shield Parry"]
+func weapon_actions(kind: String = "") -> Array:
+	var key := offered_weapon if kind.is_empty() else kind
+	return WEAPONS.get(key, WEAPONS["sword"]).actions
 
 func pickup_choice(index: int):
 	match state:
@@ -407,7 +464,10 @@ func _process(delta):
 		if projectile>=0:
 			flight-=dt
 			if flight<=0:
-				hit(projectile,cam.fireball_damage); projectile=-1; say("Burned"); audio.play("fire_hit")
+				var target: int = projectile
+				projectile=-1
+				if tiles.has(target) and not tiles[target].dead:
+					hit(target,cam.fireball_damage); say("Burned"); audio.play("fire_hit")
 		if state=="run": advance(frame_dt)
 		elif state=="turn":
 			turn_t+=dt/.7

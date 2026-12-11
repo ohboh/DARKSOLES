@@ -1,6 +1,12 @@
 @tool
 extends Node3D
 
+@export_group("Identity")
+@export_enum("undead", "human", "beast", "ooze", "spirit", "demon", "construct") var enemy_type := "undead"
+
+func is_undead() -> bool:
+	return enemy_type == "undead"
+
 @export_group("Hit audio")
 @export_enum("flesh", "bone", "slime", "wood", "metal", "shield", "spectral") var impact_material := "flesh"
 ## Optional sound for this enemy, overriding the material preset.

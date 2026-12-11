@@ -1,0 +1,173 @@
+extends SceneTree
+# Run with: godot --headless --path . --script res://tests/check_tome_and_cross.gd
+var errors := 0
+
+func expect(ok: bool, description: String):
+	if not ok:
+		errors += 1
+		push_error(description)
+
+func _initialize():
+	call_deferred("verify")
+
+func verify():
+	var enemy_expectations := {
+		"res://game/enemies/skeleton.tscn": "undead",
+		"res://game/enemies/wraith.tscn": "undead",
+		"res://game/enemies/undead.tscn": "undead",
+		"res://game/enemies/bandit.tscn": "human",
+		"res://game/enemies/spider.tscn": "beast",
+		"res://game/enemies/slime.tscn": "ooze",
+	}
+	for path in enemy_expectations:
+		var enemy = load(path).instantiate()
+		root.add_child(enemy)
+		var expected: String = enemy_expectations[path]
+		expect(enemy.enemy_type == expected, "%s enemy_type expected %s got %s" % [path, expected, enemy.enemy_type])
+		expect(enemy.is_undead() == (expected == "undead"), "%s is_undead mismatch" % path)
+		enemy.queue_free()
+
+	var chest = load("res://game/encounters/treasure_chest.tscn").instantiate()
+	for kind in ["sword", "shield", "tome", "cross"]:
+		expect(kind in chest.weapon_pool, "treasure_chest weapon_pool missing %s" % kind)
+	chest.queue_free()
+
+	var g = load("res://game/scenes/main.tscn").instantiate()
+	root.add_child(g)
+	g.set_process(false)
+	g.reset_run(false)
+	g.weapons.reset_playback()
+	g.transitioning = false
+
+	# Dusty Tome pickup into left hand (index 1)
+	g.offered_weapon = "tome"
+	g.offer = g.weapon_name("tome")
+	expect(g.offer == "Dusty Tome", "Tome display name mismatch")
+	expect(g.weapon_actions() == ["Fireball", "Mend"], "Tome actions mismatch")
+	g.state = "weapon_offer"
+	g.pickup_choice(0) # Take
+	g.pickup_choice(1) # Left hand
+	g.pickup_choice(0) # Fireball
+	g.pickup_choice(1) # Mend
+	g.pickup_choice(-1) # Confirm
+	g.pickup_choice(0) # Slot 0
+	g.pickup_choice(2) # Slot 2
+	expect(g.equipped == ["sword", "tome"], "Expected [sword, tome], got %s" % [g.equipped])
+	expect(g.slots == ["Fireball", "Slash", "Mend"], "Expected Tome slots, got %s" % [g.slots])
+	expect(g.slot_hands == [1, 0, 1], "Expected [1, 0, 1] hands, got %s" % [g.slot_hands])
+	expect(is_equal_approx(g.weapons.rigs[1].scale.x, -1.0), "Left-hand tome should be mirrored")
+	expect(g.weapons.rigs[1].get_node("TomePlaceholder").visible, "TomePlaceholder should be visible on LeftHand")
+
+	var preview = g.ui.get_node("WeaponPreview")
+	preview.show_weapon("tome")
+	expect(preview.pivot.get_child_count() == 5, "Tome preview should have 5 meshes")
+
+	# Mend test (slot 2)
+	g.hp = maxi(1, g.maximum - 2)
+	var before_hp: int = g.hp
+	g.act(2)
+	expect(g.hp == mini(g.maximum, before_hp + g.cam.flask_healing), "Mend did not restore flask_healing")
+	expect(g.notice == "Mended", "Mend notice expected 'Mended', got '%s'" % g.notice)
+	expect(g.cd[2] > 0.0, "Mend cooldown did not start")
+
+	# Prepare controlled foe tile for Fireball and Banish tests
+	var idx: int = int(g.p) + 2
+	if not g.tiles.has(idx):
+		g.generate()
+	var tile = g.tiles[idx]
+	if tile.get("obj") != null and is_instance_valid(tile.obj):
+		tile.obj.queue_free()
+	tile.paths = {}
+	tile.kind = "foe"
+	tile.dead = false
+	var target_foe = load("res://game/enemies/bandit.tscn").instantiate()
+	tile.node.add_child(target_foe)
+	tile.obj = target_foe
+	target_foe.start_encounter(0.0)
+	target_foe.hp = 6
+	g.near = idx
+	g.fight = idx
+
+	# Fireball test (slot 0)
+	g.cd[0] = 0.0
+	g.act(0)
+	expect(g.projectile == idx, "Fireball should target near tile")
+	expect(target_foe.hp == 6, "Fireball damage should wait for flight")
+	for step in 30:
+		g._process(0.016)
+		if g.projectile < 0:
+			break
+	expect(g.projectile < 0, "Fireball flight did not finish")
+	expect(target_foe.hp == 6 - g.cam.fireball_damage, "Fireball damage mismatch")
+
+	# Stick Cross pickup into right hand (index 0)
+	g.offered_weapon = "cross"
+	g.offer = g.weapon_name("cross")
+	expect(g.offer == "Stick Cross", "Cross display name mismatch")
+	expect(g.weapon_actions() == ["Banish"], "Cross actions mismatch")
+	g.state = "weapon_offer"
+	g.pickup_choice(0) # Take
+	g.pickup_choice(0) # Right hand
+	g.pickup_choice(0) # Banish
+	g.pickup_choice(-1) # Confirm
+	g.pickup_choice(1) # Slot 1
+	expect(g.equipped == ["cross", "tome"], "Expected [cross, tome], got %s" % [g.equipped])
+	expect(g.slots == ["Fireball", "Banish", "Mend"], "Expected [Fireball, Banish, Mend], got %s" % [g.slots])
+	expect(g.slot_hands == [1, 0, 1], "Expected [1, 0, 1] hands after cross pickup")
+	expect(is_equal_approx(g.weapons.rigs[0].scale.x, 1.0), "Right-hand cross should not be mirrored")
+	expect(g.weapons.rigs[0].get_node("CrossPlaceholder").visible, "CrossPlaceholder should be visible on RightHand")
+
+	preview.show_weapon("cross")
+	expect(preview.pivot.get_child_count() == 4, "Cross preview should have 4 meshes")
+
+	# Banish with no fight should not trigger cooldown
+	g.fight = -1
+	g.cd[1] = 0.0
+	g.act(1)
+	expect(g.cd[1] == 0.0, "Banish with no fight should not start cooldown")
+
+	# Banish against all 6 enemy types
+	for path in enemy_expectations:
+		if is_instance_valid(tile.obj):
+			tile.obj.queue_free()
+		var foe = load(path).instantiate()
+		tile.node.add_child(foe)
+		tile.obj = foe
+		tile.kind = "foe"
+		tile.dead = false
+		foe.start_encounter(0.0)
+		foe.hp = 10
+		var prev_kills: int = g.kills
+		var prev_mode: String = foe.mode
+		g.near = idx
+		g.fight = idx
+		g.cd[1] = 0.0
+		g.act(1)
+		if foe.is_undead():
+			expect(tile.dead and foe.hp <= 0, "Banish should oneshot %s" % path)
+			expect(g.kills == prev_kills + 1, "Banish kill count should increment for %s" % path)
+			expect(g.notice == "Banished", "Banish undead notice mismatch")
+		else:
+			expect(not tile.dead and foe.hp == 10, "Banish should deal 0 damage to %s" % path)
+			expect(foe.mode == prev_mode and not foe.was_attacked, "Banish should not alter %s state" % path)
+			expect(g.kills == prev_kills, "Banish should not increment kills for %s" % path)
+			expect(g.notice == "No effect", "Banish non-undead notice mismatch")
+		expect(g.cd[1] > 0.0, "Banish cooldown should start after cast on %s" % path)
+
+	# Arm loss blocks left-hand Tome actions without starting cooldown
+	g.arm = false
+	g.cd[0] = 0.0
+	g.cd[2] = 0.0
+	g.hp = 2
+	g.projectile = -1
+	g.near = idx
+	g.fight = idx
+	g.act(0)
+	g.act(2)
+	expect(g.projectile == -1 and g.cd[0] == 0.0, "Arm loss should block left-hand Fireball")
+	expect(g.hp == 2 and g.cd[2] == 0.0, "Arm loss should block left-hand Mend")
+
+	g.queue_free()
+	await process_frame
+	print("Tome, Cross, and Enemy Type checks: ", errors, " failures")
+	quit(int(errors > 0))

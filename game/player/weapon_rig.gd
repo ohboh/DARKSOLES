@@ -28,12 +28,26 @@ var shield_outline: ShaderMaterial
 @export var shield_bash: StringName = &"Shield_Bash"
 @export var shield_parry: StringName = &"Shield_Parry"
 var players: Array[AnimationPlayer] = []
-@export_enum("sword", "shield") var weapon_kind := "sword"
+@export_enum("sword", "shield", "tome", "cross") var weapon_kind := "sword":
+	set(value):
+		weapon_kind = value
+		if is_inside_tree():
+			_sync_visible_weapon()
+var placeholder_nodes: Dictionary = {}
+var placeholder_rests: Dictionary = {}
+var gesture_action: StringName = &""
+var gesture_time := 0.0
+var gesture_duration := 0.0
 var next_slash := 0
 var intro_stage := 0
 @export var sword_draw: StringName = &"Sword_Draw"
 
 func _ready():
+	for pair in [["tome", "TomePlaceholder"], ["cross", "CrossPlaceholder"]]:
+		var node := get_node_or_null(pair[1]) as Node3D
+		if node:
+			placeholder_nodes[pair[0]] = node
+			placeholder_rests[pair[0]] = node.transform
 	var rig = $Rig
 	var camera: Camera3D = rig.get_node("Camera")
 	rig.transform = camera.transform.affine_inverse()
@@ -45,8 +59,7 @@ func _ready():
 		rig.transform = Transform3D(Basis.from_scale(Vector3(factor, factor, 1)), Vector3.ZERO) * rig.transform
 	rig.position += view_offset
 	if Engine.is_editor_hint():
-		rig.get_node("Sword_armature").visible = weapon_kind == "sword"
-		rig.get_node("Shield_armature").visible = weapon_kind == "shield"
+		_sync_visible_weapon()
 		var preview: AnimationPlayer = rig.get_node("AnimationPlayer")
 		preview.play("Sword_Idle" if weapon_kind == "sword" else "Shield_Idle")
 		preview.seek(0, true)
@@ -167,6 +180,34 @@ func cue(action: StringName, has_left: bool):
 			if has_left: play_clip(1, shield_bash)
 		&"blocked":
 			if has_left: play_clip(1, shield_parry)
+		&"fireball", &"mend":
+			gesture_action = action
+			gesture_time = 0.0
+			gesture_duration = 0.45
+		&"banish":
+			gesture_action = action
+			gesture_time = 0.0
+			gesture_duration = 0.50
+
+func _sync_visible_weapon():
+	var rig := get_node_or_null("Rig")
+	var has_custom_armature := false
+	if rig:
+		var sword_armature := rig.get_node_or_null("Sword_armature") as Node3D
+		var shield_armature := rig.get_node_or_null("Shield_armature") as Node3D
+		if sword_armature:
+			sword_armature.visible = weapon_kind == "sword"
+		if shield_armature:
+			shield_armature.visible = weapon_kind == "shield"
+		if weapon_kind not in ["sword", "shield"]:
+			var custom_armature := rig.get_node_or_null("%s_armature" % weapon_kind.capitalize()) as Node3D
+			if custom_armature:
+				custom_armature.visible = true
+				has_custom_armature = true
+	for kind in placeholder_nodes:
+		var node := placeholder_nodes[kind] as Node3D
+		if node:
+			node.visible = (weapon_kind == kind) and not has_custom_armature
 
 func set_shield_depth(depth: float):
 	if depth == current_shield_depth: return
@@ -179,9 +220,17 @@ func reset_playback():
 	next_slash = 0
 	previous_distance = 0.0
 	walk_strength = 0.0
+	gesture_action = &""
+	gesture_time = 0.0
+	gesture_duration = 0.0
 	transform = rest_transform
+	for kind in placeholder_nodes:
+		var node := placeholder_nodes[kind] as Node3D
+		if node and placeholder_rests.has(kind):
+			node.transform = placeholder_rests[kind]
 	for side in 2:
 		hold_idle(side)
+	_sync_visible_weapon()
 
 func set_playback_speed(speed: float):
 	for player in players:
@@ -198,5 +247,25 @@ func animate(run, dt):
 	basis = rest_transform.basis * Basis(Vector3.BACK, lateral * deg_to_rad(walk_roll_degrees) * walk_strength)
 	var parrying: bool = players[0].is_playing() and players[0].current_animation == sword_parry
 	set_shield_depth(1.0 if parrying else 0.25)
-	weapon_roots[0].visible = weapon_kind == "sword"
-	weapon_roots[1].visible = weapon_kind == "shield"
+	for kind in placeholder_nodes:
+		var node := placeholder_nodes[kind] as Node3D
+		if node and placeholder_rests.has(kind):
+			node.transform = placeholder_rests[kind]
+	if not gesture_action.is_empty() and gesture_duration > 0.0:
+		if run.hit_stop_remaining <= 0.0:
+			gesture_time += dt
+		if gesture_time >= gesture_duration:
+			gesture_action = &""
+			gesture_time = 0.0
+			gesture_duration = 0.0
+		else:
+			var peak := sin(clampf(gesture_time / gesture_duration, 0.0, 1.0) * PI)
+			if gesture_action in [&"fireball", &"mend"] and placeholder_nodes.has("tome"):
+				var tome := placeholder_nodes["tome"] as Node3D
+				tome.position += Vector3(-0.04, 0.055, -0.05) * peak
+				tome.rotate_x((0.22 if gesture_action == &"fireball" else -0.18) * peak)
+			elif gesture_action == &"banish" and placeholder_nodes.has("cross"):
+				var cross := placeholder_nodes["cross"] as Node3D
+				cross.position += Vector3(-0.095, 0.09, -0.09) * peak
+				cross.rotate_x(-0.18 * peak)
+	_sync_visible_weapon()

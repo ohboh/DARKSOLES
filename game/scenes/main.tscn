@@ -79,6 +79,8 @@ script = ExtResource("blood_script")
 [node name="Audio" type="Node" parent="." unique_id=1333303165]
 script = ExtResource("audio_script")
 event_levels = {
+"banish": -12,
+"banish_fail": -16,
 "bash": -12,
 "block": -12,
 "break": -12,

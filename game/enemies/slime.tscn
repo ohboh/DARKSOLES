@@ -12,6 +12,7 @@ shader = ExtResource("4_8kyi6")
 shader_parameter/illustration = ExtResource("3_iotit")
 
 [node name="Slime" unique_id=1861328316 instance=ExtResource("base")]
+enemy_type = "ooze"
 impact_material = "slime"
 script = ExtResource("slime")
 squash = 0.25

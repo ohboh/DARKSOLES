@@ -32,7 +32,7 @@ void fragment() {
 		float light = illumination(world_point, CAMERA_POSITION_WORLD, TIME);
 		float facing = 0.62 + 0.38 * max(0.0, dot(normalize(NORMAL), normalize(vec3(-0.35, 0.72, 0.55))));
 		float tone = clamp(pow(max(luma, 0.001), 0.72) * contrast + lift, 0.0, 1.0);
-		float height_fade = 1.0 - ceiling_fade * smoothstep(1.35, 3.35, world_point.y - CAMERA_POSITION_WORLD.y);
+		float height_fade = 1.0 - ceiling_fade * smoothstep(1.15, 3.05, world_point.y - CAMERA_POSITION_WORLD.y);
 		float shade = tone * ao * facing * light * height_fade;
 		ALBEDO = is_red
 			? vec3(clamp(shade * 1.45, 0.0, 1.0), 0.0, 0.0)

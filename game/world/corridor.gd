@@ -146,9 +146,9 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		add_child(doorway)
 		hinge = doorway.get_node("Hinge")
 		gate = doorway.get_node_or_null("Gate")
-		PsxMaterial.apply(hinge, material_cache, 0.5, 3.0)
+		PsxMaterial.apply(hinge, material_cache, 0.4, 4.5, 0.16)
 		if gate:
-			PsxMaterial.apply(gate, material_cache, 0.5, 3.0)
+			PsxMaterial.apply(gate, material_cache, 0.4, 4.5, 0.16)
 	elif terrain == "stairs":
 		discard("Deck/Flagstones")
 		var flight := stairs_scene.instantiate()

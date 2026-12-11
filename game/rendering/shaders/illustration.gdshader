@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 #include "res://game/rendering/shaders/torchlight.gdshaderinc"
-uniform sampler2D illustration : source_color, filter_linear_mipmap;
+uniform sampler2D illustration : source_color, filter_nearest;
 uniform float heavy_rim = 0.0;
 uniform float retreat_fade = 0.0;
 uniform float hit_flash = 0.0;

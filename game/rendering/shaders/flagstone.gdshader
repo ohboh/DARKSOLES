@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 #include "res://game/rendering/shaders/torchlight.gdshaderinc"
-uniform sampler2D ground : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D ground : source_color, filter_nearest, repeat_enable;
 varying vec3 point;
 void vertex() { point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz; }
 void fragment() {

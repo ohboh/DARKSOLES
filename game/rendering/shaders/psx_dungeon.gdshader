@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled;
 #include "res://game/rendering/shaders/torchlight.gdshaderinc"
 
-uniform sampler2D atlas : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;
+uniform sampler2D atlas : source_color, filter_nearest, repeat_enable, hint_default_white;
 uniform vec4 pigment : source_color = vec4(1.0);
 uniform float emissive : hint_range(0.0, 1.0) = 0.0;
 uniform float contrast : hint_range(0.5, 2.5) = 1.25;

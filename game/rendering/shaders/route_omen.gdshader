@@ -12,7 +12,7 @@ void fragment(){
 		ALBEDO=vec3(0.);
 	}else if(omen==1){
 		float pool=exp(-4.*dot(p,p));
-		strength=pool*(.21+.035*sin(TIME*8.)*sin(TIME*5.));
+		strength=pool*(.36+.05*sin(TIME*8.)*sin(TIME*5.));
 		ALBEDO=vec3(1.);
 	}else{
 		for(int i=0;i<3;i++){
@@ -20,7 +20,7 @@ void fragment(){
 			float glint=exp(-abs(q.x)*42.-abs(q.y)*9.)+exp(-abs(q.x)*10.-abs(q.y)*43.);
 			strength+=glint*(.38+.19*sin(TIME*2.7+float(i)*2.));
 		}
-		strength+=.11*exp(-5.*dot(p,p));
+		strength+=.22*exp(-5.*dot(p,p));
 		ALBEDO=vec3(1.);
 	}
 	ALPHA=clamp(strength,0.,.88);

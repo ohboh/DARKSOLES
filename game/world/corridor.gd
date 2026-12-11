@@ -101,10 +101,11 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		discard("EndWall")
 	else:
 		$EndWall.show()
-		if not wall_variants.is_empty() and randf() < wall_variant_chance:
-			_swap_wall($EndWall, wall_variants.pick_random())
+		var end_moss := wall_variants[0] if not wall_variants.is_empty() else null
+		if end_moss and end_moss.resource_path.ends_with("DNG_Wall_Mossy.glb") and randf() < 0.35:
+			_swap_wall($EndWall, end_moss)
 
-	var has_arch := terrain == "hall" and exits.is_empty() and index > 1 and index % arch_interval == 2
+	var has_arch := terrain == "hall" and exits.is_empty() and index > 1 and index % arch_interval == 2 and index % 3 != 0
 	if not has_arch:
 		discard("Arch")
 
@@ -120,8 +121,13 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		_randomize_sconce(get_node_or_null("Sconce" + kept_suffix))
 
 	if terrain != "stairs":
-		if not floor_variants.is_empty() and randf() < floor_variant_chance:
-			_replace_child_scene($Deck/Flagstones, floor_variants.pick_random())
+		if exits.is_empty():
+			if not floor_variants.is_empty() and randf() < floor_variant_chance:
+				_replace_child_scene($Deck/Flagstones, floor_variants.pick_random())
+		else:
+			var floor_moss := floor_variants[1] if floor_variants.size() > 1 else null
+			if floor_moss and floor_moss.resource_path.ends_with("DNG_Floor_Mossy.glb") and randf() < 0.35:
+				_replace_child_scene($Deck/Flagstones, floor_moss)
 		for side in [-1, 1]:
 			if not exits.has(side) and not wall_variants.is_empty() and randf() < wall_variant_chance:
 				var wall_scene: PackedScene = wall_variants.pick_random()
@@ -143,7 +149,7 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		var axis := Vector3(direction, 0, 0) if direction != 0 else Vector3.FORWARD
 		var hint := omen_scene.instantiate()
 		add_child(hint)
-		hint.position = axis * 1.0 + Vector3.UP * 0.018
+		hint.position = axis * 1.0 + Vector3.UP * 0.035
 		hint.rotation.y = -direction * PI * 0.5
 		var kind = exits[direction]
 		hint.material_override.set_shader_parameter("omen", 2 if kind == "foe" else (1 if kind == "shrine" else 0))
@@ -181,9 +187,16 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 	if flagstones:
 		PsxMaterial.apply(flagstones, material_cache, 0.0, 0.0, 0.04, 1.28)
 	for side in [-1, 1]:
+		if exits.has(side):
+			var exit_node := get_node_or_null("Exit" + ("Left" if side < 0 else "Right"))
+			if exit_node:
+				PsxMaterial.apply(exit_node, material_cache, 0.25, 2.8, 0.10, 1.45, 1.60, 0.35)
 		var passage_floor := get_node_or_null("Passage%d/Deck/Flagstones" % side)
 		if passage_floor:
-			PsxMaterial.apply(passage_floor, material_cache, 0.0, 0.0, 0.04, 1.28)
+			PsxMaterial.apply(passage_floor, material_cache, 0.0, 0.0, 0.05, 1.30, 1.25, 0.0)
+		var passage_far := get_node_or_null("Passage%d/FarWall" % side)
+		if passage_far:
+			PsxMaterial.apply(passage_far, material_cache, 0.75, 0.0, 0.04, 1.25, 1.25, 0.0)
 	PsxMaterial.apply(self, material_cache, 1.0, 0.0, 0.03, 1.22)
 
 func _configure_junction_vault(exits: Dictionary):
@@ -258,32 +271,7 @@ func _randomize_sconce(sconce: Node):
 		light_marker.position = light_pos
 
 func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String, wall_flat: Dictionary, sconce_sides: Dictionary, has_arch: bool, material_cache: Dictionary):
-	if terrain != "hall":
-		return
-	if not exits.is_empty():
-		if not exits.has(0):
-			var hanging: Array[PackedScene] = []
-			for wp in wall_props:
-				if wp.resource_path.ends_with("PROP_WallBanner.glb") or wp.resource_path.ends_with("PROP_WallChains.glb"):
-					hanging.append(wp)
-			if not hanging.is_empty() and randf() < 0.45:
-				var wall_hang := (hanging.pick_random() as PackedScene).instantiate() as Node3D
-				wall_hang.position = Vector3(0.0, 2.15, -1.68)
-				add_child(wall_hang)
-				PsxMaterial.apply(wall_hang, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
-			if not endwall_props.is_empty() and randf() < 0.50:
-				var center_scene := endwall_props.pick_random() as PackedScene
-				var center_prop := center_scene.instantiate() as Node3D
-				center_prop.position = Vector3(randf_range(-0.35, 0.35), 0.0, -1.32)
-				if center_scene.resource_path.ends_with("PROP_StoneSarcophagus.glb"):
-					center_prop.rotation.y = PI * 0.5
-				add_child(center_prop)
-				if center_scene.resource_path.ends_with("PROP_StandingBrazier.glb"):
-					var light_marker := Marker3D.new()
-					light_marker.position = Vector3(0.0, 1.0, 0.0)
-					light_marker.add_to_group("torch_sources")
-					center_prop.add_child(light_marker)
-				PsxMaterial.apply(center_prop, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
+	if terrain != "hall" or not exits.is_empty() or has_arch:
 		return
 
 	var floor_sides_used := {-1: false, 1: false}
@@ -333,19 +321,21 @@ func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String,
 
 	if not wall_props.is_empty():
 		for side in [-1, 1]:
-			if not wall_flat[side] or sconce_sides[side] or randf() >= wall_prop_chance:
+			if not wall_flat[side] or sconce_sides[side] or floor_sides_used[side] or randf() >= wall_prop_chance:
 				continue
 			var prop_scene: PackedScene = wall_props.pick_random()
 			var prop_path := prop_scene.resource_path
 			var is_hanging := prop_path.ends_with("PROP_WallBanner.glb") or prop_path.ends_with("PROP_WallChains.glb")
-			if not is_hanging and (not encounter_kind.is_empty() or floor_sides_used[side]):
+			if not is_hanging and not encounter_kind.is_empty():
 				continue
 			var prop := prop_scene.instantiate() as Node3D
 			prop.rotation.y = -side * PI * 0.5
 			if is_hanging:
 				prop.position = Vector3(side * 1.68, 2.15, randf_range(-0.6, 0.6))
 			else:
-				prop.position = Vector3(side * 1.56, 0.0, randf_range(-0.6, 0.6))
+				prop.position = Vector3(side * 1.66, 0.0, randf_range(-0.45, 0.45))
+				if prop_path.ends_with("PROP_DungeonLadder.glb"):
+					prop.scale = Vector3.ONE * 0.86
 			add_child(prop)
 			PsxMaterial.apply(prop, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
 

@@ -79,6 +79,15 @@ func pick_enemy() -> PackedScene:
 			roll -= weights[i]
 	return null
 
+const MIN_HALLS_AFTER_DOOR := 3
+
+func _has_recent_door(tile_index: int) -> bool:
+	for back in range(1, MIN_HALLS_AFTER_DOOR + 1):
+		var prev_t = tiles.get(tile_index - back)
+		if prev_t and prev_t.terrain == "door":
+			return true
+	return false
+
 func generate(p:float,heading:float,position_at:Callable):
 	while tail<=p+lookahead:
 		if tiles.has(tail-1):
@@ -103,7 +112,7 @@ func generate(p:float,heading:float,position_at:Callable):
 			t.terrain="stairs"
 			t.stairs_remaining=remaining-1
 		elif plan.size(): t.kind=plan.pop_front()
-		elif n>=next_j:
+		elif n>=next_j and not _has_recent_door(n):
 			var r=randf()
 			var dirs=[-1,1] if r<.4 else ([-1,0] if r<.58 else ([0,1] if r<.76 else ([-1,0,1] if r<.88 else [[-1,1].pick_random()])))
 			var pool=["foe","shrine","relic"]
@@ -121,6 +130,7 @@ func generate(p:float,heading:float,position_at:Callable):
 				t.stairs_remaining=stair_sections-1 if standalone else stair_sections
 				t.stair_due=n+t.stairs_remaining+1+minimum_stair_spacing
 			t.next_transition=n+t.stairs_remaining+randi_range(maxi(4,transition_spacing.x),maxi(4,maxi(transition_spacing.x,transition_spacing.y)))
+			next_j = maxi(next_j, n + t.stairs_remaining + MIN_HALLS_AFTER_DOOR + 1)
 		elif previous.get("terrain","hall")!="stairs" and n>3 and n>last_foe+4 and randf()<roaming_enemy_chance: t.kind="foe"
 		if t.terrain=="stairs": t.exit_height-=stair_drop
 		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,t.kind)

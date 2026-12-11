@@ -9,6 +9,9 @@ var movement_scale := 1.0
 @onready var bolt=$Fireball
 @onready var ui=$Interface/HUD
 @onready var hurt_vignette=$Interface/HurtVignette
+@export var dither_shaders_enabled := true
+@onready var dither_rect: ColorRect = $Interface/Dither
+@onready var palette_rect: ColorRect = $Interface/Palette
 @onready var post=$Interface/Dither.material
 @onready var quantize=$Interface/Palette.material
 @onready var eye_height=cam.position.y
@@ -72,6 +75,7 @@ func _ready():
 	weapons.strike.connect(resolve_weapon_strike)
 	world.geometry_changed.connect(func(): light_dirty=true)
 	ui.bind(self)
+	set_dither_shaders(dither_shaders_enabled)
 	var save=ConfigFile.new()
 	if save.load("user://descent.cfg")==OK: best=save.get_value("run","best",0)
 	reset_run(false)
@@ -79,6 +83,19 @@ func _ready():
 	weapons.reset_playback()
 	audio.reset()
 	fade_title_in()
+
+func set_dither_shaders(enabled: bool):
+	dither_shaders_enabled = enabled
+	if dither_rect:
+		dither_rect.visible = enabled
+	if palette_rect:
+		palette_rect.visible = enabled
+	RenderingServer.global_shader_parameter_set("shaders_off", 0.0 if enabled else 1.0)
+	if ui:
+		ui.refresh()
+
+func toggle_dither_shaders():
+	set_dither_shaders(not dither_shaders_enabled)
 func fade_title_in():
 	transitioning = true
 	var tween := create_tween()
@@ -373,7 +390,12 @@ func replace_slot(i):
 	pickup_choice(i)
 
 func choices():
-	if state=="run" and jt>=0 and fight<0 and jt+1-p<3: return tiles[jt].paths.keys()
+	if state=="run" and jt>=0 and fight<0 and jt+1-p<3:
+		for k in range(int(p) + 1, jt):
+			var blocker = tiles.get(k)
+			if blocker and blocker.terrain == "door" and float(k) - p > 0.2:
+				return []
+		return tiles[jt].paths.keys()
 	return []
 func choose(d):
 	if d in choices(): pending=d; audio.play("choice")

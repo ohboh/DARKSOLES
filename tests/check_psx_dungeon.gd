@@ -122,6 +122,10 @@ func verify():
 	run.weapons.reset_playback()
 	run.transitioning = false
 	run.set_process(false)
+	run.set_dither_shaders(false)
+	check(not run.dither_rect.visible and not run.palette_rect.visible, "Dither/Palette overlays remained visible when FX toggled off")
+	run.set_dither_shaders(true)
+	check(run.dither_rect.visible and run.palette_rect.visible, "Dither/Palette overlays did not restore when FX toggled on")
 	var prev_height := 0.0
 	var checked_index := -1
 	var stairs := 0
@@ -176,6 +180,9 @@ func verify():
 			if tile.terrain == "stairs":
 				stairs += 1
 			if tile.paths.size():
+				for back in range(1, 4):
+					var pt = run.tiles.get(n - back)
+					check(pt == null or pt.terrain != "door", "Junction %d too close to door at %d" % [n, n - back])
 				for direction in tile.paths:
 					var axis := Vector3(direction, 0, 0) if direction != 0 else Vector3.FORWARD
 					var found := false
@@ -185,6 +192,9 @@ func verify():
 							found = hint.material_override.get_shader_parameter("omen") == expected
 					check(found, "Branch cue mismatch at tile %d" % n)
 					cues += 1
+			var has_arch := tile.node.get_node_or_null("Arch") != null
+			if has_arch:
+				check(tile.node.get_node_or_null("SconceLeft") == null and tile.node.get_node_or_null("SconceRight") == null, "Arch tile %d also spawned a sconce" % n)
 			if tile.kind.is_empty():
 				var inv_corridor: Transform3D = tile.node.global_transform.affine_inverse()
 				for child in tile.node.get_children():
@@ -192,6 +202,7 @@ func verify():
 						continue
 					if tile.has("obj") and child == tile.obj:
 						continue
+					check(not has_arch, "Arch tile %d spawned prop %s" % [n, child.name])
 					for mi in child.find_children("*", "MeshInstance3D", true, false):
 						if mi.mesh == null:
 							continue

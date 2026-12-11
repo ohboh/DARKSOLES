@@ -429,7 +429,7 @@ func advance(dt):
 			audio.play("heal")
 	generate()
 	for k in tiles.keys():
-		if k<int(p)-2: tiles[k].node.queue_free(); tiles.erase(k)
+		if k<int(p)-2: tiles[k].node.queue_free(); tiles.erase(k); light_dirty=true
 func _process(delta):
 	if state in ["talk", "talk_reply"]:
 		dialogue_age += delta
@@ -500,15 +500,23 @@ func _process(delta):
 		if t.dead: continue
 		if t.kind=="foe": t.obj.animate(dt,time)
 	light_clock+=dt
-	if light_clock>.12: light_clock=0.; light_dirty=true
+	if light_clock>.05: light_clock=0.; light_dirty=true
 	if light_dirty:
 		var lights: Array[Vector3]=[]
 		collect_lights(tiles,lights)
 		collect_lights(outgoing_corridor,lights)
-		lights.sort_custom(func(a,b): return cam.position.distance_squared_to(a)<cam.position.distance_squared_to(b))
-		while lights.size()<6: lights.append(Vector3(1e6,1e6,1e6))
-		lights.resize(6)
-		for i in 6:
+		var forward := Vector3(0.0, 0.0, -1.0).rotated(Vector3.UP, yaw)
+		var cam_pos: Vector3 = cam.position
+		lights.sort_custom(func(a: Vector3, b: Vector3) -> bool:
+			var da: Vector3 = a - cam_pos
+			var db: Vector3 = b - cam_pos
+			var sa: float = da.length_squared() + (10000.0 if da.dot(forward) < -3.8 else 0.0)
+			var sb: float = db.length_squared() + (10000.0 if db.dot(forward) < -3.8 else 0.0)
+			return sa < sb
+		)
+		while lights.size()<12: lights.append(Vector3(1e6,1e6,1e6))
+		lights.resize(12)
+		for i in 12:
 			RenderingServer.global_shader_parameter_set("torch_%d"%i,lights[i])
 		light_dirty=false
 	hurt_vignette.update_health(hp,maximum,flash,dt)

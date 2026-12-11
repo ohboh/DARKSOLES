@@ -77,3 +77,27 @@ torch_5={
 "type": "vec3",
 "value": Vector3(1000000, 1000000, 1000000)
 }
+torch_6={
+"type": "vec3",
+"value": Vector3(1000000, 1000000, 1000000)
+}
+torch_7={
+"type": "vec3",
+"value": Vector3(1000000, 1000000, 1000000)
+}
+torch_8={
+"type": "vec3",
+"value": Vector3(1000000, 1000000, 1000000)
+}
+torch_9={
+"type": "vec3",
+"value": Vector3(1000000, 1000000, 1000000)
+}
+torch_10={
+"type": "vec3",
+"value": Vector3(1000000, 1000000, 1000000)
+}
+torch_11={
+"type": "vec3",
+"value": Vector3(1000000, 1000000, 1000000)
+}

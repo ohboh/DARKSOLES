@@ -14,7 +14,6 @@
 [sub_resource type="ShaderMaterial" id="postfx"]
 resource_local_to_scene = true
 shader = ExtResource("post")
-shader_parameter/parry = 0.0
 
 [sub_resource type="ShaderMaterial" id="quantize"]
 resource_local_to_scene = true
@@ -96,7 +95,7 @@ event_levels = {
 "impact": -9,
 "parry": -16,
 "relic": -15,
-"step": -11,
+"step": -18,
 "swing": -12
 }
 

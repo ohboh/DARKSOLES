@@ -13,7 +13,7 @@ uniform float ceiling_fade : hint_range(0.0, 1.0) = 1.0;
 uniform float preserve_red : hint_range(0.0, 1.0) = 0.0;
 uniform float light_boost : hint_range(0.5, 2.5) = 1.0;
 uniform float rim_strength : hint_range(0.0, 1.0) = 0.0;
-global uniform float shaders_off;
+global uniform float visual_mode;
 
 varying vec3 world_point;
 varying vec3 v_color;
@@ -28,7 +28,23 @@ void fragment() {
 	float ao = mix(1.0, clamp(dot(v_color, vec3(0.30, 0.59, 0.11)), 0.25, 1.15), vertex_ao);
 	float luma = dot(tex, vec3(0.30, 0.59, 0.11));
 	bool is_red = preserve_red > 0.5 && (tex.r - max(tex.g, tex.b)) > 0.14;
-	if (shaders_off > 0.5) {
+	if (visual_mode < 0.5) {
+		if (emissive > 0.5) {
+			ALBEDO = mix(tex, vec3(1.15, 0.52, 0.14), 0.28) * 1.25;
+		} else {
+			vec3 nrm = normalize(NORMAL);
+			float ndotl = max(0.0, dot(nrm, normalize(vec3(-0.35, 0.72, 0.55))));
+			float facing = mix(0.62 + 0.38 * ndotl, 0.45 + 0.55 * ndotl, step(0.01, rim_strength));
+			vec3 df_light = dark_fantasy_light(world_point, CAMERA_POSITION_WORLD, TIME);
+			float boost = mix(1.0, light_boost, 0.65);
+			float fresnel = pow(1.0 - clamp(abs(dot(nrm, normalize(VIEW))), 0.0, 1.0), 2.2);
+			vec3 rim = vec3(rim_strength * fresnel * 0.45) * df_light;
+			float vault_shadow = 1.0 - ceiling_fade * 0.55 * smoothstep(1.1, 2.8, world_point.y - CAMERA_POSITION_WORLD.y);
+			vec3 base_col = pow(max(tex, vec3(0.001)), vec3(1.08));
+			vec3 lit = (base_col * ao * facing * df_light * boost + rim) * vault_shadow;
+			ALBEDO = clamp(dark_fantasy_fog(lit, world_point, CAMERA_POSITION_WORLD), vec3(0.0), vec3(1.2));
+		}
+	} else if (visual_mode > 1.5) {
 		if (emissive > 0.5) {
 			ALBEDO = tex;
 		} else {

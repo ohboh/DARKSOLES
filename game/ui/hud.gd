@@ -11,7 +11,7 @@ func bind(controller):
 	$Treasure/BottomRow/Open.pressed.connect(run.decide_treasure.bind(true))
 	$Treasure/BottomRow/Leave.pressed.connect(run.decide_treasure.bind(false))
 	$Relic/Leave.pressed.connect(run.replace_slot.bind(-1))
-	$Play/ShaderToggle.pressed.connect(run.toggle_dither_shaders)
+	$Play/ShaderToggle.pressed.connect(run.cycle_visual_mode)
 	for i in 3:
 		get_node("Relic/BottomRow/Slot%d"%(i+1)).pressed.connect(pickup_button.bind(i))
 		get_node("Play/BottomRow/Slot%d"%(i+1)).pressed.connect(run.act.bind(i))
@@ -31,7 +31,7 @@ func refresh():
 		$Play/Dialogue.text = run.dialogue
 		$Play/Dialogue.visible_characters = int(run.dialogue_age * 30.0)
 		$Play/BranchPrompt.visible = run.pending == 9 and run.choices().size() > 1
-		$Play/ShaderToggle.text = "FX: ON" if run.dither_shaders_enabled else "FX: OFF"
+		$Play/ShaderToggle.text = run.visual_mode_label()
 		$Play/Distance.text="%d m"%int(run.p*2)
 		$Play/Notice.text=run.notice if run.notice_t>0 else ""
 		for i in 3:
@@ -115,7 +115,7 @@ func _unhandled_key_input(event):
 		KEY_LEFT: run.choose(-1)
 		KEY_UP: run.choose(0)
 		KEY_RIGHT: run.choose(1)
-		KEY_F1,KEY_V: run.toggle_dither_shaders()
+		KEY_F1,KEY_V: run.cycle_visual_mode()
 
 func pickup_button(index: int):
 	match run.state:

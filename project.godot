@@ -102,7 +102,7 @@ torch_11={
 "type": "vec3",
 "value": Vector3(1000000, 1000000, 1000000)
 }
-shaders_off={
+visual_mode={
 "type": "float",
 "value": 0.0
 }

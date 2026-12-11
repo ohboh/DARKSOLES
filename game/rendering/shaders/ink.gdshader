@@ -5,6 +5,7 @@ uniform sampler2D atlas : source_color, filter_nearest, repeat_enable, hint_defa
 uniform vec4 pigment : source_color = vec4(1.);
 uniform float stone = 0.;
 uniform float phase = 0.;
+global uniform float visual_mode;
 varying vec3 local_point;
 void vertex(){local_point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment(){
@@ -21,5 +22,13 @@ if(stone>.5){
 	float slope=(recessed-raised)/max(.08,v);
 	masonry=pow(clamp((v-.085)*1.65,0.,1.),1.05)*clamp(1.+1.9*slope,.18,1.85);
 }
-ALBEDO=pigment.rgb*mix((.23+.73*pow(v,.75))*(.57+.43*max(0.,dot(normalize(NORMAL),normalize(vec3(-.4,.7,.45))))),masonry,stone)*light*(1.-stone*smoothstep(1.2,4.5,local_point.y-CAMERA_POSITION_WORLD.y));
+if (visual_mode < 0.5) {
+	vec3 df_light = dark_fantasy_light(local_point, CAMERA_POSITION_WORLD, TIME);
+	vec3 base = tex * pigment.rgb * (.57 + .43 * max(0., dot(normalize(NORMAL), normalize(vec3(-.4, .7, .45)))));
+	ALBEDO = clamp(dark_fantasy_fog(base * df_light, local_point, CAMERA_POSITION_WORLD), vec3(0.0), vec3(1.2));
+} else if (visual_mode > 1.5) {
+	ALBEDO = tex * pigment.rgb * clamp(light + 0.25, 0.25, 1.25);
+} else {
+	ALBEDO=pigment.rgb*mix((.23+.73*pow(v,.75))*(.57+.43*max(0.,dot(normalize(NORMAL),normalize(vec3(-.4,.7,.45))))),masonry,stone)*light*(1.-stone*smoothstep(1.2,4.5,local_point.y-CAMERA_POSITION_WORLD.y));
+}
 }

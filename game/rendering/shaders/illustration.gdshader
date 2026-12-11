@@ -6,6 +6,7 @@ uniform float heavy_rim = 0.0;
 uniform float retreat_fade = 0.0;
 uniform float hit_flash = 0.0;
 uniform float outline_width : hint_range(1.,10.) = 4.;
+global uniform float visual_mode;
 varying vec3 point;
 void vertex(){point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment() {
@@ -21,6 +22,7 @@ void fragment() {
 	if (value < .048) {
 		// Expand the keyed silhouette outward, preserving the illustrated bones and fingers.
 		bool border=false;
+		bool inner_hit=false;
 		float rim=0.0;
 		for (int i=0;i<12;i++) {
 			float angle=float(i)*TAU/12.;
@@ -29,14 +31,40 @@ void fragment() {
 			float inner=dot(texture(illustration,UV+.5*offset).rgb,vec3(.30,.59,.11));
 			if(max(edge,inner)>=.048){
 				border=true;
+				if(inner >= .048){
+					inner_hit=true;
+					rim = heavy_rim;
+				}
 				if(heavy_rim == 0.0 || inner >= .048){
-					if(inner >= .048){rim = heavy_rim;}
 					break;
 				}
 			}
 		}
 		if(!border){discard;}
-		ALBEDO=vec3(rim,0.,0.);
+		if(visual_mode < 0.5){
+			if(heavy_rim > 0.0){
+				ALBEDO = inner_hit ? vec3(0.95, 0.12, 0.08) * heavy_rim : vec3(0.015, 0.015, 0.025);
+			} else if(inner_hit){
+				ALBEDO = vec3(0.015, 0.015, 0.025);
+			} else {
+				discard;
+			}
+		} else if(visual_mode > 1.5){
+			if(heavy_rim > 0.0 && inner_hit){
+				ALBEDO = vec3(0.95, 0.12, 0.08) * heavy_rim;
+			} else {
+				discard;
+			}
+		} else {
+			ALBEDO=vec3(rim,0.,0.);
+		}
+	} else if (visual_mode < 0.5) {
+		vec3 df_light = dark_fantasy_light(point, CAMERA_POSITION_WORLD, TIME) * 1.25 + vec3(0.12, 0.11, 0.13);
+		vec3 sprite_col = pow(max(ink, vec3(0.001)), vec3(0.95)) * df_light;
+		vec3 lit = mix(sprite_col, vec3(1.0), hit_flash);
+		ALBEDO = clamp(dark_fantasy_fog(lit, point, CAMERA_POSITION_WORLD), vec3(0.0), vec3(1.2));
+	} else if (visual_mode > 1.5) {
+		ALBEDO = mix(ink, vec3(1.0), hit_flash) * clamp(light * 1.15 + 0.38, 0.38, 1.25);
 	} else {
 		ALBEDO=mix(vec3(pow(value,.75)),vec3(1.),hit_flash)*min(1.,1.45*light);
 	}

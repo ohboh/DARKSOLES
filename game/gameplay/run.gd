@@ -9,7 +9,8 @@ var movement_scale := 1.0
 @onready var bolt=$Fireball
 @onready var ui=$Interface/HUD
 @onready var hurt_vignette=$Interface/HurtVignette
-@export var dither_shaders_enabled := true
+enum VisualMode { DARK_FANTASY = 0, INK_1BIT = 1, RAW = 2 }
+@export var visual_mode: int = VisualMode.DARK_FANTASY
 @onready var dither_rect: ColorRect = $Interface/Dither
 @onready var palette_rect: ColorRect = $Interface/Palette
 @onready var post=$Interface/Dither.material
@@ -75,7 +76,7 @@ func _ready():
 	weapons.strike.connect(resolve_weapon_strike)
 	world.geometry_changed.connect(func(): light_dirty=true)
 	ui.bind(self)
-	set_dither_shaders(dither_shaders_enabled)
+	set_visual_mode(visual_mode)
 	var save=ConfigFile.new()
 	if save.load("user://descent.cfg")==OK: best=save.get_value("run","best",0)
 	reset_run(false)
@@ -84,18 +85,24 @@ func _ready():
 	audio.reset()
 	fade_title_in()
 
-func set_dither_shaders(enabled: bool):
-	dither_shaders_enabled = enabled
+func set_visual_mode(mode: int):
+	visual_mode = posmod(mode, 3)
 	if dither_rect:
-		dither_rect.visible = enabled
+		dither_rect.visible = visual_mode != VisualMode.RAW
 	if palette_rect:
-		palette_rect.visible = enabled
-	RenderingServer.global_shader_parameter_set("shaders_off", 0.0 if enabled else 1.0)
+		palette_rect.visible = visual_mode == VisualMode.INK_1BIT
+	RenderingServer.global_shader_parameter_set("visual_mode", float(visual_mode))
 	if ui:
 		ui.refresh()
 
-func toggle_dither_shaders():
-	set_dither_shaders(not dither_shaders_enabled)
+func cycle_visual_mode():
+	set_visual_mode(visual_mode + 1)
+
+func visual_mode_label() -> String:
+	match visual_mode:
+		VisualMode.DARK_FANTASY: return "FX: DARK"
+		VisualMode.INK_1BIT: return "FX: INK"
+		_: return "FX: RAW"
 func fade_title_in():
 	transitioning = true
 	var tween := create_tween()

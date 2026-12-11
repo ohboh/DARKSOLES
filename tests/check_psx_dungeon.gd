@@ -122,10 +122,13 @@ func verify():
 	run.weapons.reset_playback()
 	run.transitioning = false
 	run.set_process(false)
-	run.set_dither_shaders(false)
-	check(not run.dither_rect.visible and not run.palette_rect.visible, "Dither/Palette overlays remained visible when FX toggled off")
-	run.set_dither_shaders(true)
-	check(run.dither_rect.visible and run.palette_rect.visible, "Dither/Palette overlays did not restore when FX toggled on")
+	run.set_visual_mode(run.VisualMode.DARK_FANTASY)
+	check(run.dither_rect.visible and not run.palette_rect.visible, "Dark Fantasy mode overlay visibility mismatch")
+	run.set_visual_mode(run.VisualMode.INK_1BIT)
+	check(run.dither_rect.visible and run.palette_rect.visible, "1-Bit Ink mode overlay visibility mismatch")
+	run.set_visual_mode(run.VisualMode.RAW)
+	check(not run.dither_rect.visible and not run.palette_rect.visible, "Raw mode overlay visibility mismatch")
+	run.set_visual_mode(run.VisualMode.DARK_FANTASY)
 	var prev_height := 0.0
 	var checked_index := -1
 	var stairs := 0

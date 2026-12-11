@@ -287,7 +287,7 @@ anchor_right = 0.285
 anchor_bottom = 0.052
 focus_mode = 0
 theme_override_font_sizes/font_size = 16
-text = "FX: ON"
+text = "FX: DARK"
 
 [node name="BranchPrompt" type="Label" parent="Play"]
 visible = false

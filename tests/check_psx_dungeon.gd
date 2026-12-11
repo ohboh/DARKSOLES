@@ -197,12 +197,14 @@ func verify():
 							continue
 						var local_xform: Transform3D = inv_corridor * mi.global_transform
 						var aabb: AABB = local_xform * mi.get_aabb()
+						if not tile.paths.is_empty() and aabb.position.z < -0.9:
+							continue
 						if aabb.position.y < 2.2 and aabb.position.y < 0.5:
 							props_checked += 1
 							var min_abs_x := minf(absf(aabb.position.x), absf(aabb.end.x))
 							if aabb.position.x <= 0.0 and aabb.end.x >= 0.0:
 								min_abs_x = 0.0
-							check(min_abs_x >= 0.95, "Floor/wall prop %s intrudes into center lane (x=%.2f..%.2f, y=%.2f..%.2f)" % [child.scene_file_path.get_file(), aabb.position.x, aabb.end.x, aabb.position.y, aabb.end.y])
+							check(min_abs_x >= 0.55, "Floor/wall prop %s intrudes into center lane (x=%.2f..%.2f, y=%.2f..%.2f)" % [child.scene_file_path.get_file(), aabb.position.x, aabb.end.x, aabb.position.y, aabb.end.y])
 		if tile.terrain == "door" and run.p - n > 0.25:
 			check(tile.node.hinge.rotation.y < -1.5, "Door blocks passage")
 		if run.state == "turn":

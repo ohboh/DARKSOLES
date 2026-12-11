@@ -9,7 +9,7 @@ const WICK_SHADER := preload("res://game/rendering/shaders/wick.gdshader")
 const RED_MATERIALS := ["M_BannerCloth", "M_TorchFlame", "M_GlowingEmbers"]
 const EMISSIVE_MATERIALS := ["M_TorchFlame", "M_GlowingEmbers"]
 
-static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 0.85, outline_width: float = 0.0, lift_override: float = 0.08) -> void:
+static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outline_width: float = 0.0, lift_override: float = 0.04, contrast_override: float = 1.25) -> void:
 	if root == null:
 		return
 	var stack: Array[Node] = [root]
@@ -40,7 +40,7 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 0.85, out
 					is_emissive = is_emissive or base.emission_enabled
 				var is_red := mat_name in RED_MATERIALS
 				var effective_fade := 0.0 if is_emissive else ceiling_fade
-				var key := "%s|%s|%d|%d|%.2f|%.1f|%.2f" % [
+				var key := "%s|%s|%d|%d|%.2f|%.1f|%.2f|%.2f" % [
 					tex.resource_path if tex else "",
 					pigment.to_html(false),
 					int(is_emissive),
@@ -48,6 +48,7 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 0.85, out
 					effective_fade,
 					outline_width,
 					lift_override,
+					contrast_override,
 				]
 				var mat: ShaderMaterial = cache.get(key)
 				if mat == null:
@@ -60,6 +61,7 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 0.85, out
 					mat.set_shader_parameter("preserve_red", 1.0 if is_red else 0.0)
 					mat.set_shader_parameter("ceiling_fade", effective_fade)
 					mat.set_shader_parameter("lift", lift_override)
+					mat.set_shader_parameter("contrast", contrast_override)
 					if outline_width > 0.0:
 						var outline_key := "_outline_%.1f" % outline_width
 						var outline: ShaderMaterial = cache.get(outline_key)

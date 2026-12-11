@@ -1,7 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Arch_Rib.glb" id="arch"]
+[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Vault_EndCap.glb" id="cap"]
 
 [node name="Arch" type="Node3D"]
 
 [node name="Mesh" parent="." instance=ExtResource("arch")]
+
+[node name="VaultCap" parent="." instance=ExtResource("cap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)

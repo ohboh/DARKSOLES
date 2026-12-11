@@ -12,6 +12,7 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 @export var omen_scene: PackedScene = preload("res://game/world/modules/route_omen.tscn")
 
 @export_group("Modular Variants")
+@export_range(2, 12) var arch_interval := 5
 @export_range(0.0, 1.0, 0.05) var floor_variant_chance := 0.38
 @export_range(0.0, 1.0, 0.05) var wall_variant_chance := 0.45
 @export var floor_variants: Array[PackedScene] = [
@@ -37,9 +38,9 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 @export var vault_cross_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Vault_Cross.glb")
 
 @export_group("Procedural Props")
-@export_range(0.0, 1.0, 0.05) var floor_prop_chance := 0.50
-@export_range(0.0, 1.0, 0.05) var wall_prop_chance := 0.35
-@export_range(0.0, 1.0, 0.05) var ceiling_prop_chance := 0.20
+@export_range(0.0, 1.0, 0.05) var floor_prop_chance := 0.82
+@export_range(0.0, 1.0, 0.05) var wall_prop_chance := 0.65
+@export_range(0.0, 1.0, 0.05) var ceiling_prop_chance := 0.42
 @export var floor_props: Array[PackedScene] = [
 	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WoodenBarrel.glb"),
 	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SupplyCrate.glb"),
@@ -62,6 +63,14 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_Cobweb_Corner.glb"),
 	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_HangingCage.glb"),
 	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_IronChandelier.glb"),
+]
+@export var endwall_props: Array[PackedScene] = [
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_StoneAltar.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_StoneSarcophagus.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_StandingBrazier.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SkullPile.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WoodenBarrel.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SupplyCrate.glb"),
 ]
 
 var hinge: Node3D
@@ -95,7 +104,7 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		if not wall_variants.is_empty() and randf() < wall_variant_chance:
 			_swap_wall($EndWall, wall_variants.pick_random())
 
-	var has_arch := terrain == "hall" and exits.is_empty() and index % 2 == 1
+	var has_arch := terrain == "hall" and exits.is_empty() and index > 1 and index % arch_interval == 2
 	if not has_arch:
 		discard("Arch")
 
@@ -146,9 +155,9 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		add_child(doorway)
 		hinge = doorway.get_node("Hinge")
 		gate = doorway.get_node_or_null("Gate")
-		PsxMaterial.apply(hinge, material_cache, 0.4, 4.5, 0.16)
+		PsxMaterial.apply(hinge, material_cache, 0.35, 3.5, 0.09, 1.45)
 		if gate:
-			PsxMaterial.apply(gate, material_cache, 0.4, 4.5, 0.16)
+			PsxMaterial.apply(gate, material_cache, 0.35, 3.5, 0.09, 1.45)
 	elif terrain == "stairs":
 		discard("Deck/Flagstones")
 		var flight := stairs_scene.instantiate()
@@ -163,19 +172,19 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 			if wall_node:
 				wall_node.position.y = -drop
 				wall_node.scale.y = (3.0 + drop) / 3.0
-		PsxMaterial.apply(stairs_root, material_cache, 0.0)
+		PsxMaterial.apply(stairs_root, material_cache, 0.0, 0.0, 0.04, 1.28)
 	else:
-		_populate_props(exits, terrain, encounter_kind, wall_flat, sconce_sides, has_arch)
+		_populate_props(exits, terrain, encounter_kind, wall_flat, sconce_sides, has_arch, material_cache)
 
 	# Convert floor surfaces first (ceiling_fade = 0) so full-corridor conversion leaves floors bright.
 	var flagstones := get_node_or_null("Deck/Flagstones")
 	if flagstones:
-		PsxMaterial.apply(flagstones, material_cache, 0.0)
+		PsxMaterial.apply(flagstones, material_cache, 0.0, 0.0, 0.04, 1.28)
 	for side in [-1, 1]:
 		var passage_floor := get_node_or_null("Passage%d/Deck/Flagstones" % side)
 		if passage_floor:
-			PsxMaterial.apply(passage_floor, material_cache, 0.0)
-	PsxMaterial.apply(self, material_cache, 0.85)
+			PsxMaterial.apply(passage_floor, material_cache, 0.0, 0.0, 0.04, 1.28)
+	PsxMaterial.apply(self, material_cache, 1.0, 0.0, 0.03, 1.22)
 
 func _configure_junction_vault(exits: Dictionary):
 	var vault := get_node_or_null("Deck/Vault") as Node3D
@@ -248,39 +257,68 @@ func _randomize_sconce(sconce: Node):
 	if light_marker:
 		light_marker.position = light_pos
 
-func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String, wall_flat: Dictionary, sconce_sides: Dictionary, has_arch: bool):
-	if terrain != "hall" or not exits.is_empty():
+func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String, wall_flat: Dictionary, sconce_sides: Dictionary, has_arch: bool, material_cache: Dictionary):
+	if terrain != "hall":
 		return
+	if not exits.is_empty():
+		if not exits.has(0):
+			var hanging: Array[PackedScene] = []
+			for wp in wall_props:
+				if wp.resource_path.ends_with("PROP_WallBanner.glb") or wp.resource_path.ends_with("PROP_WallChains.glb"):
+					hanging.append(wp)
+			if not hanging.is_empty() and randf() < 0.70:
+				var wall_hang := (hanging.pick_random() as PackedScene).instantiate() as Node3D
+				wall_hang.position = Vector3(0.0, 2.15, -1.68)
+				add_child(wall_hang)
+				PsxMaterial.apply(wall_hang, material_cache, 0.45, 2.5, 0.08, 1.50)
+			if not endwall_props.is_empty() and randf() < 0.75:
+				var center_scene := endwall_props.pick_random() as PackedScene
+				var center_prop := center_scene.instantiate() as Node3D
+				center_prop.position = Vector3(randf_range(-0.35, 0.35), 0.0, -1.32)
+				if center_scene.resource_path.ends_with("PROP_StoneSarcophagus.glb"):
+					center_prop.rotation.y = PI * 0.5
+				add_child(center_prop)
+				if center_scene.resource_path.ends_with("PROP_StandingBrazier.glb"):
+					var light_marker := Marker3D.new()
+					light_marker.position = Vector3(0.0, 1.0, 0.0)
+					light_marker.add_to_group("torch_sources")
+					center_prop.add_child(light_marker)
+				PsxMaterial.apply(center_prop, material_cache, 0.45, 2.5, 0.08, 1.50)
+		return
+
 	var floor_sides_used := {-1: false, 1: false}
 	if encounter_kind.is_empty() and not floor_props.is_empty() and randf() < floor_prop_chance:
 		var sides := [-1, 1]
 		sides.shuffle()
-		var count := 2 if randf() < 0.25 else 1
+		var count := 2 if randf() < 0.55 else 1
 		for i in count:
 			var side: int = sides[i]
 			var prop_scene: PackedScene = floor_props.pick_random()
 			var prop := prop_scene.instantiate() as Node3D
 			var prop_path := prop_scene.resource_path
-			var prop_scale := 0.90
-			var x_offset := randf_range(1.38, 1.46)
+			var prop_scale := 0.95
+			var x_offset := randf_range(1.16, 1.26)
 			if prop_path.ends_with("PROP_RubblePile_Small.glb") or prop_path.ends_with("PROP_FallenBlocks.glb"):
-				prop_scale = 0.48
-				x_offset = randf_range(1.44, 1.50)
+				prop_scale = 0.70
+				x_offset = randf_range(1.22, 1.32)
 			elif prop_path.ends_with("PROP_SupplyCrate.glb"):
-				prop_scale = 0.65
-				x_offset = randf_range(1.44, 1.50)
+				prop_scale = 0.80
+				x_offset = randf_range(1.18, 1.28)
 			elif prop_path.ends_with("PROP_Sacks.glb"):
-				prop_scale = 0.56
-				x_offset = randf_range(1.44, 1.50)
+				prop_scale = 0.85
+				x_offset = randf_range(1.22, 1.32)
 			elif prop_path.ends_with("PROP_SkullPile.glb"):
-				prop_scale = 0.68
-				x_offset = randf_range(1.44, 1.50)
-			elif prop_path.ends_with("PROP_Urns.glb") or prop_path.ends_with("PROP_StandingBrazier.glb"):
-				prop_scale = 0.72
-				x_offset = randf_range(1.42, 1.48)
+				prop_scale = 0.95
+				x_offset = randf_range(1.12, 1.24)
+			elif prop_path.ends_with("PROP_Urns.glb"):
+				prop_scale = 0.95
+				x_offset = randf_range(1.14, 1.24)
+			elif prop_path.ends_with("PROP_StandingBrazier.glb"):
+				prop_scale = 0.90
+				x_offset = randf_range(1.14, 1.24)
 			elif prop_path.ends_with("PROP_Bucket.glb"):
 				prop_scale = 1.0
-				x_offset = randf_range(1.36, 1.46)
+				x_offset = randf_range(1.08, 1.22)
 			prop.position = Vector3(side * x_offset, 0.0, randf_range(-1.15, 1.15))
 			prop.rotation.y = randf_range(0.0, TAU)
 			prop.scale = Vector3.ONE * prop_scale
@@ -291,6 +329,7 @@ func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String,
 				light_marker.position = Vector3(0.0, 1.0, 0.0)
 				light_marker.add_to_group("torch_sources")
 				prop.add_child(light_marker)
+			PsxMaterial.apply(prop, material_cache, 0.45, 2.5, 0.08, 1.50)
 
 	if not wall_props.is_empty():
 		for side in [-1, 1]:
@@ -308,6 +347,7 @@ func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String,
 			else:
 				prop.position = Vector3(side * 1.56, 0.0, randf_range(-0.6, 0.6))
 			add_child(prop)
+			PsxMaterial.apply(prop, material_cache, 0.45, 2.5, 0.08, 1.50)
 
 	if not has_arch and not ceiling_props.is_empty() and randf() < ceiling_prop_chance:
 		var prop_scene: PackedScene = ceiling_props.pick_random()
@@ -329,6 +369,7 @@ func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String,
 			light_marker.add_to_group("torch_sources")
 			prop.add_child(light_marker)
 		add_child(prop)
+		PsxMaterial.apply(prop, material_cache, 0.45, 2.5, 0.08, 1.50)
 
 func update_door(local_progress: float):
 	var opening := smoothstep(-0.65, 0.22, local_progress)

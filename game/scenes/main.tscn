@@ -58,7 +58,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Composite" type="BackBufferCopy" parent="Interface" unique_id=477942828]
-copy_mode = 2
+copy_mode = 0
 
 [node name="Palette" type="ColorRect" parent="Interface" unique_id=592684561]
 material = SubResource("quantize")

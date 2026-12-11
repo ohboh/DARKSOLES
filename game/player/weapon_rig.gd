@@ -14,6 +14,8 @@ var rest_transform := Transform3D.IDENTITY
 var current_shield_depth := -1.0
 var shield_material: ShaderMaterial
 var shield_outline: ShaderMaterial
+var outlined_materials: Array[Dictionary] = []
+var outlines_enabled := false
 @export_group("Impact timing")
 ## Seconds into each slash at which damage lands.
 @export var slash_impact_times := PackedFloat32Array([0.20, 0.20, 0.20])
@@ -48,6 +50,14 @@ func _ready():
 		if node:
 			placeholder_nodes[pair[0]] = node
 			placeholder_rests[pair[0]] = node.transform
+			for pm in node.find_children("*", "MeshInstance3D", true, false):
+				var pmi := pm as MeshInstance3D
+				pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				var pmat = pmi.material_override if pmi.material_override else pmi.get_active_material(0)
+				if pmat is ShaderMaterial and pmat.next_pass is ShaderMaterial:
+					var poutline := pmat.next_pass as ShaderMaterial
+					outlined_materials.append({"mat": pmat, "outline": poutline})
+					pmat.next_pass = poutline if outlines_enabled else null
 	var rig = $Rig
 	var camera: Camera3D = rig.get_node("Camera")
 	rig.transform = camera.transform.affine_inverse()
@@ -96,6 +106,7 @@ func _ready():
 		players.append(player)
 		player.animation_finished.connect(finish_action.bind(players.size()-1))
 	for mesh in rig.find_children("*", "MeshInstance3D"):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var original = mesh.get_active_material(0)
 		var material := ShaderMaterial.new()
 		material.shader = preload("res://game/rendering/shaders/weapon.gdshader")
@@ -110,7 +121,8 @@ func _ready():
 			shield_material = material
 			shield_outline = outline
 			set_shield_depth(0.25)
-		material.next_pass = outline
+		outlined_materials.append({"mat": material, "outline": outline})
+		material.next_pass = outline if outlines_enabled else null
 		mesh.material_override = material
 	rest_transform = transform
 	for side in ["Sword", "Shield"]:
@@ -214,6 +226,14 @@ func set_shield_depth(depth: float):
 	current_shield_depth = depth
 	shield_material.set_shader_parameter("view_depth_scale", depth)
 	shield_outline.set_shader_parameter("view_depth_scale", depth)
+
+func set_outlines_enabled(enabled: bool):
+	outlines_enabled = enabled
+	for entry in outlined_materials:
+		var mat := entry["mat"] as ShaderMaterial
+		var outline := entry["outline"] as ShaderMaterial
+		if mat:
+			mat.next_pass = outline if enabled else null
 
 func reset_playback():
 	intro_stage = 0

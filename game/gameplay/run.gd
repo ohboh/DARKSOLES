@@ -1,4 +1,5 @@
 extends Node3D
+const PsxMaterial = preload("res://game/world/psx_material.gd")
 ## Distance in corridor tiles at which the player stops and combat begins. One tile is 4 world units.
 @export_range(0.25, 3.0, 0.05) var enemy_encounter_range := 1.0
 @onready var cam=$Player
@@ -9,6 +10,7 @@ var movement_scale := 1.0
 @onready var bolt=$Fireball
 @onready var ui=$Interface/HUD
 @onready var hurt_vignette=$Interface/HurtVignette
+@onready var composite_copy: BackBufferCopy = $Interface/Composite
 enum VisualMode { DARK_FANTASY = 0, INK_1BIT = 1, RAW = 2 }
 @export var visual_mode: int = VisualMode.DARK_FANTASY
 @onready var dither_rect: ColorRect = $Interface/Dither
@@ -87,10 +89,17 @@ func _ready():
 
 func set_visual_mode(mode: int):
 	visual_mode = posmod(mode, 3)
+	var ink_mode: bool = (visual_mode == VisualMode.INK_1BIT)
 	if dither_rect:
 		dither_rect.visible = visual_mode != VisualMode.RAW
 	if palette_rect:
-		palette_rect.visible = visual_mode == VisualMode.INK_1BIT
+		palette_rect.visible = ink_mode
+	if composite_copy:
+		composite_copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT if ink_mode else BackBufferCopy.COPY_MODE_DISABLED
+	if world:
+		PsxMaterial.sync_outlines(world.psx_material_cache, ink_mode)
+	if weapons:
+		weapons.set_outlines_enabled(ink_mode)
 	RenderingServer.global_shader_parameter_set("visual_mode", float(visual_mode))
 	if ui:
 		ui.refresh()

@@ -21,7 +21,7 @@ signal geometry_changed
 @export var corridor_scene: PackedScene = preload("res://game/world/corridor.tscn")
 @export_range(0,1,.01) var roaming_enemy_chance := .17
 @export_range(4,40) var first_junction := 9
-@export_range(5,40) var lookahead := 12
+@export_range(5,40) var lookahead := 8
 @export var junction_spacing := Vector2i(8,12)
 @export_group("Transitions")
 @export var transition_spacing := Vector2i(6,11)

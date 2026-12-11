@@ -7,6 +7,7 @@
 transform = Transform3D(1, 0, 0, 0, 0.9954909, 0.094857164, 0, -0.094857164, 0.9954909, 0, 1.7, 0)
 fov = 76.0
 near = 0.035
+far = 32.0
 script = ExtResource("controller")
 hit_stop_duration = 0.0
 first_action = "Shield"
@@ -14,11 +15,3 @@ second_action = "Slash"
 third_action = "Shield Parry"
 
 [node name="AnimatedWeapons" parent="." unique_id=439667273 instance=ExtResource("weapons")]
-
-[node name="Right" parent="AnimatedWeapons" index="0"]
-slash_impact_times = PackedFloat32Array(0.2, 0.2, 0.2)
-
-[node name="Left" parent="AnimatedWeapons" index="1"]
-slash_impact_times = PackedFloat32Array(0.2, 0.2, 0.2)
-
-[editable path="AnimatedWeapons"]

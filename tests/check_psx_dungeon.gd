@@ -54,6 +54,7 @@ func verify():
 			var mat = mi.get_active_material(s)
 			check(mat is ShaderMaterial and mat.shader == psx_shader, "Surface on %s missing psx_dungeon shader" % mi.name)
 	check(cache.size() > 0, "Expected PsxMaterial cache to be populated")
+	check(hall.get_node_or_null("MergedStatic") != null, "Expected MergedStatic batch on configured corridor")
 	hall.queue_free()
 
 	# All 6 junction topologies
@@ -112,7 +113,7 @@ func verify():
 		root.add_child(extra2)
 		extra2.configure(k, {}, "hall", 1.05, cache, "")
 		extra2.queue_free()
-	check(cache.size() <= 160 and cache.size() - mid_cache <= 20, "PsxMaterial cache failed to plateau: mid=%d final=%d" % [mid_cache, cache.size()])
+	check(cache.size() <= 80 and cache.size() - mid_cache <= 10, "PsxMaterial cache failed to plateau: mid=%d final=%d" % [mid_cache, cache.size()])
 
 	# Seeded run traversal checking 4.0m spacing, stairs, doors, omens, and prop lane clearance
 	seed(47)
@@ -123,11 +124,11 @@ func verify():
 	run.transitioning = false
 	run.set_process(false)
 	run.set_visual_mode(run.VisualMode.DARK_FANTASY)
-	check(run.dither_rect.visible and not run.palette_rect.visible, "Dark Fantasy mode overlay visibility mismatch")
+	check(run.dither_rect.visible and not run.palette_rect.visible and run.composite_copy.copy_mode == BackBufferCopy.COPY_MODE_DISABLED, "Dark Fantasy mode overlay/copy mismatch")
 	run.set_visual_mode(run.VisualMode.INK_1BIT)
-	check(run.dither_rect.visible and run.palette_rect.visible, "1-Bit Ink mode overlay visibility mismatch")
+	check(run.dither_rect.visible and run.palette_rect.visible and run.composite_copy.copy_mode == BackBufferCopy.COPY_MODE_VIEWPORT, "1-Bit Ink mode overlay/copy mismatch")
 	run.set_visual_mode(run.VisualMode.RAW)
-	check(not run.dither_rect.visible and not run.palette_rect.visible, "Raw mode overlay visibility mismatch")
+	check(not run.dither_rect.visible and not run.palette_rect.visible and run.composite_copy.copy_mode == BackBufferCopy.COPY_MODE_DISABLED, "Raw mode overlay/copy mismatch")
 	run.set_visual_mode(run.VisualMode.DARK_FANTASY)
 	var prev_height := 0.0
 	var checked_index := -1
@@ -141,7 +142,7 @@ func verify():
 	var prev_tile_terrain := ""
 	var has_prev_tile := false
 	var spacing_checks := 0
-	var core_children := ["Deck", "Arch", "EndWall", "WallLeft", "SconceLeft", "ExitLeft", "Passage-1", "WallRight", "SconceRight", "ExitRight", "Passage1", "Doorway", "DescendingFlight"]
+	var core_children := ["MergedStatic", "Deck", "Arch", "EndWall", "WallLeft", "SconceLeft", "ExitLeft", "Passage-1", "WallRight", "SconceRight", "ExitRight", "Passage1", "Doorway", "DescendingFlight"]
 
 	for frame in 28000:
 		if run.hp < 3:
@@ -199,6 +200,14 @@ func verify():
 			if has_arch:
 				check(tile.node.get_node_or_null("SconceLeft") == null and tile.node.get_node_or_null("SconceRight") == null, "Arch tile %d also spawned a sconce" % n)
 			if tile.kind.is_empty():
+				for prop_info in tile.node.prop_aabbs:
+					check(not has_arch, "Arch tile %d spawned prop %s" % [n, prop_info["file"]])
+					var pa: AABB = prop_info["aabb"]
+					props_checked += 1
+					var min_abs_x := minf(absf(pa.position.x), absf(pa.end.x))
+					if pa.position.x <= 0.0 and pa.end.x >= 0.0:
+						min_abs_x = 0.0
+					check(min_abs_x >= 0.55, "Floor/wall prop %s intrudes into center lane (x=%.2f..%.2f, y=%.2f..%.2f)" % [prop_info["file"], pa.position.x, pa.end.x, pa.position.y, pa.end.y])
 				var inv_corridor: Transform3D = tile.node.global_transform.affine_inverse()
 				for child in tile.node.get_children():
 					if child.name in core_children or child.scene_file_path.ends_with("route_omen.tscn"):

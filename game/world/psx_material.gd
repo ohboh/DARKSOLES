@@ -9,6 +9,8 @@ const WICK_SHADER := preload("res://game/rendering/shaders/wick.gdshader")
 const RED_MATERIALS := ["M_BannerCloth", "M_TorchFlame", "M_GlowingEmbers"]
 const EMISSIVE_MATERIALS := ["M_TorchFlame", "M_GlowingEmbers"]
 
+static var outlines_enabled := false
+
 static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outline_width: float = 0.0, lift_override: float = 0.04, contrast_override: float = 1.25, light_boost: float = 1.0, rim_strength: float = 0.0) -> void:
 	if root == null:
 		return
@@ -19,6 +21,7 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 			stack.append(child)
 		if node is MeshInstance3D:
 			var mi := node as MeshInstance3D
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if mi.material_override is ShaderMaterial:
 				var override_shader := (mi.material_override as ShaderMaterial).shader
 				if override_shader == OMEN_SHADER or override_shader == WICK_SHADER:
@@ -40,8 +43,9 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 					is_emissive = is_emissive or base.emission_enabled
 				var is_red := mat_name in RED_MATERIALS
 				var effective_fade := 0.0 if is_emissive else ceiling_fade
+				var id_part := mat_name if (not mat_name.is_empty() and tex != null) else (tex.resource_path if tex else "")
 				var key := "%s|%s|%d|%d|%.2f|%.1f|%.2f|%.2f|%.2f|%.2f" % [
-					tex.resource_path if tex else "",
+					id_part,
 					pigment.to_html(false),
 					int(is_emissive),
 					int(is_red),
@@ -74,7 +78,8 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 							outline.shader = OUTLINE_SHADER
 							outline.set_shader_parameter("outline_width", outline_width)
 							cache[outline_key] = outline
-						mat.next_pass = outline
+						mat.set_meta("outline_pass", outline)
+						mat.next_pass = outline if outlines_enabled else null
 					cache[key] = mat
 				mi.set_surface_override_material(surface, mat)
 		elif node is AnimationPlayer:
@@ -88,3 +93,87 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 					player.play(anim_name)
 					if anim.length > 0.0:
 						player.seek(randf() * anim.length, true)
+
+static func sync_outlines(cache: Dictionary, enabled: bool) -> void:
+	outlines_enabled = enabled
+	for val in cache.values():
+		if val is ShaderMaterial and val.has_meta("outline_pass"):
+			(val as ShaderMaterial).next_pass = val.get_meta("outline_pass") if enabled else null
+
+static func _has_animation_player(node: Node) -> bool:
+	for child in node.get_children():
+		if child is AnimationPlayer or _has_animation_player(child):
+			return true
+	return false
+
+static func _is_branch_visible(node: Node, root: Node3D) -> bool:
+	var cur: Node = node
+	while cur and cur != root:
+		if cur is Node3D and not (cur as Node3D).visible:
+			return false
+		cur = cur.get_parent()
+	return true
+
+static func merge_static_meshes(root: Node3D, exclude_roots: Array[Node] = []) -> MeshInstance3D:
+	if root == null:
+		return null
+	var source_meshes: Array[MeshInstance3D] = []
+	var grouped: Dictionary = {}
+	var surface_count := 0
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node != root:
+			if node in exclude_roots:
+				continue
+			if node is Node3D and not (node as Node3D).visible:
+				continue
+			if _has_animation_player(node):
+				continue
+		for child in node.get_children():
+			stack.append(child)
+		if node is MeshInstance3D:
+			var mi := node as MeshInstance3D
+			if mi.name == "MergedStatic" or mi.mesh == null or not _is_branch_visible(mi, root):
+				continue
+			if mi.material_override is ShaderMaterial:
+				var ov_shader := (mi.material_override as ShaderMaterial).shader
+				if ov_shader == OMEN_SHADER or ov_shader == WICK_SHADER:
+					continue
+			var rel: Transform3D = mi.transform
+			var anc := mi.get_parent() as Node3D
+			while anc and anc != root:
+				rel = anc.transform * rel
+				anc = anc.get_parent() as Node3D
+			var added_any := false
+			for s in mi.mesh.get_surface_count():
+				var mat := mi.get_active_material(s)
+				if mat is ShaderMaterial and (mat as ShaderMaterial).shader == SHADER:
+					if not grouped.has(mat):
+						grouped[mat] = []
+					(grouped[mat] as Array).append({"mesh": mi.mesh, "surface": s, "xform": rel})
+					surface_count += 1
+					added_any = true
+			if added_any:
+				source_meshes.append(mi)
+	if source_meshes.size() < 2 or surface_count < 2:
+		return null
+	var merged_mesh := ArrayMesh.new()
+	for mat in grouped:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for item in grouped[mat]:
+			st.append_from(item["mesh"], item["surface"], item["xform"])
+		st.set_material(mat)
+		st.commit(merged_mesh)
+	var batch := MeshInstance3D.new()
+	batch.name = "MergedStatic"
+	batch.mesh = merged_mesh
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(batch)
+	for mi in source_meshes:
+		var parent := mi.get_parent()
+		if parent:
+			parent.remove_child(mi)
+		mi.queue_free()
+	return batch

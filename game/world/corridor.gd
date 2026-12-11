@@ -64,18 +64,11 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_HangingCage.glb"),
 	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_IronChandelier.glb"),
 ]
-@export var endwall_props: Array[PackedScene] = [
-	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_StoneAltar.glb"),
-	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_StoneSarcophagus.glb"),
-	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_StandingBrazier.glb"),
-	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SkullPile.glb"),
-	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WoodenBarrel.glb"),
-	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SupplyCrate.glb"),
-]
-
 var hinge: Node3D
 var gate: Node3D
 var door_sounded := false
+var light_markers: Array[Marker3D] = []
+var prop_aabbs: Array[Dictionary] = []
 
 func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: float = 1.05, material_cache: Dictionary = {}, encounter_kind: String = ""):
 	var wall_flat := {-1: false, 1: false}
@@ -198,6 +191,22 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		if passage_far:
 			PsxMaterial.apply(passage_far, material_cache, 0.75, 0.0, 0.04, 1.25, 1.25, 0.0)
 	PsxMaterial.apply(self, material_cache, 1.0, 0.0, 0.03, 1.22)
+	var excluded: Array[Node] = []
+	if hinge:
+		excluded.append(hinge)
+	if gate:
+		excluded.append(gate)
+	for side in [-1, 1]:
+		var passage := get_node_or_null("Passage%d" % side) as Node3D
+		if passage:
+			excluded.append(passage)
+			if passage.visible:
+				PsxMaterial.merge_static_meshes(passage)
+	PsxMaterial.merge_static_meshes(self, excluded)
+	light_markers.clear()
+	for marker in find_children("*", "Marker3D", true, false):
+		if marker is Marker3D and marker.is_in_group("torch_sources"):
+			light_markers.append(marker as Marker3D)
 
 func _configure_junction_vault(exits: Dictionary):
 	var vault := get_node_or_null("Deck/Vault") as Node3D
@@ -288,7 +297,7 @@ func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String,
 			var x_offset := randf_range(1.16, 1.26)
 			if prop_path.ends_with("PROP_RubblePile_Small.glb") or prop_path.ends_with("PROP_FallenBlocks.glb"):
 				prop_scale = 0.70
-				x_offset = randf_range(1.22, 1.32)
+				x_offset = randf_range(1.26, 1.36)
 			elif prop_path.ends_with("PROP_SupplyCrate.glb"):
 				prop_scale = 0.80
 				x_offset = randf_range(1.18, 1.28)
@@ -311,6 +320,7 @@ func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String,
 			prop.rotation.y = randf_range(0.0, TAU)
 			prop.scale = Vector3.ONE * prop_scale
 			add_child(prop)
+			_record_prop_aabbs(prop, prop_path.get_file())
 			floor_sides_used[side] = true
 			if prop_path.ends_with("PROP_StandingBrazier.glb"):
 				var light_marker := Marker3D.new()
@@ -337,6 +347,7 @@ func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String,
 				if prop_path.ends_with("PROP_DungeonLadder.glb"):
 					prop.scale = Vector3.ONE * 0.86
 			add_child(prop)
+			_record_prop_aabbs(prop, prop_path.get_file())
 			PsxMaterial.apply(prop, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
 
 	if not has_arch and not ceiling_props.is_empty() and randf() < ceiling_prop_chance:
@@ -378,7 +389,20 @@ func discard(child_name: String):
 	child.get_parent().remove_child(child)
 	child.queue_free()
 
+func _record_prop_aabbs(prop: Node3D, prop_file: String):
+	for mi in prop.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		var rel: Transform3D = mi.transform
+		var anc := mi.get_parent() as Node3D
+		while anc and anc != self:
+			rel = anc.transform * rel
+			anc = anc.get_parent() as Node3D
+		var aabb: AABB = rel * mi.get_aabb()
+		if aabb.position.y < 2.2 and aabb.position.y < 0.5:
+			prop_aabbs.append({"file": prop_file, "aabb": aabb})
+
 func append_lights(lights: Array[Vector3]):
-	for marker in find_children("*", "Marker3D", true, false):
-		if marker.is_in_group("torch_sources"):
+	for marker in light_markers:
+		if is_instance_valid(marker):
 			lights.append(marker.global_position)

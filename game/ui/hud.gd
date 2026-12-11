@@ -1,6 +1,7 @@
 extends Control
 
 var run
+var _had_overlay_draw := false
 @export var descriptions={"Shield Bash":"Staggers a foe.","Fireball":"Burns the nearest foe.","Mend":"Restores one life.","Banish":"Oneshot undead. Does nothing to other foes."}
 
 func bind(controller):
@@ -61,7 +62,10 @@ func refresh():
 		$Death/Summary.text="%d m descended   ·   %d foes slain"%[run.p*2,run.kills]
 		$Death/Best.text="Best descent   /   %d m"%run.best
 	$WeaponPreview.visible=$Relic.visible
-	queue_redraw()
+	var need_overlay_draw: bool = run.success > 0.0 or run.fight >= 0
+	if need_overlay_draw or _had_overlay_draw:
+		_had_overlay_draw = need_overlay_draw
+		queue_redraw()
 
 func _draw():
 	if not run or not $Play.visible or run.state in ["talk", "talk_reply"]: return

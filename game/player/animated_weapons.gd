@@ -35,6 +35,9 @@ func reset_playback():
 func set_playback_speed(speed: float):
 	for rig in rigs: rig.set_playback_speed(speed)
 
+func set_outlines_enabled(enabled: bool):
+	for rig in rigs: rig.set_outlines_enabled(enabled)
+
 func animate(run, dt):
 	for hand in 2:
 		rigs[hand].visible = hand == 0 or run.arm

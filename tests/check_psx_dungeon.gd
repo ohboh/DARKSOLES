@@ -93,6 +93,27 @@ func verify():
 	port_corridor.queue_free()
 
 	# Descending stairs
+	var flight_probe := preload("res://game/world/modules/descending_flight.tscn").instantiate()
+	var step_cap := flight_probe.get_node("CeilingStepCap") as Node3D
+	var cap_aabb := AABB()
+	var has_cap_aabb := false
+	for mi in step_cap.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		var rel: Transform3D = mi.transform
+		var anc := mi.get_parent() as Node3D
+		while anc and anc != step_cap:
+			rel = anc.transform * rel
+			anc = anc.get_parent() as Node3D
+		var box: AABB = rel * mi.get_aabb()
+		cap_aabb = box if not has_cap_aabb else cap_aabb.merge(box)
+		has_cap_aabb = true
+	check(has_cap_aabb, "CeilingStepCap missing MeshInstance3D bounds")
+	if has_cap_aabb:
+		check(cap_aabb.position.x <= -1.99 and cap_aabb.end.x >= 1.99, "CeilingStepCap width insufficient to seal stair vault: %s" % [cap_aabb])
+		check(cap_aabb.position.y <= 0.01 and cap_aabb.size.y >= 2.95, "CeilingStepCap height insufficient to cover max stair drop without ceiling void: %s" % [cap_aabb])
+	flight_probe.free()
+
 	var stair_corridor := preload("res://game/world/corridor.tscn").instantiate()
 	root.add_child(stair_corridor)
 	stair_corridor.configure(4, {}, "stairs", 1.05, cache, "")

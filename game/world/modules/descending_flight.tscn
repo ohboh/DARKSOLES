@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Stairs_Straight.glb" id="stairs"]
-[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Vault_EndCap.glb" id="cap"]
+[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Stone.glb" id="cap"]
 [ext_resource type="PackedScene" path="res://game/world/modules/sconce.tscn" id="sconce"]
 
 [node name="DescendingFlight" type="Node3D"]

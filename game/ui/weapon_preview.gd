@@ -27,29 +27,46 @@ func show_weapon(kind: String):
 		pivot.remove_child(child)
 		child.queue_free()
 	if kind == "tome":
-		var tome := preload("res://game/player/weapons/dusty_tome.tscn").instantiate() as Node3D
-		tome.preview_mode = true
-		pivot.add_child(tome)
-		var bounds := AABB()
-		var has_bounds := false
-		for child in tome.find_children("*", "MeshInstance3D", true, false):
+		var rig := preload("res://art/models/weapons_runtime.glb").instantiate() as Node3D
+		for child_name in ["Camera", "Sword_armature", "Shield_armature"]:
+			var unwanted := rig.get_node_or_null(child_name)
+			if unwanted:
+				rig.remove_child(unwanted)
+				unwanted.queue_free()
+		pivot.add_child(rig)
+		var fallback_tex := preload("res://art/models/textures/Base_albedo.jpg")
+		for child in rig.find_children("*", "MeshInstance3D", true, false):
 			var mesh := child as MeshInstance3D
 			if mesh == null or mesh.mesh == null:
 				continue
-			var rel: Transform3D = mesh.transform
-			var anc := mesh.get_parent() as Node3D
-			while anc and anc != tome:
-				rel = anc.transform * rel
-				anc = anc.get_parent() as Node3D
-			var aabb: AABB = rel * mesh.get_aabb()
-			bounds = aabb if not has_bounds else bounds.merge(aabb)
-			has_bounds = true
-		if has_bounds:
-			var max_dim := maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
-			var fit := 0.18 / maxf(max_dim, 0.001)
-			tome.scale = Vector3.ONE * fit
-			tome.position = -bounds.get_center() * fit
-			tome.rotation.x = -0.22
+			var src_mat = mesh.get_active_material(0)
+			var mat := ShaderMaterial.new()
+			mat.shader = preload("res://game/rendering/shaders/preview.gdshader")
+			var tex: Texture2D = src_mat.albedo_texture if (src_mat is BaseMaterial3D and src_mat.albedo_texture) else fallback_tex
+			mat.set_shader_parameter("atlas", tex)
+			var outline := ShaderMaterial.new()
+			outline.shader = preload("res://game/rendering/shaders/contour.gdshader")
+			mat.next_pass = outline
+			mesh.material_override = mat
+		var src_ap := rig.get_node_or_null("AnimationPlayer") as AnimationPlayer
+		if src_ap and src_ap.has_animation("OpenBook"):
+			var anim := src_ap.get_animation("OpenBook").duplicate() as Animation
+			for track in range(anim.get_track_count() - 1, -1, -1):
+				if not str(anim.track_get_path(track)).begins_with("Book_armature/"):
+					anim.remove_track(track)
+			rig.remove_child(src_ap)
+			src_ap.queue_free()
+			var book_ap := AnimationPlayer.new()
+			rig.add_child(book_ap)
+			var lib := AnimationLibrary.new()
+			lib.add_animation("OpenBook", anim)
+			book_ap.add_animation_library("", lib)
+			book_ap.play("OpenBook", 0.0)
+			book_ap.seek(anim.length * 0.55, true)
+			book_ap.pause()
+		rig.scale = Vector3.ONE * 1.15
+		rig.rotation = Vector3(-0.22, PI, 0.0)
+		rig.position = Vector3(0.0, -0.02, 0.0)
 		return
 	if kind == "cross":
 		var source := preload("res://game/player/weapons/stick_cross.tscn").instantiate()

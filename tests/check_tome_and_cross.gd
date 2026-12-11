@@ -55,15 +55,25 @@ func verify():
 	expect(g.equipped == ["sword", "tome"], "Expected [sword, tome], got %s" % [g.equipped])
 	expect(g.slots == ["Fireball", "Slash", "Mend"], "Expected Tome slots, got %s" % [g.slots])
 	expect(g.slot_hands == [1, 0, 1], "Expected [1, 0, 1] hands, got %s" % [g.slot_hands])
+	var sword_ap := g.weapons.rigs[0].players[0] as AnimationPlayer
+	var shield_ap := g.weapons.rigs[1].players[1] as AnimationPlayer
+	for clip in ["Sword_Draw", "Sword_Idle", "Sword_Parry", "Sword_Slash_1", "Sword_Slash_2", "Sword_Slash_3", "Sword_toIdle"]:
+		expect(sword_ap.has_animation(clip), "SwordAnimations missing %s" % clip)
+	for clip in ["Shield_Bash", "Shield_Idle", "Shield_Parry", "Shield_Use", "Shield_toIdle"]:
+		expect(shield_ap.has_animation(clip), "ShieldAnimations missing %s" % clip)
+
 	expect(is_equal_approx(g.weapons.rigs[1].scale.x, -1.0), "Left-hand tome should be mirrored")
-	var tome_node = g.weapons.rigs[1].get_node("TomePlaceholder")
-	expect(tome_node.visible, "TomePlaceholder should be visible on LeftHand")
-	expect(tome_node.find_children("*", "Camera3D", true, false).is_empty(), "TomePlaceholder must strip embedded Camera3D")
-	expect(tome_node.find_children("*", "Light3D", true, false).is_empty(), "TomePlaceholder must strip embedded Light3D")
+	var rig_node = g.weapons.rigs[1].get_node("Rig")
+	var tome_node = rig_node.get_node("Book_armature")
+	expect(tome_node.visible, "Book_armature should be visible on LeftHand")
+	expect(not rig_node.get_node("Sword_armature").visible, "Sword_armature should be hidden when tome equipped")
+	expect(not rig_node.get_node("Shield_armature").visible, "Shield_armature should be hidden when tome equipped")
+	expect(rig_node.find_children("*", "Camera3D", true, false).is_empty(), "Rig must strip Camera3D after setup")
+	expect(tome_node.find_children("*", "Light3D", true, false).is_empty(), "Book_armature must strip embedded Light3D")
 	var tome_meshes: Array = tome_node.find_children("*", "MeshInstance3D", true, false)
-	expect(not tome_meshes.is_empty(), "TomePlaceholder should contain animated Book MeshInstance3D")
-	var tome_anim := tome_node.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	expect(tome_anim != null and tome_anim.has_animation("OpenBook"), "TomePlaceholder missing OpenBook AnimationPlayer")
+	expect(not tome_meshes.is_empty(), "Book_armature should contain animated Book MeshInstance3D")
+	var tome_anim := rig_node.get_node_or_null("BookAnimations") as AnimationPlayer
+	expect(tome_anim != null and tome_anim.has_animation("OpenBook") and tome_anim.has_animation("CloseBook"), "Rig missing BookAnimations OpenBook/CloseBook")
 	var tome_tracked := false
 	if not tome_meshes.is_empty():
 		var tmat = (tome_meshes[0] as MeshInstance3D).material_override
@@ -81,7 +91,7 @@ func verify():
 	if not prev_meshes.is_empty():
 		var pmat := (prev_meshes[0] as MeshInstance3D).material_override as ShaderMaterial
 		var patlas = pmat.get_shader_parameter("atlas") if pmat else null
-		expect(patlas is Texture2D and patlas.resource_path.ends_with("Base_albedo.jpg"), "Tome preview material missing Base_albedo.jpg")
+		expect(patlas is Texture2D and "Base_albedo" in patlas.resource_path, "Tome preview material missing Base_albedo texture: %s" % [patlas])
 
 	# Mend test (slot 2)
 	g.hp = maxi(1, g.maximum - 2)

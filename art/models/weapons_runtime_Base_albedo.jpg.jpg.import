@@ -2,20 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cr7rg3on62l4m"
-path="res://.godot/imported/Base_albedo.jpg-91b05cb509bda4358c9e09b55a7a5223.ctex"
+uid="uid://c4i0o28xlnfis"
+path.s3tc="res://.godot/imported/weapons_runtime_Base_albedo.jpg.jpg-17f16d5daa07a27294aa1d82bba569bb.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "f06c136b30ba4fc5927607c5e66bd87c"
 }
 
 [deps]
 
-source_file="res://art/models/simple-animated-book (1)/textures/Base_albedo.jpg"
-dest_files=["res://.godot/imported/Base_albedo.jpg-91b05cb509bda4358c9e09b55a7a5223.ctex"]
+source_file="res://art/models/weapons_runtime_Base_albedo.jpg.jpg"
+dest_files=["res://.godot/imported/weapons_runtime_Base_albedo.jpg.jpg-17f16d5daa07a27294aa1d82bba569bb.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -23,7 +27,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -37,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -195,7 +195,9 @@ func cue(action: StringName, has_left: bool):
 		&"fireball", &"mend":
 			gesture_action = action
 			gesture_time = 0.0
-			gesture_duration = 0.45
+			gesture_duration = 0.62
+			if placeholder_nodes.has("tome") and placeholder_nodes["tome"].has_method("play_cast"):
+				placeholder_nodes["tome"].play_cast(action)
 		&"banish":
 			gesture_action = action
 			gesture_time = 0.0
@@ -248,6 +250,8 @@ func reset_playback():
 		var node := placeholder_nodes[kind] as Node3D
 		if node and placeholder_rests.has(kind):
 			node.transform = placeholder_rests[kind]
+			if node.has_method("reset_pose"):
+				node.reset_pose()
 	for side in 2:
 		hold_idle(side)
 	_sync_visible_weapon()
@@ -255,6 +259,10 @@ func reset_playback():
 func set_playback_speed(speed: float):
 	for player in players:
 		player.speed_scale = speed
+	for kind in placeholder_nodes:
+		var node: Node = placeholder_nodes[kind]
+		if node and node.has_method("set_playback_speed"):
+			node.set_playback_speed(speed)
 
 func animate(run, dt):
 	set_playback_speed(0.0 if run.hit_stop_remaining > 0 else (run.movement_scale if run.state == "run" else 1.0))

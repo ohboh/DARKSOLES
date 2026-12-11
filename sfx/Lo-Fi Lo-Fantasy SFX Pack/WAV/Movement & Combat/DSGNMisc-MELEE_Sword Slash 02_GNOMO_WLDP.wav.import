@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://b6620b1bffvmw"
+path="res://.godot/imported/DSGNMisc-MELEE_Sword Slash 02_GNOMO_WLDP.wav-a01d79d5acba74ed91c691feb95e717b.sample"
+
+[deps]
+
+source_file="res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Sword Slash 02_GNOMO_WLDP.wav"
+dest_files=["res://.godot/imported/DSGNMisc-MELEE_Sword Slash 02_GNOMO_WLDP.wav-a01d79d5acba74ed91c691feb95e717b.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://b24mophtui7ab"
+path="res://.godot/imported/DSGNStngr-USABLE_Potion Pickup 01_GNOMO_WLDP.wav-783afd044577fb3d5518a2da8a0f4d1e.sample"
+
+[deps]
+
+source_file="res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/DSGNStngr-USABLE_Potion Pickup 01_GNOMO_WLDP.wav"
+dest_files=["res://.godot/imported/DSGNStngr-USABLE_Potion Pickup 01_GNOMO_WLDP.wav-783afd044577fb3d5518a2da8a0f4d1e.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

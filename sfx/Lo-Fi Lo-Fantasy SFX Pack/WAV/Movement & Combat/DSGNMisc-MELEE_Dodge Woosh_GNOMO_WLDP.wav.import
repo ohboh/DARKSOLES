@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://0hss2wvi4ca7"
+path="res://.godot/imported/DSGNMisc-MELEE_Dodge Woosh_GNOMO_WLDP.wav-ff54acbfb3da660f3b3a37cdfa98e094.sample"
+
+[deps]
+
+source_file="res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Dodge Woosh_GNOMO_WLDP.wav"
+dest_files=["res://.godot/imported/DSGNMisc-MELEE_Dodge Woosh_GNOMO_WLDP.wav-ff54acbfb3da660f3b3a37cdfa98e094.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

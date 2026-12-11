@@ -73,24 +73,40 @@ func verify():
 		check(j.get_node("Deck/Vault").get_child_count() == 1, "Junction vault missing for %s" % [exits])
 		j.queue_free()
 
-	# Doorway variants + update_door()
-	var d_corridor := preload("res://game/world/corridor.tscn").instantiate()
-	root.add_child(d_corridor)
-	d_corridor.configure(2, {}, "door", 1.05, cache, "")
-	check(d_corridor.hinge != null, "Doorway missing hinge")
-	d_corridor.update_door(0.5)
-	check(d_corridor.hinge.rotation.y < -1.5, "Doorway hinge did not swing open")
-	d_corridor.queue_free()
+	# Audio bank validation + Doorway variants + update_door() distinct SFX
+	var audio_probe := preload("res://game/audio/game_audio.gd").new()
+	root.add_child(audio_probe)
+	for event_name in audio_probe.SOUNDS:
+		var entry = audio_probe.SOUNDS[event_name]
+		if entry is Array:
+			check(not entry.is_empty(), "Empty audio pool for event: %s" % event_name)
+			for item in entry:
+				check(item is AudioStream, "Invalid stream in pool for event: %s" % event_name)
+		else:
+			check(entry is AudioStream, "Invalid stream for event: %s" % event_name)
 
-	var port_corridor := preload("res://game/world/corridor.tscn").instantiate()
-	port_corridor.door_scene = preload("res://game/world/modules/doorway_3.tscn")
-	port_corridor.door_variants.clear()
-	root.add_child(port_corridor)
-	port_corridor.configure(3, {}, "door", 1.05, cache, "")
-	check(port_corridor.hinge != null and port_corridor.gate != null, "Portcullis doorway missing hinge or gate")
-	port_corridor.update_door(0.5)
-	check(port_corridor.hinge.rotation.y < -1.5 and port_corridor.gate.position.y > 1.5, "Portcullis gate did not lift")
-	port_corridor.queue_free()
+	var door_cases := [
+		{"scene": preload("res://game/world/modules/doorway.tscn"), "expected_sfx": "door"},
+		{"scene": preload("res://game/world/modules/doorway_2.tscn"), "expected_sfx": "door_iron"},
+		{"scene": preload("res://game/world/modules/doorway_3.tscn"), "expected_sfx": "door_portcullis"},
+	]
+	for idx_case in door_cases.size():
+		var dc: Dictionary = door_cases[idx_case]
+		var d_corridor := preload("res://game/world/corridor.tscn").instantiate()
+		d_corridor.door_scene = dc["scene"]
+		d_corridor.door_variants.clear()
+		root.add_child(d_corridor)
+		d_corridor.configure(20 + idx_case, {}, "door", 1.05, cache, "")
+		check(d_corridor.hinge != null, "Doorway missing hinge")
+		check(d_corridor.door_sound == dc["expected_sfx"], "Doorway SFX mismatch: expected %s got %s" % [dc["expected_sfx"], d_corridor.door_sound])
+		audio_probe.last_played_event = ""
+		d_corridor.update_door(0.5)
+		check(d_corridor.hinge.rotation.y < -1.5, "Doorway hinge did not swing open")
+		check(audio_probe.last_played_event == dc["expected_sfx"], "update_door played %s instead of %s" % [audio_probe.last_played_event, dc["expected_sfx"]])
+		if dc["expected_sfx"] == "door_portcullis":
+			check(d_corridor.gate != null and d_corridor.gate.position.y > 1.5, "Portcullis gate did not lift")
+		d_corridor.queue_free()
+	audio_probe.queue_free()
 
 	# Descending stairs
 	var flight_probe := preload("res://game/world/modules/descending_flight.tscn").instantiate()

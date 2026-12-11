@@ -67,6 +67,7 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 var hinge: Node3D
 var gate: Node3D
 var door_sounded := false
+var door_sound := "door"
 var light_markers: Array[Marker3D] = []
 var prop_aabbs: Array[Dictionary] = []
 
@@ -150,7 +151,9 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 	if terrain == "door":
 		var candidates: Array[PackedScene] = [door_scene]
 		candidates.append_array(door_variants)
-		var doorway := (candidates.pick_random() as PackedScene).instantiate() as Node3D
+		var picked_scene := candidates.pick_random() as PackedScene
+		var doorway := picked_scene.instantiate() as Node3D
+		door_sound = "door_iron" if picked_scene.resource_path.ends_with("doorway_2.tscn") else ("door_portcullis" if picked_scene.resource_path.ends_with("doorway_3.tscn") else "door")
 		add_child(doorway)
 		hinge = doorway.get_node("Hinge")
 		gate = doorway.get_node_or_null("Gate")
@@ -382,7 +385,7 @@ func update_door(local_progress: float):
 		gate.position.y = 2.35 * opening
 	if not door_sounded and opening > 0.01:
 		door_sounded = true
-		get_tree().call_group("game_audio", "play", "door")
+		get_tree().call_group("game_audio", "play", door_sound)
 
 func discard(child_name: String):
 	var child = get_node(child_name)

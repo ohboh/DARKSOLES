@@ -1,85 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://game/rendering/shaders/weapon.gdshader" id="1_weapon"]
-[ext_resource type="Shader" path="res://game/rendering/shaders/contour.gdshader" id="2_contour"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
-render_priority = 0
-shader = ExtResource("2_contour")
-shader_parameter/outline_width = 7.0
-shader_parameter/view_depth_scale = 1.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cover"]
-render_priority = 0
-next_pass = SubResource("ShaderMaterial_outline")
-shader = ExtResource("1_weapon")
-shader_parameter/pigment = Color(0.32, 0.29, 0.26, 1)
-shader_parameter/view_depth_scale = 1.0
-
-[sub_resource type="BoxMesh" id="BoxMesh_cover"]
-size = Vector3(0.16, 0.21, 0.042)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_pages"]
-render_priority = 0
-next_pass = SubResource("ShaderMaterial_outline")
-shader = ExtResource("1_weapon")
-shader_parameter/pigment = Color(0.86, 0.83, 0.76, 1)
-shader_parameter/view_depth_scale = 1.0
-
-[sub_resource type="BoxMesh" id="BoxMesh_pages"]
-size = Vector3(0.148, 0.194, 0.032)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_spine"]
-render_priority = 0
-next_pass = SubResource("ShaderMaterial_outline")
-shader = ExtResource("1_weapon")
-shader_parameter/pigment = Color(0.22, 0.2, 0.19, 1)
-shader_parameter/view_depth_scale = 1.0
-
-[sub_resource type="BoxMesh" id="BoxMesh_spine"]
-size = Vector3(0.024, 0.216, 0.048)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_band"]
-render_priority = 0
-next_pass = SubResource("ShaderMaterial_outline")
-shader = ExtResource("1_weapon")
-shader_parameter/pigment = Color(0.75, 0.75, 0.75, 1)
-shader_parameter/view_depth_scale = 1.0
-
-[sub_resource type="BoxMesh" id="BoxMesh_band"]
-size = Vector3(0.164, 0.018, 0.046)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_emblem"]
-render_priority = 0
-next_pass = SubResource("ShaderMaterial_outline")
-shader = ExtResource("1_weapon")
-shader_parameter/pigment = Color(0.82, 0.82, 0.82, 1)
-shader_parameter/view_depth_scale = 1.0
-
-[sub_resource type="BoxMesh" id="BoxMesh_emblem"]
-size = Vector3(0.042, 0.062, 0.008)
+[ext_resource type="Script" path="res://game/player/weapons/dusty_tome.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://art/models/simple-animated-book (1)/source/book_2.blend" id="2_book"]
 
 [node name="DustyTome" type="Node3D"]
+script = ExtResource("1_script")
 
-[node name="Cover" type="MeshInstance3D" parent="."]
-material_override = SubResource("ShaderMaterial_cover")
-mesh = SubResource("BoxMesh_cover")
-
-[node name="Pages" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0, 0)
-material_override = SubResource("ShaderMaterial_pages")
-mesh = SubResource("BoxMesh_pages")
-
-[node name="Spine" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0, 0)
-material_override = SubResource("ShaderMaterial_spine")
-mesh = SubResource("BoxMesh_spine")
-
-[node name="Band" type="MeshInstance3D" parent="."]
-material_override = SubResource("ShaderMaterial_band")
-mesh = SubResource("BoxMesh_band")
-
-[node name="Emblem" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008, 0.01, 0.023)
-material_override = SubResource("ShaderMaterial_emblem")
-mesh = SubResource("BoxMesh_emblem")
+[node name="Model" parent="." instance=ExtResource("2_book")]
+transform = Transform3D(0.0072, 0, 0, 0, 0, -0.0072, 0, 0.0072, 0, 0, 0, -0.05)

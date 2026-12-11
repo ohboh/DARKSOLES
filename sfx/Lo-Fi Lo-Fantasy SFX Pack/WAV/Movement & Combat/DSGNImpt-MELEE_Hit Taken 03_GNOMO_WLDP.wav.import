@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://2128yoe1yxcr"
+path="res://.godot/imported/DSGNImpt-MELEE_Hit Taken 03_GNOMO_WLDP.wav-e34cf9aafe94225009ad1d2a16d02838.sample"
+
+[deps]
+
+source_file="res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNImpt-MELEE_Hit Taken 03_GNOMO_WLDP.wav"
+dest_files=["res://.godot/imported/DSGNImpt-MELEE_Hit Taken 03_GNOMO_WLDP.wav-e34cf9aafe94225009ad1d2a16d02838.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

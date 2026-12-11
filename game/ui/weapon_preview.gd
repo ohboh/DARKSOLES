@@ -26,9 +26,33 @@ func show_weapon(kind: String):
 	for child in pivot.get_children():
 		pivot.remove_child(child)
 		child.queue_free()
-	if kind in ["tome", "cross"]:
-		var scene := preload("res://game/player/weapons/dusty_tome.tscn") if kind == "tome" else preload("res://game/player/weapons/stick_cross.tscn")
-		var source := scene.instantiate()
+	if kind == "tome":
+		var tome := preload("res://game/player/weapons/dusty_tome.tscn").instantiate() as Node3D
+		tome.preview_mode = true
+		pivot.add_child(tome)
+		var bounds := AABB()
+		var has_bounds := false
+		for child in tome.find_children("*", "MeshInstance3D", true, false):
+			var mesh := child as MeshInstance3D
+			if mesh == null or mesh.mesh == null:
+				continue
+			var rel: Transform3D = mesh.transform
+			var anc := mesh.get_parent() as Node3D
+			while anc and anc != tome:
+				rel = anc.transform * rel
+				anc = anc.get_parent() as Node3D
+			var aabb: AABB = rel * mesh.get_aabb()
+			bounds = aabb if not has_bounds else bounds.merge(aabb)
+			has_bounds = true
+		if has_bounds:
+			var max_dim := maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
+			var fit := 0.18 / maxf(max_dim, 0.001)
+			tome.scale = Vector3.ONE * fit
+			tome.position = -bounds.get_center() * fit
+			tome.rotation.x = -0.22
+		return
+	if kind == "cross":
+		var source := preload("res://game/player/weapons/stick_cross.tscn").instantiate()
 		var meshes := source.find_children("*", "MeshInstance3D")
 		var bounds := AABB()
 		var has_bounds := false

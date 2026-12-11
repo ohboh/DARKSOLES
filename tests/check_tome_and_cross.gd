@@ -56,19 +56,43 @@ func verify():
 	expect(g.slots == ["Fireball", "Slash", "Mend"], "Expected Tome slots, got %s" % [g.slots])
 	expect(g.slot_hands == [1, 0, 1], "Expected [1, 0, 1] hands, got %s" % [g.slot_hands])
 	expect(is_equal_approx(g.weapons.rigs[1].scale.x, -1.0), "Left-hand tome should be mirrored")
-	expect(g.weapons.rigs[1].get_node("TomePlaceholder").visible, "TomePlaceholder should be visible on LeftHand")
+	var tome_node = g.weapons.rigs[1].get_node("TomePlaceholder")
+	expect(tome_node.visible, "TomePlaceholder should be visible on LeftHand")
+	expect(tome_node.find_children("*", "Camera3D", true, false).is_empty(), "TomePlaceholder must strip embedded Camera3D")
+	expect(tome_node.find_children("*", "Light3D", true, false).is_empty(), "TomePlaceholder must strip embedded Light3D")
+	var tome_meshes: Array = tome_node.find_children("*", "MeshInstance3D", true, false)
+	expect(not tome_meshes.is_empty(), "TomePlaceholder should contain animated Book MeshInstance3D")
+	var tome_anim := tome_node.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	expect(tome_anim != null and tome_anim.has_animation("OpenBook"), "TomePlaceholder missing OpenBook AnimationPlayer")
+	var tome_tracked := false
+	if not tome_meshes.is_empty():
+		var tmat = (tome_meshes[0] as MeshInstance3D).material_override
+		for entry in g.weapons.rigs[1].outlined_materials:
+			if entry["mat"] == tmat:
+				tome_tracked = true
+	expect(tome_tracked, "Tome outline material must be tracked in outlined_materials")
 
 	var preview = g.ui.get_node("WeaponPreview")
 	preview.show_weapon("tome")
-	expect(preview.pivot.get_child_count() == 5, "Tome preview should have 5 meshes")
+	var prev_meshes: Array = preview.pivot.find_children("*", "MeshInstance3D", true, false)
+	expect(not prev_meshes.is_empty(), "Tome preview should render at least 1 MeshInstance3D")
+	expect(preview.pivot.find_children("*", "Camera3D", true, false).is_empty(), "Tome preview must strip embedded Camera3D")
+	expect(preview.pivot.find_children("*", "Light3D", true, false).is_empty(), "Tome preview must strip embedded Light3D")
+	if not prev_meshes.is_empty():
+		var pmat := (prev_meshes[0] as MeshInstance3D).material_override as ShaderMaterial
+		var patlas = pmat.get_shader_parameter("atlas") if pmat else null
+		expect(patlas is Texture2D and patlas.resource_path.ends_with("Base_albedo.jpg"), "Tome preview material missing Base_albedo.jpg")
 
 	# Mend test (slot 2)
 	g.hp = maxi(1, g.maximum - 2)
 	var before_hp: int = g.hp
+	g.audio.last_played_event = ""
 	g.act(2)
 	expect(g.hp == mini(g.maximum, before_hp + g.cam.flask_healing), "Mend did not restore flask_healing")
 	expect(g.notice == "Mended", "Mend notice expected 'Mended', got '%s'" % g.notice)
 	expect(g.cd[2] > 0.0, "Mend cooldown did not start")
+	expect(g.audio.last_played_event == "heal", "Mend should trigger 'heal' SFX, got %s" % g.audio.last_played_event)
+	expect(tome_anim != null and tome_anim.is_playing(), "Tome animation should play on Mend cast")
 
 	# Prepare controlled foe tile for Fireball and Banish tests
 	var idx: int = int(g.p) + 2
@@ -90,8 +114,10 @@ func verify():
 
 	# Fireball test (slot 0)
 	g.cd[0] = 0.0
+	g.audio.last_played_event = ""
 	g.act(0)
 	expect(g.projectile == idx, "Fireball should target near tile")
+	expect(g.audio.last_played_event == "cast", "Fireball should trigger 'cast' SFX, got %s" % g.audio.last_played_event)
 	expect(target_foe.hp == 6, "Fireball damage should wait for flight")
 	for step in 30:
 		g._process(0.016)
@@ -99,6 +125,7 @@ func verify():
 			break
 	expect(g.projectile < 0, "Fireball flight did not finish")
 	expect(target_foe.hp == 6 - g.cam.fireball_damage, "Fireball damage mismatch")
+	expect(g.audio.last_played_event == "fire_hit", "Fireball impact should trigger 'fire_hit' SFX, got %s" % g.audio.last_played_event)
 
 	# Stick Cross pickup into right hand (index 0)
 	g.offered_weapon = "cross"
@@ -147,21 +174,78 @@ func verify():
 			expect(tile.dead and foe.hp <= 0, "Banish should oneshot %s" % path)
 			expect(g.kills == prev_kills + 1, "Banish kill count should increment for %s" % path)
 			expect(g.notice == "Banished", "Banish undead notice mismatch")
+			expect(g.audio.last_played_event == "banish", "Banish undead SFX mismatch: %s" % g.audio.last_played_event)
 		else:
 			expect(not tile.dead and foe.hp == 10, "Banish should deal 0 damage to %s" % path)
 			expect(foe.mode == prev_mode and not foe.was_attacked, "Banish should not alter %s state" % path)
 			expect(g.kills == prev_kills, "Banish should not increment kills for %s" % path)
 			expect(g.notice == "No effect", "Banish non-undead notice mismatch")
+			expect(g.audio.last_played_event == "banish_fail", "Banish non-undead SFX mismatch: %s" % g.audio.last_played_event)
 		expect(g.cd[1] > 0.0, "Banish cooldown should start after cast on %s" % path)
 
+	# Sword vs Wooden Shield parry SFX + Shield Raise + Discard Cancel SFX
+	g.reset_run(false)
+	g.weapons.reset_playback()
+	g.transitioning = false
+	var p_idx: int = int(g.p) + 1
+	if not g.tiles.has(p_idx):
+		g.generate()
+	var ptile = g.tiles[p_idx]
+	if ptile.get("obj") != null and is_instance_valid(ptile.obj):
+		ptile.obj.queue_free()
+	ptile.paths = {}
+	ptile.kind = "foe"
+	ptile.dead = false
+	var parry_foe = load("res://game/enemies/bandit.tscn").instantiate()
+	ptile.node.add_child(parry_foe)
+	ptile.obj = parry_foe
+	parry_foe.start_encounter(0.0)
+	g.near = p_idx
+	g.fight = p_idx
+
+	g.cd[0] = 0.0
+	g.audio.last_played_event = ""
+	g.act(0) # Shield raise in starter layout
+	expect(g.audio.last_played_event == "shield_raise", "Shield act should play 'shield_raise', got %s" % g.audio.last_played_event)
+
+	parry_foe.mode = "wind"
+	parry_foe.timer = 0.01
+	g.cd[2] = 0.0
+	g.slots[2] = "Sword Parry"
+	g.slot_hands[2] = 0
+	g.act(2)
+	g.combat(parry_foe, 0.02)
+	expect(g.audio.last_played_event == "parry", "Sword Parry should play 'parry', got %s" % g.audio.last_played_event)
+
+	parry_foe.mode = "wind"
+	parry_foe.timer = 0.01
+	g.cd[2] = 0.0
+	g.slots[2] = "Shield Parry"
+	g.slot_hands[2] = 1
+	g.act(2)
+	g.combat(parry_foe, 0.02)
+	expect(g.audio.last_played_event == "shield_parry", "Shield Parry should play 'shield_parry', got %s" % g.audio.last_played_event)
+
+	var eq_before: Array = g.equipped.duplicate()
+	g.offered_weapon = "cross"
+	g.state = "weapon_offer"
+	g.audio.last_played_event = ""
+	g.pickup_choice(1) # Discard
+	expect(g.state == "run" and g.equipped == eq_before, "Discarding offer should preserve equipped weapons")
+	expect(g.audio.last_played_event == "ui_cancel", "Discard should play 'ui_cancel', got %s" % g.audio.last_played_event)
+
 	# Arm loss blocks left-hand Tome actions without starting cooldown
+	g.equipped = ["cross", "tome"]
+	g.slots = ["Fireball", "Banish", "Mend"]
+	g.slot_hands = [1, 0, 1]
+	g.weapons.configure(g.equipped)
 	g.arm = false
 	g.cd[0] = 0.0
 	g.cd[2] = 0.0
 	g.hp = 2
 	g.projectile = -1
-	g.near = idx
-	g.fight = idx
+	g.near = p_idx
+	g.fight = p_idx
 	g.act(0)
 	g.act(2)
 	expect(g.projectile == -1 and g.cd[0] == 0.0, "Arm loss should block left-hand Fireball")

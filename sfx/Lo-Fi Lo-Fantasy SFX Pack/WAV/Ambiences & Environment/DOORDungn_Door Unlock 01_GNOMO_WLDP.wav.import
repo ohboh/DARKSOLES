@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://catxw2y28ll2o"
+path="res://.godot/imported/DOORDungn_Door Unlock 01_GNOMO_WLDP.wav-13b2883125ff5893fba14d7584d0d40e.sample"
+
+[deps]
+
+source_file="res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Ambiences & Environment/DOORDungn_Door Unlock 01_GNOMO_WLDP.wav"
+dest_files=["res://.godot/imported/DOORDungn_Door Unlock 01_GNOMO_WLDP.wav-13b2883125ff5893fba14d7584d0d40e.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

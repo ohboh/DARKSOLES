@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cqaqhcg337wn"
+path="res://.godot/imported/DSGNStngr_Combat Start 03_GNOMO_WLDP.wav-ef0de49b0df8e22b05c2878afdc25c68.sample"
+
+[deps]
+
+source_file="res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNStngr_Combat Start 03_GNOMO_WLDP.wav"
+dest_files=["res://.godot/imported/DSGNStngr_Combat Start 03_GNOMO_WLDP.wav-ef0de49b0df8e22b05c2878afdc25c68.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -33,6 +33,7 @@ var selected_hand := 0
 var selected_actions: Array[String] = []
 var guard_hand := 1
 var parry_hand := 0
+var parry_kind := "sword"
 var slots=["Slash","Shield","Sword Parry"]
 var cd=[0.,0.,0.]
 var arm=true
@@ -106,6 +107,8 @@ func set_visual_mode(mode: int):
 
 func cycle_visual_mode():
 	set_visual_mode(visual_mode + 1)
+	if audio:
+		audio.play("ui_hover")
 
 func visual_mode_label() -> String:
 	match visual_mode:
@@ -206,7 +209,7 @@ func reset_run(with_music: bool = true):
 	clear_outgoing_corridor()
 	treasure_index=-1
 	world.reset()
-	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
+	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
 	near=-1; fight=-1; projectile=-1; pending=9; jt=-1
 	notice_t=0.
 	origin=Vector3.ZERO; heading=0.; anchor=0.; state="run"
@@ -244,7 +247,7 @@ func hit(idx,amount,stun=0.):
 		hit_stop_remaining = cam.hit_stop_duration
 		if hit_stop_remaining > 0: weapons.set_playback_speed(0.0)
 	if t.obj.hp<=0:
-		t.dead=true; t.obj.hide(); kills+=1; say("Slain")
+		t.dead=true; t.obj.hide(); kills+=1; say("Slain"); audio.play("enemy_defeated")
 		if fight==idx: fight=-1
 		if near==idx: near=-1
 var dialogue := ""
@@ -256,9 +259,11 @@ var talk_spared := false
 
 func begin_talk():
 	if state == "talk":
+		audio.play("ui_cancel")
 		state = "run"
 		return
 	if state != "run" or fight < 0 or tiles[fight].obj.talked: return
+	audio.play("choice")
 	talk_enemy = fight
 	var enemy = tiles[fight].obj
 	dialogue = enemy.wounded_greeting if enemy.was_attacked else enemy.talk_greeting
@@ -270,6 +275,7 @@ func talk_choice(index: int):
 	enemy.talked = true
 	var chances: Vector3 = enemy.wounded_chances if enemy.was_attacked else enemy.talk_chances
 	talk_spared = randf() < chances[index]
+	audio.play("talk_spared" if talk_spared else "ambush")
 	dialogue = enemy.talk_reply(index, talk_spared)
 	dialogue_age = 0.0
 	dialogue_wait = dialogue.length() / 30.0 + 1.5
@@ -288,7 +294,12 @@ func act(i):
 		"Shield":
 			guard_hand = slot_hands[i]
 			guard=cam.guard_window
-		"Sword Parry", "Shield Parry": parry_hand=slot_hands[i]; parry=cam.parry_window
+			audio.play("shield_raise")
+		"Sword Parry", "Shield Parry":
+			parry_hand=slot_hands[i]
+			parry_kind="shield" if (id == "Shield Parry" or equipped[parry_hand] == "shield") else "sword"
+			parry=cam.parry_window
+			audio.play("parry_swing")
 		"Shield Bash":
 			if fight<0: return
 			pass
@@ -328,7 +339,7 @@ func combat(enemy,dt):
 		enemy.timer=cam.parry_stun
 		success=.3
 		say("PARRY")
-		audio.play("parry")
+		audio.play("shield_parry" if parry_kind == "shield" else "parry")
 		weapons.cue(&"parry_success",arm)
 	elif guard>0:
 		if enemy.heavy:
@@ -345,9 +356,12 @@ func decide_treasure(open:bool):
 	chest.obj.hide()
 	treasure_index=-1
 	state="run"
-	if not open: return
+	if not open:
+		audio.play("ui_cancel")
+		return
 	audio.play("chest")
 	if world.slime_scene and randf() < chest.obj.slime_ambush_chance:
+		audio.play("ambush")
 		chest.obj.queue_free()
 		chest.obj=world.slime_scene.instantiate()
 		chest.node.add_child(chest.obj)
@@ -366,13 +380,19 @@ func weapon_actions(kind: String = "") -> Array:
 func pickup_choice(index: int):
 	match state:
 		"weapon_offer":
-			if index == 0: state = "weapon_hand"
-			else: state = "run"
+			if index == 0:
+				audio.play("choice")
+				state = "weapon_hand"
+			else:
+				audio.play("ui_cancel")
+				state = "run"
 		"weapon_hand":
 			if index < 0:
+				audio.play("ui_cancel")
 				state = "weapon_offer"
 				return
 			if index == 1 and not arm: return
+			audio.play("choice")
 			selected_hand = index
 			selected_actions.clear()
 			assigned_pickup_slots.clear()
@@ -380,10 +400,12 @@ func pickup_choice(index: int):
 		"weapon_actions":
 			var available := weapon_actions()
 			if index >= 0 and index < available.size():
+				audio.play("ui_hover")
 				var action: String = available[index]
 				if action in selected_actions: selected_actions.erase(action)
 				elif selected_actions.size() < 3: selected_actions.append(action)
 			elif index == -1 and not selected_actions.is_empty():
+				audio.play("choice")
 				# Remove this hand's actions before assigning the chosen new ones.
 				for i in 3:
 					if slot_hands[i] == selected_hand:
@@ -401,6 +423,8 @@ func pickup_choice(index: int):
 				weapons.configure(equipped)
 				audio.play("relic")
 				state = "run"
+			else:
+				audio.play("choice")
 
 func replace_slot(i):
 	pickup_choice(i)
@@ -437,7 +461,9 @@ func advance(dt):
 	var encounter_position: float = near - enemy_encounter_range
 	if near>=0: p=minf(p,maxf(previous_position,encounter_position))
 	if jt>=0 and pending!=0: p=minf(p,jt+.5)
+	var prev_fight: int = fight
 	fight=near if near>=0 and p>=encounter_position-0.001 else -1
+	if prev_fight < 0 and fight >= 0: audio.play("combat_start")
 	if fight>=0: combat(tiles[fight].obj,dt)
 	if jt>=0 and near<0 and p>=jt+.5:
 		if pending==9: pending=tiles[jt].paths.keys().pick_random()
@@ -464,7 +490,7 @@ func advance(dt):
 			t.obj.hide()
 			hp=mini(maximum,hp+t.obj.healing)
 			say(t.obj.message)
-			audio.play("heal")
+			audio.play("shrine")
 	generate()
 	for k in tiles.keys():
 		if k<int(p)-2: tiles[k].node.queue_free(); tiles.erase(k); light_dirty=true

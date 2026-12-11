@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cbw48mbrgbk4c"
+path="res://.godot/imported/DSGNMisc-MELEE_Shield Deflection 02_GNOMO_WLDP.wav-e0bc38f1c4afe8c6c427dd35738e749b.sample"
+
+[deps]
+
+source_file="res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Shield Deflection 02_GNOMO_WLDP.wav"
+dest_files=["res://.godot/imported/DSGNMisc-MELEE_Shield Deflection 02_GNOMO_WLDP.wav-e0bc38f1c4afe8c6c427dd35738e749b.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

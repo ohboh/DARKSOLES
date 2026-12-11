@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://v2mh4f801ads"
+path="res://.godot/imported/DOORDungn_Dungeon Door Closed 01_GNOMO_WLDP.wav-64068bd95b1d14e216fa073b7b4bcd16.sample"
+
+[deps]
+
+source_file="res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Ambiences & Environment/DOORDungn_Dungeon Door Closed 01_GNOMO_WLDP.wav"
+dest_files=["res://.godot/imported/DOORDungn_Dungeon Door Closed 01_GNOMO_WLDP.wav-64068bd95b1d14e216fa073b7b4bcd16.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

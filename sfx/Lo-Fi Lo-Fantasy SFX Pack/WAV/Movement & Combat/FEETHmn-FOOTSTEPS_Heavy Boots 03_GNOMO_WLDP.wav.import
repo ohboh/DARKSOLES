@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://8105ua2w8eme"
+path="res://.godot/imported/FEETHmn-FOOTSTEPS_Heavy Boots 03_GNOMO_WLDP.wav-8e5d3cceb55afcebe8fa84e3b61d7263.sample"
+
+[deps]
+
+source_file="res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/FEETHmn-FOOTSTEPS_Heavy Boots 03_GNOMO_WLDP.wav"
+dest_files=["res://.godot/imported/FEETHmn-FOOTSTEPS_Heavy Boots 03_GNOMO_WLDP.wav-8e5d3cceb55afcebe8fa84e3b61d7263.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

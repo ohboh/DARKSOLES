@@ -3,27 +3,122 @@ extends Node
 @export_range(-40, 0, 1) var volume_db := -3.0
 @export_range(0.0, 0.15, 0.01) var pitch_variation := 0.05
 @export_range(0.0, 0.3, 0.01) var door_pitch_variation := 0.12
-@export var event_levels := {"step": -11, "draw": -9, "swing": -12, "impact": -9, "block": -12, "parry": -3, "bash": -12, "hurt": -12, "death": -12, "door": -14, "chest": -13, "relic": -15, "heal": -16, "cast": -14, "fire_hit": -18, "banish": -12, "banish_fail": -16, "choice": -20, "break": -12}
+@export var event_levels := {
+	"step": -12,
+	"draw": -9,
+	"swing": -12,
+	"impact": -9,
+	"shield_raise": -13,
+	"block": -11,
+	"parry": -4,
+	"shield_parry": -5,
+	"parry_swing": -17,
+	"bash": -11,
+	"hurt": -11,
+	"death": -12,
+	"combat_start": -14,
+	"enemy_defeated": -13,
+	"door": -14,
+	"door_iron": -13,
+	"door_portcullis": -12,
+	"chest": -13,
+	"relic": -13,
+	"ambush": -12,
+	"talk_spared": -13,
+	"heal": -13,
+	"shrine": -13,
+	"cast": -12,
+	"fire_hit": -14,
+	"banish": -11,
+	"banish_fail": -16,
+	"choice": -16,
+	"ui_cancel": -16,
+	"ui_hover": -18,
+	"break": -11,
+}
 const SOUNDS = {
-	"step": preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_1.wav"),
+	"step": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/FEETHmn-FOOTSTEPS_Heavy Boots 01_GNOMO_WLDP.wav"),
 	"draw": preload("res://addons/soundza_game_sfx_starter/swords_melee/sword_unsheathe_2.wav"),
-	"swing": preload("res://addons/soundza_game_sfx_starter/whooshes_swings/quick_air_whoosh.wav"),
+	"swing": [
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Sword Slash 01_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Sword Slash 02_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Sword Slash 03_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Sword Slash 04_GNOMO_WLDP.wav"),
+	],
 	"impact": preload("res://addons/soundza_game_sfx_starter/swords_melee/sword_hits_body.wav"),
-	"block": preload("res://addons/soundza_game_sfx_starter/from freesound/shield_hit.wav"),
-	"parry": preload("res://addons/soundza_game_sfx_starter/from freesound/parry.wav"),
-	"bash": preload("res://addons/soundza_game_sfx_starter/from freesound/shield_bash.wav"),
-	"hurt": preload("res://addons/soundza_game_sfx_starter/hits_impacts/deep_punch_thud.wav"),
+	"shield_raise": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Shield Raised 01_GNOMO_WLDP.wav"),
+	"block": [
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNImpt-MELEE_Shield Block 01_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNImpt-MELEE_Shield Block 02_GNOMO_WLDP.wav"),
+		preload("res://addons/soundza_game_sfx_starter/from freesound/shield_hit.wav"),
+	],
+	"parry": [
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNImpt-MELEE_Parry 01_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNImpt-MELEE_Parry 02_GNOMO_WLDP.wav"),
+		preload("res://addons/soundza_game_sfx_starter/from freesound/parry.wav"),
+	],
+	"shield_parry": [
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Shield Deflection 01_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Shield Deflection 02_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Shield Deflection 03_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Shield Deflection 04_GNOMO_WLDP.wav"),
+	],
+	"parry_swing": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Dodge Woosh_GNOMO_WLDP.wav"),
+	"bash": [
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Axe Woosh 01_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Axe Woosh 02_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Axe Woosh 03_GNOMO_WLDP.wav"),
+	],
+	"hurt": [
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNImpt-MELEE_Hit Taken 01_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNImpt-MELEE_Hit Taken 02_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNImpt-MELEE_Hit Taken 03_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNImpt-MELEE_Hit Taken 04_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNImpt-MELEE_Hit Taken 05_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNImpt-MELEE_Hit Taken 06_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNImpt-MELEE_Hit Taken 07_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNImpt-MELEE_Hit Taken 08_GNOMO_WLDP.wav"),
+	],
 	"death": preload("res://addons/soundza_game_sfx_starter/ui_menu/ominous_stinger.wav"),
+	"combat_start": [
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNStngr_Combat Start 01_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNStngr_Combat Start 02_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNStngr_Combat Start 03_GNOMO_WLDP.wav"),
+	],
+	"enemy_defeated": [
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-COMBAT_Enemy Defeated 01_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-COMBAT_Enemy Defeated 02_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-COMBAT_Enemy Defeated 03_GNOMO_WLDP.wav"),
+	],
 	"door": preload("res://addons/soundza_game_sfx_starter/doors_switches/creaky_door_open.wav"),
-	"chest": preload("res://addons/soundza_game_sfx_starter/doors_switches/key_lock_and_door_23.wav"),
-	"relic": preload("res://addons/soundza_game_sfx_starter/pickups_powerups/coins_1.wav"),
-	"heal": preload("res://addons/soundza_game_sfx_starter/magic/magical_heal_chime.wav"),
-	"cast": preload("res://addons/soundza_game_sfx_starter/magic/fire_magic_fireball.wav"),
-	"fire_hit": preload("res://addons/soundza_game_sfx_starter/explosions/fireball_explosion.wav"),
-	"banish": preload("res://addons/soundza_game_sfx_starter/magic/glassy_shimmer.wav"),
+	"door_iron": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Ambiences & Environment/DOORDungn_Squeaky Prison Door 01_GNOMO_WLDP.wav"),
+	"door_portcullis": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Ambiences & Environment/DOORDungn_Door Unlock 01_GNOMO_WLDP.wav"),
+	"chest": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/DSGNStngr-USABLE_Keys 01_GNOMO_WLDP.wav"),
+	"relic": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/DSGNStngr-USABLE_Checkpoint Stinger 01_GNOMO_WLDP.wav"),
+	"ambush": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNStngr-COMBAT_Enemy Summoned 01_GNOMO_WLDP.wav"),
+	"talk_spared": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/DSGNStngr_Character Recruited 01_GNOMO_WLDP.wav"),
+	"heal": [
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/DSGNStngr-USABLE_Potion Use 01_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/DSGNStngr-USABLE_Potion Use 02_GNOMO_WLDP.wav"),
+	],
+	"shrine": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/DSGNStngr-USABLE_Vitality Pickup 01_GNOMO_WLDP.wav"),
+	"cast": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/MAGSpel-MAGIC_Fireball Cast 01_GNOMO_WLDP.wav"),
+	"fire_hit": [
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/MAGSpel-MAGIC_Fireball Impact 01_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/MAGSpel-MAGIC_Fireball Impact 02_GNOMO_WLDP.wav"),
+	],
+	"banish": [
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/MAGSpel-MAGIC_Freeze Break 01_GNOMO_WLDP.wav"),
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/MAGSpel-MAGIC_Freeze Impact 01_GNOMO_WLDP.wav"),
+	],
 	"banish_fail": preload("res://addons/soundza_game_sfx_starter/magic/soft_poof.wav"),
-	"choice": preload("res://addons/soundza_game_sfx_starter/ui_menu/button_tick.wav"),
-	"break": preload("res://addons/soundza_game_sfx_starter/doors_switches/break_crack_door.wav"),
+	"choice": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/UIMisc-UI_Confirm 01_GNOMO_WLDP.wav"),
+	"ui_cancel": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/UIMisc-UI_Cancel 01_GNOMO_WLDP.wav"),
+	"ui_hover": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/UIMisc-UI_Hover 01_GNOMO_WLDP.wav"),
+	"break": [
+		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Ambiences & Environment/DOORDungn_Dungeon Door Closed 01_GNOMO_WLDP.wav"),
+		preload("res://addons/soundza_game_sfx_starter/doors_switches/break_crack_door.wav"),
+	],
 }
 @export var impact_sounds: Dictionary[String, AudioStream] = {
 	"flesh": SOUNDS["impact"],
@@ -43,13 +138,15 @@ var music_players: Array[AudioStreamPlayer] = []
 var music_tween: Tween
 var music_gameplay := false
 @export var footstep_samples: Array[AudioStream] = [
-	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_1.wav"),
-	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_2.wav"),
-	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_3.wav"),
-	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_4.wav"),
-	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_5.wav"),
+	preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/FEETHmn-FOOTSTEPS_Heavy Boots 01_GNOMO_WLDP.wav"),
+	preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/FEETHmn-FOOTSTEPS_Heavy Boots 02_GNOMO_WLDP.wav"),
+	preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/FEETHmn-FOOTSTEPS_Heavy Boots 03_GNOMO_WLDP.wav"),
+	preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/FEETHmn-FOOTSTEPS_Heavy Boots 04_GNOMO_WLDP.wav"),
 ]
 var last_footstep := -1
+var last_variant: Dictionary = {}
+var last_played_event := ""
+var last_played_stream: AudioStream = null
 var playback_speed := 1.0
 var base_pitches: Dictionary[AudioStreamPlayer, float] = {}
 var voices: Array[AudioStreamPlayer] = []
@@ -81,6 +178,13 @@ func play_impact(enemy):
 		sound = impact_sounds.get(enemy.impact_material, SOUNDS["impact"])
 	play("impact", sound)
 
+func _pick_variant(key: String, pool: Array) -> AudioStream:
+	var idx := random.randi_range(0, pool.size() - 1)
+	if pool.size() > 1 and last_variant.get(key, -1) == idx:
+		idx = (idx + random.randi_range(1, pool.size() - 1)) % pool.size()
+	last_variant[key] = idx
+	return pool[idx] as AudioStream
+
 func play(event: String, override_sound: AudioStream = null):
 	if not SOUNDS.has(event): return
 	var voice := voices[cursor]
@@ -89,15 +193,21 @@ func play(event: String, override_sound: AudioStream = null):
 			voice = available
 			break
 	cursor = (cursor + 1) % voices.size()
-	voice.stream = override_sound if override_sound != null else SOUNDS[event]
-	if event == "step" and not footstep_samples.is_empty():
+	if override_sound != null:
+		voice.stream = override_sound
+	elif event == "step" and not footstep_samples.is_empty():
 		var index := random.randi_range(0, footstep_samples.size()-1)
 		if index == last_footstep and footstep_samples.size() > 1:
 			index = (index + random.randi_range(1, footstep_samples.size()-1)) % footstep_samples.size()
 		last_footstep = index
 		voice.stream = footstep_samples[index]
+	else:
+		var entry = SOUNDS[event]
+		voice.stream = _pick_variant(event, entry) if entry is Array else entry
+	last_played_event = event
+	last_played_stream = voice.stream
 	voice.volume_db = volume_db + float(event_levels.get(event, -12))
-	var variation := door_pitch_variation if event == "door" else pitch_variation
+	var variation := door_pitch_variation if event.begins_with("door") else pitch_variation
 	base_pitches[voice] = random.randf_range(1.0-variation, 1.0+variation)
 	voice.pitch_scale = base_pitches[voice] * playback_speed
 	voice.play()

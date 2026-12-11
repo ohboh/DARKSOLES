@@ -26,14 +26,31 @@ void fragment(){
 		vec3 psx = floor(clamp(graded + vec3(dither_bias), vec3(0.0), vec3(1.0)) * 24.0 + 0.5) / 24.0;
 		COLOR = vec4(psx, 1.0);
 	} else {
-		float shade=1.-smoothstep(.78,1.45,radius)*.5;
-		float luminance=dot(c,vec3(.30,.59,.11));
-		bool red=c.r-max(c.g,c.b)>.21;
-		float value=pow(clamp(red?c.r:luminance,0.,1.),1.27)*shade+parry*.17;
-		float grit=fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));
-		float threshold=ordered+(grit-.5)*.035;
-		vec3 ink=vec3(0.);
-		vec3 chalk=vec3(1.);
-		COLOR=vec4(value*.78>threshold?(red?vec3(1.,0.,0.):chalk):ink,1.);
+		float base_cell = max(1.0, floor(res.x / 540.0 + 0.5));
+		float cell = base_cell * 2.0;
+		vec2 cell_coord = floor(FRAGCOORD.xy / cell);
+		vec2 snap_uv = (cell_coord + 0.5) * cell * SCREEN_PIXEL_SIZE;
+		vec3 sc = texture(screen, snap_uv).rgb;
+		float ord = (b[int(mod(cell_coord.y, 4.0)) * 4 + int(mod(cell_coord.x, 4.0))] + 0.5) / 16.0;
+		float shade = 1.0 - smoothstep(0.85, 1.55, radius) * 0.28;
+		float luminance = dot(sc, vec3(0.30, 0.59, 0.11));
+		bool red = (sc.r - max(sc.g, sc.b)) > 0.18;
+		float v = clamp((red ? sc.r : luminance) * shade + parry * 0.22, 0.0, 1.0);
+		vec3 tone0 = vec3(0.115, 0.115, 0.120);
+		vec3 tone1 = vec3(0.35, 0.35, 0.36);
+		vec3 tone2 = vec3(0.64, 0.64, 0.65);
+		vec3 tone3 = vec3(0.92, 0.92, 0.90);
+		vec3 out_col;
+		if (red) {
+			float rs = v * 2.0;
+			int rl = int(clamp(floor(rs) + step(ord, fract(rs)), 0.0, 2.0));
+			out_col = rl == 0 ? tone0 : (rl == 1 ? vec3(0.70, 0.13, 0.12) : vec3(0.95, 0.26, 0.18));
+		} else {
+			float gs = v * 3.0;
+			int gl = int(clamp(floor(gs) + step(ord, fract(gs)), 0.0, 3.0));
+			out_col = gl == 0 ? tone0 : (gl == 1 ? tone1 : (gl == 2 ? tone2 : tone3));
+		}
+		float scan = mix(0.94, 1.0, mod(floor(FRAGCOORD.y), 2.0));
+		COLOR = vec4(out_col * scan, 1.0);
 	}
 }

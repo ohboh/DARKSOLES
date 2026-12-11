@@ -56,7 +56,13 @@ void fragment() {
 				discard;
 			}
 		} else {
-			ALBEDO=vec3(rim,0.,0.);
+			if (heavy_rim > 0.0) {
+				ALBEDO = inner_hit ? vec3(rim, 0.0, 0.0) : vec3(0.0);
+			} else if (inner_hit) {
+				ALBEDO = vec3(0.96);
+			} else {
+				discard;
+			}
 		}
 	} else if (visual_mode < 0.5) {
 		vec3 df_light = dark_fantasy_light(point, CAMERA_POSITION_WORLD, TIME) * 1.25 + vec3(0.12, 0.11, 0.13);
@@ -66,6 +72,7 @@ void fragment() {
 	} else if (visual_mode > 1.5) {
 		ALBEDO = mix(ink, vec3(1.0), hit_flash) * clamp(light * 1.15 + 0.38, 0.38, 1.25);
 	} else {
-		ALBEDO=mix(vec3(pow(value,.75)),vec3(1.),hit_flash)*min(1.,1.45*light);
+		float ink_v = pow(value, 0.82);
+		ALBEDO = mix(vec3(ink_v), vec3(1.0), hit_flash) * clamp(1.35 * light + 0.24, 0.36, 1.05);
 	}
 }

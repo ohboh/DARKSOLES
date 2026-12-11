@@ -58,18 +58,20 @@ void fragment() {
 			? vec3(clamp(tex.r * 1.4, 0.4, 1.0), 0.0, 0.0)
 			: vec3(clamp(pow(max(luma, 0.001), 0.55) * 1.25, 0.35, 1.0));
 	} else {
-		float raw_light = illumination(world_point, CAMERA_POSITION_WORLD, TIME);
+		float raw_light = illumination(world_point, CAMERA_POSITION_WORLD, TIME) + 0.20 * pool(world_point, CAMERA_POSITION_WORLD, 18.0);
 		float light = min(1.25, raw_light * light_boost);
 		vec3 nrm = normalize(NORMAL);
 		float ndotl = max(0.0, dot(nrm, normalize(vec3(-0.35, 0.72, 0.55))));
-		float facing = mix(0.68 + 0.32 * ndotl, 0.42 + 0.58 * ndotl, step(0.01, rim_strength));
-		float tone = clamp((pow(max(luma, 0.001), 0.70) - black_point) * contrast + lift, 0.0, 1.0);
-		float height_fade = 1.0 - ceiling_fade * smoothstep(0.90, 2.55, world_point.y - CAMERA_POSITION_WORLD.y);
+		float is_prop = step(0.01, rim_strength);
+		float facing = mix(0.68 + 0.32 * ndotl, 0.42 + 0.58 * ndotl, is_prop);
+		float tone = clamp((pow(max(luma, 0.001), 0.72) - black_point) * contrast + lift, 0.0, 1.0);
+		float height_fade = 1.0 - ceiling_fade * smoothstep(0.95, 2.65, world_point.y - CAMERA_POSITION_WORLD.y);
 		float fresnel = pow(1.0 - clamp(abs(dot(nrm, normalize(VIEW))), 0.0, 1.0), 2.1);
 		float rim = rim_strength * fresnel * clamp(raw_light * 1.8, 0.0, 1.0);
 		float shade = (tone * ao * facing * light + rim) * height_fade;
+		float max_val = mix(0.56, 0.88, is_prop);
 		ALBEDO = is_red
-			? vec3(clamp(shade * 1.45, 0.0, 1.0), 0.0, 0.0)
-			: vec3(clamp(shade, 0.0, 1.0));
+			? vec3(clamp(shade * 1.55, 0.0, 1.0), 0.0, 0.0)
+			: vec3(clamp(shade, 0.0, max_val));
 	}
 }

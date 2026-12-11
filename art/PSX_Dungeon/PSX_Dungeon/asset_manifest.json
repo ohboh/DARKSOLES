@@ -1,0 +1,1797 @@
+{
+  "pack_name": "PSX_Dungeon",
+  "grid_metric": {
+    "tile_xy_m": 4.0,
+    "wall_height_m": 3.0,
+    "wall_thickness_m": 0.5,
+    "floor_top_z": 0.0,
+    "ceiling_snap_z": 3.0
+  },
+  "textures": [
+    "T_AgedBone.png",
+    "T_BannerCloth.png",
+    "T_BarrelStaves.png",
+    "T_CarvedTrim.png",
+    "T_CavernFloor.png",
+    "T_CavernRock.png",
+    "T_CryptSlate.png",
+    "T_DarkOak.png",
+    "T_DungeonDirt.png",
+    "T_DungeonStone.png",
+    "T_FlagstoneFloor.png",
+    "T_Flame.png",
+    "T_GlowingEmbers.png",
+    "T_MineTimber.png",
+    "T_MossyStone.png",
+    "T_OakDoor.png",
+    "T_RustyIron.png",
+    "T_SewerWater.png",
+    "T_TarnishedBrass.png",
+    "T_VaultBrick.png",
+    "T_WaxCandle.png",
+    "T_WroughtIron.png"
+  ],
+  "total_assets": 105,
+  "total_tris": 46719,
+  "categories": {
+    "01_Buildings": [
+      {
+        "name": "DNG_Wall_Stone",
+        "tris": 96,
+        "verts": 64,
+        "dims_m": [
+          4.0,
+          0.6,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Wall_Mossy",
+        "tris": 108,
+        "verts": 72,
+        "dims_m": [
+          4.0,
+          0.6,
+          2.98
+        ],
+        "materials": [
+          "M_DungeonStone",
+          "M_MossyStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Wall_Half",
+        "tris": 72,
+        "verts": 48,
+        "dims_m": [
+          2.0,
+          0.6,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Wall_Archway",
+        "tris": 492,
+        "verts": 328,
+        "dims_m": [
+          4.0,
+          0.64,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CryptSlate",
+          "M_DungeonStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Wall_Doorframe",
+        "tris": 240,
+        "verts": 160,
+        "dims_m": [
+          4.0,
+          0.62,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CryptSlate",
+          "M_DarkOak",
+          "M_DungeonStone",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Wall_Portcullis",
+        "tris": 564,
+        "verts": 376,
+        "dims_m": [
+          4.0,
+          0.68,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CryptSlate",
+          "M_DungeonStone",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Wall_CellBars",
+        "tris": 412,
+        "verts": 264,
+        "dims_m": [
+          4.0,
+          0.6,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Wall_Alcove",
+        "tris": 408,
+        "verts": 272,
+        "dims_m": [
+          4.0,
+          0.72,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone",
+          "M_VaultBrick"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Wall_GrateDrain",
+        "tris": 492,
+        "verts": 328,
+        "dims_m": [
+          4.0,
+          0.645,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_MossyStone",
+          "M_RustyIron",
+          "M_SewerWater",
+          "M_VaultBrick",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Wall_Ruined",
+        "tris": 172,
+        "verts": 110,
+        "dims_m": [
+          4.0,
+          1.192,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonDirt",
+          "M_DungeonStone",
+          "M_MossyStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Corner_Pillar",
+        "tris": 96,
+        "verts": 64,
+        "dims_m": [
+          0.8,
+          0.8,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Pillar_Column",
+        "tris": 120,
+        "verts": 72,
+        "dims_m": [
+          0.88,
+          0.88,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CryptSlate",
+          "M_DungeonStone",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Pillar_Broken",
+        "tris": 116,
+        "verts": 72,
+        "dims_m": [
+          1.861,
+          1.209,
+          1.639
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CryptSlate",
+          "M_DungeonStone",
+          "M_MossyStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Floor_Flagstone",
+        "tris": 12,
+        "verts": 8,
+        "dims_m": [
+          4.0,
+          4.0,
+          0.22
+        ],
+        "materials": [
+          "M_FlagstoneFloor"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Floor_Mossy",
+        "tris": 48,
+        "verts": 32,
+        "dims_m": [
+          4.0,
+          4.0,
+          0.234
+        ],
+        "materials": [
+          "M_FlagstoneFloor",
+          "M_MossyStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Floor_Grate",
+        "tris": 276,
+        "verts": 184,
+        "dims_m": [
+          4.0,
+          4.0,
+          0.64
+        ],
+        "materials": [
+          "M_FlagstoneFloor",
+          "M_RustyIron",
+          "M_SewerWater",
+          "M_VaultBrick",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Floor_SewerChannel",
+        "tris": 72,
+        "verts": 48,
+        "dims_m": [
+          4.0,
+          4.0,
+          0.6
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_FlagstoneFloor",
+          "M_MossyStone",
+          "M_SewerWater"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Floor_Rubble",
+        "tris": 96,
+        "verts": 64,
+        "dims_m": [
+          4.0,
+          4.0,
+          0.571
+        ],
+        "materials": [
+          "M_DungeonDirt",
+          "M_DungeonStone",
+          "M_FlagstoneFloor"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Ceiling_Flat",
+        "tris": 84,
+        "verts": 56,
+        "dims_m": [
+          4.0,
+          4.0,
+          0.425
+        ],
+        "materials": [
+          "M_DarkOak",
+          "M_VaultBrick",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Ceiling_Vault",
+        "tris": 576,
+        "verts": 384,
+        "dims_m": [
+          4.0,
+          4.0,
+          1.445
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_VaultBrick"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Vault_EndCap",
+        "tris": 68,
+        "verts": 38,
+        "dims_m": [
+          4.0,
+          0.56,
+          1.38
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Stairs_Straight",
+        "tris": 408,
+        "verts": 272,
+        "dims_m": [
+          4.1,
+          4.1,
+          3.9
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CryptSlate",
+          "M_DungeonStone",
+          "M_FlagstoneFloor"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Stairs_Half",
+        "tris": 168,
+        "verts": 112,
+        "dims_m": [
+          2.02,
+          2.03,
+          1.82
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone",
+          "M_FlagstoneFloor"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Arch_Bridge",
+        "tris": 408,
+        "verts": 272,
+        "dims_m": [
+          4.04,
+          3.6,
+          1.7
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone",
+          "M_FlagstoneFloor",
+          "M_MossyStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Arch_Rib",
+        "tris": 468,
+        "verts": 312,
+        "dims_m": [
+          4.0,
+          0.6,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CryptSlate",
+          "M_DungeonStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Floor_SpikePit",
+        "tris": 548,
+        "verts": 364,
+        "dims_m": [
+          4.0,
+          4.0,
+          1.44
+        ],
+        "materials": [
+          "M_AgedBone",
+          "M_CarvedTrim",
+          "M_DarkSocket",
+          "M_DungeonDirt",
+          "M_DungeonStone",
+          "M_FlagstoneFloor",
+          "M_RustyIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "DNG_Wall_SecretDoor",
+        "tris": 252,
+        "verts": 136,
+        "dims_m": [
+          4.0,
+          0.6,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone"
+        ],
+        "moving_parts": [
+          "DNG_Wall_SecretDoor_Door"
+        ]
+      },
+      {
+        "name": "DNG_Wall_Cracked",
+        "tris": 552,
+        "verts": 368,
+        "dims_m": [
+          4.0,
+          0.985,
+          2.994
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DarkSocket",
+          "M_DungeonStone",
+          "M_MossyStone"
+        ],
+        "moving_parts": []
+      }
+    ],
+    "02_Props": [
+      {
+        "name": "PROP_WallSconce_Torch",
+        "tris": 480,
+        "verts": 192,
+        "dims_m": [
+          0.22,
+          0.433,
+          0.691
+        ],
+        "materials": [
+          "M_DarkOak",
+          "M_GlowingEmbers",
+          "M_RustyIron",
+          "M_TarnishedBrass",
+          "M_TorchFlame",
+          "M_WroughtIron"
+        ],
+        "moving_parts": [
+          "PROP_WallSconce_Torch_Flame"
+        ]
+      },
+      {
+        "name": "PROP_WallSconce_Candle",
+        "tris": 748,
+        "verts": 178,
+        "dims_m": [
+          0.468,
+          0.364,
+          0.541
+        ],
+        "materials": [
+          "M_TarnishedBrass",
+          "M_TorchFlame",
+          "M_WaxCandle",
+          "M_WroughtIron"
+        ],
+        "moving_parts": [
+          "PROP_WallSconce_Candle_Flame_1",
+          "PROP_WallSconce_Candle_Flame_2",
+          "PROP_WallSconce_Candle_Flame_3"
+        ]
+      },
+      {
+        "name": "PROP_WallSconce_CageLantern",
+        "tris": 520,
+        "verts": 210,
+        "dims_m": [
+          0.266,
+          0.549,
+          0.665
+        ],
+        "materials": [
+          "M_TarnishedBrass",
+          "M_TorchFlame",
+          "M_WaxCandle",
+          "M_WroughtIron"
+        ],
+        "moving_parts": [
+          "PROP_WallSconce_CageLantern_Flame"
+        ]
+      },
+      {
+        "name": "PROP_StandingBrazier",
+        "tris": 784,
+        "verts": 188,
+        "dims_m": [
+          0.852,
+          0.852,
+          1.114
+        ],
+        "materials": [
+          "M_CryptSlate",
+          "M_GlowingEmbers",
+          "M_RustyIron",
+          "M_TarnishedBrass",
+          "M_TorchFlame",
+          "M_WroughtIron"
+        ],
+        "moving_parts": [
+          "PROP_StandingBrazier_Flame_1",
+          "PROP_StandingBrazier_Flame_2",
+          "PROP_StandingBrazier_Flame_3"
+        ]
+      },
+      {
+        "name": "PROP_IronChandelier",
+        "tris": 1916,
+        "verts": 548,
+        "dims_m": [
+          1.304,
+          1.369,
+          1.127
+        ],
+        "materials": [
+          "M_RustyIron",
+          "M_TarnishedBrass",
+          "M_TorchFlame",
+          "M_WaxCandle",
+          "M_WroughtIron"
+        ],
+        "moving_parts": [
+          "PROP_IronChandelier_Flame_1",
+          "PROP_IronChandelier_Flame_2",
+          "PROP_IronChandelier_Flame_3",
+          "PROP_IronChandelier_Flame_4",
+          "PROP_IronChandelier_Flame_5",
+          "PROP_IronChandelier_Flame_6"
+        ]
+      },
+      {
+        "name": "PROP_DungeonDoor",
+        "tris": 228,
+        "verts": 128,
+        "dims_m": [
+          1.214,
+          0.248,
+          2.2
+        ],
+        "materials": [
+          "M_DarkOak",
+          "M_OakDoor",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_IronCellDoor",
+        "tris": 196,
+        "verts": 124,
+        "dims_m": [
+          1.199,
+          0.13,
+          2.195
+        ],
+        "materials": [
+          "M_RustyIron",
+          "M_TarnishedBrass",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_PortcullisGate",
+        "tris": 228,
+        "verts": 152,
+        "dims_m": [
+          1.9,
+          0.076,
+          2.46
+        ],
+        "materials": [
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_TreasureChest",
+        "tris": 780,
+        "verts": 402,
+        "dims_m": [
+          1.11,
+          0.675,
+          0.61
+        ],
+        "materials": [
+          "M_DarkOak",
+          "M_TarnishedBrass",
+          "M_WroughtIron"
+        ],
+        "moving_parts": [
+          "PROP_TreasureChest_Lid"
+        ]
+      },
+      {
+        "name": "PROP_WoodenBarrel",
+        "tris": 152,
+        "verts": 120,
+        "dims_m": [
+          0.609,
+          0.64,
+          0.9
+        ],
+        "materials": [
+          "M_BarrelStaves",
+          "M_DarkOak",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_SupplyCrate",
+        "tris": 300,
+        "verts": 200,
+        "dims_m": [
+          0.95,
+          0.95,
+          0.92
+        ],
+        "materials": [
+          "M_DarkOak",
+          "M_RustyIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_StoneSarcophagus",
+        "tris": 104,
+        "verts": 68,
+        "dims_m": [
+          1.24,
+          2.34,
+          0.998
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CryptSlate"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_StoneAltar",
+        "tris": 132,
+        "verts": 88,
+        "dims_m": [
+          2.02,
+          1.128,
+          1.12
+        ],
+        "materials": [
+          "M_BannerCloth",
+          "M_CarvedTrim",
+          "M_CryptSlate",
+          "M_DungeonStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_WallBanner",
+        "tris": 108,
+        "verts": 66,
+        "dims_m": [
+          1.6,
+          0.136,
+          1.76
+        ],
+        "materials": [
+          "M_BannerCloth",
+          "M_TarnishedBrass",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_WallChains",
+        "tris": 1044,
+        "verts": 524,
+        "dims_m": [
+          0.679,
+          0.182,
+          1.042
+        ],
+        "materials": [
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_FloorLever",
+        "tris": 136,
+        "verts": 48,
+        "dims_m": [
+          0.52,
+          0.68,
+          0.42
+        ],
+        "materials": [
+          "M_CryptSlate",
+          "M_DarkOak",
+          "M_RustyIron",
+          "M_TarnishedBrass",
+          "M_WroughtIron"
+        ],
+        "moving_parts": [
+          "PROP_FloorLever_Handle"
+        ]
+      },
+      {
+        "name": "PROP_WoodTable",
+        "tris": 120,
+        "verts": 80,
+        "dims_m": [
+          1.85,
+          0.9,
+          0.788
+        ],
+        "materials": [
+          "M_DarkOak",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_WoodBench",
+        "tris": 48,
+        "verts": 32,
+        "dims_m": [
+          1.56,
+          0.42,
+          0.463
+        ],
+        "materials": [
+          "M_DarkOak"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_SkullPile",
+        "tris": 616,
+        "verts": 396,
+        "dims_m": [
+          0.923,
+          0.774,
+          0.387
+        ],
+        "materials": [
+          "M_AgedBone",
+          "M_DarkSocket",
+          "M_DungeonDirt"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_DungeonLadder",
+        "tris": 272,
+        "verts": 168,
+        "dims_m": [
+          0.66,
+          0.12,
+          3.22
+        ],
+        "materials": [
+          "M_DarkOak",
+          "M_MineTimber",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_MineCart",
+        "tris": 456,
+        "verts": 148,
+        "dims_m": [
+          1.405,
+          0.915,
+          0.847
+        ],
+        "materials": [
+          "M_CavernRock",
+          "M_DungeonDirt",
+          "M_MineTimber",
+          "M_RustyIron",
+          "M_TarnishedBrass",
+          "M_WroughtIron"
+        ],
+        "moving_parts": [
+          "PROP_MineCart_Wheel_BL",
+          "PROP_MineCart_Wheel_BR",
+          "PROP_MineCart_Wheel_FL",
+          "PROP_MineCart_Wheel_FR"
+        ]
+      },
+      {
+        "name": "PROP_RubblePile_Large",
+        "tris": 582,
+        "verts": 355,
+        "dims_m": [
+          2.975,
+          2.097,
+          1.409
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CavernRock",
+          "M_DungeonDirt",
+          "M_DungeonStone",
+          "M_MineTimber"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_RubblePile_Small",
+        "tris": 302,
+        "verts": 187,
+        "dims_m": [
+          1.497,
+          1.131,
+          0.589
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CavernRock",
+          "M_DungeonDirt",
+          "M_DungeonStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_RubbleWallSpill",
+        "tris": 485,
+        "verts": 298,
+        "dims_m": [
+          2.887,
+          1.72,
+          1.481
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CavernRock",
+          "M_DungeonDirt",
+          "M_DungeonStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_FallenBlocks",
+        "tris": 230,
+        "verts": 145,
+        "dims_m": [
+          1.579,
+          1.178,
+          0.678
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CavernRock",
+          "M_DungeonDirt"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_BrokenBeam",
+        "tris": 144,
+        "verts": 96,
+        "dims_m": [
+          2.045,
+          0.632,
+          0.335
+        ],
+        "materials": [
+          "M_MineTimber",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_HandTorch",
+        "tris": 252,
+        "verts": 60,
+        "dims_m": [
+          0.083,
+          0.096,
+          0.555
+        ],
+        "materials": [
+          "M_BannerCloth",
+          "M_DarkOak",
+          "M_GlowingEmbers",
+          "M_TorchFlame",
+          "M_WroughtIron"
+        ],
+        "moving_parts": [
+          "PROP_HandTorch_Flame"
+        ]
+      },
+      {
+        "name": "PROP_Keys",
+        "tris": 280,
+        "verts": 152,
+        "dims_m": [
+          0.286,
+          0.224,
+          0.015
+        ],
+        "materials": [
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_GoldPile",
+        "tris": 640,
+        "verts": 384,
+        "dims_m": [
+          0.908,
+          0.59,
+          0.209
+        ],
+        "materials": [
+          "M_TarnishedBrass"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_Bottles",
+        "tris": 248,
+        "verts": 144,
+        "dims_m": [
+          0.29,
+          0.251,
+          0.295
+        ],
+        "materials": [
+          "M_BannerCloth",
+          "M_DarkOak",
+          "M_TarnishedBrass",
+          "M_WaxCandle",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_BookScrolls",
+        "tris": 172,
+        "verts": 100,
+        "dims_m": [
+          0.56,
+          0.44,
+          0.064
+        ],
+        "materials": [
+          "M_BannerCloth",
+          "M_DarkOak",
+          "M_WaxCandle"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_Sacks",
+        "tris": 256,
+        "verts": 138,
+        "dims_m": [
+          0.945,
+          0.561,
+          0.77
+        ],
+        "materials": [
+          "M_DungeonDirt",
+          "M_MineTimber"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_Urns",
+        "tris": 424,
+        "verts": 248,
+        "dims_m": [
+          0.8,
+          0.761,
+          0.563
+        ],
+        "materials": [
+          "M_CryptSlate"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_StrawBed",
+        "tris": 144,
+        "verts": 96,
+        "dims_m": [
+          1.91,
+          0.859,
+          0.466
+        ],
+        "materials": [
+          "M_BannerCloth",
+          "M_DungeonDirt",
+          "M_MineTimber"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_Bucket",
+        "tris": 136,
+        "verts": 96,
+        "dims_m": [
+          0.343,
+          0.326,
+          0.456
+        ],
+        "materials": [
+          "M_BarrelStaves",
+          "M_SewerWater",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_HangingCage",
+        "tris": 916,
+        "verts": 498,
+        "dims_m": [
+          0.904,
+          0.904,
+          2.36
+        ],
+        "materials": [
+          "M_AgedBone",
+          "M_DarkSocket",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_Stocks",
+        "tris": 288,
+        "verts": 176,
+        "dims_m": [
+          1.5,
+          0.4,
+          1.62
+        ],
+        "materials": [
+          "M_DarkOak",
+          "M_DarkSocket",
+          "M_MineTimber",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_Coffin",
+        "tris": 112,
+        "verts": 44,
+        "dims_m": [
+          2.0,
+          0.635,
+          0.44
+        ],
+        "materials": [
+          "M_DarkOak",
+          "M_WroughtIron"
+        ],
+        "moving_parts": [
+          "PROP_Coffin_Lid"
+        ]
+      },
+      {
+        "name": "PROP_PressurePlate",
+        "tris": 96,
+        "verts": 40,
+        "dims_m": [
+          0.9,
+          0.9,
+          0.04
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DarkSocket",
+          "M_FlagstoneFloor",
+          "M_RustyIron"
+        ],
+        "moving_parts": [
+          "PROP_PressurePlate_Plate"
+        ]
+      },
+      {
+        "name": "PROP_Trapdoor",
+        "tris": 220,
+        "verts": 56,
+        "dims_m": [
+          1.3,
+          1.3,
+          0.082
+        ],
+        "materials": [
+          "M_OakDoor",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": [
+          "PROP_Trapdoor_Door"
+        ]
+      },
+      {
+        "name": "PROP_Cobweb_Corner",
+        "tris": 540,
+        "verts": 360,
+        "dims_m": [
+          0.783,
+          0.783,
+          0.874
+        ],
+        "materials": [
+          "M_AgedBone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_Cobweb_Span",
+        "tris": 372,
+        "verts": 248,
+        "dims_m": [
+          1.403,
+          0.013,
+          0.923
+        ],
+        "materials": [
+          "M_AgedBone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_Bookshelf",
+        "tris": 932,
+        "verts": 620,
+        "dims_m": [
+          1.61,
+          0.4,
+          2.04
+        ],
+        "materials": [
+          "M_AgedBone",
+          "M_BannerCloth",
+          "M_BarrelStaves",
+          "M_CryptSlate",
+          "M_DarkOak",
+          "M_DarkSocket",
+          "M_MineTimber",
+          "M_OakDoor"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_WeaponRack",
+        "tris": 316,
+        "verts": 200,
+        "dims_m": [
+          1.4,
+          0.3,
+          1.999
+        ],
+        "materials": [
+          "M_DarkOak",
+          "M_MineTimber",
+          "M_TarnishedBrass",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "PROP_TortureRack",
+        "tris": 500,
+        "verts": 304,
+        "dims_m": [
+          2.4,
+          0.92,
+          1.11
+        ],
+        "materials": [
+          "M_DarkOak",
+          "M_MineTimber",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      }
+    ],
+    "03_Tunnels": [
+      {
+        "name": "TUN_Vault_Corner",
+        "tris": 1084,
+        "verts": 610,
+        "dims_m": [
+          4.034,
+          4.034,
+          1.445
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_VaultBrick"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Vault_TJunction",
+        "tris": 1252,
+        "verts": 722,
+        "dims_m": [
+          4.036,
+          4.018,
+          1.445
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_VaultBrick"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Vault_Cross",
+        "tris": 1468,
+        "verts": 866,
+        "dims_m": [
+          4.034,
+          4.034,
+          1.445
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_VaultBrick"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Sewer_Corner",
+        "tris": 108,
+        "verts": 72,
+        "dims_m": [
+          4.0,
+          4.0,
+          0.6
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_FlagstoneFloor",
+          "M_MossyStone",
+          "M_SewerWater"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Sewer_TJunction",
+        "tris": 120,
+        "verts": 80,
+        "dims_m": [
+          4.0,
+          4.0,
+          0.6
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_FlagstoneFloor",
+          "M_MossyStone",
+          "M_SewerWater"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Sewer_DeadEnd",
+        "tris": 96,
+        "verts": 64,
+        "dims_m": [
+          4.0,
+          4.0,
+          0.6
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_FlagstoneFloor",
+          "M_MossyStone",
+          "M_SewerWater"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Stone_Straight",
+        "tris": 516,
+        "verts": 344,
+        "dims_m": [
+          2.4,
+          4.0,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone",
+          "M_FlagstoneFloor"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Stone_Corner",
+        "tris": 1196,
+        "verts": 746,
+        "dims_m": [
+          3.2,
+          3.2,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone",
+          "M_FlagstoneFloor"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Stone_TJunction",
+        "tris": 1580,
+        "verts": 1002,
+        "dims_m": [
+          4.0,
+          3.2,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone",
+          "M_FlagstoneFloor"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Stone_Cross",
+        "tris": 1964,
+        "verts": 1258,
+        "dims_m": [
+          4.0,
+          4.0,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone",
+          "M_FlagstoneFloor"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Stone_Slope",
+        "tris": 140,
+        "verts": 94,
+        "dims_m": [
+          2.4,
+          4.006,
+          4.48
+        ],
+        "materials": [
+          "M_DungeonStone",
+          "M_FlagstoneFloor"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Stone_CaveIn",
+        "tris": 1072,
+        "verts": 686,
+        "dims_m": [
+          2.4,
+          4.0,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CavernRock",
+          "M_DungeonDirt",
+          "M_DungeonStone",
+          "M_FlagstoneFloor",
+          "M_MineTimber"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Stone_EndCap",
+        "tris": 508,
+        "verts": 340,
+        "dims_m": [
+          2.4,
+          4.0,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone",
+          "M_FlagstoneFloor",
+          "M_MossyStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Stone_Gate",
+        "tris": 816,
+        "verts": 376,
+        "dims_m": [
+          2.4,
+          4.0,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone",
+          "M_FlagstoneFloor",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": [
+          "TUN_Stone_Gate_Bars"
+        ]
+      },
+      {
+        "name": "TUN_Wall_TunnelMouth",
+        "tris": 396,
+        "verts": 264,
+        "dims_m": [
+          4.0,
+          0.64,
+          2.98
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CryptSlate",
+          "M_DungeonStone"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Cave_Straight",
+        "tris": 436,
+        "verts": 266,
+        "dims_m": [
+          3.2,
+          4.0,
+          3.18
+        ],
+        "materials": [
+          "M_CavernFloor",
+          "M_CavernRock",
+          "M_MineTimber"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Cave_Corner",
+        "tris": 812,
+        "verts": 470,
+        "dims_m": [
+          3.6,
+          3.6,
+          3.18
+        ],
+        "materials": [
+          "M_CavernFloor",
+          "M_CavernRock",
+          "M_MineTimber"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Cave_TJunction",
+        "tris": 992,
+        "verts": 580,
+        "dims_m": [
+          4.0,
+          3.6,
+          3.18
+        ],
+        "materials": [
+          "M_CavernFloor",
+          "M_CavernRock",
+          "M_MineTimber"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Cave_Cross",
+        "tris": 1172,
+        "verts": 690,
+        "dims_m": [
+          4.0,
+          4.0,
+          3.18
+        ],
+        "materials": [
+          "M_CavernFloor",
+          "M_CavernRock",
+          "M_MineTimber"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Cave_Transition",
+        "tris": 360,
+        "verts": 240,
+        "dims_m": [
+          4.0,
+          0.6,
+          2.984
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CavernRock",
+          "M_MineTimber",
+          "M_MossyStone",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Cave_WallRock",
+        "tris": 132,
+        "verts": 80,
+        "dims_m": [
+          4.066,
+          1.117,
+          3.216
+        ],
+        "materials": [
+          "M_CavernRock"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Floor_Stairwell",
+        "tris": 156,
+        "verts": 104,
+        "dims_m": [
+          4.0,
+          4.03,
+          1.2
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_DungeonStone",
+          "M_FlagstoneFloor"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Floor_ShaftHole",
+        "tris": 144,
+        "verts": 96,
+        "dims_m": [
+          4.0,
+          4.0,
+          0.335
+        ],
+        "materials": [
+          "M_DarkOak",
+          "M_FlagstoneFloor",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Stairs_Spiral",
+        "tris": 484,
+        "verts": 320,
+        "dims_m": [
+          3.918,
+          3.92,
+          3.68
+        ],
+        "materials": [
+          "M_CarvedTrim",
+          "M_CryptSlate",
+          "M_DungeonStone",
+          "M_FlagstoneFloor"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Rail_Straight",
+        "tris": 432,
+        "verts": 272,
+        "dims_m": [
+          1.0,
+          4.0,
+          0.134
+        ],
+        "materials": [
+          "M_MineTimber",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Rail_Straight_Half",
+        "tris": 224,
+        "verts": 144,
+        "dims_m": [
+          1.0,
+          2.0,
+          0.134
+        ],
+        "materials": [
+          "M_MineTimber",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Rail_Corner",
+        "tris": 616,
+        "verts": 352,
+        "dims_m": [
+          2.516,
+          2.516,
+          0.134
+        ],
+        "materials": [
+          "M_MineTimber",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Rail_Junction",
+        "tris": 792,
+        "verts": 492,
+        "dims_m": [
+          4.0,
+          2.509,
+          1.011
+        ],
+        "materials": [
+          "M_BannerCloth",
+          "M_MineTimber",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Rail_Cross",
+        "tris": 792,
+        "verts": 512,
+        "dims_m": [
+          4.0,
+          4.0,
+          0.134
+        ],
+        "materials": [
+          "M_MineTimber",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Rail_Slope",
+        "tris": 468,
+        "verts": 296,
+        "dims_m": [
+          1.0,
+          4.0,
+          1.578
+        ],
+        "materials": [
+          "M_MineTimber",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Rail_EndBuffer",
+        "tris": 520,
+        "verts": 328,
+        "dims_m": [
+          1.1,
+          4.2,
+          0.624
+        ],
+        "materials": [
+          "M_MineTimber",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      },
+      {
+        "name": "TUN_Rail_Broken",
+        "tris": 492,
+        "verts": 296,
+        "dims_m": [
+          1.502,
+          4.0,
+          0.359
+        ],
+        "materials": [
+          "M_MineTimber",
+          "M_RustyIron",
+          "M_WroughtIron"
+        ],
+        "moving_parts": []
+      }
+    ]
+  }
+}

@@ -19,7 +19,7 @@ void fragment(){
 		vec3 highlight_tint = vec3(1.07, 0.99, 0.90);
 		graded *= mix(shadow_tint, highlight_tint, smoothstep(0.08, 0.65, luma));
 		// Moody dark dungeon vignette.
-		float vig = 1.0 - smoothstep(0.62, 1.38, radius) * 0.52;
+		float vig = 1.0 - smoothstep(0.75, 1.48, radius) * 0.34;
 		graded = clamp(graded * vig, vec3(0.0), vec3(1.0));
 		// Authentic PS1 15-bit style ordered Bayer dithering + gentle color-depth banding.
 		float dither_bias = (ordered - 0.5) / 22.0;

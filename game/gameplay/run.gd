@@ -1,5 +1,5 @@
 extends Node3D
-## Distance in corridor tiles at which the player stops and combat begins. One tile is 3 world units.
+## Distance in corridor tiles at which the player stops and combat begins. One tile is 4 world units.
 @export_range(0.25, 3.0, 0.05) var enemy_encounter_range := 1.0
 @onready var cam=$Player
 @onready var world=$Dungeon
@@ -61,7 +61,8 @@ var outgoing_corridor: Dictionary={}
 var turn_center=Vector3.ZERO
 var turn_to=Vector3.ZERO
 var turn_entry_heading=0.
-const JUNCTION_HALF_WIDTH=1.5
+const TILE_SIZE := 4.0
+const JUNCTION_HALF_WIDTH := 2.0
 @onready var audio = $Audio
 @onready var transition_overlay: ColorRect = $Transition/Black
 @export_range(0.1, 2.0, 0.05) var fade_duration := 0.45
@@ -178,7 +179,7 @@ func reset_run(with_music: bool = true):
 	origin=Vector3.ZERO; heading=0.; anchor=0.; state="run"
 	generate()
 func at(distance_:float):
-	return origin+Vector3(0,0,-3*(distance_-anchor)).rotated(Vector3.UP,heading)
+	return origin+Vector3(0,0,-TILE_SIZE*(distance_-anchor)).rotated(Vector3.UP,heading)
 func generate():
 	world.generate(p,heading,at)
 func say(s):

@@ -32,7 +32,7 @@ shader_parameter/beat = 0.0
 
 [node name="Darksoles" type="Node3D" unique_id=1091938980]
 script = ExtResource("run")
-enemy_encounter_range = 0.75
+enemy_encounter_range = 0.45
 
 [node name="Dungeon" type="Node3D" parent="." unique_id=1349853871]
 script = ExtResource("controller")

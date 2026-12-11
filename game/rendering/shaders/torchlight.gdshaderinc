@@ -12,10 +12,10 @@ float pool(vec3 point, vec3 center, float radius) {
 }
 
 float illumination(vec3 point, vec3 eye, float time) {
-	float torch = max(pool(point, torch_0, 3.0), pool(point, torch_1, 3.0));
-	torch = max(torch, max(pool(point, torch_2, 3.0), pool(point, torch_3, 3.0)));
-	torch = max(torch, max(pool(point, torch_4, 3.0), pool(point, torch_5, 3.0)));
+	float torch = max(pool(point, torch_0, 4.2), pool(point, torch_1, 4.2));
+	torch = max(torch, max(pool(point, torch_2, 4.2), pool(point, torch_3, 4.2)));
+	torch = max(torch, max(pool(point, torch_4, 4.2), pool(point, torch_5, 4.2)));
 	float flicker = 0.94 + 0.06 * sin(time * 13.0) * sin(time * 7.3);
-	return 0.85 * torch * flicker + 0.65 * pool(point, eye, 11.0);
+	return 0.85 * torch * flicker + 0.65 * pool(point, eye, 13.5);
 }
 

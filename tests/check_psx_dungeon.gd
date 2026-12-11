@@ -1,0 +1,220 @@
+extends SceneTree
+# Run with: godot --headless --path . --script res://tests/check_psx_dungeon.gd
+var failures := 0
+
+func check(ok: bool, detail: String):
+	if not ok:
+		failures += 1
+		push_error(detail)
+
+func _initialize():
+	call_deferred("verify")
+
+func verify():
+	var module_paths := [
+		"res://game/world/modules/deck.tscn",
+		"res://game/world/modules/wall.tscn",
+		"res://game/world/modules/arch.tscn",
+		"res://game/world/modules/jamb.tscn",
+		"res://game/world/modules/sconce.tscn",
+		"res://game/world/modules/doorway.tscn",
+		"res://game/world/modules/doorway_2.tscn",
+		"res://game/world/modules/doorway_3.tscn",
+		"res://game/world/modules/descending_flight.tscn",
+		"res://game/world/corridor.tscn",
+	]
+	for path in module_paths:
+		var packed := load(path) as PackedScene
+		check(packed != null, "Failed to load module: %s" % path)
+		if packed:
+			var inst := packed.instantiate()
+			check(inst != null, "Failed to instantiate module: %s" % path)
+			if inst:
+				inst.free()
+
+	var cache: Dictionary = {}
+	var psx_shader := preload("res://game/rendering/shaders/psx_dungeon.gdshader")
+	var omen_shader := preload("res://game/rendering/shaders/route_omen.gdshader")
+
+	# Straight hall + PsxMaterial coverage + AnimationPlayer loops
+	var hall := preload("res://game/world/corridor.tscn").instantiate()
+	root.add_child(hall)
+	hall.configure(0, {}, "hall", 1.05, cache, "")
+	var anim_count := 0
+	for player in hall.find_children("*", "AnimationPlayer", true, false):
+		anim_count += 1
+		check(player.is_playing(), "Sconce/prop AnimationPlayer is not playing")
+	check(anim_count > 0, "Expected at least one AnimationPlayer in lit corridor")
+	for mi in hall.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		if mi.material_override is ShaderMaterial and mi.material_override.shader == omen_shader:
+			continue
+		for s in mi.mesh.get_surface_count():
+			var mat = mi.get_active_material(s)
+			check(mat is ShaderMaterial and mat.shader == psx_shader, "Surface on %s missing psx_dungeon shader" % mi.name)
+	check(cache.size() > 0, "Expected PsxMaterial cache to be populated")
+	hall.queue_free()
+
+	# All 6 junction topologies
+	var exit_cases := [
+		{-1: "foe"},
+		{1: "shrine"},
+		{-1: "relic", 1: "foe"},
+		{-1: "foe", 0: "relic"},
+		{0: "shrine", 1: "foe"},
+		{-1: "foe", 0: "shrine", 1: "relic"},
+	]
+	for exits in exit_cases:
+		var j := preload("res://game/world/corridor.tscn").instantiate()
+		root.add_child(j)
+		j.configure(1, exits, "hall", 1.05, cache, "")
+		check(j.get_node("Deck/Vault").get_child_count() == 1, "Junction vault missing for %s" % [exits])
+		j.queue_free()
+
+	# Doorway variants + update_door()
+	var d_corridor := preload("res://game/world/corridor.tscn").instantiate()
+	root.add_child(d_corridor)
+	d_corridor.configure(2, {}, "door", 1.05, cache, "")
+	check(d_corridor.hinge != null, "Doorway missing hinge")
+	d_corridor.update_door(0.5)
+	check(d_corridor.hinge.rotation.y < -1.5, "Doorway hinge did not swing open")
+	d_corridor.queue_free()
+
+	var port_corridor := preload("res://game/world/corridor.tscn").instantiate()
+	port_corridor.door_scene = preload("res://game/world/modules/doorway_3.tscn")
+	port_corridor.door_variants.clear()
+	root.add_child(port_corridor)
+	port_corridor.configure(3, {}, "door", 1.05, cache, "")
+	check(port_corridor.hinge != null and port_corridor.gate != null, "Portcullis doorway missing hinge or gate")
+	port_corridor.update_door(0.5)
+	check(port_corridor.hinge.rotation.y < -1.5 and port_corridor.gate.position.y > 1.5, "Portcullis gate did not lift")
+	port_corridor.queue_free()
+
+	# Descending stairs
+	var stair_corridor := preload("res://game/world/corridor.tscn").instantiate()
+	root.add_child(stair_corridor)
+	stair_corridor.configure(4, {}, "stairs", 1.05, cache, "")
+	var flight := stair_corridor.get_node("DescendingFlight")
+	check(is_equal_approx(flight.get_node("Stairs").scale.y, 1.05 / 3.0), "Stairs scale.y mismatch")
+	check(is_equal_approx(stair_corridor.get_node("WallLeft").position.y, -1.05), "Stair WallLeft position.y mismatch")
+	stair_corridor.queue_free()
+
+	# Cache reuse across 24+24 tiles (plateaus once variants are cached)
+	for k in 24:
+		var extra := preload("res://game/world/corridor.tscn").instantiate()
+		root.add_child(extra)
+		extra.configure(k, {}, "hall", 1.05, cache, "")
+		extra.queue_free()
+	var mid_cache := cache.size()
+	for k in 24:
+		var extra2 := preload("res://game/world/corridor.tscn").instantiate()
+		root.add_child(extra2)
+		extra2.configure(k, {}, "hall", 1.05, cache, "")
+		extra2.queue_free()
+	check(cache.size() <= 160 and cache.size() - mid_cache <= 20, "PsxMaterial cache failed to plateau: mid=%d final=%d" % [mid_cache, cache.size()])
+
+	# Seeded run traversal checking 4.0m spacing, stairs, doors, omens, and prop lane clearance
+	seed(47)
+	var run = preload("res://game/scenes/main.tscn").instantiate()
+	root.add_child(run)
+	run.reset_run(false)
+	run.weapons.reset_playback()
+	run.transitioning = false
+	run.set_process(false)
+	var prev_height := 0.0
+	var checked_index := -1
+	var stairs := 0
+	var doors := 0
+	var turns := 0
+	var cues := 0
+	var props_checked := 0
+	var prev_tile_pos := Vector3.ZERO
+	var prev_tile_rot := 0.0
+	var prev_tile_terrain := ""
+	var has_prev_tile := false
+	var spacing_checks := 0
+	var core_children := ["Deck", "Arch", "EndWall", "WallLeft", "SconceLeft", "ExitLeft", "Passage-1", "WallRight", "SconceRight", "ExitRight", "Passage1", "Doorway", "DescendingFlight"]
+
+	for frame in 28000:
+		if run.hp < 3:
+			run.hp = run.maximum
+			run.arm = true
+		if run.state == "treasure":
+			run.decide_treasure(false)
+		if run.choices().size():
+			run.choose(run.choices()[0])
+		if run.fight >= 0:
+			if run.cd[1] <= 0.0:
+				run.act(1) # Slash in starter layout
+				run.resolve_weapon_strike(&"sword", 0)
+			var foe = run.tiles[run.fight].obj if run.fight >= 0 else null
+			if foe and foe.mode == "wind" and foe.timer < 0.15:
+				run.act(2) # Shield Parry
+				run.act(0) # Shield fallback
+		run._process(0.016)
+		var n := int(run.p)
+		var tile = run.tiles[n]
+		var h: float = run.world.walking_height(run.p)
+		check(h <= prev_height + 0.001, "Route climbed")
+		check(prev_height - h < 0.15, "Vertical discontinuity")
+		prev_height = h
+
+		if n != checked_index:
+			checked_index = n
+			if has_prev_tile and prev_tile_terrain != "stairs" and tile.terrain != "stairs" and is_equal_approx(prev_tile_rot, tile.node.rotation.y) and is_equal_approx(prev_tile_pos.y, tile.node.position.y):
+				var dist := prev_tile_pos.distance_to(tile.node.position)
+				check(is_equal_approx(dist, 4.0), "Expected 4.0m tile spacing, got %.3f" % dist)
+				spacing_checks += 1
+			prev_tile_pos = tile.node.position
+			prev_tile_rot = tile.node.rotation.y
+			prev_tile_terrain = tile.terrain
+			has_prev_tile = true
+
+			if tile.terrain == "door":
+				doors += 1
+			if tile.terrain == "stairs":
+				stairs += 1
+			if tile.paths.size():
+				for direction in tile.paths:
+					var axis := Vector3(direction, 0, 0) if direction != 0 else Vector3.FORWARD
+					var found := false
+					for hint in tile.node.get_children():
+						if hint.scene_file_path.ends_with("route_omen.tscn") and hint.position.distance_to(axis) < 0.1:
+							var expected: int = {"relic": 0, "shrine": 1, "foe": 2}[tile.paths[direction]]
+							found = hint.material_override.get_shader_parameter("omen") == expected
+					check(found, "Branch cue mismatch at tile %d" % n)
+					cues += 1
+			if tile.kind.is_empty():
+				var inv_corridor: Transform3D = tile.node.global_transform.affine_inverse()
+				for child in tile.node.get_children():
+					if child.name in core_children or child.scene_file_path.ends_with("route_omen.tscn"):
+						continue
+					if tile.has("obj") and child == tile.obj:
+						continue
+					for mi in child.find_children("*", "MeshInstance3D", true, false):
+						if mi.mesh == null:
+							continue
+						var local_xform: Transform3D = inv_corridor * mi.global_transform
+						var aabb: AABB = local_xform * mi.get_aabb()
+						if aabb.position.y < 2.2 and aabb.position.y < 0.5:
+							props_checked += 1
+							var min_abs_x := minf(absf(aabb.position.x), absf(aabb.end.x))
+							if aabb.position.x <= 0.0 and aabb.end.x >= 0.0:
+								min_abs_x = 0.0
+							check(min_abs_x >= 0.95, "Floor/wall prop %s intrudes into center lane (x=%.2f..%.2f, y=%.2f..%.2f)" % [child.scene_file_path.get_file(), aabb.position.x, aabb.end.x, aabb.position.y, aabb.end.y])
+		if tile.terrain == "door" and run.p - n > 0.25:
+			check(tile.node.hinge.rotation.y < -1.5, "Door blocks passage")
+		if run.state == "turn":
+			turns += 1
+		if run.state == "dead" or run.p >= 180.0:
+			break
+
+	check(stairs > 0 and doors > 0 and turns > 0 and cues > 0 and spacing_checks > 10, "Incomplete route coverage: stairs=%d doors=%d turns=%d cues=%d spacing=%d" % [stairs, doors, turns, cues, spacing_checks])
+	check(props_checked > 0, "Expected procedural floor/wall props to spawn during run")
+
+	var summary := "state=%s p=%.2f hp=%d fight=%d jt=%d stairs=%d doors=%d turns=%d cues=%d spacing=%d props=%d cached_mats=%d" % [run.state, run.p, run.hp, run.fight, run.jt, stairs, doors, turns, cues, spacing_checks, props_checked, cache.size()]
+	run.queue_free()
+	await process_frame
+	print("PSX Dungeon checks: ", failures, " failures; ", summary)
+	quit(int(failures > 0))

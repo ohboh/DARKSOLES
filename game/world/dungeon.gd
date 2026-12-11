@@ -37,6 +37,10 @@ var tail=0
 var next_j=9
 var last_foe=-9
 var plan=[]
+var psx_material_cache: Dictionary = {}
+
+func _exit_tree():
+	psx_material_cache.clear()
 func reset():
 	for tile in tiles.values(): tile.node.queue_free()
 	tiles.clear()
@@ -119,7 +123,7 @@ func generate(p:float,heading:float,position_at:Callable):
 			t.next_transition=n+t.stairs_remaining+randi_range(maxi(4,transition_spacing.x),maxi(4,maxi(transition_spacing.x,transition_spacing.y)))
 		elif previous.get("terrain","hall")!="stairs" and n>3 and n>last_foe+4 and randf()<roaming_enemy_chance: t.kind="foe"
 		if t.terrain=="stairs": t.exit_height-=stair_drop
-		node.configure(n,t.paths,t.terrain,stair_drop)
+		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,t.kind)
 		match t.kind:
 			"foe":
 				var scene := pick_enemy()

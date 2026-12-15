@@ -29,6 +29,8 @@ signal geometry_changed
 @export var junction_spacing := Vector2i(8,12)
 @export_range(0.0, 1.0, 0.05) var junction_chest_chance := 0.55
 @export_range(0.0, 1.0, 0.05) var single_exit_chest_chance := 0.18
+@export_range(0.0, 1.0, 0.05) var junction_shrine_chance := 0.45
+@export_range(0.0, 1.0, 0.05) var single_exit_shrine_chance := 0.16
 @export_group("Transitions")
 @export var transition_spacing := Vector2i(6,11)
 @export_range(.45,1.5,.05) var stair_drop := 1.05
@@ -152,12 +154,20 @@ func generate(p:float,heading:float,position_at:Callable):
 		elif n>=next_j and not _has_recent_door(n):
 			var r=randf()
 			var dirs=[-1,1] if r<.4 else ([-1,0] if r<.58 else ([0,1] if r<.76 else ([-1,0,1] if r<.88 else [[-1,1].pick_random()])))
-			var pool := ["foe","shrine","relic"] if randf() < junction_chest_chance else ["foe","foe","shrine"]
+			var pool: Array[String] = ["foe"]
+			pool.append("relic" if randf() < junction_chest_chance else "foe")
+			pool.append("shrine" if randf() < junction_shrine_chance else "foe")
 			pool.shuffle()
 			for d in dirs:
 				var roll=randf()
-				var non_chest := 1.0 - single_exit_chest_chance
-				t.paths[d]=pool.pop_back() if dirs.size()>1 else ("foe" if roll < non_chest * 0.63 else ("shrine" if roll < non_chest else "relic"))
+				if dirs.size() > 1:
+					t.paths[d] = pool.pop_back()
+				elif roll < single_exit_chest_chance:
+					t.paths[d] = "relic"
+				elif roll < single_exit_chest_chance + single_exit_shrine_chance:
+					t.paths[d] = "shrine"
+				else:
+					t.paths[d] = "foe"
 			if t.paths.has(0): plan=reward(t.paths[0])
 			next_j=n+randi_range(junction_spacing.x,junction_spacing.y)
 		elif n>=due:

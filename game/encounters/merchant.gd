@@ -28,9 +28,17 @@ extends Node3D
 	"Bring more.",
 	"Short."
 ])
-@export var leave_lines := PackedStringArray([
-	"Go.",
-	"Move along."
+@export var leave_bought_lines := PackedStringArray([
+	"Good trade.",
+	"Spend it well.",
+	"Don't waste it.",
+	"Keep moving."
+])
+@export var leave_empty_lines := PackedStringArray([
+	"Just looking.",
+	"Empty hands.",
+	"Waste of wax.",
+	"Go on then."
 ])
 @export var full_hp_line := "Already whole."
 @export var intact_arm_line := "You have both."
@@ -126,8 +134,9 @@ func pick_buy_line() -> String:
 func pick_broke_line() -> String:
 	return broke_lines[randi_range(0, broke_lines.size() - 1)] if not broke_lines.is_empty() else "Not enough dregs."
 
-func pick_leave_line() -> String:
-	return leave_lines[randi_range(0, leave_lines.size() - 1)] if not leave_lines.is_empty() else "Farewell."
+func pick_leave_line(bought: bool = false) -> String:
+	var pool := leave_bought_lines if bought else leave_empty_lines
+	return pool[randi_range(0, pool.size() - 1)] if not pool.is_empty() else "Go."
 
 func animate(_dt: float, clock: float):
 	if sprite == null:

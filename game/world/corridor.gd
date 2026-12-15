@@ -103,7 +103,7 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 	if not has_arch:
 		discard("Arch")
 
-	if not exits.is_empty() or index % 3 != 0:
+	if not exits.is_empty() or terrain == "stairs" or index % 3 != 0:
 		discard("SconceLeft")
 		discard("SconceRight")
 	else:
@@ -171,9 +171,12 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		var flight := stairs_scene.instantiate()
 		add_child(flight)
 		var stairs_root := flight.get_node("Stairs") as Node3D
-		stairs_root.scale.y = drop / 3.0
-		stairs_root.position.y = -drop
-		flight.get_node("CeilingStepCap").position.y = 3.0 - drop
+		_strip_stair_balustrades(stairs_root)
+		stairs_root.scale = Vector3(1.06, drop / 3.0, 0.985)
+		stairs_root.position = Vector3(0.0, -drop, 0.0)
+		var step_cap := flight.get_node("CeilingStepCap") as Node3D
+		step_cap.position = Vector3(0.0, 3.0 - drop, -1.98)
+		step_cap.scale = Vector3(0.98, (1.42 + drop) / 2.98, 0.16)
 		flight.get_node("LowerLandingLight").position.y = 1.85 - drop
 		for side in [-1, 1]:
 			var wall_node := get_node_or_null("Wall" + ("Left" if side < 0 else "Right")) as Node3D
@@ -216,6 +219,27 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 	for marker in find_children("*", "Marker3D", true, false):
 		if marker is Marker3D and marker.is_in_group("torch_sources"):
 			light_markers.append(marker as Marker3D)
+
+func _strip_stair_balustrades(stairs_root: Node3D):
+	for child in stairs_root.find_children("*", "MeshInstance3D", true, false):
+		var mi := child as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var rebuilt := ArrayMesh.new()
+		var kept := false
+		for s in mi.mesh.get_surface_count():
+			var mat: Material = mi.get_active_material(s)
+			var mat_name: String = mat.resource_name if mat else ""
+			if mat_name in ["M_CarvedTrim", "M_CryptSlate"]:
+				continue
+			var arrays: Array = mi.mesh.surface_get_arrays(s)
+			var flags: int = mi.mesh.surface_get_format(s)
+			rebuilt.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+			if mat:
+				rebuilt.surface_set_material(rebuilt.get_surface_count() - 1, mat)
+			kept = true
+		if kept:
+			mi.mesh = rebuilt
 
 func _configure_junction_vault(exits: Dictionary):
 	var vault := get_node_or_null("Deck/Vault") as Node3D

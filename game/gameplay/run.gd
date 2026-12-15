@@ -36,6 +36,8 @@ var merchant_index := -1
 var active_merchant = null
 var merchant_line := ""
 var merchant_line_age := 0.0
+var merchant_bought_anything := false
+var merchant_farewell_wait := 0.0
 var pending_merchant_item := -1
 var equipped := ["sword", "shield"]
 var slot_hands := [0, 1, 0]
@@ -223,7 +225,7 @@ func reset_run(with_music: bool = true):
 	world.reset()
 	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
 	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0
-	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; pending_merchant_item=-1
+	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; merchant_bought_anything=false; merchant_farewell_wait=0.0; pending_merchant_item=-1
 	near=-1; fight=-1; projectile=-1; pending=9; jt=-1
 	notice_t=0.
 	origin=Vector3.ZERO; heading=0.; anchor=0.; state="run"
@@ -278,11 +280,23 @@ func hit(idx,amount,stun=0.):
 		audio.play_impact(t.obj)
 		hit_stop_remaining = cam.hit_stop_duration
 		if hit_stop_remaining > 0: weapons.set_playback_speed(0.0)
-	if t.obj.hp<=0:
-		t.dead=true; t.obj.hide(); kills+=1; say("Slain"); audio.play("enemy_defeated")
+	if t.obj.hp <= 0:
+		kills += 1
+		audio.play("enemy_defeated")
 		grant_dregs(t.obj.dregs_reward)
-		if fight==idx: fight=-1
-		if near==idx: near=-1
+		var farewell: String = t.obj.pick_defeat_farewell()
+		if farewell.is_empty():
+			t.dead = true; t.obj.hide(); say("Slain")
+			if fight == idx: fight = -1
+			if near == idx: near = -1
+		else:
+			t.obj.mode = "idle"
+			t.obj.talking = true
+			talk_enemy = idx
+			dialogue = farewell
+			dialogue_age = 0.0
+			dialogue_wait = clampf(dialogue.length() / 30.0 + 1.2, 1.6, 2.4)
+			state = "defeat_farewell"
 var dialogue := ""
 var dialogue_age := 0.0
 var dialogue_wait := 0.0
@@ -474,6 +488,7 @@ func pickup_choice(index: int):
 				audio.play("relic")
 				if pending_merchant_item >= 0 and active_merchant:
 					pending_merchant_item = -1
+					merchant_bought_anything = true
 					set_merchant_line(active_merchant.pick_buy_line())
 					state = "merchant_shop"
 				else:
@@ -489,6 +504,8 @@ func open_merchant(tile_idx: int):
 	merchant_index = tile_idx
 	active_merchant = tiles[tile_idx].obj
 	active_merchant.roll_stock(not arm)
+	merchant_bought_anything = false
+	merchant_farewell_wait = 0.0
 	set_merchant_line(active_merchant.pick_greeting())
 	pending_merchant_item = -1
 	audio.play("choice")
@@ -615,9 +632,16 @@ func buy_merchant_item(slot_idx: int):
 			bonus_damage += 1
 			say("Weapon honed (+1 dmg)")
 			audio.play("relic")
+	merchant_bought_anything = true
 	set_merchant_line(active_merchant.pick_buy_line())
 
 func leave_merchant():
+	if active_merchant != null and merchant_index >= 0 and tiles.has(merchant_index):
+		set_merchant_line(active_merchant.pick_leave_line(merchant_bought_anything))
+		merchant_farewell_wait = clampf(merchant_line.length() / 30.0 + 0.95, 1.25, 2.0)
+		audio.play("choice" if merchant_bought_anything else "ui_cancel")
+		state = "merchant_farewell"
+		return
 	if merchant_index >= 0 and tiles.has(merchant_index):
 		tiles[merchant_index].dead = true
 		if is_instance_valid(tiles[merchant_index].obj):
@@ -699,8 +723,28 @@ func advance(dt):
 	for k in tiles.keys():
 		if k<int(p)-2: tiles[k].node.queue_free(); tiles.erase(k); light_dirty=true
 func _process(delta):
-	if state in ["merchant", "merchant_shop", "merchant_talk"]:
+	if state in ["merchant", "merchant_shop", "merchant_talk", "merchant_farewell"]:
 		merchant_line_age += delta
+		if state == "merchant_farewell":
+			merchant_farewell_wait -= delta
+			if active_merchant != null and merchant_farewell_wait < RETREAT_FADE_SECONDS:
+				var fade := clampf(1.0 - merchant_farewell_wait / RETREAT_FADE_SECONDS, 0.0, 1.0)
+				if active_merchant.sprite and active_merchant.sprite.material_override:
+					active_merchant.sprite.material_override.set_shader_parameter("retreat_fade", fade)
+				if fade > 0.35:
+					var lc: Node3D = active_merchant.get_node_or_null("LeftCandle")
+					var rc: Node3D = active_merchant.get_node_or_null("RightCandle")
+					if lc: lc.hide()
+					if rc: rc.hide()
+			if merchant_farewell_wait <= 0.0:
+				if merchant_index >= 0 and tiles.has(merchant_index):
+					tiles[merchant_index].dead = true
+					if is_instance_valid(tiles[merchant_index].obj):
+						tiles[merchant_index].obj.hide()
+				merchant_index = -1
+				active_merchant = null
+				pending_merchant_item = -1
+				state = "run"
 	if state in ["talk", "talk_reply"]:
 		dialogue_age += delta
 		if state == "talk_reply":
@@ -717,6 +761,21 @@ func _process(delta):
 					near = -1
 				else: enemy.provoke()
 				state = "run"
+	elif state == "defeat_farewell":
+		dialogue_age += delta
+		dialogue_wait -= delta
+		if tiles.has(talk_enemy) and is_instance_valid(tiles[talk_enemy].obj):
+			var dying = tiles[talk_enemy].obj
+			if dialogue_wait < RETREAT_FADE_SECONDS:
+				dying.sprite.material_override.set_shader_parameter("retreat_fade", clampf(1.0 - dialogue_wait / RETREAT_FADE_SECONDS, 0.0, 1.0))
+			if dialogue_wait <= 0.0:
+				tiles[talk_enemy].dead = true
+				dying.hide()
+				if fight == talk_enemy: fight = -1
+				if near == talk_enemy: near = -1
+				state = "run"
+		else:
+			state = "run"
 	if transitioning: return
 	if hit_stop_remaining > 0:
 		hit_stop_remaining = maxf(0.0, hit_stop_remaining - delta)
@@ -769,7 +828,7 @@ func _process(delta):
 		var t = tiles[k]
 		if t.dead: continue
 		if t.kind == "foe":
-			t.obj.talking = state in ["talk", "talk_reply"] and talk_enemy == k
+			t.obj.talking = state in ["talk", "talk_reply", "defeat_farewell"] and talk_enemy == k
 			t.obj.animate(dt, time)
 		elif t.kind == "merchant":
 			t.obj.animate(dt, time)

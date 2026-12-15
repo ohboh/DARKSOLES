@@ -41,7 +41,11 @@ func is_undead() -> bool:
 @export var wounded_chances := Vector3(0.05, 0.0, 0.55)
 @export var wounded_peaceful_replies := PackedStringArray(["It waits until your weapon drops, then slips past.", "It watches your blade as it withdraws.", "One glance at your weapon sends it scrambling aside."])
 @export var wounded_angry_replies := PackedStringArray(["Your plea comes too late. It bears down on you.", "Its eyes follow the weapon that struck it.", "Wounded and cornered, it springs at you."])
+@export var defeat_farewells := PackedStringArray()
 var was_attacked := false
+
+func pick_defeat_farewell() -> String:
+	return defeat_farewells[randi_range(0, defeat_farewells.size() - 1)] if not defeat_farewells.is_empty() else ""
 
 func talk_reply(choice: int, spared: bool) -> String:
 	var replies := peaceful_replies if spared else angry_replies

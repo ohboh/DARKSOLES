@@ -25,8 +25,8 @@ func refresh():
 	$Relic.visible=run.state.begins_with("weapon_")
 	$Death.visible=run.state=="dead"
 	$Treasure.visible=run.state=="treasure"
-	$Merchant.visible=run.state in ["merchant","merchant_shop","merchant_talk"]
-	$Play.visible=run.state in ["run","turn","talk","talk_reply"]
+	$Merchant.visible=run.state in ["merchant","merchant_shop","merchant_talk","merchant_farewell"]
+	$Play.visible=run.state in ["run","turn","talk","talk_reply","defeat_farewell"]
 	$DregsBar.visible=run.state not in ["title","dead"]
 	if $DregsBar.visible:
 		$DregsBar/Count.text=str(run.dregs)
@@ -38,7 +38,7 @@ func refresh():
 		var talking: bool = run.state in ["talk", "talk_reply"]
 		$Play/Talk.visible = run.state == "talk" or (run.state == "run" and run.fight >= 0 and not run.tiles[run.fight].obj.talked)
 		$Play/Talk.text = "Back" if run.state == "talk" else "Talk"
-		$Play/Dialogue.visible = talking
+		$Play/Dialogue.visible = talking or run.state == "defeat_farewell"
 		$Play/Dialogue.text = run.dialogue
 		$Play/Dialogue.visible_characters = int(run.dialogue_age * 30.0)
 		$Play/BranchPrompt.visible = run.pending == 9 and run.choices().size() > 1
@@ -47,7 +47,7 @@ func refresh():
 		$Play/Notice.text=run.notice if run.notice_t>0 else ""
 		for i in 3:
 			var slot=get_node("Play/BottomRow/Slot%d"%(i+1))
-			slot.disabled = run.state == "talk_reply"
+			slot.disabled = run.state in ["talk_reply", "defeat_farewell"]
 			var caption: Label = slot.get_node("Caption")
 			caption.anchor_top = 0.0 if talking else 0.57391304
 			caption.anchor_bottom = 1.0 if talking else 0.95652174
@@ -81,7 +81,7 @@ func refresh():
 		queue_redraw()
 
 func _draw():
-	if not run or not $Play.visible or run.state in ["talk", "talk_reply"]: return
+	if not run or not $Play.visible or run.state in ["talk", "talk_reply", "defeat_farewell"]: return
 	draw_set_transform(Vector2.ZERO,0,size/Vector2(540,1170))
 	if run.success>0: draw_arc(Vector2(270,491),6+(0.3-run.success)*648,0,TAU,72,Color.WHITE,2)
 	if run.fight<0: return
@@ -178,6 +178,10 @@ func refresh_merchant():
 	$Merchant/Name.text = run.active_merchant.merchant_name
 	$Merchant/Dialogue.text = run.merchant_line
 	$Merchant/Dialogue.visible_characters = int(run.merchant_line_age * 30.0)
+	$Merchant/Leave.visible = run.state != "merchant_farewell"
+	$Merchant/BottomRow.visible = run.state != "merchant_farewell"
+	if run.state == "merchant_farewell":
+		return
 	if run.state in ["merchant", "merchant_talk"]:
 		$Merchant/Leave.text = "Leave" if run.state == "merchant" else "Back"
 		var labels := ["Purchase", "Talk", ""] if run.state == "merchant" else ["Ask", "Threaten", ""]

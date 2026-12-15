@@ -27,6 +27,7 @@ anger_attacks = 5
 anger_windup = 0.65
 anger_recovery = 0.56
 anger_first_delay = 0.30
+defeat_farewells = PackedStringArray("The dark keeps my share.", "My candles... out.", "You still walk alone.")
 
 [node name="Illustration" parent="." index="0"]
 material_override = SubResource("EnemyInk")

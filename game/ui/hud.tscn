@@ -487,24 +487,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Heading" type="Label" parent="Merchant"]
-anchor_left = 0.03
-anchor_top = 0.082
-anchor_right = 0.97
-anchor_bottom = 0.112
-mouse_filter = 2
-text = "WANDERING MERCHANT"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_font_sizes/font_size = 16
-theme_override_constants/outline_size = 4
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-
 [node name="Name" type="Label" parent="Merchant"]
 anchor_left = 0.03
-anchor_top = 0.112
+anchor_top = 0.088
 anchor_right = 0.97
-anchor_bottom = 0.165
+anchor_bottom = 0.145
 mouse_filter = 2
 text = "The Prophet"
 horizontal_alignment = 1
@@ -515,9 +502,9 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 
 [node name="Dialogue" type="Label" parent="Merchant"]
 anchor_left = 0.06
-anchor_top = 0.168
+anchor_top = 0.150
 anchor_right = 0.94
-anchor_bottom = 0.27
+anchor_bottom = 0.245
 mouse_filter = 2
 text = ""
 horizontal_alignment = 1

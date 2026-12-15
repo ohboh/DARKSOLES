@@ -117,7 +117,13 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 	if terrain != "stairs":
 		if exits.is_empty():
 			if not floor_variants.is_empty() and randf() < floor_variant_chance:
-				_replace_child_scene($Deck/Flagstones, floor_variants.pick_random())
+				var candidates := floor_variants
+				if not encounter_kind.is_empty():
+					candidates = floor_variants.filter(func(s: PackedScene) -> bool:
+						return s != null and not s.resource_path.ends_with("DNG_Floor_Rubble.glb")
+					)
+				if not candidates.is_empty():
+					_replace_child_scene($Deck/Flagstones, candidates.pick_random())
 		else:
 			var floor_moss := floor_variants[1] if floor_variants.size() > 1 else null
 			if floor_moss and floor_moss.resource_path.ends_with("DNG_Floor_Mossy.glb") and randf() < 0.35:

@@ -68,6 +68,8 @@ var timer := 0.
 var heavy := false
 var dur := 1.
 var hit := 0.
+var talking := false
+var glow_fade := 1.0
 @onready var sprite: MeshInstance3D = $Illustration
 @onready var glow: Sprite3D = $AttackGlow
 @onready var rest_pose: Transform3D = sprite.transform
@@ -78,6 +80,8 @@ func _ready():
 func start_encounter(depth: float):
 	was_attacked = false
 	talked = false
+	talking = false
+	glow_fade = 1.0
 	hp = maxi(minimum_health,base_health + mini(3,int(depth/30.)))
 	timer = first_attack_delay * attack_timing_scale
 
@@ -116,12 +120,14 @@ func advance_attack(dt: float, depth: float) -> bool:
 
 func animate(dt: float, clock: float):
 	hit=maxf(0.,hit-dt)
-	glow.visible=mode=="wind" and not heavy
-	if glow.visible:
-		var tint=Color.WHITE
-		tint.a=.35+.6*(1.-timer/dur)
-		glow.modulate=tint
-	var rim := lerpf(0.26, 0.55, clampf(1.0-timer/dur, 0.0, 1.0)) if heavy and mode=="wind" else 0.0
+	glow_fade = move_toward(glow_fade, 0.0 if talking else 1.0, dt * (3.5 if talking else 5.0))
+	var show_glow := mode == "wind" and not heavy and glow_fade > 0.01
+	glow.visible = show_glow
+	if show_glow:
+		var tint = Color.WHITE
+		tint.a = (.35 + .6 * (1. - timer / dur)) * glow_fade
+		glow.modulate = tint
+	var rim := lerpf(0.26, 0.55, clampf(1.0-timer/dur, 0.0, 1.0)) * glow_fade if heavy and mode=="wind" else 0.0
 	sprite.material_override.set_shader_parameter("heavy_rim", rim)
 	sprite.material_override.set_shader_parameter("hit_flash",hit/.15)
 	var angle=.07*(1.-timer/dur) if mode=="wind" else .009*sin(clock*2.)

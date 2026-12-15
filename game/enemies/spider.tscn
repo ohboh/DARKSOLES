@@ -19,8 +19,8 @@ heavy_chance = 0.18
 
 [node name="Illustration" parent="." index="0"]
 material_override = SubResource("EnemyInk")
-position = Vector3(0,0.918,0)
+position = Vector3(0,1.08,0)
 scale = Vector3(1.1475,0.8775,1)
 
 [node name="AttackGlow" parent="." index="1"]
-position = Vector3(0,0.918,-0.2)
+position = Vector3(0,1.08,-0.2)

@@ -7,43 +7,54 @@ extends Node3D
 
 @export_group("Eccentric Dialogue")
 @export var greetings := PackedStringArray([
-	"Aha! The candles whispered your footsteps, pilgrim. Three oddities, fresh from the dark!",
-	"Your pockets rattle with cold soot... dregs, yes! Show the Prophet what survived!",
-	"Do not mind the whispering mortar. It only asks if you brought spare coin.",
-	"Still in one piece? Or mostly? Let us bargain before the walls forget your name!"
+	"Dregs?",
+	"Still breathing.",
+	"Got coin?",
+	"Three left."
+])
+@export var talk_lines := PackedStringArray([
+	"The dark remembers.",
+	"Count your hands.",
+	"Nothing down here is free.",
+	"Keep walking."
 ])
 @export var buy_lines := PackedStringArray([
-	"Heh! The bargain binds—may it outlast your bones!",
-	"A fair omen! Take it before the dark grows jealous.",
-	"Soul for weight, soot for steel. Good, good!"
+	"Yours.",
+	"Done.",
+	"Fair."
 ])
 @export var broke_lines := PackedStringArray([
-	"Empty palms, pilgrim! Bring more dregs from the waking dead.",
-	"Even prophets cannot eat promises! Come back heavier with dregs."
+	"Not enough.",
+	"Bring more.",
+	"Short."
 ])
 @export var leave_lines := PackedStringArray([
-	"Walk softly! The next shadow always counts your teeth.",
-	"Until another bell tolls below, wanderer!"
+	"Go.",
+	"Move along."
 ])
+@export var full_hp_line := "Already whole."
+@export var intact_arm_line := "You have both."
+@export var threaten_line := "Wrong choice."
 
 var stock: Array[Dictionary] = []
 var stock_rolled := false
+var _talk_idx := 0
 
 @onready var sprite: MeshInstance3D = $Illustration
 @onready var rest_pose: Transform3D = sprite.transform if sprite else Transform3D.IDENTITY
 
 const WEAPON_META := {
-	"sword": {"name": "Broken Sword", "subtitle": "Slash / Parry", "cost": 3},
-	"shield": {"name": "Shield", "subtitle": "Guard / Bash / Parry", "cost": 3},
-	"tome": {"name": "Dusty Tome", "subtitle": "Fireball / Mend", "cost": 4},
-	"cross": {"name": "Stick Cross", "subtitle": "Banish undead", "cost": 4},
+	"sword": {"name": "Broken Sword", "subtitle": "Slash / Parry", "cost": 14},
+	"shield": {"name": "Shield", "subtitle": "Guard / Bash / Parry", "cost": 14},
+	"tome": {"name": "Dusty Tome", "subtitle": "Fireball / Mend", "cost": 16},
+	"cross": {"name": "Stick Cross", "subtitle": "Banish undead", "cost": 16},
 }
 
 const SUPPLY_POOL := [
-	{"kind": "supply", "supply_id": "heal", "name": "Tallow Draught", "subtitle": "Heal +2 HP", "cost": 2, "sold": false},
-	{"kind": "supply", "supply_id": "prosthetic", "name": "Iron Prosthetic", "subtitle": "Left Arm (Slow)", "cost": 4, "sold": false},
-	{"kind": "supply", "supply_id": "max_hp", "name": "Vitality Salve", "subtitle": "+1 Max HP", "cost": 5, "sold": false},
-	{"kind": "supply", "supply_id": "whetstone", "name": "Whetstone Ash", "subtitle": "+1 Damage", "cost": 4, "sold": false},
+	{"kind": "supply", "supply_id": "heal", "name": "Tallow Draught", "subtitle": "Heal +2 HP", "cost": 12, "sold": false},
+	{"kind": "supply", "supply_id": "prosthetic", "name": "Iron Prosthetic", "subtitle": "Left Arm (Slow)", "cost": 16, "sold": false},
+	{"kind": "supply", "supply_id": "max_hp", "name": "Vitality Salve", "subtitle": "+1 Max HP", "cost": 18, "sold": false},
+	{"kind": "supply", "supply_id": "whetstone", "name": "Whetstone Ash", "subtitle": "+1 Damage", "cost": 16, "sold": false},
 ]
 
 func roll_stock(missing_left_arm: bool):
@@ -100,7 +111,14 @@ func roll_stock(missing_left_arm: bool):
 		stock.resize(3)
 
 func pick_greeting() -> String:
-	return greetings[randi_range(0, greetings.size() - 1)] if not greetings.is_empty() else "Bargains in the dark..."
+	return greetings[randi_range(0, greetings.size() - 1)] if not greetings.is_empty() else "Dregs?"
+
+func pick_talk_line() -> String:
+	if talk_lines.is_empty():
+		return "..."
+	var line := talk_lines[_talk_idx % talk_lines.size()]
+	_talk_idx += 1
+	return line
 
 func pick_buy_line() -> String:
 	return buy_lines[randi_range(0, buy_lines.size() - 1)] if not buy_lines.is_empty() else "Sold."

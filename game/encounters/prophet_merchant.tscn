@@ -18,7 +18,7 @@ size = Vector2(2.4, 2.4)
 script = ExtResource("1_script")
 
 [node name="Illustration" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.106, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0)
 material_override = SubResource("ShaderMaterial_prophet")
 mesh = SubResource("QuadMesh_prophet")
 

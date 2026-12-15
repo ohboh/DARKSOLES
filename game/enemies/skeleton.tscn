@@ -21,4 +21,4 @@ heavy_windup = 0.897
 
 [node name="Illustration" parent="." index="0"]
 material_override = SubResource("EnemyInk")
-position = Vector3(-0.072,1.106,0)
+position = Vector3(-0.072,1.22,0)

@@ -13,11 +13,11 @@ func bind(controller):
 	$Treasure/BottomRow/Leave.pressed.connect(run.decide_treasure.bind(false))
 	$Relic/Leave.pressed.connect(run.replace_slot.bind(-1))
 	$Play/ShaderToggle.pressed.connect(run.cycle_visual_mode)
-	$Merchant/Leave.pressed.connect(run.leave_merchant)
+	$Merchant/Leave.pressed.connect(run.merchant_back_or_leave)
 	for i in 3:
 		get_node("Relic/BottomRow/Slot%d"%(i+1)).pressed.connect(pickup_button.bind(i))
 		get_node("Play/BottomRow/Slot%d"%(i+1)).pressed.connect(run.act.bind(i))
-		get_node("Merchant/BottomRow/Item%d"%(i+1)).pressed.connect(run.buy_merchant_item.bind(i))
+		get_node("Merchant/BottomRow/Item%d"%(i+1)).pressed.connect(run.merchant_option.bind(i))
 	refresh()
 
 func refresh():
@@ -25,7 +25,7 @@ func refresh():
 	$Relic.visible=run.state.begins_with("weapon_")
 	$Death.visible=run.state=="dead"
 	$Treasure.visible=run.state=="treasure"
-	$Merchant.visible=run.state=="merchant"
+	$Merchant.visible=run.state in ["merchant","merchant_shop","merchant_talk"]
 	$Play.visible=run.state in ["run","turn","talk","talk_reply"]
 	$DregsBar.visible=run.state not in ["title","dead"]
 	if $DregsBar.visible:
@@ -172,6 +172,27 @@ func refresh_merchant():
 		return
 	$Merchant/Name.text = run.active_merchant.merchant_name
 	$Merchant/Dialogue.text = run.merchant_line
+	if run.state == "merchant":
+		$Merchant/Leave.text = "Leave"
+		var labels := ["Purchase", "Talk", ""]
+		for i in 3:
+			var button: Button = get_node("Merchant/BottomRow/Item%d" % (i + 1))
+			button.visible = not labels[i].is_empty()
+			button.disabled = false
+			button.modulate = Color.WHITE
+			button.text = labels[i]
+		return
+	if run.state == "merchant_talk":
+		$Merchant/Leave.text = "Back"
+		var labels := ["Ask", "Threaten", ""]
+		for i in 3:
+			var button: Button = get_node("Merchant/BottomRow/Item%d" % (i + 1))
+			button.visible = not labels[i].is_empty()
+			button.disabled = false
+			button.modulate = Color.WHITE
+			button.text = labels[i]
+		return
+	$Merchant/Leave.text = "Back"
 	for i in 3:
 		var button: Button = get_node("Merchant/BottomRow/Item%d" % (i + 1))
 		if i >= run.active_merchant.stock.size():

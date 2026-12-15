@@ -1,5 +1,6 @@
 extends Node3D
 const PsxMaterial = preload("res://game/world/psx_material.gd")
+const PROPHET_ENEMY_SCENE: PackedScene = preload("res://game/enemies/prophet_enemy.tscn")
 ## Distance in corridor tiles at which the player stops and combat begins. One tile is 4 world units.
 @export_range(0.25, 3.0, 0.05) var enemy_encounter_range := 1.0
 @onready var cam=$Player
@@ -434,7 +435,7 @@ func pickup_choice(index: int):
 					dregs += int(bought["cost"])
 					bought["sold"] = false
 					pending_merchant_item = -1
-					state = "merchant"
+					state = "merchant_shop"
 				else:
 					offer_from_chest = true if pending_merchant_item < 0 else false
 					state = "weapon_offer"
@@ -473,7 +474,7 @@ func pickup_choice(index: int):
 				if pending_merchant_item >= 0 and active_merchant:
 					pending_merchant_item = -1
 					merchant_line = active_merchant.pick_buy_line()
-					state = "merchant"
+					state = "merchant_shop"
 				else:
 					state = "run"
 			else:
@@ -488,8 +489,79 @@ func open_merchant(tile_idx: int):
 	audio.play("choice")
 	state = "merchant"
 
-func buy_merchant_item(slot_idx: int):
+func merchant_option(slot_idx: int):
+	if state == "merchant":
+		if slot_idx == 0:
+			merchant_open_shop()
+		elif slot_idx == 1:
+			merchant_open_talk()
+	elif state == "merchant_shop":
+		buy_merchant_item(slot_idx)
+	elif state == "merchant_talk":
+		if slot_idx == 0:
+			merchant_ask()
+		elif slot_idx == 1:
+			threaten_merchant()
+
+func merchant_open_shop():
 	if state != "merchant" or active_merchant == null:
+		return
+	audio.play("choice")
+	state = "merchant_shop"
+
+func merchant_open_talk():
+	if state != "merchant" or active_merchant == null:
+		return
+	merchant_line = active_merchant.pick_talk_line()
+	audio.play("choice")
+	state = "merchant_talk"
+
+func merchant_ask():
+	if state != "merchant_talk" or active_merchant == null:
+		return
+	merchant_line = active_merchant.pick_talk_line()
+	audio.play("ui_hover")
+
+func merchant_back_or_leave():
+	if state in ["merchant_shop", "merchant_talk"]:
+		audio.play("ui_cancel")
+		state = "merchant"
+	else:
+		leave_merchant()
+
+func threaten_merchant():
+	if state != "merchant_talk" or merchant_index < 0 or not tiles.has(merchant_index):
+		return
+	var tile = tiles[merchant_index]
+	var threat_say: String = active_merchant.threaten_line if active_merchant else "Wrong choice."
+	if is_instance_valid(tile.obj):
+		tile.obj.queue_free()
+	var foe = PROPHET_ENEMY_SCENE.instantiate()
+	tile.node.add_child(foe)
+	foe.start_encounter(p)
+	foe.talked = true
+	foe.provoke()
+	var light_marker := Marker3D.new()
+	light_marker.name = "LightSource"
+	light_marker.position = Vector3(0.0, 1.9, -0.95)
+	light_marker.add_to_group("torch_sources")
+	foe.add_child(light_marker)
+	tile.node.light_markers.append(light_marker)
+	tile.obj = foe
+	tile.kind = "foe"
+	tile.dead = false
+	near = merchant_index
+	fight = merchant_index
+	merchant_index = -1
+	active_merchant = null
+	pending_merchant_item = -1
+	light_dirty = true
+	audio.play("ambush")
+	say(threat_say)
+	state = "run"
+
+func buy_merchant_item(slot_idx: int):
+	if state != "merchant_shop" or active_merchant == null:
 		return
 	if slot_idx < 0 or slot_idx >= active_merchant.stock.size():
 		return
@@ -498,11 +570,11 @@ func buy_merchant_item(slot_idx: int):
 		return
 	if item["kind"] == "supply":
 		if item["supply_id"] == "prosthetic" and arm:
-			merchant_line = "Two good arms already! Return when the dark claims one."
+			merchant_line = active_merchant.intact_arm_line
 			audio.play("ui_cancel")
 			return
 		if item["supply_id"] == "heal" and hp >= maximum:
-			merchant_line = "Full of blood already, pilgrim!"
+			merchant_line = active_merchant.full_hp_line
 			audio.play("ui_cancel")
 			return
 	var cost := int(item["cost"])
@@ -628,7 +700,6 @@ func _process(delta):
 			dialogue_wait -= delta
 			if talk_spared and dialogue_wait < RETREAT_FADE_SECONDS:
 				var retreating = tiles[talk_enemy].obj
-				retreating.glow.hide()
 				retreating.sprite.material_override.set_shader_parameter("retreat_fade", clampf(1.0 - dialogue_wait / RETREAT_FADE_SECONDS, 0.0, 1.0))
 			if dialogue_wait <= 0.0:
 				var enemy = tiles[talk_enemy].obj
@@ -687,9 +758,14 @@ func _process(delta):
 	audio.update_steps(p, state=="run" and fight<0 and weapons.intro_stage==0, weapons.steps_per_tile)
 	bolt.visible=projectile>=0 and tiles.has(projectile)
 	if bolt.visible: bolt.position=cam.position.lerp(tiles[projectile].node.position+Vector3.UP,1.-flight/cam.flight_duration)
-	for t in tiles.values():
+	for k in tiles.keys():
+		var t = tiles[k]
 		if t.dead: continue
-		if t.kind in ["foe", "merchant"]: t.obj.animate(dt,time)
+		if t.kind == "foe":
+			t.obj.talking = state in ["talk", "talk_reply"] and talk_enemy == k
+			t.obj.animate(dt, time)
+		elif t.kind == "merchant":
+			t.obj.animate(dt, time)
 	light_clock+=dt
 	if light_clock>.05: light_clock=0.; light_dirty=true
 	if light_dirty:

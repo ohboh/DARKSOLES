@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/enemies/enemy_base.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Prophet2.jpg" id="art"]
+[ext_resource type="Shader" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
+
+[sub_resource type="ShaderMaterial" id="EnemyInk"]
+resource_local_to_scene = true
+shader = ExtResource("ink")
+shader_parameter/illustration = ExtResource("art")
+
+[node name="ProphetEnemy" instance=ExtResource("base")]
+enemy_type = "human"
+impact_material = "flesh"
+dregs_reward = 10
+base_health = 5
+minimum_health = 5
+heavy_chance = 0.55
+light_windup = 0.85
+heavy_windup = 1.05
+
+[node name="Illustration" parent="." index="0"]
+material_override = SubResource("EnemyInk")

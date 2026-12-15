@@ -167,26 +167,23 @@ func refresh_pickup():
 		button.text=labels[i]
 	$WeaponPreview.show_weapon(run.offered_weapon)
 
+func _set_merchant_card_labels(button: Button, show_cards: bool):
+	button.get_node("Title").visible = show_cards
+	button.get_node("Sub").visible = show_cards
+	button.get_node("Cost").visible = show_cards
+
 func refresh_merchant():
 	if run.active_merchant == null:
 		return
 	$Merchant/Name.text = run.active_merchant.merchant_name
 	$Merchant/Dialogue.text = run.merchant_line
-	if run.state == "merchant":
-		$Merchant/Leave.text = "Leave"
-		var labels := ["Purchase", "Talk", ""]
+	$Merchant/Dialogue.visible_characters = int(run.merchant_line_age * 30.0)
+	if run.state in ["merchant", "merchant_talk"]:
+		$Merchant/Leave.text = "Leave" if run.state == "merchant" else "Back"
+		var labels := ["Purchase", "Talk", ""] if run.state == "merchant" else ["Ask", "Threaten", ""]
 		for i in 3:
 			var button: Button = get_node("Merchant/BottomRow/Item%d" % (i + 1))
-			button.visible = not labels[i].is_empty()
-			button.disabled = false
-			button.modulate = Color.WHITE
-			button.text = labels[i]
-		return
-	if run.state == "merchant_talk":
-		$Merchant/Leave.text = "Back"
-		var labels := ["Ask", "Threaten", ""]
-		for i in 3:
-			var button: Button = get_node("Merchant/BottomRow/Item%d" % (i + 1))
+			_set_merchant_card_labels(button, false)
 			button.visible = not labels[i].is_empty()
 			button.disabled = false
 			button.modulate = Color.WHITE
@@ -199,15 +196,23 @@ func refresh_merchant():
 			button.visible = false
 			continue
 		button.visible = true
+		button.text = ""
+		_set_merchant_card_labels(button, true)
 		var item: Dictionary = run.active_merchant.stock[i]
 		var is_sold: bool = item.get("sold", false)
 		var blocked_intact: bool = item["kind"] == "supply" and item["supply_id"] == "prosthetic" and run.arm
 		var blocked_full_hp: bool = item["kind"] == "supply" and item["supply_id"] == "heal" and run.hp >= run.maximum
 		var can_afford: bool = run.dregs >= int(item["cost"])
 		button.disabled = is_sold
+		var title_lbl: Label = button.get_node("Title")
+		var sub_lbl: Label = button.get_node("Sub")
+		var cost_lbl: Label = button.get_node("Cost")
+		title_lbl.text = item["name"]
 		if is_sold:
-			button.text = "%s\nSOLD" % item["name"]
+			sub_lbl.text = "SOLD"
+			cost_lbl.text = ""
 			button.modulate = Color(0.45, 0.45, 0.45)
 		else:
-			button.text = "%s\n%s\n%d Dregs" % [item["name"], item["subtitle"], int(item["cost"])]
+			sub_lbl.text = item["subtitle"]
+			cost_lbl.text = "%d Dregs" % int(item["cost"])
 			button.modulate = Color.WHITE if (can_afford and not blocked_intact and not blocked_full_hp) else Color(0.6, 0.6, 0.6)

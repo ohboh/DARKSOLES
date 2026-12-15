@@ -3,6 +3,8 @@ extends Node3D
 
 @export_group("Identity")
 @export_enum("undead", "human", "beast", "ooze", "spirit", "demon", "construct") var enemy_type := "undead"
+@export var sprite_variants: Array[Texture2D] = []
+@export var variant_y_offsets: PackedFloat32Array = PackedFloat32Array()
 
 func is_undead() -> bool:
 	return enemy_type == "undead"
@@ -82,6 +84,14 @@ func start_encounter(depth: float):
 	talked = false
 	talking = false
 	glow_fade = 1.0
+	if not Engine.is_editor_hint() and not sprite_variants.is_empty() and sprite != null and sprite.material_override != null:
+		var variant_idx := randi_range(0, sprite_variants.size() - 1)
+		var tex: Texture2D = sprite_variants[variant_idx]
+		if tex != null:
+			sprite.material_override.set_shader_parameter("illustration", tex)
+		if variant_idx < variant_y_offsets.size():
+			rest_pose.origin.y = variant_y_offsets[variant_idx]
+			sprite.transform = rest_pose
 	hp = maxi(minimum_health,base_health + mini(3,int(depth/30.)))
 	timer = first_attack_delay * attack_timing_scale
 

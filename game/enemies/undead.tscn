@@ -19,3 +19,4 @@ heavy_chance = 0.55
 
 [node name="Illustration" parent="." index="0"]
 material_override = SubResource("EnemyInk")
+position = Vector3(0, 0.99, 0)

@@ -35,6 +35,7 @@ var bonus_damage := 0
 var merchant_index := -1
 var active_merchant = null
 var merchant_line := ""
+var merchant_line_age := 0.0
 var pending_merchant_item := -1
 var equipped := ["sword", "shield"]
 var slot_hands := [0, 1, 0]
@@ -222,7 +223,7 @@ func reset_run(with_music: bool = true):
 	world.reset()
 	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
 	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0
-	merchant_index=-1; active_merchant=null; merchant_line=""; pending_merchant_item=-1
+	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; pending_merchant_item=-1
 	near=-1; fight=-1; projectile=-1; pending=9; jt=-1
 	notice_t=0.
 	origin=Vector3.ZERO; heading=0.; anchor=0.; state="run"
@@ -473,18 +474,22 @@ func pickup_choice(index: int):
 				audio.play("relic")
 				if pending_merchant_item >= 0 and active_merchant:
 					pending_merchant_item = -1
-					merchant_line = active_merchant.pick_buy_line()
+					set_merchant_line(active_merchant.pick_buy_line())
 					state = "merchant_shop"
 				else:
 					state = "run"
 			else:
 				audio.play("choice")
 
+func set_merchant_line(text: String):
+	merchant_line = text
+	merchant_line_age = 0.0
+
 func open_merchant(tile_idx: int):
 	merchant_index = tile_idx
 	active_merchant = tiles[tile_idx].obj
 	active_merchant.roll_stock(not arm)
-	merchant_line = active_merchant.pick_greeting()
+	set_merchant_line(active_merchant.pick_greeting())
 	pending_merchant_item = -1
 	audio.play("choice")
 	state = "merchant"
@@ -512,14 +517,14 @@ func merchant_open_shop():
 func merchant_open_talk():
 	if state != "merchant" or active_merchant == null:
 		return
-	merchant_line = active_merchant.pick_talk_line()
+	set_merchant_line(active_merchant.pick_talk_line())
 	audio.play("choice")
 	state = "merchant_talk"
 
 func merchant_ask():
 	if state != "merchant_talk" or active_merchant == null:
 		return
-	merchant_line = active_merchant.pick_talk_line()
+	set_merchant_line(active_merchant.pick_talk_line())
 	audio.play("ui_hover")
 
 func merchant_back_or_leave():
@@ -570,16 +575,16 @@ func buy_merchant_item(slot_idx: int):
 		return
 	if item["kind"] == "supply":
 		if item["supply_id"] == "prosthetic" and arm:
-			merchant_line = active_merchant.intact_arm_line
+			set_merchant_line(active_merchant.intact_arm_line)
 			audio.play("ui_cancel")
 			return
 		if item["supply_id"] == "heal" and hp >= maximum:
-			merchant_line = active_merchant.full_hp_line
+			set_merchant_line(active_merchant.full_hp_line)
 			audio.play("ui_cancel")
 			return
 	var cost := int(item["cost"])
 	if not spend_dregs(cost):
-		merchant_line = active_merchant.pick_broke_line()
+		set_merchant_line(active_merchant.pick_broke_line())
 		audio.play("ui_cancel")
 		return
 	item["sold"] = true
@@ -610,7 +615,7 @@ func buy_merchant_item(slot_idx: int):
 			bonus_damage += 1
 			say("Weapon honed (+1 dmg)")
 			audio.play("relic")
-	merchant_line = active_merchant.pick_buy_line()
+	set_merchant_line(active_merchant.pick_buy_line())
 
 func leave_merchant():
 	if merchant_index >= 0 and tiles.has(merchant_index):
@@ -694,6 +699,8 @@ func advance(dt):
 	for k in tiles.keys():
 		if k<int(p)-2: tiles[k].node.queue_free(); tiles.erase(k); light_dirty=true
 func _process(delta):
+	if state in ["merchant", "merchant_shop", "merchant_talk"]:
+		merchant_line_age += delta
 	if state in ["talk", "talk_reply"]:
 		dialogue_age += delta
 		if state == "talk_reply":

@@ -31,6 +31,8 @@ signal geometry_changed
 @export_range(0.0, 1.0, 0.05) var single_exit_chest_chance := 0.18
 @export_range(0.0, 1.0, 0.05) var junction_shrine_chance := 0.45
 @export_range(0.0, 1.0, 0.05) var single_exit_shrine_chance := 0.16
+@export_range(0.0, 1.0, 0.05) var junction_empty_chance := 0.45
+@export_range(0.0, 1.0, 0.05) var single_exit_empty_chance := 0.18
 @export_group("Transitions")
 @export var transition_spacing := Vector2i(6,11)
 @export_range(.45,1.5,.05) var stair_drop := 1.05
@@ -78,6 +80,8 @@ func branch(junction:int,kind:String,outgoing:Dictionary):
 	last_foe=-9
 
 func reward(kind):
+	if kind == "empty" or str(kind).is_empty():
+		return ["", "", ""]
 	return ["","","foe"] if kind=="foe" else ["",kind]
 func pick_enemy() -> PackedScene:
 	var scenes = [skeleton_scene, slime_scene, wraith_scene, bandit_scene, spider_scene, undead_scene]
@@ -155,8 +159,16 @@ func generate(p:float,heading:float,position_at:Callable):
 			var r=randf()
 			var dirs=[-1,1] if r<.4 else ([-1,0] if r<.58 else ([0,1] if r<.76 else ([-1,0,1] if r<.88 else [[-1,1].pick_random()])))
 			var pool: Array[String] = ["foe"]
-			pool.append("relic" if randf() < junction_chest_chance else "foe")
-			pool.append("shrine" if randf() < junction_shrine_chance else "foe")
+			if randf() < junction_chest_chance:
+				pool.append("relic")
+			else:
+				pool.append("empty" if randf() < junction_empty_chance else "foe")
+			if randf() < junction_shrine_chance:
+				pool.append("shrine")
+			else:
+				pool.append("empty" if randf() < junction_empty_chance else "foe")
+			if "empty" not in pool and randf() < junction_empty_chance * 0.45:
+				pool[0] = "empty"
 			pool.shuffle()
 			for d in dirs:
 				var roll=randf()
@@ -166,6 +178,8 @@ func generate(p:float,heading:float,position_at:Callable):
 					t.paths[d] = "relic"
 				elif roll < single_exit_chest_chance + single_exit_shrine_chance:
 					t.paths[d] = "shrine"
+				elif roll < single_exit_chest_chance + single_exit_shrine_chance + single_exit_empty_chance:
+					t.paths[d] = "empty"
 				else:
 					t.paths[d] = "foe"
 			if t.paths.has(0): plan=reward(t.paths[0])

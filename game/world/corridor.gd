@@ -10,8 +10,15 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 @export var door_scene: PackedScene = preload("res://game/world/modules/doorway.tscn")
 @export var stairs_scene: PackedScene = preload("res://game/world/modules/descending_flight.tscn")
 @export var junction_candle_scene: PackedScene = preload("res://game/world/modules/candle.tscn")
-@export var junction_skull_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SkullPile.glb")
 @export var junction_brazier_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_StandingBrazier.glb")
+@export_range(0.0, 1.0, 0.05) var junction_foe_prop_chance := 0.45
+@export var junction_foe_props: Array[PackedScene] = [
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SkullPile.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_Cobweb_Corner.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_RubblePile_Small.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_FallenBlocks.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WallChains.glb"),
+]
 
 @export_group("Modular Variants")
 @export_range(2, 12) var arch_interval := 5
@@ -86,14 +93,12 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 			get_node("Exit" + suffix).show()
 			var exit_kind: String = str(exits[side])
 			if exit_kind == "foe":
-				# No torch near an enemy turn; a quiet skull pile by the threshold hints danger.
+				# No torch near an enemy turn is the main signifier; occasionally add varied subtle dread.
 				discard("Exit" + suffix + "/Sconce")
-				var skull := junction_skull_scene.instantiate() as Node3D
-				skull.position = Vector3(side * 1.46, 0.0, -1.32)
-				skull.rotation.y = randf_range(0.0, TAU)
-				skull.scale = Vector3.ONE * 0.72
-				add_child(skull)
-				PsxMaterial.apply(skull, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
+				_spawn_foe_threshold_detail(float(side), -1.32, material_cache)
+			elif exit_kind == "empty":
+				# Dark, quiet passage with nothing waiting ahead.
+				discard("Exit" + suffix + "/Sconce")
 			elif exit_kind == "shrine":
 				_randomize_sconce(get_node_or_null("Exit" + suffix + "/Sconce"), "candle")
 				vigil_candles.append({"pos": Vector3(side * 1.46, 0.28, -1.28), "scale": 0.28, "add_light": false})
@@ -161,12 +166,7 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 			var fwd_kind: String = str(exits[0])
 			var side_pick := -1.0 if randf() < 0.5 else 1.0
 			if fwd_kind == "foe":
-				var skull := junction_skull_scene.instantiate() as Node3D
-				skull.position = Vector3(side_pick * 1.34, 0.0, -1.58)
-				skull.rotation.y = randf_range(0.0, TAU)
-				skull.scale = Vector3.ONE * 0.68
-				add_child(skull)
-				PsxMaterial.apply(skull, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
+				_spawn_foe_threshold_detail(side_pick, -1.58, material_cache)
 			elif fwd_kind == "relic":
 				var bx_side := 1.0 if not exits.has(1) else (-1.0 if not exits.has(-1) else side_pick)
 				var brazier := junction_brazier_scene.instantiate() as Node3D
@@ -252,6 +252,32 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 	for marker in find_children("*", "Marker3D", true, false):
 		if marker is Marker3D and marker.is_in_group("torch_sources"):
 			light_markers.append(marker as Marker3D)
+
+func _spawn_foe_threshold_detail(side: float, z_pos: float, material_cache: Dictionary):
+	if junction_foe_props.is_empty() or randf() >= junction_foe_prop_chance:
+		return
+	var prop_scene: PackedScene = junction_foe_props.pick_random()
+	if prop_scene == null:
+		return
+	var prop := prop_scene.instantiate() as Node3D
+	var prop_path := prop_scene.resource_path
+	if prop_path.ends_with("PROP_Cobweb_Corner.glb"):
+		prop.position = Vector3(side * 1.66, 2.75, z_pos)
+		prop.rotation.y = 0.0 if side < 0.0 else PI
+		add_child(prop)
+		PsxMaterial.apply(prop, material_cache, 0.15, 0.0, 0.09, 1.45, 1.40, 0.20)
+	elif prop_path.ends_with("PROP_WallChains.glb"):
+		prop.position = Vector3(side * 1.66, 2.05, z_pos)
+		prop.rotation.y = -side * PI * 0.5
+		add_child(prop)
+		PsxMaterial.apply(prop, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
+	else:
+		var s := 0.66 if prop_path.ends_with("PROP_SkullPile.glb") else 0.60
+		prop.position = Vector3(side * 1.42, 0.0, z_pos)
+		prop.rotation.y = randf_range(0.0, TAU)
+		prop.scale = Vector3.ONE * s
+		add_child(prop)
+		PsxMaterial.apply(prop, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
 
 func _add_quad(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, nrm: Vector3, uv0: Vector2, uv1: Vector2, uv2: Vector2, uv3: Vector2):
 	var pts := [p0, p1, p2, p0, p2, p3]

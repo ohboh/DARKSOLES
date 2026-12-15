@@ -179,6 +179,8 @@ func verify():
 	var prev_tile_terrain := ""
 	var has_prev_tile := false
 	var spacing_checks := 0
+	var merchants := 0
+	var first_merchant_tile := -1
 	var core_children := ["MergedStatic", "Deck", "Arch", "EndWall", "WallLeft", "SconceLeft", "ExitLeft", "Passage-1", "WallRight", "SconceRight", "ExitRight", "Passage1", "Doorway", "DescendingFlight"]
 
 	for frame in 28000:
@@ -187,6 +189,20 @@ func verify():
 			run.arm = true
 		if run.state == "treasure":
 			run.decide_treasure(false)
+		if run.state == "merchant":
+			var m_idx: int = run.merchant_index
+			merchants += 1
+			if first_merchant_tile < 0:
+				first_merchant_tile = m_idx
+			var m_tile = run.tiles.get(m_idx)
+			check(m_tile != null and m_tile.terrain == "hall" and m_tile.paths.is_empty(), "Merchant spawned on unsafe terrain/junction at tile %d" % m_idx)
+			for off in range(-3, 4):
+				if off == 0:
+					continue
+				var nt = run.tiles.get(m_idx + off)
+				if nt != null:
+					check(nt.kind != "foe", "Foe spawned too close (%d) to merchant at tile %d" % [m_idx + off, m_idx])
+			run.leave_merchant()
 		if run.choices().size():
 			run.choose(run.choices()[0])
 		if run.fight >= 0:
@@ -274,8 +290,9 @@ func verify():
 
 	check(stairs > 0 and doors > 0 and turns > 0 and cues > 0 and spacing_checks > 10, "Incomplete route coverage: stairs=%d doors=%d turns=%d cues=%d spacing=%d" % [stairs, doors, turns, cues, spacing_checks])
 	check(props_checked > 0, "Expected procedural floor/wall props to spawn during run")
+	check(merchants >= 1 and first_merchant_tile >= 144 and first_merchant_tile <= 165, "Expected merchant around 300m mark (tile 144..165), got count=%d first=%d" % [merchants, first_merchant_tile])
 
-	var summary := "state=%s p=%.2f hp=%d fight=%d jt=%d stairs=%d doors=%d turns=%d cues=%d spacing=%d props=%d cached_mats=%d" % [run.state, run.p, run.hp, run.fight, run.jt, stairs, doors, turns, cues, spacing_checks, props_checked, cache.size()]
+	var summary := "state=%s p=%.2f hp=%d fight=%d jt=%d stairs=%d doors=%d turns=%d cues=%d spacing=%d props=%d merchants=%d@%d cached_mats=%d" % [run.state, run.p, run.hp, run.fight, run.jt, stairs, doors, turns, cues, spacing_checks, props_checked, merchants, first_merchant_tile, cache.size()]
 	run.queue_free()
 	await process_frame
 	print("PSX Dungeon checks: ", failures, " failures; ", summary)

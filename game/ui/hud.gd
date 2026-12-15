@@ -13,9 +13,11 @@ func bind(controller):
 	$Treasure/BottomRow/Leave.pressed.connect(run.decide_treasure.bind(false))
 	$Relic/Leave.pressed.connect(run.replace_slot.bind(-1))
 	$Play/ShaderToggle.pressed.connect(run.cycle_visual_mode)
+	$Merchant/Leave.pressed.connect(run.leave_merchant)
 	for i in 3:
 		get_node("Relic/BottomRow/Slot%d"%(i+1)).pressed.connect(pickup_button.bind(i))
 		get_node("Play/BottomRow/Slot%d"%(i+1)).pressed.connect(run.act.bind(i))
+		get_node("Merchant/BottomRow/Item%d"%(i+1)).pressed.connect(run.buy_merchant_item.bind(i))
 	refresh()
 
 func refresh():
@@ -23,7 +25,15 @@ func refresh():
 	$Relic.visible=run.state.begins_with("weapon_")
 	$Death.visible=run.state=="dead"
 	$Treasure.visible=run.state=="treasure"
+	$Merchant.visible=run.state=="merchant"
 	$Play.visible=run.state in ["run","turn","talk","talk_reply"]
+	$DregsBar.visible=run.state not in ["title","dead"]
+	if $DregsBar.visible:
+		$DregsBar/Count.text=str(run.dregs)
+	$DregsPopup.visible=run.dregs_popup_t>0.0 and $DregsBar.visible
+	if $DregsPopup.visible:
+		$DregsPopup.text=run.dregs_popup
+		$DregsPopup.modulate.a=clampf(run.dregs_popup_t/0.45, 0.0, 1.0)
 	if $Play.visible:
 		var talking: bool = run.state in ["talk", "talk_reply"]
 		$Play/Talk.visible = run.state == "talk" or (run.state == "run" and run.fight >= 0 and not run.tiles[run.fight].obj.talked)
@@ -54,10 +64,13 @@ func refresh():
 			slot.get_node("Icon").action=action
 			var cover=slot.get_node("Cooldown")
 			cover.visible=run.cd[i]>0
-			cover.anchor_top=1.-run.cd[i]/run.cam.action_cooldown(action)
+			var total_cd: float = maxf(0.01, run.slot_cooldown(i))
+			cover.anchor_top=1.-run.cd[i]/total_cd
 			slot.modulate=Color(.4,.4,.4) if not run.arm and run.slot_hands[i]==1 else Color.WHITE
 	elif $Relic.visible:
 		refresh_pickup()
+	elif $Merchant.visible:
+		refresh_merchant()
 	elif $Death.visible:
 		$Death/Summary.text="%d m descended   ·   %d foes slain"%[run.p*2,run.kills]
 		$Death/Best.text="Best descent   /   %d m"%run.best
@@ -126,7 +139,7 @@ func refresh_pickup():
 	match run.state:
 		"weapon_offer":
 			$Relic/Instruction.text="Take this weapon?"
-			labels=["Take","Discard",""]
+			labels=["Take","Scrap (+2)" if run.offer_from_chest else "Discard",""]
 		"weapon_hand":
 			$Relic/Instruction.text="Replace which hand?"
 			labels=["Left","Right",""]
@@ -153,3 +166,27 @@ func refresh_pickup():
 		button.disabled=disabled[i]
 		button.text=labels[i]
 	$WeaponPreview.show_weapon(run.offered_weapon)
+
+func refresh_merchant():
+	if run.active_merchant == null:
+		return
+	$Merchant/Name.text = run.active_merchant.merchant_name
+	$Merchant/Dialogue.text = run.merchant_line
+	for i in 3:
+		var button: Button = get_node("Merchant/BottomRow/Item%d" % (i + 1))
+		if i >= run.active_merchant.stock.size():
+			button.visible = false
+			continue
+		button.visible = true
+		var item: Dictionary = run.active_merchant.stock[i]
+		var is_sold: bool = item.get("sold", false)
+		var blocked_intact: bool = item["kind"] == "supply" and item["supply_id"] == "prosthetic" and run.arm
+		var blocked_full_hp: bool = item["kind"] == "supply" and item["supply_id"] == "heal" and run.hp >= run.maximum
+		var can_afford: bool = run.dregs >= int(item["cost"])
+		button.disabled = is_sold
+		if is_sold:
+			button.text = "%s\nSOLD" % item["name"]
+			button.modulate = Color(0.45, 0.45, 0.45)
+		else:
+			button.text = "%s\n%s\n%d Dregs" % [item["name"], item["subtitle"], int(item["cost"])]
+			button.modulate = Color.WHITE if (can_afford and not blocked_intact and not blocked_full_hp) else Color(0.6, 0.6, 0.6)

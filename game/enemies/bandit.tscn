@@ -21,6 +21,7 @@ wounded_chances = Vector3(0.15, 0.35, 0.55)
 wounded_peaceful_replies = PackedStringArray("Put that blade away. Then walk.", "You're right. I'll need this hand tomorrow.", "Fine. You've made your point. Pass.")
 wounded_angry_replies = PackedStringArray("Mercy? Look what you did to my hand.", "You had time for words before you swung.", "One lucky hit and you think I'm beaten?")
 impact_material = "flesh"
+dregs_reward = 2
 base_health = 2
 heavy_chance = 0.3
 

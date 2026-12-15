@@ -14,6 +14,8 @@ func is_undead() -> bool:
 @export_group("Health")
 @export_range(1, 50) var base_health := 2
 @export_range(1, 50) var minimum_health := 2
+@export_group("Rewards")
+@export_range(0, 20) var dregs_reward := 1
 @export_group("Attack")
 @export_range(0, 1, .01) var heavy_chance := .45
 @export_range(.1, 5, .01) var light_windup := .9

@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/encounters/merchant.gd" id="1_script"]
+[ext_resource type="Shader" path="res://game/rendering/shaders/illustration.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Prophet.jpg" id="3_art"]
+[ext_resource type="PackedScene" path="res://game/world/modules/candle.tscn" id="4_candle"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_prophet"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_shader")
+shader_parameter/illustration = ExtResource("3_art")
+
+[sub_resource type="QuadMesh" id="QuadMesh_prophet"]
+size = Vector2(2.4, 2.4)
+
+[node name="ProphetMerchant" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Illustration" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.106, 0)
+material_override = SubResource("ShaderMaterial_prophet")
+mesh = SubResource("QuadMesh_prophet")
+
+[node name="LeftCandle" parent="." instance=ExtResource("4_candle")]
+transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, -1.05, 0.45, 0.35)
+
+[node name="RightCandle" parent="." instance=ExtResource("4_candle")]
+transform = Transform3D(0.38, 0, 0, 0, 0.38, 0, 0, 0, 0.38, 1.05, 0.40, 0.30)
+
+[node name="LightSource" type="Marker3D" parent="." groups=["torch_sources"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -0.95)

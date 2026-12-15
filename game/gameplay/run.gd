@@ -25,6 +25,16 @@ var hp=5
 var maximum=5
 var kills=0
 var best=0
+var dregs := 0
+var dregs_popup := ""
+var dregs_popup_t := 0.0
+var offer_from_chest := false
+var prosthetic_arm := false
+var bonus_damage := 0
+var merchant_index := -1
+var active_merchant = null
+var merchant_line := ""
+var pending_merchant_item := -1
 var equipped := ["sword", "shield"]
 var slot_hands := [0, 1, 0]
 var offered_weapon := "sword"
@@ -210,6 +220,8 @@ func reset_run(with_music: bool = true):
 	treasure_index=-1
 	world.reset()
 	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
+	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0
+	merchant_index=-1; active_merchant=null; merchant_line=""; pending_merchant_item=-1
 	near=-1; fight=-1; projectile=-1; pending=9; jt=-1
 	notice_t=0.
 	origin=Vector3.ZERO; heading=0.; anchor=0.; state="run"
@@ -220,6 +232,23 @@ func generate():
 	world.generate(p,heading,at)
 func say(s):
 	notice=s; notice_t=1.1
+func grant_dregs(amount: int):
+	if amount <= 0:
+		return
+	dregs += amount
+	dregs_popup = "+%d Dregs" % amount
+	dregs_popup_t = 1.4
+func spend_dregs(amount: int) -> bool:
+	if amount < 0 or dregs < amount:
+		return false
+	dregs -= amount
+	return true
+func slot_cooldown(slot_index: int) -> float:
+	var action: String = slots[slot_index]
+	var base: float = cam.action_cooldown(action)
+	if prosthetic_arm and slot_hands[slot_index] == 1:
+		return base * 1.45
+	return base
 func damage(n):
 	audio.play("hurt")
 	hp-=n; flash=.45; shake=.35
@@ -234,7 +263,8 @@ func damage(n):
 	else:
 		weapons.cue(&"hurt",arm)
 	if hp>0 and arm and hp<=cam.arm_loss_health:
-		arm=false;
+		arm=false
+		prosthetic_arm=false
 		if guard_hand==1: guard=0.
 		if parry_hand==1: parry=0.
 		flash=.9; shake=.7; say("You lose your arm")
@@ -248,6 +278,7 @@ func hit(idx,amount,stun=0.):
 		if hit_stop_remaining > 0: weapons.set_playback_speed(0.0)
 	if t.obj.hp<=0:
 		t.dead=true; t.obj.hide(); kills+=1; say("Slain"); audio.play("enemy_defeated")
+		grant_dregs(t.obj.dregs_reward)
 		if fight==idx: fight=-1
 		if near==idx: near=-1
 var dialogue := ""
@@ -275,6 +306,8 @@ func talk_choice(index: int):
 	enemy.talked = true
 	var chances: Vector3 = enemy.wounded_chances if enemy.was_attacked else enemy.talk_chances
 	talk_spared = randf() < chances[index]
+	if talk_spared and index == 2 and enemy.enemy_type == "human":
+		grant_dregs(randi_range(1, 2))
 	audio.play("talk_spared" if talk_spared else "ambush")
 	dialogue = enemy.talk_reply(index, talk_spared)
 	dialogue_age = 0.0
@@ -317,7 +350,7 @@ func act(i):
 			else:
 				say("No effect")
 				audio.play("banish_fail")
-	cd[i]=cam.action_cooldown(id)
+	cd[i]=slot_cooldown(i)
 	weapons.cue(StringName(id.to_lower().replace(" ","_")),arm)
 	if id == "Fireball": audio.play("cast")
 	elif id == "Mend": audio.play("heal")
@@ -327,7 +360,7 @@ func resolve_weapon_strike(action: StringName, hand: int):
 	match action:
 		&"sword":
 			slash = .18
-			hit(fight, cam.sword_damage)
+			hit(fight, cam.sword_damage + bonus_damage)
 		&"shield_bash":
 			bash = .2
 			hit(fight, randi_range(0, cam.bash_max_damage), cam.bash_stun)
@@ -371,6 +404,8 @@ func decide_treasure(open:bool):
 		return
 	offered_weapon = chest.obj.weapon_pool.pick_random() if not chest.obj.weapon_pool.is_empty() else "sword"
 	offer = weapon_name(offered_weapon)
+	offer_from_chest = true
+	pending_merchant_item = -1
 	state = "weapon_offer"
 
 func weapon_actions(kind: String = "") -> Array:
@@ -382,14 +417,27 @@ func pickup_choice(index: int):
 		"weapon_offer":
 			if index == 0:
 				audio.play("choice")
+				offer_from_chest = false
 				state = "weapon_hand"
 			else:
 				audio.play("ui_cancel")
+				if offer_from_chest:
+					grant_dregs(2)
+					say("Scrapped")
+				offer_from_chest = false
 				state = "run"
 		"weapon_hand":
 			if index < 0:
 				audio.play("ui_cancel")
-				state = "weapon_offer"
+				if pending_merchant_item >= 0 and active_merchant:
+					var bought: Dictionary = active_merchant.stock[pending_merchant_item]
+					dregs += int(bought["cost"])
+					bought["sold"] = false
+					pending_merchant_item = -1
+					state = "merchant"
+				else:
+					offer_from_chest = true if pending_merchant_item < 0 else false
+					state = "weapon_offer"
 				return
 			if index == 1 and not arm: return
 			audio.play("choice")
@@ -422,9 +470,86 @@ func pickup_choice(index: int):
 				equipped[selected_hand] = offered_weapon
 				weapons.configure(equipped)
 				audio.play("relic")
-				state = "run"
+				if pending_merchant_item >= 0 and active_merchant:
+					pending_merchant_item = -1
+					merchant_line = active_merchant.pick_buy_line()
+					state = "merchant"
+				else:
+					state = "run"
 			else:
 				audio.play("choice")
+
+func open_merchant(tile_idx: int):
+	merchant_index = tile_idx
+	active_merchant = tiles[tile_idx].obj
+	active_merchant.roll_stock(not arm)
+	merchant_line = active_merchant.pick_greeting()
+	pending_merchant_item = -1
+	audio.play("choice")
+	state = "merchant"
+
+func buy_merchant_item(slot_idx: int):
+	if state != "merchant" or active_merchant == null:
+		return
+	if slot_idx < 0 or slot_idx >= active_merchant.stock.size():
+		return
+	var item: Dictionary = active_merchant.stock[slot_idx]
+	if item.get("sold", false):
+		return
+	if item["kind"] == "supply":
+		if item["supply_id"] == "prosthetic" and arm:
+			merchant_line = "Two good arms already! Return when the dark claims one."
+			audio.play("ui_cancel")
+			return
+		if item["supply_id"] == "heal" and hp >= maximum:
+			merchant_line = "Full of blood already, pilgrim!"
+			audio.play("ui_cancel")
+			return
+	var cost := int(item["cost"])
+	if not spend_dregs(cost):
+		merchant_line = active_merchant.pick_broke_line()
+		audio.play("ui_cancel")
+		return
+	item["sold"] = true
+	if item["kind"] == "weapon":
+		pending_merchant_item = slot_idx
+		offered_weapon = item["weapon_kind"]
+		offer = weapon_name(offered_weapon)
+		offer_from_chest = false
+		audio.play("choice")
+		state = "weapon_hand"
+		return
+	match item["supply_id"]:
+		"heal":
+			hp = mini(maximum, hp + 2)
+			say("Mended (+2 HP)")
+			audio.play("heal")
+		"prosthetic":
+			arm = true
+			prosthetic_arm = true
+			say("Iron arm fitted")
+			audio.play("relic")
+		"max_hp":
+			maximum += 1
+			hp = mini(maximum, hp + 1)
+			say("Max HP +1")
+			audio.play("shrine")
+		"whetstone":
+			bonus_damage += 1
+			say("Weapon honed (+1 dmg)")
+			audio.play("relic")
+	merchant_line = active_merchant.pick_buy_line()
+
+func leave_merchant():
+	if merchant_index >= 0 and tiles.has(merchant_index):
+		tiles[merchant_index].dead = true
+		if is_instance_valid(tiles[merchant_index].obj):
+			tiles[merchant_index].obj.hide()
+	merchant_index = -1
+	active_merchant = null
+	pending_merchant_item = -1
+	audio.play("ui_cancel")
+	state = "run"
 
 func replace_slot(i):
 	pickup_choice(i)
@@ -483,6 +608,8 @@ func advance(dt):
 		if chest.kind=="relic" and not chest.dead:
 			treasure_index=ahead
 			state="treasure"
+		elif chest.kind=="merchant" and not chest.dead:
+			open_merchant(ahead)
 	if tiles.has(int(p)) and p>=int(p)+.5:
 		var t=tiles[int(p)]
 		if not t.dead and t.kind=="shrine":
@@ -525,14 +652,14 @@ func _process(delta):
 	if state not in ["title","dead"]:
 		for i in 3: cd[i]=maxf(0.,cd[i]-dt)
 		guard=maxf(0.,guard-dt); parry=maxf(0.,parry-dt); flash=maxf(0.,flash-dt); shake=maxf(0.,shake-dt)
-		slash=maxf(0.,slash-dt); success=maxf(0.,success-dt); bash=maxf(0.,bash-dt); notice_t=maxf(0.,notice_t-dt)
+		slash=maxf(0.,slash-dt); success=maxf(0.,success-dt); bash=maxf(0.,bash-dt); notice_t=maxf(0.,notice_t-dt); dregs_popup_t=maxf(0.,dregs_popup_t-dt)
 		if projectile>=0:
 			flight-=dt
 			if flight<=0:
 				var target: int = projectile
 				projectile=-1
 				if tiles.has(target) and not tiles[target].dead:
-					hit(target,cam.fireball_damage); say("Burned"); audio.play("fire_hit")
+					hit(target,cam.fireball_damage + bonus_damage); say("Burned"); audio.play("fire_hit")
 		if state=="run": advance(frame_dt)
 		elif state=="turn":
 			turn_t+=dt/.7
@@ -562,7 +689,7 @@ func _process(delta):
 	if bolt.visible: bolt.position=cam.position.lerp(tiles[projectile].node.position+Vector3.UP,1.-flight/cam.flight_duration)
 	for t in tiles.values():
 		if t.dead: continue
-		if t.kind=="foe": t.obj.animate(dt,time)
+		if t.kind in ["foe", "merchant"]: t.obj.animate(dt,time)
 	light_clock+=dt
 	if light_clock>.05: light_clock=0.; light_dirty=true
 	if light_dirty:

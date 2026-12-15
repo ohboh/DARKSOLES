@@ -13,6 +13,7 @@ shader_parameter/illustration = ExtResource("art")
 [node name="Wraith" instance=ExtResource("base")]
 enemy_type = "undead"
 impact_material = "spectral"
+dregs_reward = 2
 
 [node name="Illustration" parent="." index="0"]
 material_override = SubResource("EnemyInk")

@@ -13,6 +13,7 @@ shader_parameter/illustration = ExtResource("art")
 [node name="Skeleton" instance=ExtResource("base")]
 enemy_type = "undead"
 impact_material = "bone"
+dregs_reward = 1
 base_health = 1
 heavy_chance = 0.25
 light_windup = 0.702

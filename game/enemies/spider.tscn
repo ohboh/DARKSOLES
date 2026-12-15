@@ -13,6 +13,7 @@ shader_parameter/illustration = ExtResource("art")
 [node name="Spider" instance=ExtResource("base")]
 enemy_type = "beast"
 impact_material = "flesh"
+dregs_reward = 1
 base_health = 2
 heavy_chance = 0.18
 

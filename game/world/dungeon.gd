@@ -9,6 +9,10 @@ signal geometry_changed
 @export var undead_scene: PackedScene = preload("res://game/enemies/undead.tscn")
 @export var treasure_scene: PackedScene = preload("res://game/encounters/treasure_chest.tscn")
 @export var shrine_scene: PackedScene = preload("res://game/encounters/shrine.tscn")
+@export_group("Merchants")
+@export var layer_merchants: Array[PackedScene] = [preload("res://game/encounters/prophet_merchant.tscn")]
+@export var merchant_tile_range := Vector2i(146, 152)
+@export_range(40, 300) var layer_tile_span := 150
 @export_group("Enemy Spawn Weights")
 ## Relative encounter weights. Zero disables an enemy.
 @export_range(0,100,1) var skeleton_weight := 25
@@ -36,6 +40,8 @@ var tiles={}
 var tail=0
 var next_j=9
 var last_foe=-9
+var next_merchant_tile=148
+var safe_until_tile=-1
 var plan=[]
 var psx_material_cache: Dictionary = {}
 
@@ -48,13 +54,21 @@ func reset():
 	last_foe=-9
 	next_j=first_junction
 	initial_transition=randi_range(5,8)
+	next_merchant_tile=randi_range(merchant_tile_range.x, merchant_tile_range.y)
+	safe_until_tile=-1
 	plan=[]
 
 func branch(junction:int,kind:String,outgoing:Dictionary):
+	var lost_merchant := -1
 	for index in tiles.keys():
 		if index>junction:
+			if tiles[index].kind == "merchant" and not tiles[index].dead and lost_merchant < 0:
+				lost_merchant = index
 			outgoing[index]=tiles[index]
 			tiles.erase(index)
+	if lost_merchant >= 0:
+		next_merchant_tile = lost_merchant
+	safe_until_tile = -1
 	plan=reward(kind)
 	tail=junction+1
 	last_foe=-9
@@ -88,6 +102,20 @@ func _has_recent_door(tile_index: int) -> bool:
 			return true
 	return false
 
+func pick_merchant(layer_idx: int) -> PackedScene:
+	if layer_merchants.is_empty():
+		return null
+	return layer_merchants[layer_idx % layer_merchants.size()]
+
+func _can_spawn_merchant(tile_index: int) -> bool:
+	if layer_merchants.is_empty() or tile_index < next_merchant_tile:
+		return false
+	for back in range(1, 4):
+		var prev_t = tiles.get(tile_index - back)
+		if prev_t == null or prev_t.terrain != "hall" or prev_t.kind == "foe":
+			return false
+	return true
+
 func generate(p:float,heading:float,position_at:Callable):
 	while tail<=p+lookahead:
 		if tiles.has(tail-1):
@@ -112,6 +140,13 @@ func generate(p:float,heading:float,position_at:Callable):
 			t.terrain="stairs"
 			t.stairs_remaining=remaining-1
 		elif plan.size(): t.kind=plan.pop_front()
+		elif _can_spawn_merchant(n):
+			t.kind="merchant"
+			safe_until_tile=n+3
+			last_foe=maxi(last_foe,n+3)
+			next_j=maxi(next_j,n+3)
+			t.next_transition=maxi(due,n+3)
+			next_merchant_tile=n+randi_range(layer_tile_span-4, layer_tile_span+4)
 		elif n>=next_j and not _has_recent_door(n):
 			var r=randf()
 			var dirs=[-1,1] if r<.4 else ([-1,0] if r<.58 else ([0,1] if r<.76 else ([-1,0,1] if r<.88 else [[-1,1].pick_random()])))
@@ -131,7 +166,7 @@ func generate(p:float,heading:float,position_at:Callable):
 				t.stair_due=n+t.stairs_remaining+1+minimum_stair_spacing
 			t.next_transition=n+t.stairs_remaining+randi_range(maxi(4,transition_spacing.x),maxi(4,maxi(transition_spacing.x,transition_spacing.y)))
 			next_j = maxi(next_j, n + t.stairs_remaining + MIN_HALLS_AFTER_DOOR + 1)
-		elif previous.get("terrain","hall")!="stairs" and n>3 and n>last_foe+4 and randf()<roaming_enemy_chance: t.kind="foe"
+		elif previous.get("terrain","hall")!="stairs" and n>3 and n>safe_until_tile and n>last_foe+4 and randf()<roaming_enemy_chance: t.kind="foe"
 		if t.terrain=="stairs": t.exit_height-=stair_drop
 		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,t.kind)
 		match t.kind:
@@ -148,6 +183,17 @@ func generate(p:float,heading:float,position_at:Callable):
 				var scene=shrine_scene if t.kind=="shrine" else treasure_scene
 				t.obj=scene.instantiate()
 				node.add_child(t.obj)
+			"merchant":
+				var layer_idx := maxi(0, int((n - merchant_tile_range.x) / float(maxi(1, layer_tile_span))))
+				var mscene := pick_merchant(layer_idx)
+				if mscene == null:
+					t.kind=""
+					continue
+				t.obj=mscene.instantiate()
+				node.add_child(t.obj)
+				for marker in t.obj.find_children("*", "Marker3D", true, false):
+					if marker is Marker3D and marker.is_in_group("torch_sources"):
+						node.light_markers.append(marker as Marker3D)
 
 
 func walking_height(distance:float) -> float:

@@ -16,6 +16,7 @@ enemy_type = "ooze"
 impact_material = "slime"
 script = ExtResource("slime")
 squash = 0.25
+dregs_reward = 3
 base_health = 3
 heavy_chance = 0.32
 light_windup = 0.95

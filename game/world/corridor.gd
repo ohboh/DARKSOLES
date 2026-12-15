@@ -170,20 +170,14 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		discard("Deck/Flagstones")
 		var flight := stairs_scene.instantiate()
 		add_child(flight)
-		var stairs_root := flight.get_node("Stairs") as Node3D
-		_strip_stair_balustrades(stairs_root)
-		stairs_root.scale = Vector3(1.06, drop / 3.0, 0.985)
-		stairs_root.position = Vector3(0.0, -drop, 0.0)
-		var step_cap := flight.get_node("CeilingStepCap") as Node3D
-		step_cap.position = Vector3(0.0, 3.0 - drop, -1.98)
-		step_cap.scale = Vector3(0.98, (1.42 + drop) / 2.98, 0.16)
+		var clean_stairs: MeshInstance3D = _build_clean_stairs(flight, drop)
 		flight.get_node("LowerLandingLight").position.y = 1.85 - drop
 		for side in [-1, 1]:
 			var wall_node := get_node_or_null("Wall" + ("Left" if side < 0 else "Right")) as Node3D
 			if wall_node:
 				wall_node.position.y = -drop
 				wall_node.scale.y = (3.0 + drop) / 3.0
-		PsxMaterial.apply(stairs_root, material_cache, 0.0, 0.0, 0.04, 1.28)
+		PsxMaterial.apply(clean_stairs, material_cache, 0.0, 0.0, 0.04, 1.28)
 	else:
 		_populate_props(exits, terrain, encounter_kind, wall_flat, sconce_sides, has_arch, material_cache)
 
@@ -220,26 +214,121 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		if marker is Marker3D and marker.is_in_group("torch_sources"):
 			light_markers.append(marker as Marker3D)
 
-func _strip_stair_balustrades(stairs_root: Node3D):
-	for child in stairs_root.find_children("*", "MeshInstance3D", true, false):
-		var mi := child as MeshInstance3D
-		if mi == null or mi.mesh == null:
-			continue
-		var rebuilt := ArrayMesh.new()
-		var kept := false
-		for s in mi.mesh.get_surface_count():
-			var mat: Material = mi.get_active_material(s)
-			var mat_name: String = mat.resource_name if mat else ""
-			if mat_name in ["M_CarvedTrim", "M_CryptSlate"]:
+func _add_quad(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, nrm: Vector3, uv0: Vector2, uv1: Vector2, uv2: Vector2, uv3: Vector2):
+	var pts := [p0, p1, p2, p0, p2, p3]
+	var uvs := [uv0, uv1, uv2, uv0, uv2, uv3]
+	for k in 6:
+		st.set_normal(nrm)
+		st.set_uv(uvs[k])
+		st.set_color(Color.WHITE)
+		st.add_vertex(pts[k])
+
+func _build_clean_stairs(flight: Node3D, drop: float) -> MeshInstance3D:
+	var tread_mat: Material = null
+	var riser_mat: Material = null
+	var raw_stairs: Node3D = flight.get_node_or_null("Stairs") as Node3D
+	if raw_stairs:
+		for child in raw_stairs.find_children("*", "MeshInstance3D", true, false):
+			var mi := child as MeshInstance3D
+			if mi == null or mi.mesh == null:
 				continue
-			var arrays: Array = mi.mesh.surface_get_arrays(s)
-			var flags: int = mi.mesh.surface_get_format(s)
-			rebuilt.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
-			if mat:
-				rebuilt.surface_set_material(rebuilt.get_surface_count() - 1, mat)
-			kept = true
-		if kept:
-			mi.mesh = rebuilt
+			for s in mi.mesh.get_surface_count():
+				var mat: Material = mi.get_active_material(s)
+				var mat_name: String = mat.resource_name if mat else ""
+				if mat_name == "M_FlagstoneFloor" and tread_mat == null:
+					tread_mat = mat
+				elif mat_name == "M_DungeonStone" and riser_mat == null:
+					riser_mat = mat
+		raw_stairs.get_parent().remove_child(raw_stairs)
+		raw_stairs.queue_free()
+
+	var mesh := ArrayMesh.new()
+	var steps := 12
+	var half_w := 1.74
+	var step_d := 4.0 / float(steps)
+	var step_h := drop / float(steps)
+
+	var st_tread := SurfaceTool.new()
+	st_tread.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in steps:
+		var z0 := 2.0 - float(i) * step_d
+		var z1 := 2.0 - float(i + 1) * step_d
+		var y_bot := -float(i + 1) * step_h
+		var va := float(i) / float(steps)
+		var vb := float(i + 1) / float(steps)
+		_add_quad(
+			st_tread,
+			Vector3(-half_w, y_bot, z0),
+			Vector3(half_w, y_bot, z0),
+			Vector3(half_w, y_bot, z1),
+			Vector3(-half_w, y_bot, z1),
+			Vector3.UP,
+			Vector2(0.0, va),
+			Vector2(1.0, va),
+			Vector2(1.0, vb),
+			Vector2(0.0, vb)
+		)
+	if tread_mat:
+		st_tread.set_material(tread_mat)
+	st_tread.commit(mesh)
+
+	var st_riser := SurfaceTool.new()
+	st_riser.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in steps:
+		var z0 := 2.0 - float(i) * step_d
+		var y_top := -float(i) * step_h
+		var y_bot := -float(i + 1) * step_h
+		var ra := float(i) * step_h / 3.0
+		var rb := float(i + 1) * step_h / 3.0
+		_add_quad(
+			st_riser,
+			Vector3(-half_w, y_bot, z0),
+			Vector3(half_w, y_bot, z0),
+			Vector3(half_w, y_top, z0),
+			Vector3(-half_w, y_top, z0),
+			Vector3(0.0, 0.0, 1.0),
+			Vector2(0.0, rb),
+			Vector2(1.0, rb),
+			Vector2(1.0, ra),
+			Vector2(0.0, ra)
+		)
+	if riser_mat:
+		st_riser.set_material(riser_mat)
+	st_riser.commit(mesh)
+
+	var clean := MeshInstance3D.new()
+	clean.name = "CleanStairs"
+	clean.mesh = mesh
+	flight.add_child(clean)
+
+	var cap_mesh := ArrayMesh.new()
+	var st_cap := SurfaceTool.new()
+	st_cap.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cap_w := 1.98
+	var cap_y0 := 3.0 - drop
+	var cap_y1 := 4.45
+	var cap_v := (cap_y1 - cap_y0) / 3.0
+	_add_quad(
+		st_cap,
+		Vector3(-cap_w, cap_y0, -1.99),
+		Vector3(cap_w, cap_y0, -1.99),
+		Vector3(cap_w, cap_y1, -1.99),
+		Vector3(-cap_w, cap_y1, -1.99),
+		Vector3(0.0, 0.0, 1.0),
+		Vector2(0.0, cap_v),
+		Vector2(1.0, cap_v),
+		Vector2(1.0, 0.0),
+		Vector2(0.0, 0.0)
+	)
+	if riser_mat:
+		st_cap.set_material(riser_mat)
+	st_cap.commit(cap_mesh)
+
+	var cap := MeshInstance3D.new()
+	cap.name = "CeilingStepCap"
+	cap.mesh = cap_mesh
+	flight.add_child(cap)
+	return clean
 
 func _configure_junction_vault(exits: Dictionary):
 	var vault := get_node_or_null("Deck/Vault") as Node3D

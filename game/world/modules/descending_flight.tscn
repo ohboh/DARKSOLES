@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Stairs_Straight.glb" id="stairs"]
-[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Stone.glb" id="cap"]
 [ext_resource type="PackedScene" path="res://game/world/modules/sconce.tscn" id="sconce"]
 
 [node name="DescendingFlight" type="Node3D"]
@@ -11,9 +10,6 @@ transform = Transform3D(1, 0, 0, 0, 0.35, 0, 0, 0, 1, 0, -1.05, 0)
 
 [node name="Mesh" parent="Stairs" instance=ExtResource("stairs")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
-
-[node name="CeilingStepCap" parent="." instance=ExtResource("cap")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, -2)
 
 [node name="LowerLandingLight" parent="." instance=ExtResource("sconce")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.7, 0.8, -1.25)

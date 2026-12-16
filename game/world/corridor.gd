@@ -78,7 +78,7 @@ var gate: Node3D
 var door_sounded := false
 var door_sound := "door"
 var light_markers: Array[Marker3D] = []
-var prop_aabbs: Array[Dictionary] = []
+static var _stair_mesh_cache: Dictionary = {}
 
 func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: float = 1.05, material_cache: Dictionary = {}, encounter_kind: String = ""):
 	var wall_flat := {-1: false, 1: false}
@@ -307,87 +307,96 @@ func _build_clean_stairs(flight: Node3D, drop: float) -> MeshInstance3D:
 		raw_stairs.get_parent().remove_child(raw_stairs)
 		raw_stairs.queue_free()
 
-	var mesh := ArrayMesh.new()
-	var steps := 12
-	var half_w := 1.74
-	var step_d := 4.0 / float(steps)
-	var step_h := drop / float(steps)
+	var key := "%.3f" % drop
+	var cached = _stair_mesh_cache.get(key)
+	var stairs_mesh: ArrayMesh
+	var cap_mesh: ArrayMesh
+	if cached != null:
+		stairs_mesh = cached["stairs"]
+		cap_mesh = cached["cap"]
+	else:
+		stairs_mesh = ArrayMesh.new()
+		var steps := 12
+		var half_w := 1.74
+		var step_d := 4.0 / float(steps)
+		var step_h := drop / float(steps)
 
-	var st_tread := SurfaceTool.new()
-	st_tread.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in steps:
-		var z0 := 2.0 - float(i) * step_d
-		var z1 := 2.0 - float(i + 1) * step_d
-		var y_bot := -float(i + 1) * step_h
-		var va := float(i) / float(steps)
-		var vb := float(i + 1) / float(steps)
-		_add_quad(
-			st_tread,
-			Vector3(-half_w, y_bot, z0),
-			Vector3(half_w, y_bot, z0),
-			Vector3(half_w, y_bot, z1),
-			Vector3(-half_w, y_bot, z1),
-			Vector3.UP,
-			Vector2(0.0, va),
-			Vector2(1.0, va),
-			Vector2(1.0, vb),
-			Vector2(0.0, vb)
-		)
-	if tread_mat:
-		st_tread.set_material(tread_mat)
-	st_tread.commit(mesh)
+		var st_tread := SurfaceTool.new()
+		st_tread.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in steps:
+			var z0 := 2.0 - float(i) * step_d
+			var z1 := 2.0 - float(i + 1) * step_d
+			var y_bot := -float(i + 1) * step_h
+			var va := float(i) / float(steps)
+			var vb := float(i + 1) / float(steps)
+			_add_quad(
+				st_tread,
+				Vector3(-half_w, y_bot, z0),
+				Vector3(half_w, y_bot, z0),
+				Vector3(half_w, y_bot, z1),
+				Vector3(-half_w, y_bot, z1),
+				Vector3.UP,
+				Vector2(0.0, va),
+				Vector2(1.0, va),
+				Vector2(1.0, vb),
+				Vector2(0.0, vb)
+			)
+		if tread_mat:
+			st_tread.set_material(tread_mat)
+		st_tread.commit(stairs_mesh)
 
-	var st_riser := SurfaceTool.new()
-	st_riser.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in steps:
-		var z0 := 2.0 - float(i) * step_d
-		var y_top := -float(i) * step_h
-		var y_bot := -float(i + 1) * step_h
-		var ra := float(i) * step_h / 3.0
-		var rb := float(i + 1) * step_h / 3.0
+		var st_riser := SurfaceTool.new()
+		st_riser.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in steps:
+			var z0 := 2.0 - float(i) * step_d
+			var y_top := -float(i) * step_h
+			var y_bot := -float(i + 1) * step_h
+			var ra := float(i) * step_h / 3.0
+			var rb := float(i + 1) * step_h / 3.0
+			_add_quad(
+				st_riser,
+				Vector3(-half_w, y_bot, z0),
+				Vector3(half_w, y_bot, z0),
+				Vector3(half_w, y_top, z0),
+				Vector3(-half_w, y_top, z0),
+				Vector3(0.0, 0.0, 1.0),
+				Vector2(0.0, rb),
+				Vector2(1.0, rb),
+				Vector2(1.0, ra),
+				Vector2(0.0, ra)
+			)
+		if riser_mat:
+			st_riser.set_material(riser_mat)
+		st_riser.commit(stairs_mesh)
+
+		cap_mesh = ArrayMesh.new()
+		var st_cap := SurfaceTool.new()
+		st_cap.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var cap_w := 1.98
+		var cap_y0 := 3.0 - drop
+		var cap_y1 := 4.45
+		var cap_v := (cap_y1 - cap_y0) / 3.0
 		_add_quad(
-			st_riser,
-			Vector3(-half_w, y_bot, z0),
-			Vector3(half_w, y_bot, z0),
-			Vector3(half_w, y_top, z0),
-			Vector3(-half_w, y_top, z0),
+			st_cap,
+			Vector3(-cap_w, cap_y0, -1.99),
+			Vector3(cap_w, cap_y0, -1.99),
+			Vector3(cap_w, cap_y1, -1.99),
+			Vector3(-cap_w, cap_y1, -1.99),
 			Vector3(0.0, 0.0, 1.0),
-			Vector2(0.0, rb),
-			Vector2(1.0, rb),
-			Vector2(1.0, ra),
-			Vector2(0.0, ra)
+			Vector2(0.0, cap_v),
+			Vector2(1.0, cap_v),
+			Vector2(1.0, 0.0),
+			Vector2(0.0, 0.0)
 		)
-	if riser_mat:
-		st_riser.set_material(riser_mat)
-	st_riser.commit(mesh)
+		if riser_mat:
+			st_cap.set_material(riser_mat)
+		st_cap.commit(cap_mesh)
+		_stair_mesh_cache[key] = {"stairs": stairs_mesh, "cap": cap_mesh}
 
 	var clean := MeshInstance3D.new()
 	clean.name = "CleanStairs"
-	clean.mesh = mesh
+	clean.mesh = stairs_mesh
 	flight.add_child(clean)
-
-	var cap_mesh := ArrayMesh.new()
-	var st_cap := SurfaceTool.new()
-	st_cap.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var cap_w := 1.98
-	var cap_y0 := 3.0 - drop
-	var cap_y1 := 4.45
-	var cap_v := (cap_y1 - cap_y0) / 3.0
-	_add_quad(
-		st_cap,
-		Vector3(-cap_w, cap_y0, -1.99),
-		Vector3(cap_w, cap_y0, -1.99),
-		Vector3(cap_w, cap_y1, -1.99),
-		Vector3(-cap_w, cap_y1, -1.99),
-		Vector3(0.0, 0.0, 1.0),
-		Vector2(0.0, cap_v),
-		Vector2(1.0, cap_v),
-		Vector2(1.0, 0.0),
-		Vector2(0.0, 0.0)
-	)
-	if riser_mat:
-		st_cap.set_material(riser_mat)
-	st_cap.commit(cap_mesh)
 
 	var cap := MeshInstance3D.new()
 	cap.name = "CeilingStepCap"
@@ -516,7 +525,6 @@ func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String,
 			prop.rotation.y = randf_range(0.0, TAU)
 			prop.scale = Vector3.ONE * prop_scale
 			add_child(prop)
-			_record_prop_aabbs(prop, prop_path.get_file())
 			floor_sides_used[side] = true
 			if prop_path.ends_with("PROP_StandingBrazier.glb"):
 				var light_marker := Marker3D.new()
@@ -543,7 +551,6 @@ func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String,
 				if prop_path.ends_with("PROP_DungeonLadder.glb"):
 					prop.scale = Vector3.ONE * 0.86
 			add_child(prop)
-			_record_prop_aabbs(prop, prop_path.get_file())
 			PsxMaterial.apply(prop, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
 
 	if not has_arch and not ceiling_props.is_empty() and randf() < ceiling_prop_chance:
@@ -584,19 +591,6 @@ func discard(child_name: String):
 	var child = get_node(child_name)
 	child.get_parent().remove_child(child)
 	child.queue_free()
-
-func _record_prop_aabbs(prop: Node3D, prop_file: String):
-	for mi in prop.find_children("*", "MeshInstance3D", true, false):
-		if mi.mesh == null:
-			continue
-		var rel: Transform3D = mi.transform
-		var anc := mi.get_parent() as Node3D
-		while anc and anc != self:
-			rel = anc.transform * rel
-			anc = anc.get_parent() as Node3D
-		var aabb: AABB = rel * mi.get_aabb()
-		if aabb.position.y < 2.2 and aabb.position.y < 0.5:
-			prop_aabbs.append({"file": prop_file, "aabb": aabb})
 
 func append_lights(lights: Array[Vector3]):
 	for marker in light_markers:

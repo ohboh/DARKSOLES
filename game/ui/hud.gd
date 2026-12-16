@@ -12,7 +12,10 @@ func bind(controller):
 	$Treasure/BottomRow/Open.pressed.connect(run.decide_treasure.bind(true))
 	$Treasure/BottomRow/Leave.pressed.connect(run.decide_treasure.bind(false))
 	$Relic/Leave.pressed.connect(run.replace_slot.bind(-1))
-	$Play/ShaderToggle.pressed.connect(run.cycle_visual_mode)
+	$PauseButton.pressed.connect(run.toggle_pause)
+	$Pause/Resume.pressed.connect(run.toggle_pause)
+	$Pause/PsxToggle.pressed.connect(run.toggle_psx_mode)
+	$Pause/Restart.pressed.connect(run.restart_from_pause)
 	$Merchant/Leave.pressed.connect(run.merchant_back_or_leave)
 	for i in 3:
 		get_node("Relic/BottomRow/Slot%d"%(i+1)).pressed.connect(pickup_button.bind(i))
@@ -42,7 +45,6 @@ func refresh():
 		$Play/Dialogue.text = run.dialogue
 		$Play/Dialogue.visible_characters = int(run.dialogue_age * 30.0)
 		$Play/BranchPrompt.visible = run.pending == 9 and run.choices().size() > 1
-		$Play/ShaderToggle.text = run.visual_mode_label()
 		$Play/Distance.text="%d m"%int(run.p*2)
 		$Play/Notice.text=run.notice if run.notice_t>0 else ""
 		for i in 3:
@@ -75,6 +77,10 @@ func refresh():
 		$Death/Summary.text="%d m descended   ·   %d foes slain"%[run.p*2,run.kills]
 		$Death/Best.text="Best descent   /   %d m"%run.best
 	$WeaponPreview.visible=$Relic.visible
+	$PauseButton.visible=run.state not in ["title","dead"] and not run.paused
+	$Pause.visible=run.paused
+	if $Pause.visible:
+		$Pause/PsxToggle.text="PSX Filter: ON" if run.visual_mode==run.VisualMode.PSX else "PSX Filter: OFF"
 	var need_overlay_draw: bool = run.success > 0.0 or run.fight >= 0
 	if need_overlay_draw or _had_overlay_draw:
 		_had_overlay_draw = need_overlay_draw
@@ -94,7 +100,7 @@ func _draw():
 		draw_string(get_theme_default_font(),Vector2(0,center.y-137),"STUNNED",HORIZONTAL_ALIGNMENT_CENTER,540,17)
 
 func _gui_input(event):
-	if not run: return
+	if not run or run.paused: return
 	if event is InputEventScreenTouch or event is InputEventMouseButton:
 		if not event.pressed: return
 		if event is InputEventMouseButton and event.button_index!=MOUSE_BUTTON_LEFT: return
@@ -103,6 +109,10 @@ func _gui_input(event):
 
 func _unhandled_key_input(event):
 	if not run or not event.pressed or event.echo: return
+	if event.keycode == KEY_ESCAPE:
+		run.toggle_pause()
+		return
+	if run.paused: return
 	match event.keycode:
 		KEY_ENTER,KEY_SPACE:
 			if run.state in ["title","dead"]: run.request_run()
@@ -112,7 +122,6 @@ func _unhandled_key_input(event):
 		KEY_LEFT: run.choose(-1)
 		KEY_UP: run.choose(0)
 		KEY_RIGHT: run.choose(1)
-		KEY_F1,KEY_V: run.cycle_visual_mode()
 
 func pickup_button(index: int):
 	match run.state:

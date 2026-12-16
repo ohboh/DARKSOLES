@@ -274,24 +274,15 @@ text = "Open"
 text = "Leave it"
 
 [node name="Distance" type="Label" parent="Play"]
-anchor_left = 0.74259259
-anchor_top = 0.02128205
-anchor_right = 0.96481481
-anchor_bottom = 0.04948718
-mouse_filter = 2
-text = "0 m"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_font_sizes/font_size = 22
-
-[node name="ShaderToggle" parent="Play" instance=ExtResource("action_button")]
 anchor_left = 0.035
 anchor_top = 0.018
-anchor_right = 0.285
+anchor_right = 0.28
 anchor_bottom = 0.052
-focus_mode = 0
-theme_override_font_sizes/font_size = 16
-text = "FX: DARK"
+mouse_filter = 2
+text = "0 m"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 22
 
 [node name="BranchPrompt" type="Label" parent="Play"]
 visible = false
@@ -644,3 +635,63 @@ horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 theme_override_font_sizes/font_size = 16
+
+[node name="PauseButton" parent="." instance=ExtResource("action_button")]
+visible = false
+anchor_left = 0.855
+anchor_top = 0.016
+anchor_right = 0.965
+anchor_bottom = 0.054
+focus_mode = 0
+theme_override_font_sizes/font_size = 18
+text = "||"
+
+[node name="Pause" type="Control" parent="."]
+visible = false
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+
+[node name="Dim" type="ColorRect" parent="Pause"]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+color = Color(0, 0, 0, 0.72)
+
+[node name="Heading" type="Label" parent="Pause"]
+anchor_left = 0.0
+anchor_top = 0.30
+anchor_right = 1.0
+anchor_bottom = 0.39
+mouse_filter = 2
+text = "PAUSED"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 46
+theme_override_constants/outline_size = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+
+[node name="Resume" parent="Pause" instance=ExtResource("action_button")]
+anchor_left = 0.22
+anchor_top = 0.44
+anchor_right = 0.78
+anchor_bottom = 0.505
+text = "Resume"
+
+[node name="PsxToggle" parent="Pause" instance=ExtResource("action_button")]
+anchor_left = 0.22
+anchor_top = 0.53
+anchor_right = 0.78
+anchor_bottom = 0.595
+text = "PSX Filter: ON"
+
+[node name="Restart" parent="Pause" instance=ExtResource("action_button")]
+anchor_left = 0.22
+anchor_top = 0.62
+anchor_right = 0.78
+anchor_bottom = 0.685
+text = "Restart"

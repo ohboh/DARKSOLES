@@ -13,13 +13,14 @@ var movement_scale := 1.0
 @onready var hurt_vignette=$Interface/HurtVignette
 @onready var composite_copy: BackBufferCopy = $Interface/Composite
 enum VisualMode { DARK_FANTASY = 0, INK_1BIT = 1, RAW = 2, PSX = 3 }
-@export var visual_mode: int = VisualMode.DARK_FANTASY
+@export_enum("Dark Fantasy:0", "Ink 1-Bit (Editor):1", "Raw (Editor):2", "PSX:3") var visual_mode: int = VisualMode.PSX
 @onready var dither_rect: ColorRect = $Interface/Dither
 @onready var palette_rect: ColorRect = $Interface/Palette
 @onready var post=$Interface/Dither.material
 @onready var quantize=$Interface/Palette.material
 @onready var eye_height=cam.position.y
 @onready var level_pitch=cam.rotation.x
+var paused := false
 var state="title"
 var p=0.
 var hp=5
@@ -65,8 +66,10 @@ var jt=-1
 var pending=9
 var fight=-1
 var light_dirty=true
-var light_clock=0.
 var near=-1
+var _last_light_p := -999.0
+var _last_light_yaw := -999.0
+var _last_parry := -1.0
 var projectile=-1
 var flight=0.
 var treasure_index=-1
@@ -119,12 +122,26 @@ func set_visual_mode(mode: int):
 	if ui:
 		ui.refresh()
 
-func cycle_visual_mode():
-	var order := [VisualMode.DARK_FANTASY, VisualMode.PSX, VisualMode.INK_1BIT, VisualMode.RAW]
-	var idx := order.find(visual_mode)
-	set_visual_mode(order[(idx + 1) % order.size()])
+func toggle_pause():
+	if transitioning or state in ["title", "dead"]:
+		return
+	paused = not paused
+	weapons.set_playback_speed(0.0 if paused else movement_scale)
+	if audio:
+		audio.play("choice" if paused else "ui_cancel")
+	if ui:
+		ui.refresh()
+
+func toggle_psx_mode():
+	set_visual_mode(VisualMode.DARK_FANTASY if visual_mode == VisualMode.PSX else VisualMode.PSX)
 	if audio:
 		audio.play("ui_hover")
+
+func restart_from_pause():
+	paused = false
+	if ui:
+		ui.refresh()
+	request_run()
 
 func visual_mode_label() -> String:
 	match visual_mode:
@@ -141,6 +158,7 @@ func fade_title_in():
 
 func request_run():
 	if transitioning: return
+	paused = false
 	transitioning = true
 	var fade_out := create_tween()
 	fade_out.tween_property(transition_overlay, "color:a", 1.0, fade_duration)
@@ -227,16 +245,17 @@ func reset_run(with_music: bool = true):
 	treasure_index=-1
 	world.reset()
 	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
+	paused=false; _last_light_p=-999.0; _last_light_yaw=-999.0; _last_parry=-1.0
 	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0
 	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; merchant_bought_anything=false; merchant_farewell_wait=0.0; pending_merchant_item=-1
 	near=-1; fight=-1; projectile=-1; pending=9; jt=-1
 	notice_t=0.
 	origin=Vector3.ZERO; heading=0.; anchor=0.; state="run"
-	generate()
+	generate(12)
 func at(distance_:float):
 	return origin+Vector3(0,0,-TILE_SIZE*(distance_-anchor)).rotated(Vector3.UP,heading)
-func generate():
-	world.generate(p,heading,at)
+func generate(max_tiles:int=1):
+	world.generate(p,heading,at,max_tiles)
 func say(s):
 	notice=s; notice_t=1.1
 func grant_dregs(amount: int):
@@ -722,10 +741,11 @@ func advance(dt):
 			hp=mini(maximum,hp+t.obj.healing)
 			say(t.obj.message)
 			audio.play("shrine")
-	generate()
+	generate(2 if world.tail < int(p) + 3 else 1)
 	for k in tiles.keys():
 		if k<int(p)-2: tiles[k].node.queue_free(); tiles.erase(k); light_dirty=true
 func _process(delta):
+	if paused: return
 	if state in ["merchant", "merchant_shop", "merchant_talk", "merchant_farewell"]:
 		merchant_line_age += delta
 		if state == "merchant_farewell":
@@ -835,9 +855,7 @@ func _process(delta):
 			t.obj.animate(dt, time)
 		elif t.kind == "merchant":
 			t.obj.animate(dt, time)
-	light_clock+=dt
-	if light_clock>.05: light_clock=0.; light_dirty=true
-	if light_dirty:
+	if light_dirty or absf(p - _last_light_p) > 0.22 or absf(yaw - _last_light_yaw) > 0.08:
 		var lights: Array[Vector3]=[]
 		collect_lights(tiles,lights)
 		collect_lights(outgoing_corridor,lights)
@@ -855,9 +873,14 @@ func _process(delta):
 		for i in 12:
 			RenderingServer.global_shader_parameter_set("torch_%d"%i,lights[i])
 		light_dirty=false
+		_last_light_p=p
+		_last_light_yaw=yaw
 	hurt_vignette.update_health(hp,maximum,flash,dt)
-	post.set_shader_parameter("parry",success)
-	quantize.set_shader_parameter("menu",state in ["title","dead"])
+	if not is_equal_approx(success, _last_parry):
+		post.set_shader_parameter("parry",success)
+		_last_parry=success
+	if palette_rect.visible:
+		quantize.set_shader_parameter("menu",state in ["title","dead"])
 	ui.refresh()
 
 

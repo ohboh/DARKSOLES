@@ -124,13 +124,15 @@ func _can_spawn_merchant(tile_index: int) -> bool:
 			return false
 	return true
 
-func generate(p:float,heading:float,position_at:Callable):
-	while tail<=p+lookahead:
+func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
+	var built := 0
+	while tail<=p+lookahead and built < max_tiles:
 		if tiles.has(tail-1):
 			var prev=tiles[tail-1]
 			if not prev.done and prev.paths.size() and not prev.paths.has(0): break
 		var n=tail
 		tail+=1
+		built+=1
 		geometry_changed.emit()
 		var node=corridor_scene.instantiate()
 		add_child(node)

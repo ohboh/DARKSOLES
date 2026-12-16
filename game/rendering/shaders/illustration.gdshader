@@ -20,43 +20,51 @@ void fragment() {
 		if (grain < retreat_fade) { discard; }
 	}
 	if (value < .048) {
-		// Expand the keyed silhouette outward, preserving the illustrated bones and fingers.
-		bool border=false;
-		bool inner_hit=false;
-		float rim=0.0;
-		for (int i=0;i<12;i++) {
-			float angle=float(i)*TAU/12.;
-			vec2 offset=vec2(cos(angle),sin(angle))*radius_uv;
-			float edge=dot(texture(illustration,UV+offset).rgb,vec3(.30,.59,.11));
-			float inner=dot(texture(illustration,UV+.5*offset).rgb,vec3(.30,.59,.11));
-			if(max(edge,inner)>=.048){
-				border=true;
-				if(inner >= .048){
-					inner_hit=true;
-					rim = heavy_rim;
-				}
-				if(heavy_rim == 0.0 || inner >= .048){
+		if (visual_mode < 0.5 || visual_mode > 2.5) {
+			// Fast 8-tap silhouette check for PSX & Dark Fantasy modes.
+			bool inner_hit = false;
+			for (int i = 0; i < 8; i++) {
+				float angle = float(i) * TAU / 8.0;
+				vec2 offset = vec2(cos(angle), sin(angle)) * radius_uv * 0.5;
+				float inner = dot(texture(illustration, UV + offset).rgb, vec3(.30, .59, .11));
+				if (inner >= .048) {
+					inner_hit = true;
 					break;
 				}
 			}
-		}
-		if(!border){discard;}
-		if (visual_mode < 0.5 || visual_mode > 2.5) {
-			if (heavy_rim > 0.0) {
-				ALBEDO = inner_hit ? vec3(0.95, 0.12, 0.08) * heavy_rim : vec3(0.015, 0.015, 0.025);
-			} else if (inner_hit) {
-				ALBEDO = vec3(0.015, 0.015, 0.025);
-			} else {
-				discard;
-			}
-		} else if (visual_mode > 1.5) {
-			if (heavy_rim > 0.0 && inner_hit) {
-				ALBEDO = vec3(0.95, 0.12, 0.08) * heavy_rim;
-			} else {
-				discard;
-			}
+			if (!inner_hit) { discard; }
+			ALBEDO = heavy_rim > 0.0 ? vec3(0.95, 0.12, 0.08) * heavy_rim : vec3(0.015, 0.015, 0.025);
 		} else {
-			ALBEDO=vec3(rim,0.,0.);
+			// Expand the keyed silhouette outward, preserving the illustrated bones and fingers.
+			bool border=false;
+			bool inner_hit=false;
+			float rim=0.0;
+			for (int i=0;i<12;i++) {
+				float angle=float(i)*TAU/12.;
+				vec2 offset=vec2(cos(angle),sin(angle))*radius_uv;
+				float edge=dot(texture(illustration,UV+offset).rgb,vec3(.30,.59,.11));
+				float inner=dot(texture(illustration,UV+.5*offset).rgb,vec3(.30,.59,.11));
+				if(max(edge,inner)>=.048){
+					border=true;
+					if(inner >= .048){
+						inner_hit=true;
+						rim = heavy_rim;
+					}
+					if(heavy_rim == 0.0 || inner >= .048){
+						break;
+					}
+				}
+			}
+			if(!border){discard;}
+			if (visual_mode > 1.5) {
+				if (heavy_rim > 0.0 && inner_hit) {
+					ALBEDO = vec3(0.95, 0.12, 0.08) * heavy_rim;
+				} else {
+					discard;
+				}
+			} else {
+				ALBEDO=vec3(rim,0.,0.);
+			}
 		}
 	} else if (visual_mode < 0.5 || visual_mode > 2.5) {
 		vec3 df_light = dark_fantasy_light(point, CAMERA_POSITION_WORLD, TIME) * 1.15 + vec3(0.14, 0.13, 0.15);

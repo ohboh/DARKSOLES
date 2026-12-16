@@ -71,15 +71,9 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 					mat.set_shader_parameter("light_boost", light_boost)
 					mat.set_shader_parameter("rim_strength", rim_strength)
 					if outline_width > 0.0:
-						var outline_key := "_outline_%.1f" % outline_width
-						var outline: ShaderMaterial = cache.get(outline_key)
-						if outline == null:
-							outline = ShaderMaterial.new()
-							outline.shader = OUTLINE_SHADER
-							outline.set_shader_parameter("outline_width", outline_width)
-							cache[outline_key] = outline
-						mat.set_meta("outline_pass", outline)
-						mat.next_pass = outline if outlines_enabled else null
+						mat.set_meta("outline_width", outline_width)
+						if outlines_enabled:
+							mat.next_pass = _get_outline_material(cache, outline_width)
 					cache[key] = mat
 				mi.set_surface_override_material(surface, mat)
 		elif node is AnimationPlayer:
@@ -94,11 +88,24 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 					if anim.length > 0.0:
 						player.seek(randf() * anim.length, true)
 
+static func _get_outline_material(cache: Dictionary, outline_width: float) -> ShaderMaterial:
+	var outline_key := "_outline_%.1f" % outline_width
+	var outline: ShaderMaterial = cache.get(outline_key)
+	if outline == null:
+		outline = ShaderMaterial.new()
+		outline.shader = OUTLINE_SHADER
+		outline.set_shader_parameter("outline_width", outline_width)
+		cache[outline_key] = outline
+	return outline
+
 static func sync_outlines(cache: Dictionary, enabled: bool) -> void:
 	outlines_enabled = enabled
 	for val in cache.values():
-		if val is ShaderMaterial and val.has_meta("outline_pass"):
-			(val as ShaderMaterial).next_pass = val.get_meta("outline_pass") if enabled else null
+		if val is ShaderMaterial and val.has_meta("outline_width"):
+			if enabled:
+				val.next_pass = _get_outline_material(cache, float(val.get_meta("outline_width")))
+			else:
+				val.next_pass = null
 
 static func _has_animation_player(node: Node) -> bool:
 	for child in node.get_children():

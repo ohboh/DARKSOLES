@@ -467,7 +467,7 @@ func pickup_choice(index: int):
 					audio.play("ui_cancel")
 					say("Already at full HP")
 					return
-				var healed := mini(maximum, hp + offered_heal_amount) - hp
+				var healed: int = mini(maximum, hp + offered_heal_amount) - hp
 				hp += healed
 				say("Drank potion (+%d HP)" % healed)
 				audio.play("heal")

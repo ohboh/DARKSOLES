@@ -724,6 +724,7 @@ func advance(dt):
 			world.branch(jt,t.paths[pending],outgoing_corridor)
 			turn_to=turn_center+Vector3(pending*JUNCTION_HALF_WIDTH,0,0).rotated(Vector3.UP,heading)
 			origin=turn_to; anchor=jt+1.; heading-=pending*PI/2; p=anchor
+			generate(4)
 		pending=9; jt=-1
 	var ahead=int(p+.60)
 	if state=="run" and fight<0 and tiles.has(ahead):
@@ -741,7 +742,7 @@ func advance(dt):
 			hp=mini(maximum,hp+t.obj.healing)
 			say(t.obj.message)
 			audio.play("shrine")
-	generate(2 if world.tail < int(p) + 3 else 1)
+	generate(2 if world.tail < int(p) + 5 else 1)
 	for k in tiles.keys():
 		if k<int(p)-2: tiles[k].node.queue_free(); tiles.erase(k); light_dirty=true
 func _process(delta):
@@ -822,6 +823,7 @@ func _process(delta):
 					hit(target,cam.fireball_damage + bonus_damage); say("Burned"); audio.play("fire_hit")
 		if state=="run": advance(frame_dt)
 		elif state=="turn":
+			generate(2)
 			turn_t+=dt/.7
 			if turn_t>=1:
 				clear_outgoing_corridor()

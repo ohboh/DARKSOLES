@@ -1,8 +1,12 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://game/player/animated_weapons.gd" id="script"]
+[gd_scene format=3 uid="uid://gyrl1oelw6ro"]
+
 [ext_resource type="PackedScene" path="res://game/player/weapon_rig.tscn" id="rig"]
-[node name="AnimatedWeapons" type="Node3D"]
+[ext_resource type="Script" uid="uid://ws5btu60vayi" path="res://game/player/animated_weapons.gd" id="script"]
+
+[node name="AnimatedWeapons" type="Node3D" unique_id=1842640532]
 script = ExtResource("script")
-[node name="RightHand" parent="." instance=ExtResource("rig")]
-[node name="LeftHand" parent="." instance=ExtResource("rig")]
+
+[node name="RightHand" parent="." unique_id=1536922152 instance=ExtResource("rig")]
+
+[node name="LeftHand" parent="." unique_id=344662142 instance=ExtResource("rig")]
 weapon_kind = "shield"

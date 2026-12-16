@@ -34,3 +34,10 @@ mono_crash.*.json
 .godot/editor/script_editor_cache.cfg
 .godot/editor/editor_layout.cfg
 .godot/editor/filesystem_update4
+.godot/uid_cache.bin
+.godot/scene_groups_cache.cfg
+.godot/editor/script_editor_cache.cfg
+.godot/editor/project_metadata.cfg
+.godot/editor/main.tscn-editstate-3b56fb062743eda937727145e83ed2c8.cfg
+.godot/editor/filesystem_cache10
+.godot/editor/editor_layout.cfg

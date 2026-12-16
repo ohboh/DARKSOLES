@@ -1,15 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dg16ivvvma6ne"]
 
-[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Floor_Flagstone.glb" id="floor"]
-[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Ceiling_Vault.glb" id="vault"]
+[ext_resource type="PackedScene" uid="uid://cpqqdw5kokvl7" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Floor_Flagstone.glb" id="floor"]
+[ext_resource type="PackedScene" uid="uid://8fgphjoomg1f" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Ceiling_Vault.glb" id="vault"]
 
-[node name="Deck" type="Node3D"]
+[node name="Deck" type="Node3D" unique_id=1728989559]
 
-[node name="Flagstones" type="Node3D" parent="."]
+[node name="Flagstones" type="Node3D" parent="." unique_id=71246976]
 
-[node name="Floor" parent="Flagstones" instance=ExtResource("floor")]
+[node name="Floor" parent="Flagstones" unique_id=551102238 instance=ExtResource("floor")]
 
-[node name="Vault" type="Node3D" parent="."]
+[node name="Vault" type="Node3D" parent="." unique_id=999215568]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
-[node name="Ceiling" parent="Vault" instance=ExtResource("vault")]
+[node name="Ceiling" parent="Vault" unique_id=1378788599 instance=ExtResource("vault")]

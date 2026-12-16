@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bq35djgyvbfnc"]
 
 [ext_resource type="Script" uid="uid://c3ynx0ibphe2e" path="res://game/player/player.gd" id="controller"]
-[ext_resource type="PackedScene" path="res://game/player/animated_weapons.tscn" id="weapons"]
+[ext_resource type="PackedScene" uid="uid://gyrl1oelw6ro" path="res://game/player/animated_weapons.tscn" id="weapons"]
 
 [node name="Player" type="Camera3D" unique_id=1747304013]
 transform = Transform3D(1, 0, 0, 0, 0.9954909, 0.094857164, 0, -0.094857164, 0.9954909, 0, 1.7, 0)

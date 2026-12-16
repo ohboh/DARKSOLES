@@ -1,19 +1,22 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://x3m5j8u41ue8"]
 
-[ext_resource type="PackedScene" path="res://game/enemies/enemy_base.tscn" id="base"]
-[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Wraith.jpg" id="art"]
-
-[ext_resource type="Shader" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
+[ext_resource type="Texture2D" uid="uid://b642w3e63nwe" path="res://art/sprites/Identified Monster Ver.21/Wraith.jpg" id="art"]
+[ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
+[ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
 
 [sub_resource type="ShaderMaterial" id="EnemyInk"]
 resource_local_to_scene = true
+render_priority = 0
 shader = ExtResource("ink")
 shader_parameter/illustration = ExtResource("art")
+shader_parameter/heavy_rim = 0.0
+shader_parameter/retreat_fade = 0.0
+shader_parameter/hit_flash = 0.0
+shader_parameter/outline_width = 4.0
 
-[node name="Wraith" instance=ExtResource("base")]
-enemy_type = "undead"
+[node name="Wraith" unique_id=452839480 instance=ExtResource("base")]
 impact_material = "spectral"
 dregs_reward = 2
 
-[node name="Illustration" parent="." index="0"]
+[node name="Illustration" parent="." index="0" unique_id=718635760]
 material_override = SubResource("EnemyInk")

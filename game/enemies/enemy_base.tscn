@@ -9,6 +9,10 @@ resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("1_qm7ts")
 shader_parameter/illustration = ExtResource("2_sjdbi")
+shader_parameter/heavy_rim = 0.0
+shader_parameter/retreat_fade = 0.0
+shader_parameter/hit_flash = 0.0
+shader_parameter/outline_width = 4.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_5fuh2"]
 size = Vector2(2.4, 2.4)

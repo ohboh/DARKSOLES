@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://du1yh4oa404i6"]
 
-[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Corner_Pillar.glb" id="pillar"]
+[ext_resource type="PackedScene" uid="uid://b1e5uj6jljy4t" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Corner_Pillar.glb" id="pillar"]
 
-[node name="Jamb" type="Node3D"]
+[node name="Jamb" type="Node3D" unique_id=865229601]
 
-[node name="Mesh" parent="." instance=ExtResource("pillar")]
+[node name="Mesh" parent="." unique_id=630956585 instance=ExtResource("pillar")]

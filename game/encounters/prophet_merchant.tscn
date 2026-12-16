@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://df05chgbx36te"]
 
-[ext_resource type="Script" path="res://game/encounters/merchant.gd" id="1_script"]
-[ext_resource type="Shader" path="res://game/rendering/shaders/illustration.gdshader" id="2_shader"]
-[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Prophet.jpg" id="3_art"]
+[ext_resource type="Script" uid="uid://baheletqjc0ty" path="res://game/encounters/merchant.gd" id="1_script"]
+[ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" uid="uid://da5247wspetnu" path="res://art/sprites/Identified Monster Ver.21/Prophet.jpg" id="3_art"]
 [ext_resource type="PackedScene" path="res://game/world/modules/candle.tscn" id="4_candle"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_prophet"]
@@ -10,23 +10,27 @@ resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("2_shader")
 shader_parameter/illustration = ExtResource("3_art")
+shader_parameter/heavy_rim = 0.0
+shader_parameter/retreat_fade = 0.0
+shader_parameter/hit_flash = 0.0
+shader_parameter/outline_width = 4.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_prophet"]
 size = Vector2(2.4, 2.4)
 
-[node name="ProphetMerchant" type="Node3D"]
+[node name="ProphetMerchant" type="Node3D" unique_id=579711973]
 script = ExtResource("1_script")
 
-[node name="Illustration" type="MeshInstance3D" parent="."]
+[node name="Illustration" type="MeshInstance3D" parent="." unique_id=934382985]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0)
 material_override = SubResource("ShaderMaterial_prophet")
 mesh = SubResource("QuadMesh_prophet")
 
-[node name="LeftCandle" parent="." instance=ExtResource("4_candle")]
+[node name="LeftCandle" parent="." unique_id=474259233 instance=ExtResource("4_candle")]
 transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, -1.05, 0.45, 0.35)
 
-[node name="RightCandle" parent="." instance=ExtResource("4_candle")]
-transform = Transform3D(0.38, 0, 0, 0, 0.38, 0, 0, 0, 0.38, 1.05, 0.40, 0.30)
+[node name="RightCandle" parent="." unique_id=613500312 instance=ExtResource("4_candle")]
+transform = Transform3D(0.38, 0, 0, 0, 0.38, 0, 0, 0, 0.38, 1.05, 0.4, 0.3)
 
-[node name="LightSource" type="Marker3D" parent="." groups=["torch_sources"]]
+[node name="LightSource" type="Marker3D" parent="." unique_id=404955958 groups=["torch_sources"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -0.95)

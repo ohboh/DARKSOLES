@@ -1,97 +1,85 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://x5uidp8rcxvm"]
 
-[ext_resource type="Script" path="res://game/world/corridor.gd" id="script"]
-[ext_resource type="PackedScene" path="res://game/world/modules/deck.tscn" id="deck"]
-[ext_resource type="PackedScene" path="res://game/world/modules/jamb.tscn" id="jamb"]
-[ext_resource type="PackedScene" path="res://game/world/modules/sconce.tscn" id="sconce"]
-[ext_resource type="PackedScene" path="res://game/world/modules/wall.tscn" id="wall"]
 [ext_resource type="PackedScene" path="res://game/world/modules/arch.tscn" id="arch"]
+[ext_resource type="PackedScene" path="res://game/world/modules/deck.tscn" id="deck"]
+[ext_resource type="PackedScene" uid="uid://du1yh4oa404i6" path="res://game/world/modules/jamb.tscn" id="jamb"]
+[ext_resource type="PackedScene" path="res://game/world/modules/sconce.tscn" id="sconce"]
+[ext_resource type="Script" uid="uid://dvi68yf1ln48y" path="res://game/world/corridor.gd" id="script"]
+[ext_resource type="PackedScene" path="res://game/world/modules/wall.tscn" id="wall"]
 
-[node name="Corridor" type="Node3D"]
+[node name="Corridor" type="Node3D" unique_id=441504010]
 script = ExtResource("script")
 
-[node name="Deck" parent="." instance=ExtResource("deck")]
+[node name="Deck" parent="." unique_id=233033689 instance=ExtResource("deck")]
 
-[node name="Arch" parent="." instance=ExtResource("arch")]
+[node name="Arch" parent="." unique_id=623414828 instance=ExtResource("arch")]
 
-[node name="EndWall" parent="." instance=ExtResource("wall")]
-position = Vector3(0, 0, -2)
+[node name="EndWall" parent="." unique_id=411025649 instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 visible = false
 
-[node name="WallLeft" parent="." instance=ExtResource("wall")]
-position = Vector3(-2, 0, 0)
-rotation = Vector3(0, 1.5707963, 0)
+[node name="WallLeft" parent="." unique_id=1892018299 instance=ExtResource("wall")]
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -2, 0, 0)
 
-[node name="SconceLeft" parent="." instance=ExtResource("sconce")]
-position = Vector3(-1.7, 1.95, 0)
-rotation = Vector3(0, 1.5707963, 0)
+[node name="SconceLeft" parent="." unique_id=2037288545 instance=ExtResource("sconce")]
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -1.7, 1.95, 0)
 
-[node name="ExitLeft" type="Node3D" parent="."]
+[node name="ExitLeft" type="Node3D" parent="." unique_id=1071405890]
 visible = false
 
-[node name="Archway" parent="ExitLeft" instance=ExtResource("arch")]
-position = Vector3(-2, 0, 0)
-rotation = Vector3(0, 1.5707963, 0)
+[node name="Archway" parent="ExitLeft" unique_id=567745701 instance=ExtResource("arch")]
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -2, 0, 0)
 
-[node name="FarJamb" parent="ExitLeft" instance=ExtResource("jamb")]
-position = Vector3(-2, 0, -2)
+[node name="FarJamb" parent="ExitLeft" unique_id=1497237936 instance=ExtResource("jamb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -2)
 
-[node name="NearJamb" parent="ExitLeft" instance=ExtResource("jamb")]
-position = Vector3(-2, 0, 2)
+[node name="NearJamb" parent="ExitLeft" unique_id=2059008354 instance=ExtResource("jamb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 2)
 
-[node name="Sconce" parent="ExitLeft" instance=ExtResource("sconce")]
-position = Vector3(-1.7, 1.95, -1.35)
-rotation = Vector3(0, 1.5707963, 0)
+[node name="Sconce" parent="ExitLeft" unique_id=1494384432 instance=ExtResource("sconce")]
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -1.7, 1.95, -1.35)
 
-[node name="Passage-1" type="Node3D" parent="."]
+[node name="Passage-1" type="Node3D" parent="." unique_id=1520104632]
 visible = false
 
-[node name="Deck" parent="Passage-1" instance=ExtResource("deck")]
-position = Vector3(-4, 0, 0)
-rotation = Vector3(0, 1.5707963, 0)
+[node name="Deck" parent="Passage-1" unique_id=1099960363 instance=ExtResource("deck")]
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -4, 0, 0)
 
-[node name="FarWall" parent="Passage-1" instance=ExtResource("wall")]
-position = Vector3(-4, 0, -2)
+[node name="FarWall" parent="Passage-1" unique_id=1657456320 instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -2)
 
-[node name="NearWall" parent="Passage-1" instance=ExtResource("wall")]
-position = Vector3(-4, 0, 2)
-rotation = Vector3(0, 3.1415927, 0)
+[node name="NearWall" parent="Passage-1" unique_id=2023768233 instance=ExtResource("wall")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4, 0, 2)
 
-[node name="WallRight" parent="." instance=ExtResource("wall")]
-position = Vector3(2, 0, 0)
-rotation = Vector3(0, -1.5707963, 0)
+[node name="WallRight" parent="." unique_id=1122149547 instance=ExtResource("wall")]
+transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 2, 0, 0)
 
-[node name="SconceRight" parent="." instance=ExtResource("sconce")]
-position = Vector3(1.7, 1.95, 0)
-rotation = Vector3(0, -1.5707963, 0)
+[node name="SconceRight" parent="." unique_id=921312292 instance=ExtResource("sconce")]
+transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 1.7, 1.95, 0)
 
-[node name="ExitRight" type="Node3D" parent="."]
+[node name="ExitRight" type="Node3D" parent="." unique_id=350156634]
 visible = false
 
-[node name="Archway" parent="ExitRight" instance=ExtResource("arch")]
-position = Vector3(2, 0, 0)
-rotation = Vector3(0, -1.5707963, 0)
+[node name="Archway" parent="ExitRight" unique_id=1410380221 instance=ExtResource("arch")]
+transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 2, 0, 0)
 
-[node name="FarJamb" parent="ExitRight" instance=ExtResource("jamb")]
-position = Vector3(2, 0, -2)
+[node name="FarJamb" parent="ExitRight" unique_id=1577844180 instance=ExtResource("jamb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -2)
 
-[node name="NearJamb" parent="ExitRight" instance=ExtResource("jamb")]
-position = Vector3(2, 0, 2)
+[node name="NearJamb" parent="ExitRight" unique_id=1659990998 instance=ExtResource("jamb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 2)
 
-[node name="Sconce" parent="ExitRight" instance=ExtResource("sconce")]
-position = Vector3(1.7, 1.95, -1.35)
-rotation = Vector3(0, -1.5707963, 0)
+[node name="Sconce" parent="ExitRight" unique_id=219917645 instance=ExtResource("sconce")]
+transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 1.7, 1.95, -1.35)
 
-[node name="Passage1" type="Node3D" parent="."]
+[node name="Passage1" type="Node3D" parent="." unique_id=1437520821]
 visible = false
 
-[node name="Deck" parent="Passage1" instance=ExtResource("deck")]
-position = Vector3(4, 0, 0)
-rotation = Vector3(0, 1.5707963, 0)
+[node name="Deck" parent="Passage1" unique_id=1158786569 instance=ExtResource("deck")]
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, 4, 0, 0)
 
-[node name="FarWall" parent="Passage1" instance=ExtResource("wall")]
-position = Vector3(4, 0, -2)
+[node name="FarWall" parent="Passage1" unique_id=1298009792 instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -2)
 
-[node name="NearWall" parent="Passage1" instance=ExtResource("wall")]
-position = Vector3(4, 0, 2)
-rotation = Vector3(0, 3.1415927, 0)
+[node name="NearWall" parent="Passage1" unique_id=1279644888 instance=ExtResource("wall")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4, 0, 2)

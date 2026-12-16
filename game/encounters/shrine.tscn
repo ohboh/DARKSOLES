@@ -1,6 +1,7 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://game/encounters/shrine.gd" id="settings"]
-[ext_resource type="PackedScene" path="res://game/encounters/potion.tscn" id="potion"]
+[gd_scene format=3 uid="uid://bk6ddg5cwx4ue"]
+
+[ext_resource type="PackedScene" uid="uid://c56yjxqcu1i5l" path="res://game/encounters/potion.tscn" id="potion"]
+[ext_resource type="Script" uid="uid://cioxy4kwm7tx6" path="res://game/encounters/shrine.gd" id="settings"]
 
 [sub_resource type="Gradient" id="Gradient_halo"]
 colors = PackedColorArray(0.95, 0.3, 0.28, 0.45, 0.95, 0.3, 0.28, 0)
@@ -11,19 +12,17 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[node name="Shrine" type="Node3D"]
+[node name="Shrine" type="Node3D" unique_id=985255174]
 script = ExtResource("settings")
 
-[node name="Potion" parent="." instance=ExtResource("potion")]
-position = Vector3(0, 0.68, 0)
-rotation = Vector3(0.08, 0, -0.12)
-scale = Vector3(2.2, 2.2, 2.2)
+[node name="Potion" parent="." unique_id=219344353 instance=ExtResource("potion")]
+transform = Transform3D(2.184179, 0.26336685, 0, -0.26252455, 2.1771934, -0.17581232, -0.02104688, 0.174548, 2.1929638, 0, 0.68, 0)
 
-[node name="Halo" type="Sprite3D" parent="."]
-position = Vector3(0, 0.72, 0)
+[node name="Halo" type="Sprite3D" parent="." unique_id=2145578351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
 pixel_size = 0.012
 billboard = 1
 texture = SubResource("GradientTexture2D_halo")
 
-[node name="LightSource" type="Marker3D" parent="." groups=["torch_sources"]]
-position = Vector3(0, 0.85, 0)
+[node name="LightSource" type="Marker3D" parent="." unique_id=897663131 groups=["torch_sources"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)

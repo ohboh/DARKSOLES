@@ -1,18 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ctoy0wvotk207"]
 
-[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Doorframe.glb" id="frame"]
-[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Vault_EndCap.glb" id="cap"]
-[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_IronCellDoor.glb" id="door"]
+[ext_resource type="PackedScene" uid="uid://c2o5cud03dcab" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Vault_EndCap.glb" id="cap"]
+[ext_resource type="PackedScene" uid="uid://kx4211a5nie4" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_IronCellDoor.glb" id="door"]
+[ext_resource type="PackedScene" uid="uid://dt6ij8oj6fq2v" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Doorframe.glb" id="frame"]
 
-[node name="Doorway" type="Node3D"]
+[node name="Doorway" type="Node3D" unique_id=28449677]
 
-[node name="Frame" parent="." instance=ExtResource("frame")]
+[node name="Frame" parent="." unique_id=288964948 instance=ExtResource("frame")]
 
-[node name="VaultCap" parent="." instance=ExtResource("cap")]
+[node name="VaultCap" parent="." unique_id=1047209481 instance=ExtResource("cap")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
-[node name="Hinge" type="Node3D" parent="."]
+[node name="Hinge" type="Node3D" parent="." unique_id=1737720306]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, 0)
 
-[node name="Door" parent="Hinge" instance=ExtResource("door")]
+[node name="Door" parent="Hinge" unique_id=361180368 instance=ExtResource("door")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)

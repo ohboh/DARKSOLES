@@ -1,34 +1,35 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dr7rq7fcay6nu"]
 
-[ext_resource type="PackedScene" path="res://game/enemies/enemy_base.tscn" id="base"]
-[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Thief.jpg" id="art"]
-[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Rogue.jpg" id="art_rogue"]
-[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Murder Jack.jpg" id="art_jack"]
-
-[ext_resource type="Shader" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
+[ext_resource type="Texture2D" uid="uid://df5xg2cmx6lbg" path="res://art/sprites/Identified Monster Ver.21/Thief.jpg" id="art"]
+[ext_resource type="Texture2D" uid="uid://bh57vma2dos03" path="res://art/sprites/Identified Monster Ver.21/Murder Jack.jpg" id="art_jack"]
+[ext_resource type="Texture2D" uid="uid://ceyspud5gmrem" path="res://art/sprites/Identified Monster Ver.21/Rogue.jpg" id="art_rogue"]
+[ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
+[ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
 
 [sub_resource type="ShaderMaterial" id="EnemyInk"]
 resource_local_to_scene = true
+render_priority = 0
 shader = ExtResource("ink")
 shader_parameter/illustration = ExtResource("art")
+shader_parameter/heavy_rim = 0.0
+shader_parameter/retreat_fade = 0.0
+shader_parameter/hit_flash = 0.0
+shader_parameter/outline_width = 4.0
 
-[node name="Bandit" instance=ExtResource("base")]
+[node name="Bandit" unique_id=748561147 instance=ExtResource("base")]
 enemy_type = "human"
 sprite_variants = Array[Texture2D]([ExtResource("art"), ExtResource("art_rogue"), ExtResource("art_jack")])
 variant_y_offsets = PackedFloat32Array(1.11, 1.04, 1.12)
+dregs_reward = 2
+heavy_chance = 0.3
 talk_chances = Vector3(0.45, 0.8, 0.1)
 talk_greeting = "Steel or words, traveler? Choose carefully."
-peaceful_replies = PackedStringArray("Keep your head down. My mates are less forgiving.", "Aye. A fight brings the dead running. Get going.", "Easy. There's room for two on this road.")
-angry_replies = PackedStringArray("Save your breath. You'll need it.", "Funny how every traveler knows what's best for me.", "In my own passage? Draw.")
+peaceful_replies = PackedStringArray("Keep your head down. My mates are less forgiving.", "Aye. A fight brings the dead running. Get going.", "Easy. There\'s room for two on this road.")
+angry_replies = PackedStringArray("Save your breath. You\'ll need it.", "Funny how every traveler knows what\'s best for me.", "In my own passage? Draw.")
 wounded_greeting = "Now you want to talk? You drew blood."
 wounded_chances = Vector3(0.15, 0.35, 0.55)
-wounded_peaceful_replies = PackedStringArray("Put that blade away. Then walk.", "You're right. I'll need this hand tomorrow.", "Fine. You've made your point. Pass.")
-wounded_angry_replies = PackedStringArray("Mercy? Look what you did to my hand.", "You had time for words before you swung.", "One lucky hit and you think I'm beaten?")
-impact_material = "flesh"
-dregs_reward = 2
-base_health = 2
-heavy_chance = 0.3
+wounded_peaceful_replies = PackedStringArray("Put that blade away. Then walk.", "You\'re right. I\'ll need this hand tomorrow.", "Fine. You\'ve made your point. Pass.")
+wounded_angry_replies = PackedStringArray("Mercy? Look what you did to my hand.", "You had time for words before you swung.", "One lucky hit and you think I\'m beaten?")
 
-[node name="Illustration" parent="." index="0"]
+[node name="Illustration" parent="." index="0" unique_id=718635760]
 material_override = SubResource("EnemyInk")
-position = Vector3(0, 1.11, 0)

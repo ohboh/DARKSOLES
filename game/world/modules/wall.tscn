@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cnk8y35mauq67"]
 
-[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Stone.glb" id="wall"]
+[ext_resource type="PackedScene" uid="uid://bgqslq1xurkj0" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Stone.glb" id="wall"]
 
-[node name="Wall" type="Node3D"]
+[node name="Wall" type="Node3D" unique_id=355034665]
 
-[node name="Mesh" parent="." instance=ExtResource("wall")]
+[node name="Mesh" parent="." unique_id=1973506791 instance=ExtResource("wall")]

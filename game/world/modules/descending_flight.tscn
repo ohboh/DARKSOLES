@@ -1,15 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cm4u842bbdtpr"]
 
-[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Stairs_Straight.glb" id="stairs"]
 [ext_resource type="PackedScene" path="res://game/world/modules/sconce.tscn" id="sconce"]
+[ext_resource type="PackedScene" uid="uid://sttvcs1q3h4o" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Stairs_Straight.glb" id="stairs"]
 
-[node name="DescendingFlight" type="Node3D"]
+[node name="DescendingFlight" type="Node3D" unique_id=1090570815]
 
-[node name="Stairs" type="Node3D" parent="."]
+[node name="Stairs" type="Node3D" parent="." unique_id=959036722]
 transform = Transform3D(1, 0, 0, 0, 0.35, 0, 0, 0, 1, 0, -1.05, 0)
 
-[node name="Mesh" parent="Stairs" instance=ExtResource("stairs")]
+[node name="Mesh" parent="Stairs" unique_id=1434315793 instance=ExtResource("stairs")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
-[node name="LowerLandingLight" parent="." instance=ExtResource("sconce")]
+[node name="LowerLandingLight" parent="." unique_id=1649885619 instance=ExtResource("sconce")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.7, 0.8, -1.25)

@@ -1,9 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bmtlfjw36bt6t"]
 
-[node name="BottomRow" type="HBoxContainer"]
+[node name="BottomRow" type="HBoxContainer" unique_id=582103513]
+anchors_preset = -1
 anchor_left = 0.02962963
-anchor_top = 0.87777778
-anchor_right = 0.96851852
-anchor_bottom = 0.97606838
+anchor_top = 0.87777776
+anchor_right = 0.9685185
+anchor_bottom = 0.9760684
 mouse_filter = 2
 theme_override_constants/separation = 6

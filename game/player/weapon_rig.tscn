@@ -1,10 +1,14 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://game/player/weapon_rig.gd" id="script"]
-[ext_resource type="PackedScene" path="res://art/models/weapons_runtime.glb" id="rig"]
+[gd_scene format=3 uid="uid://c3m4km5egh8ud"]
+
 [ext_resource type="PackedScene" path="res://game/player/weapons/stick_cross.tscn" id="cross"]
-[node name="AnimatedWeapons" type="Node3D"]
+[ext_resource type="PackedScene" uid="uid://cb7od3u57a72s" path="res://art/models/weapons_runtime.glb" id="rig"]
+[ext_resource type="Script" uid="uid://b2ltuokskt4r1" path="res://game/player/weapon_rig.gd" id="script"]
+
+[node name="AnimatedWeapons" type="Node3D" unique_id=840491717]
 script = ExtResource("script")
-[node name="Rig" parent="." instance=ExtResource("rig")]
-[node name="CrossPlaceholder" parent="." instance=ExtResource("cross")]
+
+[node name="Rig" parent="." unique_id=163639539 instance=ExtResource("rig")]
+
+[node name="CrossPlaceholder" parent="." unique_id=2085291957 instance=ExtResource("cross")]
 transform = Transform3D(0.94649, -0.09856, -0.30732, 0.06937, 0.9921, -0.10453, 0.3152, 0.07761, 0.94585, 0.13, -0.13, -0.44)
 visible = false

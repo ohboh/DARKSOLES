@@ -1,46 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c56yjxqcu1i5l"]
 
-[ext_resource type="Shader" path="res://game/rendering/shaders/psx_dungeon.gdshader" id="1_psx"]
+[ext_resource type="Shader" uid="uid://buf62x6ahj0wa" path="res://game/rendering/shaders/psx_dungeon.gdshader" id="1_psx"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_crimson"]
 render_priority = 0
 shader = ExtResource("1_psx")
 shader_parameter/pigment = Color(0.78, 0.13, 0.16, 1)
 shader_parameter/emissive = 0.18
+shader_parameter/contrast = 1.25
+shader_parameter/lift = 0.04
+shader_parameter/black_point = 0.02
+shader_parameter/vertex_ao = 0.45
 shader_parameter/ceiling_fade = 0.0
 shader_parameter/preserve_red = 1.0
 shader_parameter/light_boost = 1.35
 shader_parameter/rim_strength = 0.45
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_brass"]
-render_priority = 0
-shader = ExtResource("1_psx")
-shader_parameter/pigment = Color(0.58, 0.46, 0.26, 1)
-shader_parameter/emissive = 0.0
-shader_parameter/ceiling_fade = 0.0
-shader_parameter/preserve_red = 0.0
-shader_parameter/light_boost = 1.35
-shader_parameter/rim_strength = 0.35
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_iron"]
-render_priority = 0
-shader = ExtResource("1_psx")
-shader_parameter/pigment = Color(0.34, 0.32, 0.31, 1)
-shader_parameter/emissive = 0.0
-shader_parameter/ceiling_fade = 0.0
-shader_parameter/preserve_red = 0.0
-shader_parameter/light_boost = 1.35
-shader_parameter/rim_strength = 0.35
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cork"]
-render_priority = 0
-shader = ExtResource("1_psx")
-shader_parameter/pigment = Color(0.55, 0.39, 0.24, 1)
-shader_parameter/emissive = 0.0
-shader_parameter/ceiling_fade = 0.0
-shader_parameter/preserve_red = 0.0
-shader_parameter/light_boost = 1.35
-shader_parameter/rim_strength = 0.35
 
 [sub_resource type="SphereMesh" id="SphereMesh_body"]
 radius = 0.088
@@ -48,11 +22,39 @@ height = 0.165
 radial_segments = 10
 rings = 6
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_iron"]
+render_priority = 0
+shader = ExtResource("1_psx")
+shader_parameter/pigment = Color(0.34, 0.32, 0.31, 1)
+shader_parameter/emissive = 0.0
+shader_parameter/contrast = 1.25
+shader_parameter/lift = 0.04
+shader_parameter/black_point = 0.02
+shader_parameter/vertex_ao = 0.45
+shader_parameter/ceiling_fade = 0.0
+shader_parameter/preserve_red = 0.0
+shader_parameter/light_boost = 1.35
+shader_parameter/rim_strength = 0.35
+
 [sub_resource type="CylinderMesh" id="CylinderMesh_base"]
 top_radius = 0.056
 bottom_radius = 0.064
 height = 0.022
 radial_segments = 10
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_brass"]
+render_priority = 0
+shader = ExtResource("1_psx")
+shader_parameter/pigment = Color(0.58, 0.46, 0.26, 1)
+shader_parameter/emissive = 0.0
+shader_parameter/contrast = 1.25
+shader_parameter/lift = 0.04
+shader_parameter/black_point = 0.02
+shader_parameter/vertex_ao = 0.45
+shader_parameter/ceiling_fade = 0.0
+shader_parameter/preserve_red = 0.0
+shader_parameter/light_boost = 1.35
+shader_parameter/rim_strength = 0.35
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_band"]
 top_radius = 0.091
@@ -72,40 +74,54 @@ bottom_radius = 0.044
 height = 0.016
 radial_segments = 10
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cork"]
+render_priority = 0
+shader = ExtResource("1_psx")
+shader_parameter/pigment = Color(0.55, 0.39, 0.24, 1)
+shader_parameter/emissive = 0.0
+shader_parameter/contrast = 1.25
+shader_parameter/lift = 0.04
+shader_parameter/black_point = 0.02
+shader_parameter/vertex_ao = 0.45
+shader_parameter/ceiling_fade = 0.0
+shader_parameter/preserve_red = 0.0
+shader_parameter/light_boost = 1.35
+shader_parameter/rim_strength = 0.35
+
 [sub_resource type="CylinderMesh" id="CylinderMesh_cork"]
 top_radius = 0.03
 bottom_radius = 0.026
 height = 0.036
 radial_segments = 8
 
-[node name="Potion" type="Node3D"]
+[node name="Potion" type="Node3D" unique_id=1480631701]
 
-[node name="Body" type="MeshInstance3D" parent="."]
+[node name="Body" type="MeshInstance3D" parent="." unique_id=1161568508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.025, 0)
 material_override = SubResource("ShaderMaterial_crimson")
 mesh = SubResource("SphereMesh_body")
 
-[node name="BaseRing" type="MeshInstance3D" parent="."]
+[node name="BaseRing" type="MeshInstance3D" parent="." unique_id=800416913]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.095, 0)
 material_override = SubResource("ShaderMaterial_iron")
 mesh = SubResource("CylinderMesh_base")
 
-[node name="WaistBand" type="MeshInstance3D" parent="."]
+[node name="WaistBand" type="MeshInstance3D" parent="." unique_id=985146325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.025, 0)
 material_override = SubResource("ShaderMaterial_brass")
 mesh = SubResource("CylinderMesh_band")
 
-[node name="Neck" type="MeshInstance3D" parent="."]
+[node name="Neck" type="MeshInstance3D" parent="." unique_id=1755928381]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.072, 0)
 material_override = SubResource("ShaderMaterial_crimson")
 mesh = SubResource("CylinderMesh_neck")
 
-[node name="Lip" type="MeshInstance3D" parent="."]
+[node name="Lip" type="MeshInstance3D" parent="." unique_id=1394622677]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.105, 0)
 material_override = SubResource("ShaderMaterial_brass")
 mesh = SubResource("CylinderMesh_lip")
 
-[node name="Cork" type="MeshInstance3D" parent="."]
+[node name="Cork" type="MeshInstance3D" parent="." unique_id=840786186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
 material_override = SubResource("ShaderMaterial_cork")
 mesh = SubResource("CylinderMesh_cork")

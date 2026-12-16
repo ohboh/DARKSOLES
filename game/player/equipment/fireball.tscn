@@ -1,11 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://sguq7dk7ogvw"]
 
-[ext_resource type="Shader" path="res://game/rendering/shaders/ink.gdshader" id="1_a0vif"]
+[ext_resource type="Shader" uid="uid://fmvtto6b4yru" path="res://game/rendering/shaders/ink.gdshader" id="1_a0vif"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_v078q"]
 render_priority = 0
 shader = ExtResource("1_a0vif")
 shader_parameter/pigment = Color(1, 0.27058825, 0, 1)
+shader_parameter/stone = 0.0
+shader_parameter/phase = 0.0
 
 [sub_resource type="SphereMesh" id="SphereMesh_hnqfm"]
 

@@ -1,20 +1,24 @@
-[gd_scene format=4]
+[gd_scene format=3 uid="uid://dxqiooaxdmsot"]
 
-[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/Models/Candle_01.fbx" id="model_Candle_01"]
-[ext_resource type="Shader" path="res://game/rendering/shaders/ink.gdshader" id="1_04coc"]
-[ext_resource type="Texture2D" path="res://art/PSX_Dungeon/PSX_Dungeon/Textures/Dungeon_Map.png" id="2_4atsv"]
-[ext_resource type="Shader" path="res://game/rendering/shaders/wick.gdshader" id="3_y5446"]
+[ext_resource type="Shader" uid="uid://fmvtto6b4yru" path="res://game/rendering/shaders/ink.gdshader" id="1_04coc"]
+[ext_resource type="Texture2D" uid="uid://cqhbiyshpikd8" path="res://art/PSX_Dungeon/PSX_Dungeon/Textures/Dungeon_Map.png" id="2_4atsv"]
+[ext_resource type="Shader" uid="uid://8jxjtr2tkjwj" path="res://game/rendering/shaders/wick.gdshader" id="3_y5446"]
+[ext_resource type="PackedScene" uid="uid://c4c7rbfxdn01o" path="res://art/PSX_Dungeon/PSX_Dungeon/Models/Candle_01.fbx" id="model_Candle_01"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_5dcv7"]
 render_priority = 0
 shader = ExtResource("1_04coc")
 shader_parameter/atlas = ExtResource("2_4atsv")
 shader_parameter/pigment = Color(1, 1, 1, 1)
+shader_parameter/stone = 0.0
+shader_parameter/phase = 0.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6nfo0"]
 render_priority = 0
 shader = ExtResource("1_04coc")
 shader_parameter/pigment = Color(0.76862746, 0.75686276, 0.69411767, 1)
+shader_parameter/stone = 0.0
+shader_parameter/phase = 0.0
 
 [sub_resource type="SphereMesh" id="SphereMesh_0evwp"]
 
@@ -22,6 +26,8 @@ shader_parameter/pigment = Color(0.76862746, 0.75686276, 0.69411767, 1)
 render_priority = 0
 shader = ExtResource("1_04coc")
 shader_parameter/pigment = Color(0.4392157, 0.5019608, 0.5647059, 1)
+shader_parameter/stone = 0.0
+shader_parameter/phase = 0.0
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_uh3eo"]
 bottom_radius = 0.29
@@ -48,11 +54,11 @@ fill_to = Vector2(1, 0.5)
 [node name="Wax" type="Node3D" parent="." unique_id=759567987]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 
-[node name="MeshInstance3D" parent="Wax" instance=ExtResource("model_Candle_01")]
+[node name="MeshInstance3D" parent="Wax" unique_id=623145122 instance=ExtResource("model_Candle_01")]
 transform = Transform3D(0.2729292, 0, 0, 0, 0.3251526, 0, 0, 0, 0.25, 0, -0.5, 0)
 
-[node name="Cylinder_027" parent="Wax/MeshInstance3D" index="0"]
-transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0,0)
+[node name="Cylinder_027" parent="Wax/MeshInstance3D" index="0" unique_id=783285999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_5dcv7")
 
 [node name="DripA" type="MeshInstance3D" parent="." unique_id=1527023065]
@@ -85,4 +91,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
 pixel_size = 0.016
 billboard = 1
 texture = SubResource("GradientTexture2D_i05gn")
+
 [editable path="Wax/MeshInstance3D"]

@@ -1,11 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://42k6bo6yhmer"]
 
-[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Arch_Rib.glb" id="arch"]
-[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Vault_EndCap.glb" id="cap"]
+[ext_resource type="PackedScene" uid="uid://3sk7gki2m778" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Arch_Rib.glb" id="arch"]
+[ext_resource type="PackedScene" uid="uid://c2o5cud03dcab" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Vault_EndCap.glb" id="cap"]
 
-[node name="Arch" type="Node3D"]
+[node name="Arch" type="Node3D" unique_id=1085130478]
 
-[node name="Mesh" parent="." instance=ExtResource("arch")]
+[node name="Mesh" parent="." unique_id=1943289321 instance=ExtResource("arch")]
 
-[node name="VaultCap" parent="." instance=ExtResource("cap")]
+[node name="VaultCap" parent="." unique_id=1932848047 instance=ExtResource("cap")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)

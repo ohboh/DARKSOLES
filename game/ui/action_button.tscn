@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c17345rmivgnn"]
 
-[node name="ActionButton" type="Button"]
+[node name="ActionButton" type="Button" unique_id=1495277744]
 size_flags_horizontal = 3
 focus_mode = 0
 action_mode = 0

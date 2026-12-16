@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bbphmr1h5b1jc"]
 
-[ext_resource type="PackedScene" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WallSconce_Torch.glb" id="torch"]
+[ext_resource type="PackedScene" uid="uid://crdg3ugw51gyc" path="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WallSconce_Torch.glb" id="torch"]
 
 [sub_resource type="Gradient" id="Gradient_halo"]
 colors = PackedColorArray(1, 1, 1, 0.56, 1, 1, 1, 0)
@@ -11,15 +11,15 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[node name="Sconce" type="Node3D"]
+[node name="Sconce" type="Node3D" unique_id=1396924702]
 
-[node name="Fixture" parent="." instance=ExtResource("torch")]
+[node name="Fixture" parent="." unique_id=1912399315 instance=ExtResource("torch")]
 
-[node name="Halo" type="Sprite3D" parent="."]
+[node name="Halo" type="Sprite3D" parent="." unique_id=2088884115]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0.375)
 pixel_size = 0.012
 billboard = 1
 texture = SubResource("GradientTexture2D_halo")
 
-[node name="LightSource" type="Marker3D" parent="." groups=["torch_sources"]]
+[node name="LightSource" type="Marker3D" parent="." unique_id=186405506 groups=["torch_sources"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0.375)

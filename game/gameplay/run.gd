@@ -12,7 +12,7 @@ var movement_scale := 1.0
 @onready var ui=$Interface/HUD
 @onready var hurt_vignette=$Interface/HurtVignette
 @onready var composite_copy: BackBufferCopy = $Interface/Composite
-enum VisualMode { DARK_FANTASY = 0, INK_1BIT = 1, RAW = 2 }
+enum VisualMode { DARK_FANTASY = 0, INK_1BIT = 1, RAW = 2, PSX = 3 }
 @export var visual_mode: int = VisualMode.DARK_FANTASY
 @onready var dither_rect: ColorRect = $Interface/Dither
 @onready var palette_rect: ColorRect = $Interface/Palette
@@ -103,7 +103,7 @@ func _ready():
 	fade_title_in()
 
 func set_visual_mode(mode: int):
-	visual_mode = posmod(mode, 3)
+	visual_mode = posmod(mode, 4)
 	var ink_mode: bool = (visual_mode == VisualMode.INK_1BIT)
 	if dither_rect:
 		dither_rect.visible = visual_mode != VisualMode.RAW
@@ -120,13 +120,16 @@ func set_visual_mode(mode: int):
 		ui.refresh()
 
 func cycle_visual_mode():
-	set_visual_mode(visual_mode + 1)
+	var order := [VisualMode.DARK_FANTASY, VisualMode.PSX, VisualMode.INK_1BIT, VisualMode.RAW]
+	var idx := order.find(visual_mode)
+	set_visual_mode(order[(idx + 1) % order.size()])
 	if audio:
 		audio.play("ui_hover")
 
 func visual_mode_label() -> String:
 	match visual_mode:
 		VisualMode.DARK_FANTASY: return "FX: DARK"
+		VisualMode.PSX: return "FX: PSX"
 		VisualMode.INK_1BIT: return "FX: INK"
 		_: return "FX: RAW"
 func fade_title_in():

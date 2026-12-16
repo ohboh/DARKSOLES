@@ -10,14 +10,19 @@ void vertex() {
 	point = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 	vec4 view_position = MODELVIEW_MATRIX * vec4(VERTEX, 1.);
 	view_position.xyz *= view_depth_scale;
-	POSITION = PROJECTION_MATRIX * view_position;
+	vec4 clip = PROJECTION_MATRIX * view_position;
+	if (visual_mode > 2.5 && clip.w > 0.05) {
+		vec2 snap_grid = vec2(180.0, 390.0) * 0.5;
+		clip.xy = floor(clip.xy / clip.w * snap_grid + 0.5) / snap_grid * clip.w;
+	}
+	POSITION = clip;
 }
 void fragment() {
 	vec3 tex = texture(atlas, UV).rgb * pigment.rgb;
 	float value = dot(tex, vec3(.3, .59, .11));
 	float contrast = clamp((value - .12) * 1.65, 0., 1.);
 	float light = illumination(point, CAMERA_POSITION_WORLD, TIME);
-	if (visual_mode < 0.5) {
+	if (visual_mode < 0.5 || visual_mode > 2.5) {
 		vec3 df_light = dark_fantasy_light(point, CAMERA_POSITION_WORLD, TIME) * 1.15 + vec3(0.16, 0.14, 0.14);
 		ALBEDO = clamp(pow(max(tex, vec3(0.001)), vec3(1.05)) * df_light, vec3(0.0), vec3(1.2));
 	} else if (visual_mode > 1.5) {

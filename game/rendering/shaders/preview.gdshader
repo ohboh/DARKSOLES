@@ -5,7 +5,7 @@ uniform vec4 pigment : source_color = vec4(1.);
 global uniform float visual_mode;
 void fragment() {
 	vec3 tex = texture(atlas, UV).rgb * pigment.rgb;
-	if (visual_mode < 0.5) {
+	if (visual_mode < 0.5 || visual_mode > 2.5) {
 		float ndotl = max(0.0, dot(normalize(NORMAL), normalize(vec3(-0.35, 0.55, 0.75))));
 		vec3 key_col = vec3(1.12, 0.94, 0.78) * (0.45 + 0.65 * ndotl);
 		vec3 fill_col = vec3(0.16, 0.14, 0.17);

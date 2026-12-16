@@ -21,6 +21,12 @@ varying vec3 v_color;
 void vertex() {
 	world_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_color = COLOR.rgb;
+	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	if (visual_mode > 2.5 && clip.w > 0.05) {
+		vec2 snap_grid = vec2(180.0, 390.0) * 0.5;
+		clip.xy = floor(clip.xy / clip.w * snap_grid + 0.5) / snap_grid * clip.w;
+	}
+	POSITION = clip;
 }
 
 void fragment() {
@@ -28,7 +34,7 @@ void fragment() {
 	float ao = mix(1.0, clamp(dot(v_color, vec3(0.30, 0.59, 0.11)), 0.25, 1.15), vertex_ao);
 	float luma = dot(tex, vec3(0.30, 0.59, 0.11));
 	bool is_red = preserve_red > 0.5 && (tex.r - max(tex.g, tex.b)) > 0.14;
-	if (visual_mode < 0.5) {
+	if (visual_mode < 0.5 || visual_mode > 2.5) {
 		if (emissive > 0.5) {
 			ALBEDO = mix(tex, vec3(1.15, 0.52, 0.14), 0.28) * 1.25;
 		} else {

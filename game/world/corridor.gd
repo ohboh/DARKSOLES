@@ -69,7 +69,7 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_DungeonLadder.glb"),
 ]
 @export var ceiling_props: Array[PackedScene] = [
-	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_Cobweb_Corner.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_Cobweb_Span.glb"),
 	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_HangingCage.glb"),
 	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_IronChandelier.glb"),
 ]
@@ -262,8 +262,9 @@ func _spawn_foe_threshold_detail(side: float, z_pos: float, material_cache: Dict
 	var prop := prop_scene.instantiate() as Node3D
 	var prop_path := prop_scene.resource_path
 	if prop_path.ends_with("PROP_Cobweb_Corner.glb"):
-		prop.position = Vector3(side * 1.66, 2.75, z_pos)
-		prop.rotation.y = 0.0 if side < 0.0 else PI
+		prop.position = Vector3(side * 1.68, 0.01, z_pos)
+		prop.rotation = Vector3(PI, 0.0 if side < 0.0 else PI, 0.0)
+		prop.scale = Vector3.ONE * 0.90
 		add_child(prop)
 		PsxMaterial.apply(prop, material_cache, 0.15, 0.0, 0.09, 1.45, 1.40, 0.20)
 	elif prop_path.ends_with("PROP_WallChains.glb"):
@@ -557,10 +558,9 @@ func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String,
 		var prop_scene: PackedScene = ceiling_props.pick_random()
 		var prop_path := prop_scene.resource_path
 		var prop := prop_scene.instantiate() as Node3D
-		if prop_path.ends_with("PROP_Cobweb_Corner.glb"):
-			var side := -1 if randf() < 0.5 else 1
-			prop.position = Vector3(side * 1.68, 2.95, randf_range(-1.0, 1.0))
-			prop.rotation.y = 0.0 if side < 0 else PI
+		if prop_path.ends_with("PROP_Cobweb_Span.glb"):
+			prop.position = Vector3(0.0, 3.98, randf_range(-1.0, 1.0))
+			prop.scale = Vector3(1.65, 1.0, 1.0)
 		elif prop_path.ends_with("PROP_HangingCage.glb"):
 			var side := -1 if randf() < 0.5 else 1
 			prop.position = Vector3(side * 0.75, 4.32, randf_range(-0.5, 0.5))
@@ -573,7 +573,7 @@ func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String,
 			light_marker.add_to_group("torch_sources")
 			prop.add_child(light_marker)
 		add_child(prop)
-		if prop_path.ends_with("PROP_Cobweb_Corner.glb"):
+		if prop_path.ends_with("PROP_Cobweb_Span.glb") or prop_path.ends_with("PROP_Cobweb_Corner.glb"):
 			PsxMaterial.apply(prop, material_cache, 0.15, 0.0, 0.09, 1.45, 1.40, 0.20)
 		else:
 			PsxMaterial.apply(prop, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)

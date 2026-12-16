@@ -43,6 +43,7 @@ var pending_merchant_item := -1
 var equipped := ["sword", "shield"]
 var slot_hands := [0, 1, 0]
 var offered_weapon := "sword"
+var offered_heal_amount := 2
 var assigned_pickup_slots: Array[int] = []
 var selected_hand := 0
 var selected_actions: Array[String] = []
@@ -441,15 +442,12 @@ func decide_treasure(open:bool):
 		chest.dead=false
 		return
 	if randf() < chest.obj.heal_chance:
-		var healed := mini(maximum, hp + chest.obj.heal_amount) - hp
-		if healed > 0:
-			hp += healed
-			say(chest.obj.heal_message % healed)
-			audio.play("heal")
-		else:
-			grant_dregs(2)
-			say("Tonic stowed")
-			audio.play("relic")
+		offered_weapon = "potion"
+		offered_heal_amount = chest.obj.heal_amount
+		offer = "Healing Potion"
+		offer_from_chest = true
+		pending_merchant_item = -1
+		state = "potion_offer"
 		return
 	offered_weapon = chest.obj.weapon_pool.pick_random() if not chest.obj.weapon_pool.is_empty() else "sword"
 	offer = weapon_name(offered_weapon)
@@ -463,6 +461,22 @@ func weapon_actions(kind: String = "") -> Array:
 
 func pickup_choice(index: int):
 	match state:
+		"potion_offer":
+			if index == 0:
+				if hp >= maximum:
+					audio.play("ui_cancel")
+					say("Already at full HP")
+					return
+				var healed := mini(maximum, hp + offered_heal_amount) - hp
+				hp += healed
+				say("Drank potion (+%d HP)" % healed)
+				audio.play("heal")
+			else:
+				audio.play("ui_cancel")
+				grant_dregs(2)
+				say("Scrapped (+2 Dregs)")
+			offer_from_chest = false
+			state = "run"
 		"weapon_offer":
 			if index == 0:
 				audio.play("choice")
@@ -752,7 +766,7 @@ func advance(dt):
 			t.obj.hide()
 			hp=mini(maximum,hp+t.obj.healing)
 			say(t.obj.message)
-			audio.play("shrine")
+			audio.play("heal")
 	generate(2 if world.tail < int(p) + 5 else 1)
 	for k in tiles.keys():
 		if k<int(p)-2: tiles[k].node.queue_free(); tiles.erase(k); light_dirty=true
@@ -866,7 +880,7 @@ func _process(delta):
 		if t.kind == "foe":
 			t.obj.talking = state in ["talk", "talk_reply", "defeat_farewell"] and talk_enemy == k
 			t.obj.animate(dt, time)
-		elif t.kind == "merchant":
+		elif t.kind in ["merchant", "shrine"]:
 			t.obj.animate(dt, time)
 	if light_dirty or absf(p - _last_light_p) > 0.22 or absf(yaw - _last_light_yaw) > 0.08:
 		var lights: Array[Vector3]=[]

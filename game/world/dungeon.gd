@@ -212,6 +212,10 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 				var scene=shrine_scene if t.kind=="shrine" else treasure_scene
 				t.obj=scene.instantiate()
 				node.add_child(t.obj)
+				if t.kind=="shrine":
+					for marker in t.obj.find_children("*", "Marker3D", true, false):
+						if marker is Marker3D and marker.is_in_group("torch_sources"):
+							node.light_markers.append(marker as Marker3D)
 			"merchant":
 				var layer_idx := maxi(0, int((n - merchant_tile_range.x) / float(maxi(1, layer_tile_span))))
 				var mscene := pick_merchant(layer_idx)

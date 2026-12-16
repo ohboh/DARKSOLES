@@ -22,7 +22,10 @@ func _ready():
 func show_weapon(kind: String):
 	if kind==current_kind: return
 	current_kind=kind
-	pivot.rotation.y=PI/2 if kind=="shield" else (-0.35 if kind in ["tome", "cross"] else 0.)
+	if kind=="potion":
+		pivot.rotation=Vector3(0.12, -0.35, -0.12)
+	else:
+		pivot.rotation=Vector3(0., PI/2 if kind=="shield" else (-0.35 if kind in ["tome", "cross"] else 0.), 0.)
 	for child in pivot.get_children():
 		pivot.remove_child(child)
 		child.queue_free()
@@ -68,8 +71,9 @@ func show_weapon(kind: String):
 		rig.rotation = Vector3(-0.22, PI, 0.0)
 		rig.position = Vector3(0.0, -0.02, 0.0)
 		return
-	if kind == "cross":
-		var source := preload("res://game/player/weapons/stick_cross.tscn").instantiate()
+	if kind in ["cross", "potion"]:
+		var scene_res := preload("res://game/encounters/potion.tscn") if kind == "potion" else preload("res://game/player/weapons/stick_cross.tscn")
+		var source := scene_res.instantiate()
 		var meshes := source.find_children("*", "MeshInstance3D")
 		var bounds := AABB()
 		var has_bounds := false
@@ -78,11 +82,13 @@ func show_weapon(kind: String):
 			bounds = aabb if not has_bounds else bounds.merge(aabb)
 			has_bounds = true
 		var center := bounds.get_center() if has_bounds else Vector3.ZERO
+		var mesh_scale := 1.15 if kind == "potion" else 1.0
 		for mesh in meshes:
 			var model := MeshInstance3D.new()
 			model.mesh = mesh.mesh
 			model.transform = mesh.transform
-			model.position -= center
+			model.position = (model.position - center) * mesh_scale
+			model.scale *= mesh_scale
 			var mat := ShaderMaterial.new()
 			mat.shader = preload("res://game/rendering/shaders/preview.gdshader")
 			var src_mat = mesh.material_override if mesh.material_override else mesh.get_active_material(0)

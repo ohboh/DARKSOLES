@@ -25,7 +25,7 @@ func bind(controller):
 
 func refresh():
 	$Title.visible=run.state=="title"
-	$Relic.visible=run.state.begins_with("weapon_")
+	$Relic.visible=run.state.begins_with("weapon_") or run.state == "potion_offer"
 	$Death.visible=run.state=="dead"
 	$Treasure.visible=run.state=="treasure"
 	$Merchant.visible=run.state in ["merchant","merchant_shop","merchant_talk","merchant_farewell"]
@@ -125,6 +125,9 @@ func _unhandled_key_input(event):
 
 func pickup_button(index: int):
 	match run.state:
+		"potion_offer":
+			if index > 1: return
+			run.pickup_choice(index)
 		"weapon_offer":
 			if index > 1: return
 			run.pickup_choice(index)
@@ -139,13 +142,19 @@ func pickup_button(index: int):
 	refresh()
 
 func refresh_pickup():
-	$Relic/Heading.text="WEAPON FOUND"
+	var is_potion := run.state == "potion_offer"
+	$Relic/Heading.text="POTION FOUND" if is_potion else "WEAPON FOUND"
 	$Relic/Offer.text=run.offer
-	$Relic/Description.text=run.weapon_summary(run.offered_weapon)
+	$Relic/Description.text=("Restores +%d HP" % run.offered_heal_amount) if is_potion else run.weapon_summary(run.offered_weapon)
 	$Relic/Leave.visible=false
 	var labels: Array = []
 	var disabled := [false,false,false]
 	match run.state:
+		"potion_offer":
+			$Relic/Instruction.text="Drink or scrap?"
+			var can_heal := run.hp < run.maximum
+			labels=[("Heal (+%d)" % run.offered_heal_amount) if can_heal else "Full HP","Scrap (+2)",""]
+			disabled[0]=not can_heal
 		"weapon_offer":
 			$Relic/Instruction.text="Take this weapon?"
 			labels=["Take","Scrap (+2)" if run.offer_from_chest else "Discard",""]

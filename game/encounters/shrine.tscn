@@ -1,22 +1,29 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://game/encounters/shrine.gd" id="settings"]
-[ext_resource type="PackedScene" path="res://game/world/modules/candle.tscn" id="wax"]
+[ext_resource type="PackedScene" path="res://game/encounters/potion.tscn" id="potion"]
 
-[node name="Shrine" type="Node3D" ]
+[sub_resource type="Gradient" id="Gradient_halo"]
+colors = PackedColorArray(0.95, 0.3, 0.28, 0.45, 0.95, 0.3, 0.28, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_halo"]
+gradient = SubResource("Gradient_halo")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Shrine" type="Node3D"]
 script = ExtResource("settings")
 
+[node name="Potion" parent="." instance=ExtResource("potion")]
+position = Vector3(0, 0.68, 0)
+rotation = Vector3(0.08, 0, -0.12)
+scale = Vector3(2.2, 2.2, 2.2)
 
-[node name="Center" parent="." instance=ExtResource("wax")]
-position = Vector3(0,0.88,0)
-rotation = Vector3(0,0,0)
-scale = Vector3(0.88,0.88,0.88)
+[node name="Halo" type="Sprite3D" parent="."]
+position = Vector3(0, 0.72, 0)
+pixel_size = 0.012
+billboard = 1
+texture = SubResource("GradientTexture2D_halo")
 
-[node name="Left" parent="." instance=ExtResource("wax")]
-position = Vector3(-0.32,0.48,0.1)
-rotation = Vector3(0,0,0)
-scale = Vector3(0.48,0.48,0.48)
-
-[node name="Right" parent="." instance=ExtResource("wax")]
-position = Vector3(0.3,0.59,-0.04)
-rotation = Vector3(0,0,0)
-scale = Vector3(0.59,0.59,0.59)
+[node name="LightSource" type="Marker3D" parent="." groups=["torch_sources"]]
+position = Vector3(0, 0.85, 0)

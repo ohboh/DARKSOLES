@@ -72,8 +72,8 @@ func show_weapon(kind: String):
 		rig.position = Vector3(0.0, -0.02, 0.0)
 		return
 	if kind in ["cross", "potion"]:
-		var scene_res := preload("res://game/encounters/potion.tscn") if kind == "potion" else preload("res://game/player/weapons/stick_cross.tscn")
-		var source := scene_res.instantiate()
+		var scene_res: PackedScene = preload("res://game/encounters/potion.tscn") if kind == "potion" else preload("res://game/player/weapons/stick_cross.tscn")
+		var source: Node = scene_res.instantiate()
 		var meshes := source.find_children("*", "MeshInstance3D")
 		var bounds := AABB()
 		var has_bounds := false
@@ -82,7 +82,7 @@ func show_weapon(kind: String):
 			bounds = aabb if not has_bounds else bounds.merge(aabb)
 			has_bounds = true
 		var center := bounds.get_center() if has_bounds else Vector3.ZERO
-		var mesh_scale := 1.15 if kind == "potion" else 1.0
+		var mesh_scale: float = 1.15 if kind == "potion" else 1.0
 		for mesh in meshes:
 			var model := MeshInstance3D.new()
 			model.mesh = mesh.mesh

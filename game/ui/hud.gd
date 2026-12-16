@@ -142,7 +142,7 @@ func pickup_button(index: int):
 	refresh()
 
 func refresh_pickup():
-	var is_potion := run.state == "potion_offer"
+	var is_potion: bool = run.state == "potion_offer"
 	$Relic/Heading.text="POTION FOUND" if is_potion else "WEAPON FOUND"
 	$Relic/Offer.text=run.offer
 	$Relic/Description.text=("Restores +%d HP" % run.offered_heal_amount) if is_potion else run.weapon_summary(run.offered_weapon)
@@ -152,7 +152,7 @@ func refresh_pickup():
 	match run.state:
 		"potion_offer":
 			$Relic/Instruction.text="Drink or scrap?"
-			var can_heal := run.hp < run.maximum
+			var can_heal: bool = run.hp < run.maximum
 			labels=[("Heal (+%d)" % run.offered_heal_amount) if can_heal else "Full HP","Scrap (+2)",""]
 			disabled[0]=not can_heal
 		"weapon_offer":

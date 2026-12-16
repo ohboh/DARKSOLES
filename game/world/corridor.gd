@@ -9,7 +9,7 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 ]
 @export var door_scene: PackedScene = preload("res://game/world/modules/doorway.tscn")
 @export var stairs_scene: PackedScene = preload("res://game/world/modules/descending_flight.tscn")
-@export var junction_candle_scene: PackedScene = preload("res://game/world/modules/candle.tscn")
+@export var junction_sconce_scene: PackedScene = preload("res://game/world/modules/sconce.tscn")
 @export var junction_brazier_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_StandingBrazier.glb")
 @export_range(0.0, 1.0, 0.05) var junction_foe_prop_chance := 0.45
 @export var junction_foe_props: Array[PackedScene] = [
@@ -83,7 +83,6 @@ static var _stair_mesh_cache: Dictionary = {}
 func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: float = 1.05, material_cache: Dictionary = {}, encounter_kind: String = ""):
 	var wall_flat := {-1: false, 1: false}
 	var sconce_sides := {-1: false, 1: false}
-	var vigil_candles: Array[Dictionary] = []
 
 	for side in [-1, 1]:
 		var suffix := "Left" if side < 0 else "Right"
@@ -101,7 +100,6 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 				discard("Exit" + suffix + "/Sconce")
 			elif exit_kind == "shrine":
 				_randomize_sconce(get_node_or_null("Exit" + suffix + "/Sconce"), "candle")
-				vigil_candles.append({"pos": Vector3(side * 1.46, 0.28, -1.28), "scale": 0.28, "add_light": false})
 			else:
 				_randomize_sconce(get_node_or_null("Exit" + suffix + "/Sconce"), "torch")
 			get_node("Passage%d" % side).show()
@@ -180,8 +178,13 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 				brazier.add_child(b_light)
 				PsxMaterial.apply(brazier, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
 			elif fwd_kind == "shrine":
-				var c_side := -1.0 if not exits.has(-1) else (1.0 if not exits.has(1) else side_pick)
-				vigil_candles.append({"pos": Vector3(c_side * 1.34, 0.28, -1.58), "scale": 0.28, "add_light": true})
+				var wall_side := -1.0 if not exits.has(-1) else (1.0 if not exits.has(1) else 0.0)
+				if wall_side != 0.0:
+					var fwd_sconce := junction_sconce_scene.instantiate() as Node3D
+					fwd_sconce.position = Vector3(wall_side * 1.70, 1.95, -1.35)
+					fwd_sconce.rotation.y = -wall_side * PI * 0.5
+					add_child(fwd_sconce)
+					_randomize_sconce(fwd_sconce, "candle")
 
 	if terrain == "door":
 		var candidates: Array[PackedScene] = [door_scene]
@@ -238,16 +241,6 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 			if passage.visible:
 				PsxMaterial.merge_static_meshes(passage)
 	PsxMaterial.merge_static_meshes(self, excluded)
-	for entry in vigil_candles:
-		var candle := junction_candle_scene.instantiate() as Node3D
-		candle.position = entry["pos"]
-		candle.scale = Vector3.ONE * float(entry["scale"])
-		add_child(candle)
-		if bool(entry["add_light"]):
-			var c_light := Marker3D.new()
-			c_light.position = Vector3(0.0, 0.35, 0.0)
-			c_light.add_to_group("torch_sources")
-			candle.add_child(c_light)
 	light_markers.clear()
 	for marker in find_children("*", "Marker3D", true, false):
 		if marker is Marker3D and marker.is_in_group("torch_sources"):

@@ -440,6 +440,17 @@ func decide_treasure(open:bool):
 		chest.kind="foe"
 		chest.dead=false
 		return
+	if randf() < chest.obj.heal_chance:
+		var healed := mini(maximum, hp + chest.obj.heal_amount) - hp
+		if healed > 0:
+			hp += healed
+			say(chest.obj.heal_message % healed)
+			audio.play("heal")
+		else:
+			grant_dregs(2)
+			say("Tonic stowed")
+			audio.play("relic")
+		return
 	offered_weapon = chest.obj.weapon_pool.pick_random() if not chest.obj.weapon_pool.is_empty() else "sword"
 	offer = weapon_name(offered_weapon)
 	offer_from_chest = true

@@ -2,7 +2,7 @@ shader_type canvas_item;
 #include "res://game/rendering/shaders/dither_grid.gdshaderinc"
 uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_nearest;
 uniform float parry = 0.0;
-uniform float psx_pixel_scale : hint_range(1.0, 6.0, 1.0) = 3.0;
+uniform float psx_pixel_scale : hint_range(1.0, 6.0, 1.0) = 2.0;
 global uniform float visual_mode;
 const float b[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
 

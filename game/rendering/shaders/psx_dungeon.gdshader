@@ -23,7 +23,7 @@ void vertex() {
 	v_color = COLOR.rgb;
 	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	if (visual_mode > 2.5 && clip.w > 0.05) {
-		vec2 snap_grid = vec2(180.0, 390.0) * 0.5;
+		vec2 snap_grid = vec2(270.0, 585.0) * 0.5;
 		clip.xy = floor(clip.xy / clip.w * snap_grid + 0.5) / snap_grid * clip.w;
 	}
 	POSITION = clip;

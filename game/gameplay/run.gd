@@ -35,6 +35,7 @@ var prosthetic_arm := false
 var bonus_damage := 0
 var charm := 0
 var luck := 0
+var speed := 0
 var merchant_index := -1
 var active_merchant = null
 var merchant_line := ""
@@ -129,7 +130,7 @@ func toggle_pause():
 	if transitioning or state in ["title", "dead"]:
 		return
 	paused = not paused
-	weapons.set_playback_speed(0.0 if paused else movement_scale)
+	weapons.set_playback_speed(0.0 if paused else movement_scale * attack_speed_multiplier())
 	if audio:
 		audio.play("choice" if paused else "ui_cancel")
 	if ui:
@@ -249,7 +250,7 @@ func reset_run(with_music: bool = true):
 	world.reset()
 	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
 	paused=false; _last_light_p=-999.0; _last_light_yaw=-999.0; _last_parry=-1.0
-	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0; charm=0; luck=0
+	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0; charm=0; luck=0; speed=0
 	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; merchant_bought_anything=false; merchant_farewell_wait=0.0; pending_merchant_item=-1
 	near=-1; fight=-1; projectile=-1; pending=9; jt=-1
 	notice_t=0.
@@ -272,15 +273,21 @@ func spend_dregs(amount: int) -> bool:
 		return false
 	dregs -= amount
 	return true
+func run_speed_multiplier() -> float:
+	return 1.0 + minf(0.45, float(speed) * 0.12)
+func attack_speed_multiplier() -> float:
+	return 1.0 + minf(0.60, float(speed) * 0.15)
+func cooldown_speed_multiplier() -> float:
+	return 1.0 + minf(0.60, float(speed) * 0.12)
 func stats_summary() -> String:
-	return "HP %d/%d  ·  ATK +%d  ·  CHM %d  ·  LCK %d" % [hp, maximum, bonus_damage, charm, luck]
+	return "HP %d/%d · ATK +%d · SPD %d · CHM %d · LCK %d" % [hp, maximum, bonus_damage, speed, charm, luck]
 func _roll_luck_bonus() -> int:
 	return 1 if luck > 0 and randf() < minf(0.40, float(luck) * 0.10) else 0
 func _roll_luck_dreg() -> int:
 	return 1 if luck > 0 and randf() < minf(0.80, float(luck) * 0.20) else 0
 func slot_cooldown(slot_index: int) -> float:
 	var action: String = slots[slot_index]
-	var base: float = cam.action_cooldown(action)
+	var base: float = cam.action_cooldown(action) / cooldown_speed_multiplier()
 	if prosthetic_arm and slot_hands[slot_index] == 1:
 		return base * 1.45
 	return base
@@ -702,6 +709,10 @@ func buy_merchant_item(slot_idx: int):
 			luck += 1
 			say("Luck +1 (Loot/Crit)")
 			audio.play("relic")
+		"speed":
+			speed += 1
+			say("SPD +1")
+			audio.play("relic")
 	merchant_bought_anything = true
 	set_merchant_line(active_merchant.pick_buy_line())
 
@@ -753,7 +764,7 @@ func advance(dt):
 	movement_scale = slow
 	audio.set_playback_speed(slow)
 	var previous_position: float = p
-	p += dt * cam.walking_speed * slow
+	p += dt * cam.walking_speed * run_speed_multiplier() * slow
 	var encounter_position: float = near - enemy_encounter_range
 	if near>=0: p=minf(p,maxf(previous_position,encounter_position))
 	if jt>=0 and pending!=0: p=minf(p,jt+.5)
@@ -852,7 +863,7 @@ func _process(delta):
 	if hit_stop_remaining > 0:
 		hit_stop_remaining = maxf(0.0, hit_stop_remaining - delta)
 		if hit_stop_remaining > 0: return
-		weapons.set_playback_speed(movement_scale)
+		weapons.set_playback_speed(movement_scale * attack_speed_multiplier())
 	var frame_dt := minf(delta, .05)
 	var time_scale := junction_time_scale()
 	audio.set_playback_speed(time_scale)
@@ -863,7 +874,7 @@ func _process(delta):
 		guard=maxf(0.,guard-dt); parry=maxf(0.,parry-dt); flash=maxf(0.,flash-dt); shake=maxf(0.,shake-dt)
 		slash=maxf(0.,slash-dt); success=maxf(0.,success-dt); bash=maxf(0.,bash-dt); notice_t=maxf(0.,notice_t-dt); dregs_popup_t=maxf(0.,dregs_popup_t-dt)
 		if projectile>=0:
-			flight-=dt
+			flight-=dt * attack_speed_multiplier()
 			if flight<=0:
 				var target: int = projectile
 				projectile=-1

@@ -63,6 +63,7 @@ const SUPPLY_POOL := [
 	{"kind": "supply", "supply_id": "prosthetic", "name": "Iron Prosthetic", "subtitle": "Left Arm (Slow)", "cost": 11, "sold": false},
 	{"kind": "supply", "supply_id": "max_hp", "name": "Vitality Salve", "subtitle": "+1 Max HP", "cost": 11, "sold": false},
 	{"kind": "supply", "supply_id": "whetstone", "name": "Whetstone Ash", "subtitle": "+1 ATK", "cost": 10, "sold": false},
+	{"kind": "supply", "supply_id": "speed", "name": "Quicksilver Vial", "subtitle": "+1 SPD (Atk/Run/CD)", "cost": 10, "sold": false},
 	{"kind": "supply", "supply_id": "charm", "name": "Silver Tongue", "subtitle": "+1 Charm (Talk)", "cost": 9, "sold": false},
 	{"kind": "supply", "supply_id": "luck", "name": "Bone Die", "subtitle": "+1 Luck (Loot/Crit)", "cost": 9, "sold": false},
 ]

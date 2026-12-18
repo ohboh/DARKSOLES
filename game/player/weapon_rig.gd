@@ -338,7 +338,8 @@ func set_playback_speed(speed: float):
 			book_player.speed_scale = book_playback_speed
 
 func animate(run, dt):
-	set_playback_speed(0.0 if run.hit_stop_remaining > 0 else (run.movement_scale if run.state == "run" else 1.0))
+	var atk_mult: float = run.attack_speed_multiplier()
+	set_playback_speed(0.0 if run.hit_stop_remaining > 0 else (run.movement_scale if run.state == "run" else 1.0) * atk_mult)
 	if book_state == "hold" and run.hit_stop_remaining <= 0.0:
 		book_hold_timer -= dt * book_playback_speed
 		if book_hold_timer <= 0.0 and book_player:
@@ -366,7 +367,7 @@ func animate(run, dt):
 		book_armature.transform = book_rest_transform
 	if not gesture_action.is_empty() and gesture_duration > 0.0:
 		if run.hit_stop_remaining <= 0.0:
-			gesture_time += dt
+			gesture_time += dt * atk_mult
 		if gesture_time >= gesture_duration:
 			gesture_action = &""
 			gesture_time = 0.0

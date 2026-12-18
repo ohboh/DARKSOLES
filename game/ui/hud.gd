@@ -108,6 +108,49 @@ func _gui_input(event):
 		if event.position.y < $Play/BottomRow.position.y:
 			run.choose(clampi(int(event.position.x/size.x*3.),0,2)-1)
 
+func _press_slot(index: int):
+	match run.state:
+		"run", "talk":
+			run.act(index)
+		"treasure":
+			if index == 0:
+				run.decide_treasure(true)
+			elif index == 1:
+				run.decide_treasure(false)
+		"wraps_offer", "weapon_offer", "weapon_hand", "weapon_actions", "weapon_slots":
+			pickup_button(index)
+			return
+		"merchant", "merchant_shop", "merchant_talk":
+			run.merchant_option(index)
+		_:
+			return
+	refresh()
+
+func _press_space():
+	match run.state:
+		"title", "dead":
+			run.request_run()
+			return
+		"run", "talk":
+			run.begin_talk()
+		"treasure":
+			run.decide_treasure(false)
+		"wraps_offer", "weapon_offer":
+			pickup_button(1)
+			return
+		"weapon_hand":
+			run.replace_slot(-1)
+		"weapon_actions":
+			if not run.selected_actions.is_empty():
+				run.replace_slot(-1)
+			else:
+				return
+		"merchant", "merchant_shop", "merchant_talk":
+			run.merchant_back_or_leave()
+		_:
+			return
+	refresh()
+
 func _unhandled_key_input(event):
 	if not run or not event.pressed or event.echo: return
 	if event.keycode == KEY_ESCAPE:
@@ -115,14 +158,15 @@ func _unhandled_key_input(event):
 		return
 	if run.paused: return
 	match event.keycode:
-		KEY_ENTER,KEY_SPACE:
+		KEY_ENTER:
 			if run.state in ["title","dead"]: run.request_run()
-		KEY_1,KEY_A: run.act(0)
-		KEY_2,KEY_S: run.act(1)
-		KEY_3,KEY_D: run.act(2)
-		KEY_LEFT: run.choose(-1)
-		KEY_UP: run.choose(0)
-		KEY_RIGHT: run.choose(1)
+		KEY_SPACE: _press_space()
+		KEY_1,KEY_Q: _press_slot(0)
+		KEY_2,KEY_W: _press_slot(1)
+		KEY_3,KEY_E: _press_slot(2)
+		KEY_LEFT,KEY_A: run.choose(-1)
+		KEY_UP,KEY_DOWN,KEY_S: run.choose(0)
+		KEY_RIGHT,KEY_D: run.choose(1)
 
 func pickup_button(index: int):
 	match run.state:

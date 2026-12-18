@@ -16,6 +16,7 @@ shader_parameter/outline_width = 4.0
 
 [node name="Wraith" unique_id=452839480 instance=ExtResource("base")]
 impact_material = "spectral"
+voice_set = "ghost"
 dregs_reward = 2
 
 [node name="Illustration" parent="." index="0" unique_id=718635760]

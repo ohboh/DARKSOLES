@@ -16,6 +16,7 @@ shader_parameter/outline_width = 4.0
 
 [node name="Spider" unique_id=1244693036 instance=ExtResource("base")]
 enemy_type = "beast"
+voice_set = "spider"
 heavy_chance = 0.18
 
 [node name="Illustration" parent="." index="0" unique_id=718635760]

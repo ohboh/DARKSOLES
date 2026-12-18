@@ -15,6 +15,8 @@ shader_parameter/hit_flash = 0.0
 shader_parameter/outline_width = 4.0
 
 [node name="Undead" unique_id=2106813630 instance=ExtResource("base")]
+voice_set = "orc"
+voice_pitch = 0.85
 base_health = 3
 dregs_reward = 3
 heavy_chance = 0.55

@@ -16,6 +16,8 @@ shader_parameter/outline_width = 4.0
 
 [node name="ProphetEnemy" unique_id=842125903 instance=ExtResource("base")]
 enemy_type = "human"
+voice_set = "ghost"
+voice_pitch = 0.78
 base_health = 11
 minimum_health = 14
 dregs_reward = 15

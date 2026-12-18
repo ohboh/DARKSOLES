@@ -316,11 +316,14 @@ func hit(idx,amount,stun=0.):
 	t.obj.take_hit(amount,stun)
 	if amount > 0 or stun > 0:
 		audio.play_impact(t.obj)
+		if t.obj.hp > 0 and amount > 0:
+			audio.play_enemy(t.obj, "damage")
 		hit_stop_remaining = cam.hit_stop_duration
 		if hit_stop_remaining > 0: weapons.set_playback_speed(0.0)
 	if t.obj.hp <= 0:
 		kills += 1
-		audio.play("enemy_defeated")
+		if not audio.play_enemy(t.obj, "death"):
+			audio.play("enemy_defeated")
 		grant_dregs(int(t.obj.dregs_reward) + _roll_luck_dreg())
 		var farewell: String = t.obj.pick_defeat_farewell()
 		if farewell.is_empty():
@@ -459,6 +462,7 @@ func decide_treasure(open:bool):
 		chest.obj=world.slime_scene.instantiate()
 		chest.node.add_child(chest.obj)
 		chest.obj.start_encounter(p)
+		audio.play_enemy(chest.obj, "emerge")
 		chest.kind="foe"
 		chest.dead=false
 		return
@@ -648,6 +652,7 @@ func threaten_merchant():
 	pending_merchant_item = -1
 	light_dirty = true
 	audio.play("ambush")
+	audio.play_enemy(foe, "emerge")
 	say(threat_say)
 	state = "run"
 
@@ -770,7 +775,9 @@ func advance(dt):
 	if jt>=0 and pending!=0: p=minf(p,jt+.5)
 	var prev_fight: int = fight
 	fight=near if near>=0 and p>=encounter_position-0.001 else -1
-	if prev_fight < 0 and fight >= 0: audio.play("combat_start")
+	if prev_fight < 0 and fight >= 0:
+		if not audio.play_enemy(tiles[fight].obj, "emerge"):
+			audio.play("combat_start")
 	if fight>=0: combat(tiles[fight].obj,dt)
 	if jt>=0 and near<0 and p>=jt+.5:
 		if pending==9: pending=tiles[jt].paths.keys().pick_random()

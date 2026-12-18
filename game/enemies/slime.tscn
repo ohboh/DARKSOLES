@@ -20,6 +20,7 @@ script = ExtResource("slime")
 squash = 0.25
 enemy_type = "ooze"
 impact_material = "slime"
+voice_set = "slime"
 base_health = 3
 dregs_reward = 3
 heavy_chance = 0.32

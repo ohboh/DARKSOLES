@@ -129,6 +129,66 @@ const SOUNDS = {
 	"shield": preload("res://addons/soundza_game_sfx_starter/from freesound/shield_hit.wav"),
 	"spectral": preload("res://addons/soundza_game_sfx_starter/magic/puff_of_smoke.wav"),
 }
+const MONSTER_SOUNDS := {
+	"slime": {
+		"emerge": "res://sfx/Monster Sounds/Slime/Slime_Emerge.ogg",
+		"attack": "res://sfx/Monster Sounds/Slime/Slime_Attack.ogg",
+		"damage": "res://sfx/Monster Sounds/Slime/Slime_Damage.ogg",
+		"death": "res://sfx/Monster Sounds/Slime/Slime_Death.ogg",
+	},
+	"spider": {
+		"emerge": "res://sfx/Monster Sounds/Spider/Spider_Emerge.ogg",
+		"attack": "res://sfx/Monster Sounds/Spider/Spider_Attack.ogg",
+		"heavy_attack": "res://sfx/Monster Sounds/Spider/Bonus_Spider_Netshot_Attack.ogg",
+		"damage": "res://sfx/Monster Sounds/Spider/Spider_Damage.ogg",
+		"death": "res://sfx/Monster Sounds/Spider/Spider_Death.ogg",
+	},
+	"ghost": {
+		"emerge": "res://sfx/Monster Sounds/Ghost/Ghost_Emerge.ogg",
+		"attack": "res://sfx/Monster Sounds/Ghost/Ghost_Attack.ogg",
+		"damage": "res://sfx/Monster Sounds/Ghost/Ghost_Damage.ogg",
+		"death": "res://sfx/Monster Sounds/Ghost/Ghost_Death.ogg",
+	},
+	"orc": {
+		"emerge": "res://sfx/Monster Sounds/Orc/Orc_Emerge.ogg",
+		"attack": "res://sfx/Monster Sounds/Orc/Orc_Attack.ogg",
+		"damage": "res://sfx/Monster Sounds/Orc/Orc_Damage.ogg",
+		"death": "res://sfx/Monster Sounds/Orc/Orc_Death.ogg",
+	},
+	"behemoth": {
+		"emerge": "res://sfx/Monster Sounds/Behemoth/Behemoth_Emerge.ogg",
+		"attack": "res://sfx/Monster Sounds/Behemoth/Behemoth_Attack.ogg",
+		"damage": "res://sfx/Monster Sounds/Behemoth/Behemtoh_Damage.ogg",
+		"death": "res://sfx/Monster Sounds/Behemoth/Behemoth_Death.ogg",
+	},
+	"bat": {
+		"emerge": "res://sfx/Monster Sounds/Bat/Bat_Emerge.ogg",
+		"attack": "res://sfx/Monster Sounds/Bat/Bat_Attack.ogg",
+		"heavy_attack": "res://sfx/Monster Sounds/Bat/Bonus_Bat_Sonic_Attack.ogg",
+		"damage": "res://sfx/Monster Sounds/Bat/Bat_Damage.ogg",
+		"death": "res://sfx/Monster Sounds/Bat/Bat_Death.ogg",
+	},
+	"dragon": {
+		"emerge": "res://sfx/Monster Sounds/Dragon/Dragon_Emerge.ogg",
+		"attack": "res://sfx/Monster Sounds/Dragon/Dragon_Attack.ogg",
+		"damage": "res://sfx/Monster Sounds/Dragon/Dragon_Damage.ogg",
+		"death": "res://sfx/Monster Sounds/Dragon/Dragon_Death.ogg",
+	},
+	"hornet": {
+		"emerge": "res://sfx/Monster Sounds/Hornet/Hornet_Emerge.ogg",
+		"attack": "res://sfx/Monster Sounds/Hornet/Hornet_Attack.ogg",
+		"damage": "res://sfx/Monster Sounds/Hornet/Hornet_Damage.ogg",
+		"death": "res://sfx/Monster Sounds/Hornet/Hornet_Death.ogg",
+	},
+}
+const ENEMY_EVENT_LEVELS := {
+	"emerge": -10.0,
+	"attack": -12.0,
+	"heavy_attack": -10.0,
+	"damage": -11.0,
+	"death": -9.0,
+}
+var _monster_cache: Dictionary = {}
 @export_group("Music")
 @export_range(-40, 0, 1) var music_volume_db := -20.0
 @export_range(0.1, 5.0, 0.1) var music_crossfade_seconds := 1.5
@@ -166,7 +226,7 @@ func _ready():
 	music_players[0].volume_db = music_volume_db
 	music_players[0].play()
 	random.randomize()
-	for i in 8:
+	for i in 10:
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)
 		voices.append(voice)
@@ -185,32 +245,66 @@ func _pick_variant(key: String, pool: Array) -> AudioStream:
 	last_variant[key] = idx
 	return pool[idx] as AudioStream
 
-func play(event: String, override_sound: AudioStream = null):
-	if not SOUNDS.has(event): return
+func _acquire_voice() -> AudioStreamPlayer:
 	var voice := voices[cursor]
 	for available in voices:
 		if not available.playing:
 			voice = available
 			break
 	cursor = (cursor + 1) % voices.size()
+	return voice
+
+func _play_on_voice(voice: AudioStreamPlayer, stream: AudioStream, level_db: float, var_range: float, base_pitch: float = 1.0):
+	voice.stream = stream
+	voice.volume_db = volume_db + level_db
+	base_pitches[voice] = base_pitch * random.randf_range(1.0 - var_range, 1.0 + var_range)
+	voice.pitch_scale = base_pitches[voice] * playback_speed
+	voice.play()
+
+func _get_monster_stream(voice_set: String, kind: String) -> AudioStream:
+	if voice_set.is_empty() or voice_set == "none" or not MONSTER_SOUNDS.has(voice_set):
+		return null
+	var bank: Dictionary = MONSTER_SOUNDS[voice_set]
+	var resolved_kind: String = kind if bank.has(kind) else ("attack" if kind == "heavy_attack" else "")
+	if resolved_kind.is_empty() or not bank.has(resolved_kind):
+		return null
+	var path: String = bank[resolved_kind]
+	if not _monster_cache.has(path):
+		_monster_cache[path] = load(path)
+	return _monster_cache[path] as AudioStream
+
+func play_enemy(enemy, kind: String) -> bool:
+	if enemy == null:
+		return false
+	var voice_set: String = enemy.voice_set if "voice_set" in enemy else ""
+	var stream: AudioStream = _get_monster_stream(voice_set, kind)
+	if stream == null:
+		return false
+	var voice: AudioStreamPlayer = _acquire_voice()
+	var pitch_mult: float = float(enemy.voice_pitch) if "voice_pitch" in enemy else 1.0
+	var level_db: float = float(event_levels.get("enemy_" + kind, ENEMY_EVENT_LEVELS.get(kind, -11.0)))
+	_play_on_voice(voice, stream, level_db, pitch_variation, pitch_mult)
+	return true
+
+func play(event: String, override_sound: AudioStream = null):
+	if not SOUNDS.has(event): return
+	var voice: AudioStreamPlayer = _acquire_voice()
+	var chosen: AudioStream
 	if override_sound != null:
-		voice.stream = override_sound
+		chosen = override_sound
 	elif event == "step" and not footstep_samples.is_empty():
 		var index := random.randi_range(0, footstep_samples.size()-1)
 		if index == last_footstep and footstep_samples.size() > 1:
 			index = (index + random.randi_range(1, footstep_samples.size()-1)) % footstep_samples.size()
 		last_footstep = index
-		voice.stream = footstep_samples[index]
+		chosen = footstep_samples[index]
 	else:
 		var entry = SOUNDS[event]
-		voice.stream = _pick_variant(event, entry) if entry is Array else entry
+		chosen = _pick_variant(event, entry) if entry is Array else entry
 	last_played_event = event
-	last_played_stream = voice.stream
-	voice.volume_db = volume_db + float(event_levels.get(event, -12))
+	last_played_stream = chosen
 	var variation := door_pitch_variation if event.begins_with("door") else pitch_variation
-	base_pitches[voice] = random.randf_range(1.0-variation, 1.0+variation)
-	voice.pitch_scale = base_pitches[voice] * playback_speed
-	voice.play()
+	_play_on_voice(voice, chosen, float(event_levels.get(event, -12)), variation)
 
 func set_playback_speed(speed: float):
 	speed = clampf(speed, 0.05, 2.0)

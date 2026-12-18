@@ -13,6 +13,8 @@ func is_undead() -> bool:
 @export_enum("flesh", "bone", "slime", "wood", "metal", "shield", "spectral") var impact_material := "flesh"
 ## Optional sound for this enemy, overriding the material preset.
 @export var impact_sound: AudioStream
+@export_enum("none", "slime", "spider", "ghost", "orc", "behemoth", "bat", "dragon", "hornet") var voice_set := "none"
+@export_range(0.5, 1.5, 0.02) var voice_pitch := 1.0
 @export_group("Health")
 @export_range(1, 50) var base_health := 2
 @export_range(1, 50) var minimum_health := 2
@@ -120,6 +122,8 @@ func advance_attack(dt: float, depth: float) -> bool:
 			if flurry_attack: dur = anger_windup
 			timer=dur
 			mode="wind"
+			if is_inside_tree() and not voice_set.is_empty() and voice_set != "none":
+				get_tree().call_group("game_audio", "play_enemy", self, "heavy_attack" if heavy else "attack")
 		"wind":
 			mode="idle"
 			timer=randf_range(recovery_range.x,recovery_range.y)*attack_timing_scale

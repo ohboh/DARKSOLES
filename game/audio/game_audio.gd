@@ -4,7 +4,7 @@ extends Node
 @export_range(0.0, 0.15, 0.01) var pitch_variation := 0.05
 @export_range(0.0, 0.3, 0.01) var door_pitch_variation := 0.12
 @export var event_levels := {
-	"step": -12,
+	"step": -11,
 	"draw": -9,
 	"swing": -12,
 	"impact": -9,
@@ -37,7 +37,7 @@ extends Node
 	"break": -11,
 }
 const SOUNDS = {
-	"step": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/FEETHmn-FOOTSTEPS_Heavy Boots 01_GNOMO_WLDP.wav"),
+	"step": preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_1.wav"),
 	"draw": preload("res://addons/soundza_game_sfx_starter/swords_melee/sword_unsheathe_2.wav"),
 	"swing": [
 		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Sword Slash 01_GNOMO_WLDP.wav"),
@@ -198,10 +198,11 @@ var music_players: Array[AudioStreamPlayer] = []
 var music_tween: Tween
 var music_gameplay := false
 @export var footstep_samples: Array[AudioStream] = [
-	preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/FEETHmn-FOOTSTEPS_Heavy Boots 01_GNOMO_WLDP.wav"),
-	preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/FEETHmn-FOOTSTEPS_Heavy Boots 02_GNOMO_WLDP.wav"),
-	preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/FEETHmn-FOOTSTEPS_Heavy Boots 03_GNOMO_WLDP.wav"),
-	preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/FEETHmn-FOOTSTEPS_Heavy Boots 04_GNOMO_WLDP.wav"),
+	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_1.wav"),
+	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_2.wav"),
+	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_3.wav"),
+	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_4.wav"),
+	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_5.wav"),
 ]
 var last_footstep := -1
 var last_variant: Dictionary = {}

@@ -22,8 +22,8 @@ func _ready():
 func show_weapon(kind: String):
 	if kind==current_kind: return
 	current_kind=kind
-	if kind=="potion":
-		pivot.rotation=Vector3(0.12, -0.35, -0.12)
+	if kind=="wraps":
+		pivot.rotation=Vector3(0.32, -0.35, -0.18)
 	else:
 		pivot.rotation=Vector3(0., PI/2 if kind=="shield" else (-0.35 if kind in ["tome", "cross"] else 0.), 0.)
 	for child in pivot.get_children():
@@ -71,10 +71,10 @@ func show_weapon(kind: String):
 		rig.rotation = Vector3(-0.22, PI, 0.0)
 		rig.position = Vector3(0.0, -0.02, 0.0)
 		return
-	if kind in ["cross", "potion"]:
-		var scene_res: PackedScene = preload("res://game/encounters/potion.tscn") if kind == "potion" else preload("res://game/player/weapons/stick_cross.tscn")
-		var source: Node = scene_res.instantiate()
-		var meshes := source.find_children("*", "MeshInstance3D")
+	if kind in ["cross", "wraps"]:
+		var scene_res: PackedScene = preload("res://game/encounters/wraps.tscn") if kind == "wraps" else preload("res://game/player/weapons/stick_cross.tscn")
+		var scene_root: Node = scene_res.instantiate()
+		var meshes := scene_root.find_children("*", "MeshInstance3D")
 		var bounds := AABB()
 		var has_bounds := false
 		for mesh in meshes:
@@ -82,7 +82,7 @@ func show_weapon(kind: String):
 			bounds = aabb if not has_bounds else bounds.merge(aabb)
 			has_bounds = true
 		var center := bounds.get_center() if has_bounds else Vector3.ZERO
-		var mesh_scale: float = 1.15 if kind == "potion" else 1.0
+		var mesh_scale: float = 1.15 if kind == "wraps" else 1.0
 		for mesh in meshes:
 			var model := MeshInstance3D.new()
 			model.mesh = mesh.mesh
@@ -104,7 +104,7 @@ func show_weapon(kind: String):
 			mat.next_pass = outline
 			model.material_override = mat
 			pivot.add_child(model)
-		source.free()
+		scene_root.free()
 		return
 	var source=preload("res://art/models/weapons_runtime.glb").instantiate()
 	var mesh_name="Sword" if kind=="sword" else "Shield"

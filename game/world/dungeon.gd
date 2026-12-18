@@ -11,8 +11,8 @@ signal geometry_changed
 @export var shrine_scene: PackedScene = preload("res://game/encounters/shrine.tscn")
 @export_group("Merchants")
 @export var layer_merchants: Array[PackedScene] = [preload("res://game/encounters/prophet_merchant.tscn")]
-@export var merchant_tile_range := Vector2i(146, 152)
-@export_range(40, 300) var layer_tile_span := 150
+@export var merchant_tile_range := Vector2i(96, 104)
+@export_range(40, 300) var layer_tile_span := 250
 @export_group("Enemy Spawn Weights")
 ## Relative encounter weights. Zero disables an enemy.
 @export_range(0,100,1) var skeleton_weight := 25
@@ -46,7 +46,7 @@ var tiles={}
 var tail=0
 var next_j=9
 var last_foe=-9
-var next_merchant_tile=148
+var next_merchant_tile=100
 var safe_until_tile=-1
 var plan=[]
 var psx_material_cache: Dictionary = {}

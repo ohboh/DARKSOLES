@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://bk6ddg5cwx4ue"]
 
-[ext_resource type="PackedScene" uid="uid://c56yjxqcu1i5l" path="res://game/encounters/potion.tscn" id="potion"]
+[ext_resource type="PackedScene" path="res://game/encounters/wraps.tscn" id="wraps"]
 [ext_resource type="Script" uid="uid://cioxy4kwm7tx6" path="res://game/encounters/shrine.gd" id="settings"]
 
 [sub_resource type="Gradient" id="Gradient_halo"]
-colors = PackedColorArray(0.95, 0.3, 0.28, 0.45, 0.95, 0.3, 0.28, 0)
+colors = PackedColorArray(0.92, 0.84, 0.7, 0.36, 0.92, 0.84, 0.7, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_halo"]
 gradient = SubResource("Gradient_halo")
@@ -15,7 +15,7 @@ fill_to = Vector2(1, 0.5)
 [node name="Shrine" type="Node3D" unique_id=985255174]
 script = ExtResource("settings")
 
-[node name="Potion" parent="." unique_id=219344353 instance=ExtResource("potion")]
+[node name="Wraps" parent="." unique_id=219344353 instance=ExtResource("wraps")]
 transform = Transform3D(2.184179, 0.26336685, 0, -0.26252455, 2.1771934, -0.17581232, -0.02104688, 0.174548, 2.1929638, 0, 0.68, 0)
 
 [node name="Halo" type="Sprite3D" parent="." unique_id=2145578351]

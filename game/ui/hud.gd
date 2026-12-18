@@ -25,7 +25,7 @@ func bind(controller):
 
 func refresh():
 	$Title.visible=run.state=="title"
-	$Relic.visible=run.state.begins_with("weapon_") or run.state == "potion_offer"
+	$Relic.visible=run.state.begins_with("weapon_") or run.state == "wraps_offer"
 	$Death.visible=run.state=="dead"
 	$Treasure.visible=run.state=="treasure"
 	$Merchant.visible=run.state in ["merchant","merchant_shop","merchant_talk","merchant_farewell"]
@@ -81,6 +81,7 @@ func refresh():
 	$Pause.visible=run.paused
 	if $Pause.visible:
 		$Pause/PsxToggle.text="PSX Filter: ON" if run.visual_mode==run.VisualMode.PSX else "PSX Filter: OFF"
+		$Pause/Stats.text=run.stats_summary()
 	var need_overlay_draw: bool = run.success > 0.0 or run.fight >= 0
 	if need_overlay_draw or _had_overlay_draw:
 		_had_overlay_draw = need_overlay_draw
@@ -125,7 +126,7 @@ func _unhandled_key_input(event):
 
 func pickup_button(index: int):
 	match run.state:
-		"potion_offer":
+		"wraps_offer":
 			if index > 1: return
 			run.pickup_choice(index)
 		"weapon_offer":
@@ -142,18 +143,18 @@ func pickup_button(index: int):
 	refresh()
 
 func refresh_pickup():
-	var is_potion: bool = run.state == "potion_offer"
-	$Relic/Heading.text="POTION FOUND" if is_potion else "WEAPON FOUND"
+	var is_wraps: bool = run.state == "wraps_offer"
+	$Relic/Heading.text="WRAPS FOUND" if is_wraps else "WEAPON FOUND"
 	$Relic/Offer.text=run.offer
-	$Relic/Description.text=("Restores +%d HP" % run.offered_heal_amount) if is_potion else run.weapon_summary(run.offered_weapon)
+	$Relic/Description.text=("Restores +%d HP" % run.offered_heal_amount) if is_wraps else run.weapon_summary(run.offered_weapon)
 	$Relic/Leave.visible=false
 	var labels: Array = []
 	var disabled := [false,false,false]
 	match run.state:
-		"potion_offer":
-			$Relic/Instruction.text="Drink or scrap?"
+		"wraps_offer":
+			$Relic/Instruction.text="Bind wounds or scrap?"
 			var can_heal: bool = run.hp < run.maximum
-			labels=[("Heal (+%d)" % run.offered_heal_amount) if can_heal else "Full HP","Scrap (+2)",""]
+			labels=[("Bind (+%d)" % run.offered_heal_amount) if can_heal else "Full HP","Scrap (+2)",""]
 			disabled[0]=not can_heal
 		"weapon_offer":
 			$Relic/Instruction.text="Take this weapon?"
@@ -198,6 +199,8 @@ func refresh_merchant():
 	$Merchant/Dialogue.visible_characters = int(run.merchant_line_age * 30.0)
 	$Merchant/Leave.visible = run.state != "merchant_farewell"
 	$Merchant/BottomRow.visible = run.state != "merchant_farewell"
+	$Merchant/Stats.visible = run.state != "merchant_farewell"
+	$Merchant/Stats.text = run.stats_summary()
 	if run.state == "merchant_farewell":
 		return
 	if run.state in ["merchant", "merchant_talk"]:

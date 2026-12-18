@@ -33,6 +33,8 @@ var dregs_popup_t := 0.0
 var offer_from_chest := false
 var prosthetic_arm := false
 var bonus_damage := 0
+var charm := 0
+var luck := 0
 var merchant_index := -1
 var active_merchant = null
 var merchant_line := ""
@@ -247,7 +249,7 @@ func reset_run(with_music: bool = true):
 	world.reset()
 	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
 	paused=false; _last_light_p=-999.0; _last_light_yaw=-999.0; _last_parry=-1.0
-	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0
+	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0; charm=0; luck=0
 	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; merchant_bought_anything=false; merchant_farewell_wait=0.0; pending_merchant_item=-1
 	near=-1; fight=-1; projectile=-1; pending=9; jt=-1
 	notice_t=0.
@@ -270,6 +272,12 @@ func spend_dregs(amount: int) -> bool:
 		return false
 	dregs -= amount
 	return true
+func stats_summary() -> String:
+	return "HP %d/%d  ·  ATK +%d  ·  CHM %d  ·  LCK %d" % [hp, maximum, bonus_damage, charm, luck]
+func _roll_luck_bonus() -> int:
+	return 1 if luck > 0 and randf() < minf(0.40, float(luck) * 0.10) else 0
+func _roll_luck_dreg() -> int:
+	return 1 if luck > 0 and randf() < minf(0.80, float(luck) * 0.20) else 0
 func slot_cooldown(slot_index: int) -> float:
 	var action: String = slots[slot_index]
 	var base: float = cam.action_cooldown(action)
@@ -306,7 +314,7 @@ func hit(idx,amount,stun=0.):
 	if t.obj.hp <= 0:
 		kills += 1
 		audio.play("enemy_defeated")
-		grant_dregs(t.obj.dregs_reward)
+		grant_dregs(int(t.obj.dregs_reward) + _roll_luck_dreg())
 		var farewell: String = t.obj.pick_defeat_farewell()
 		if farewell.is_empty():
 			t.dead = true; t.obj.hide(); say("Slain")
@@ -344,9 +352,11 @@ func talk_choice(index: int):
 	var enemy = tiles[talk_enemy].obj
 	enemy.talked = true
 	var chances: Vector3 = enemy.wounded_chances if enemy.was_attacked else enemy.talk_chances
-	talk_spared = randf() < chances[index]
+	var base_chance: float = chances[index]
+	var talk_chance: float = clampf(base_chance + float(charm) * (0.15 if base_chance > 0.0 else 0.08), 0.0, 0.95)
+	talk_spared = randf() < talk_chance
 	if talk_spared and index == 2 and enemy.enemy_type == "human":
-		grant_dregs(randi_range(1, 2))
+		grant_dregs(randi_range(1, 2) + (1 if charm > 0 else 0) + _roll_luck_dreg())
 	audio.play("talk_spared" if talk_spared else "ambush")
 	dialogue = enemy.talk_reply(index, talk_spared)
 	dialogue_age = 0.0
@@ -399,7 +409,10 @@ func resolve_weapon_strike(action: StringName, hand: int):
 	match action:
 		&"sword":
 			slash = .18
-			hit(fight, cam.sword_damage + bonus_damage)
+			var crit: int = _roll_luck_bonus()
+			hit(fight, cam.sword_damage + bonus_damage + crit)
+			if crit > 0:
+				say("Critical!")
 		&"shield_bash":
 			bash = .2
 			hit(fight, randi_range(0, cam.bash_max_damage), cam.bash_stun)
@@ -432,7 +445,8 @@ func decide_treasure(open:bool):
 		audio.play("ui_cancel")
 		return
 	audio.play("chest")
-	if world.slime_scene and randf() < chest.obj.slime_ambush_chance:
+	var ambush_chance: float = maxf(0.02, float(chest.obj.slime_ambush_chance) - float(luck) * 0.04)
+	if world.slime_scene and randf() < ambush_chance:
 		audio.play("ambush")
 		chest.obj.queue_free()
 		chest.obj=world.slime_scene.instantiate()
@@ -442,12 +456,12 @@ func decide_treasure(open:bool):
 		chest.dead=false
 		return
 	if randf() < chest.obj.heal_chance:
-		offered_weapon = "potion"
+		offered_weapon = "wraps"
 		offered_heal_amount = chest.obj.heal_amount
-		offer = "Healing Potion"
+		offer = "Bloodied Wraps"
 		offer_from_chest = true
 		pending_merchant_item = -1
-		state = "potion_offer"
+		state = "wraps_offer"
 		return
 	offered_weapon = chest.obj.weapon_pool.pick_random() if not chest.obj.weapon_pool.is_empty() else "sword"
 	offer = weapon_name(offered_weapon)
@@ -461,7 +475,7 @@ func weapon_actions(kind: String = "") -> Array:
 
 func pickup_choice(index: int):
 	match state:
-		"potion_offer":
+		"wraps_offer":
 			if index == 0:
 				if hp >= maximum:
 					audio.play("ui_cancel")
@@ -469,12 +483,13 @@ func pickup_choice(index: int):
 					return
 				var healed: int = mini(maximum, hp + offered_heal_amount) - hp
 				hp += healed
-				say("Drank potion (+%d HP)" % healed)
+				say("Bound wounds (+%d HP)" % healed)
 				audio.play("heal")
 			else:
 				audio.play("ui_cancel")
-				grant_dregs(2)
-				say("Scrapped (+2 Dregs)")
+				var scrap_dregs: int = 2 + _roll_luck_dreg()
+				grant_dregs(scrap_dregs)
+				say("Scrapped (+%d Dregs)" % scrap_dregs)
 			offer_from_chest = false
 			state = "run"
 		"weapon_offer":
@@ -485,7 +500,7 @@ func pickup_choice(index: int):
 			else:
 				audio.play("ui_cancel")
 				if offer_from_chest:
-					grant_dregs(2)
+					grant_dregs(2 + _roll_luck_dreg())
 					say("Scrapped")
 				offer_from_chest = false
 				state = "run"
@@ -663,7 +678,7 @@ func buy_merchant_item(slot_idx: int):
 	match item["supply_id"]:
 		"heal":
 			hp = mini(maximum, hp + 2)
-			say("Mended (+2 HP)")
+			say("Bound wounds (+2 HP)")
 			audio.play("heal")
 		"prosthetic":
 			arm = true
@@ -677,7 +692,15 @@ func buy_merchant_item(slot_idx: int):
 			audio.play("shrine")
 		"whetstone":
 			bonus_damage += 1
-			say("Weapon honed (+1 dmg)")
+			say("ATK +1")
+			audio.play("relic")
+		"charm":
+			charm += 1
+			say("Charm +1 (Talk)")
+			audio.play("relic")
+		"luck":
+			luck += 1
+			say("Luck +1 (Loot/Crit)")
 			audio.play("relic")
 	merchant_bought_anything = true
 	set_merchant_line(active_merchant.pick_buy_line())
@@ -730,7 +753,7 @@ func advance(dt):
 	movement_scale = slow
 	audio.set_playback_speed(slow)
 	var previous_position: float = p
-	p+=dt*(cam.walking_speed+minf(1.4,p/120))*slow
+	p += dt * cam.walking_speed * slow
 	var encounter_position: float = near - enemy_encounter_range
 	if near>=0: p=minf(p,maxf(previous_position,encounter_position))
 	if jt>=0 and pending!=0: p=minf(p,jt+.5)
@@ -845,7 +868,10 @@ func _process(delta):
 				var target: int = projectile
 				projectile=-1
 				if tiles.has(target) and not tiles[target].dead:
-					hit(target,cam.fireball_damage + bonus_damage); say("Burned"); audio.play("fire_hit")
+					var fcrit: int = _roll_luck_bonus()
+					hit(target, cam.fireball_damage + bonus_damage + fcrit)
+					say("Burned!" if fcrit > 0 else "Burned")
+					audio.play("fire_hit")
 		if state=="run": advance(frame_dt)
 		elif state=="turn":
 			generate(2)

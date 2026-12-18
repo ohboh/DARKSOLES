@@ -115,11 +115,12 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		if end_moss and end_moss.resource_path.ends_with("DNG_Wall_Mossy.glb") and randf() < 0.35:
 			_swap_wall($EndWall, end_moss)
 
-	var has_arch := terrain == "hall" and exits.is_empty() and index > 1 and index % arch_interval == 2 and index % 3 != 0
+	var is_boss_zone: bool = encounter_kind in ["boss_leadup", "boss"]
+	var has_arch := (encounter_kind == "boss_leadup" and index % 2 == 0) or (not is_boss_zone and terrain == "hall" and exits.is_empty() and index > 1 and index % arch_interval == 2 and index % 3 != 0)
 	if not has_arch:
 		discard("Arch")
 
-	if not exits.is_empty() or terrain == "stairs" or index % 3 != 0:
+	if not exits.is_empty() or terrain == "stairs" or is_boss_zone or index % 3 != 0:
 		discard("SconceLeft")
 		discard("SconceRight")
 	else:
@@ -211,7 +212,7 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 				wall_node.scale.y = (3.0 + drop) / 3.0
 		PsxMaterial.apply(clean_stairs, material_cache, 0.0, 0.0, 0.04, 1.28)
 	else:
-		_populate_props(exits, terrain, encounter_kind, wall_flat, sconce_sides, has_arch, material_cache)
+		_populate_props(index, exits, terrain, encounter_kind, wall_flat, sconce_sides, has_arch, material_cache)
 
 	# Convert floor surfaces first (ceiling_fade = 0) so full-corridor conversion leaves floors bright.
 	var flagstones := get_node_or_null("Deck/Flagstones")
@@ -478,8 +479,50 @@ func _randomize_sconce(sconce: Node, preferred: String = ""):
 	if light_marker:
 		light_marker.position = light_pos
 
-func _populate_props(exits: Dictionary, terrain: String, encounter_kind: String, wall_flat: Dictionary, sconce_sides: Dictionary, has_arch: bool, material_cache: Dictionary):
-	if terrain != "hall" or not exits.is_empty() or has_arch:
+func _spawn_boss_brazier(pos: Vector3, material_cache: Dictionary):
+	var brazier: Node3D = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_StandingBrazier.glb").instantiate() as Node3D
+	brazier.position = pos
+	brazier.rotation.y = randf_range(0.0, TAU)
+	brazier.scale = Vector3.ONE * 0.92
+	add_child(brazier)
+	var light_marker := Marker3D.new()
+	light_marker.position = Vector3(0.0, 1.0, 0.0)
+	light_marker.add_to_group("torch_sources")
+	brazier.add_child(light_marker)
+	PsxMaterial.apply(brazier, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
+
+func _populate_boss_props(index: int, encounter_kind: String, wall_flat: Dictionary, has_arch: bool, material_cache: Dictionary):
+	var is_boss_tile: bool = encounter_kind == "boss"
+	for side in [-1, 1]:
+		if is_boss_tile or index % 2 == 1:
+			_spawn_boss_brazier(Vector3(float(side) * 1.34, 0.0, 0.65 if is_boss_tile else 0.0), material_cache)
+		var skulls: Node3D = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SkullPile.glb").instantiate() as Node3D
+		skulls.position = Vector3(float(side) * 1.24, 0.0, -0.75 if is_boss_tile else randf_range(-1.1, 1.1))
+		skulls.rotation.y = randf_range(0.0, TAU)
+		skulls.scale = Vector3.ONE * (1.15 if is_boss_tile else 1.05)
+		add_child(skulls)
+		PsxMaterial.apply(skulls, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
+		if wall_flat.get(side, false):
+			var wall_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WallChains.glb") if (index + side) % 2 == 0 else preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WallBanner.glb")
+			var hanging: Node3D = wall_scene.instantiate() as Node3D
+			hanging.position = Vector3(float(side) * 1.68, 2.15, 0.0)
+			hanging.rotation.y = -float(side) * PI * 0.5
+			add_child(hanging)
+			PsxMaterial.apply(hanging, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
+	if not is_boss_tile and not has_arch:
+		var cage: Node3D = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_HangingCage.glb").instantiate() as Node3D
+		cage.position = Vector3((1.0 if index % 2 == 1 else -1.0) * 0.72, 4.30, 0.0)
+		cage.scale = Vector3.ONE * 0.74
+		add_child(cage)
+		PsxMaterial.apply(cage, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
+
+func _populate_props(index: int, exits: Dictionary, terrain: String, encounter_kind: String, wall_flat: Dictionary, sconce_sides: Dictionary, has_arch: bool, material_cache: Dictionary):
+	if terrain != "hall" or not exits.is_empty():
+		return
+	if encounter_kind in ["boss_leadup", "boss"]:
+		_populate_boss_props(index, encounter_kind, wall_flat, has_arch, material_cache)
+		return
+	if has_arch:
 		return
 
 	var floor_sides_used := {-1: false, 1: false}

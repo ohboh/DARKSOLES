@@ -39,8 +39,13 @@ func refresh():
 		$DregsPopup.modulate.a=clampf(run.dregs_popup_t/0.45, 0.0, 1.0)
 	if $Play.visible:
 		var talking: bool = run.state in ["talk", "talk_reply"]
-		$Play/Talk.visible = run.state == "talk" or (run.state == "run" and run.fight >= 0 and not run.tiles[run.fight].obj.talked)
+		var fight_enemy = run.tiles[run.fight].obj if (run.fight >= 0 and run.tiles.has(run.fight)) else null
+		$Play/Talk.visible = run.state == "talk" or (run.state == "run" and fight_enemy != null and fight_enemy.can_talk and not fight_enemy.talked)
 		$Play/Talk.text = "Back" if run.state == "talk" else "Talk"
+		$Play/BossBar.visible = fight_enemy != null and fight_enemy.is_boss and not talking and run.state != "defeat_farewell"
+		if $Play/BossBar.visible:
+			$Play/BossBar/Name.text = fight_enemy.boss_name
+			$Play/BossBar/Track/Fill.anchor_right = clampf(float(fight_enemy.hp) / float(maxi(1, fight_enemy.max_hp)), 0.0, 1.0)
 		$Play/Dialogue.visible = talking or run.state == "defeat_farewell"
 		$Play/Dialogue.text = run.dialogue
 		$Play/Dialogue.visible_characters = int(run.dialogue_age * 30.0)
@@ -96,8 +101,13 @@ func _draw():
 	var enemy=run.tiles[run.fight].obj
 	var center=run.cam.unproject_position(enemy.glow.global_position)*Vector2(540,1170)/size
 	if enemy.mode=="wind":
-		draw_arc(center,42,0,TAU,80,Color.WHITE,2)
-		draw_arc(center,42+114*enemy.timer/enemy.dur,0,TAU,100,Color.RED if enemy.heavy else Color.WHITE,4)
+		var is_fu: bool = bool(enemy.fast_unblockable)
+		var ring_color: Color = Color(1.0, 0.16, 0.12) if is_fu else Color.WHITE
+		var outer_color: Color = Color(1.0, 0.16, 0.12) if is_fu else (Color.RED if enemy.heavy else Color.WHITE)
+		draw_arc(center,42,0,TAU,80,ring_color,3 if is_fu else 2)
+		draw_arc(center,42+114*enemy.timer/enemy.dur,0,TAU,100,outer_color,5 if is_fu else 4)
+		if is_fu:
+			draw_string(get_theme_default_font(),Vector2(0,center.y-56),"!",HORIZONTAL_ALIGNMENT_CENTER,540,26,Color(1.0, 0.22, 0.16))
 	elif enemy.mode=="stun":
 		draw_string(get_theme_default_font(),Vector2(0,center.y-137),"STUNNED",HORIZONTAL_ALIGNMENT_CENTER,540,17)
 

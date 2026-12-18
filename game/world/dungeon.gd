@@ -11,8 +11,12 @@ signal geometry_changed
 @export var shrine_scene: PackedScene = preload("res://game/encounters/shrine.tscn")
 @export_group("Merchants")
 @export var layer_merchants: Array[PackedScene] = [preload("res://game/encounters/prophet_merchant.tscn")]
-@export var merchant_tile_range := Vector2i(96, 104)
-@export_range(40, 300) var layer_tile_span := 250
+@export var merchant_tile_range := Vector2i(91, 97)
+@export_range(40, 300) var layer_tile_span := 220
+@export_group("Bosses")
+@export var layer_bosses: Array[PackedScene] = [preload("res://game/enemies/bone_golem.tscn")]
+@export var boss_tile_range := Vector2i(216, 222)
+@export_range(2, 10) var boss_leadup_tiles := 5
 @export_group("Enemy Spawn Weights")
 ## Relative encounter weights. Zero disables an enemy.
 @export_range(0,100,1) var skeleton_weight := 25
@@ -46,7 +50,8 @@ var tiles={}
 var tail=0
 var next_j=9
 var last_foe=-9
-var next_merchant_tile=100
+var next_merchant_tile=94
+var next_boss_tile=219
 var safe_until_tile=-1
 var plan=[]
 var psx_material_cache: Dictionary = {}
@@ -61,19 +66,25 @@ func reset():
 	next_j=first_junction
 	initial_transition=randi_range(5,8)
 	next_merchant_tile=randi_range(merchant_tile_range.x, merchant_tile_range.y)
+	next_boss_tile=randi_range(boss_tile_range.x, boss_tile_range.y)
 	safe_until_tile=-1
 	plan=[]
 
 func branch(junction:int,kind:String,outgoing:Dictionary):
 	var lost_merchant := -1
+	var lost_boss := -1
 	for index in tiles.keys():
 		if index>junction:
 			if tiles[index].kind == "merchant" and not tiles[index].dead and lost_merchant < 0:
 				lost_merchant = index
+			if tiles[index].get("is_boss", false) and not tiles[index].dead and lost_boss < 0:
+				lost_boss = index
 			outgoing[index]=tiles[index]
 			tiles.erase(index)
 	if lost_merchant >= 0:
 		next_merchant_tile = lost_merchant
+	if lost_boss >= 0:
+		next_boss_tile = lost_boss
 	safe_until_tile = -1
 	plan=reward(kind)
 	tail=junction+1
@@ -115,8 +126,15 @@ func pick_merchant(layer_idx: int) -> PackedScene:
 		return null
 	return layer_merchants[layer_idx % layer_merchants.size()]
 
+func pick_boss(layer_idx: int) -> PackedScene:
+	if layer_bosses.is_empty():
+		return null
+	return layer_bosses[layer_idx % layer_bosses.size()]
+
 func _can_spawn_merchant(tile_index: int) -> bool:
 	if layer_merchants.is_empty() or tile_index < next_merchant_tile:
+		return false
+	if not layer_bosses.is_empty() and tile_index >= next_boss_tile - boss_leadup_tiles - 3 and tile_index <= next_boss_tile + 2:
 		return false
 	for back in range(1, 4):
 		var prev_t = tiles.get(tile_index - back)
@@ -144,11 +162,27 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 		var due=previous.get("next_transition",initial_transition)
 		var remaining:int=previous.get("stairs_remaining",0)
 		var stair_due:int=previous.get("stair_due",12)
-		var t={"terrain":"hall","exit_height":node.position.y,"next_transition":due,"stairs_remaining":0,"stair_due":stair_due,"node":node,"paths":{},"done":false,"kind":"","dead":false}
+		var t={"terrain":"hall","exit_height":node.position.y,"next_transition":due,"stairs_remaining":0,"stair_due":stair_due,"node":node,"paths":{},"done":false,"kind":"","dead":false,"boss_leadup":false,"boss_leadup_step":-1,"is_boss":false}
 		tiles[n]=t
+		var boss_zone: bool = not layer_bosses.is_empty() and n >= next_boss_tile - boss_leadup_tiles and n <= next_boss_tile
+		var pre_boss_zone: bool = not layer_bosses.is_empty() and n >= next_boss_tile - boss_leadup_tiles - 4 and n <= next_boss_tile + 3
 		if remaining>0:
 			t.terrain="stairs"
 			t.stairs_remaining=remaining-1
+		elif boss_zone and n < next_boss_tile:
+			plan.clear()
+			t.boss_leadup = true
+			t.boss_leadup_step = n - (next_boss_tile - boss_leadup_tiles)
+			next_j = maxi(next_j, next_boss_tile + 4)
+			t.next_transition = maxi(due, next_boss_tile + 4)
+		elif boss_zone and n == next_boss_tile:
+			plan.clear()
+			t.kind = "foe"
+			t.is_boss = true
+			safe_until_tile = n + 4
+			last_foe = maxi(last_foe, n + 4)
+			next_j = maxi(next_j, n + 4)
+			t.next_transition = maxi(due, n + 4)
 		elif plan.size(): t.kind=plan.pop_front()
 		elif _can_spawn_merchant(n):
 			t.kind="merchant"
@@ -157,7 +191,7 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			next_j=maxi(next_j,n+3)
 			t.next_transition=maxi(due,n+3)
 			next_merchant_tile=n+randi_range(layer_tile_span-4, layer_tile_span+4)
-		elif n>=next_j and not _has_recent_door(n):
+		elif n>=next_j and not pre_boss_zone and not _has_recent_door(n):
 			var r=randf()
 			var dirs=[-1,1] if r<.4 else ([-1,0] if r<.58 else ([0,1] if r<.76 else ([-1,0,1] if r<.88 else [[-1,1].pick_random()])))
 			var pool: Array[String] = ["foe"]
@@ -186,7 +220,7 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 					t.paths[d] = "foe"
 			if t.paths.has(0): plan=reward(t.paths[0])
 			next_j=n+randi_range(junction_spacing.x,junction_spacing.y)
-		elif n>=due:
+		elif n>=due and not pre_boss_zone:
 			var eligible=n>=stair_due
 			var standalone=eligible and randf()<standalone_stairs_chance
 			t.terrain="stairs" if standalone else "door"
@@ -195,12 +229,19 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 				t.stair_due=n+t.stairs_remaining+1+minimum_stair_spacing
 			t.next_transition=n+t.stairs_remaining+randi_range(maxi(4,transition_spacing.x),maxi(4,maxi(transition_spacing.x,transition_spacing.y)))
 			next_j = maxi(next_j, n + t.stairs_remaining + MIN_HALLS_AFTER_DOOR + 1)
-		elif previous.get("terrain","hall")!="stairs" and n>3 and n>safe_until_tile and n>last_foe+4 and randf()<roaming_enemy_chance: t.kind="foe"
+		elif previous.get("terrain","hall")!="stairs" and not pre_boss_zone and n>3 and n>safe_until_tile and n>last_foe+4 and randf()<roaming_enemy_chance: t.kind="foe"
 		if t.terrain=="stairs": t.exit_height-=stair_drop
-		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,t.kind)
+		var cfg_kind: String = "boss" if t.is_boss else ("boss_leadup" if t.boss_leadup else t.kind)
+		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,cfg_kind)
 		match t.kind:
 			"foe":
-				var scene := pick_enemy()
+				var scene: PackedScene
+				if t.is_boss:
+					var boss_layer_idx := maxi(0, int((n - boss_tile_range.x) / float(maxi(1, layer_tile_span))))
+					scene = pick_boss(boss_layer_idx)
+					next_boss_tile = n + randi_range(layer_tile_span - 4, layer_tile_span + 4)
+				else:
+					scene = pick_enemy()
 				if scene == null:
 					t.kind=""
 					continue

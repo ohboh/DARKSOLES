@@ -74,6 +74,7 @@ var near=-1
 var _last_light_p := -999.0
 var _last_light_yaw := -999.0
 var _last_parry := -1.0
+var last_boss_leadup_tile := -1
 var projectile=-1
 var flight=0.
 var treasure_index=-1
@@ -249,7 +250,7 @@ func reset_run(with_music: bool = true):
 	treasure_index=-1
 	world.reset()
 	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
-	paused=false; _last_light_p=-999.0; _last_light_yaw=-999.0; _last_parry=-1.0
+	paused=false; _last_light_p=-999.0; _last_light_yaw=-999.0; _last_parry=-1.0; last_boss_leadup_tile=-1
 	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0; charm=0; luck=0; speed=0
 	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; merchant_bought_anything=false; merchant_farewell_wait=0.0; pending_merchant_item=-1
 	near=-1; fight=-1; projectile=-1; pending=9; jt=-1
@@ -322,14 +323,25 @@ func hit(idx,amount,stun=0.):
 			audio.play_enemy(t.obj, "damage")
 		hit_stop_remaining = cam.hit_stop_duration
 		if hit_stop_remaining > 0: weapons.set_playback_speed(0.0)
+	if t.obj.hp > 0 and t.obj.phase2_just_triggered:
+		t.obj.phase2_just_triggered = false
+		shake = maxf(shake, 0.65)
+		flash = maxf(flash, 0.35)
+		say(t.obj.phase2_notice)
+		audio.play_enemy(t.obj, "emerge")
 	if t.obj.hp <= 0:
 		kills += 1
 		if not audio.play_enemy(t.obj, "death"):
 			audio.play("enemy_defeated")
 		grant_dregs(int(t.obj.dregs_reward) + _roll_luck_dreg())
+		if t.obj.is_boss:
+			shake = maxf(shake, 0.55)
+			flash = maxf(flash, 0.25)
+			hp = mini(maximum, hp + 2)
 		var farewell: String = t.obj.pick_defeat_farewell()
 		if farewell.is_empty():
-			t.dead = true; t.obj.hide(); say("Slain")
+			t.dead = true; t.obj.hide()
+			say("%s FELLED (+2 HP)" % t.obj.boss_name if t.obj.is_boss else "Slain")
 			if fight == idx: fight = -1
 			if near == idx: near = -1
 		else:
@@ -352,7 +364,7 @@ func begin_talk():
 		audio.play("ui_cancel")
 		state = "run"
 		return
-	if state != "run" or fight < 0 or tiles[fight].obj.talked: return
+	if state != "run" or fight < 0 or tiles[fight].obj.talked or not tiles[fight].obj.can_talk: return
 	audio.play("ui_hover")
 	talk_enemy = fight
 	var enemy = tiles[fight].obj
@@ -405,8 +417,12 @@ func act(i):
 			if fight<0: return
 			var foe=tiles[fight].obj
 			if foe.is_undead():
-				hit(fight,maxi(foe.hp,1))
-				say("Banished")
+				if foe.is_boss:
+					hit(fight, 4 + bonus_damage, 0.9)
+					say("Shattered!")
+				else:
+					hit(fight, maxi(foe.hp, 1))
+					say("Banished")
 				audio.play("banish")
 			else:
 				say("No effect")
@@ -439,7 +455,10 @@ func combat(enemy,dt):
 		audio.play("shield_parry" if parry_kind == "shield" else "parry")
 		weapons.cue(&"parry_success",arm)
 	elif guard>0:
-		if enemy.heavy:
+		if enemy.fast_unblockable:
+			guard=0.; say("Unblockable!"); audio.play("break"); damage(enemy.heavy_damage)
+			if hp>0: weapons.cue(&"guard_broken",arm)
+		elif enemy.heavy:
 			guard=0.; say("Guard broken"); audio.play("break"); damage(1)
 			if hp>0: weapons.cue(&"guard_broken",arm)
 		else:
@@ -773,7 +792,29 @@ func advance(dt):
 	audio.set_playback_speed(slow)
 	var previous_position: float = p
 	p += dt * cam.walking_speed * run_speed_multiplier() * slow
-	var encounter_position: float = near - enemy_encounter_range
+	var cur_tile_idx: int = int(p)
+	if fight < 0 and cur_tile_idx != last_boss_leadup_tile and tiles.has(cur_tile_idx):
+		var cur_tile = tiles[cur_tile_idx]
+		if cur_tile.get("boss_leadup", false):
+			last_boss_leadup_tile = cur_tile_idx
+			var lead_step: int = int(cur_tile.get("boss_leadup_step", -1))
+			if lead_step == 0:
+				say("The bones rattle ahead...")
+				shake = maxf(shake, 0.24)
+				audio.play_monster_sound("behemoth", "step", 0.78)
+			elif lead_step == 2:
+				say("Something massive waits...")
+				shake = maxf(shake, 0.28)
+				audio.play_monster_sound("behemoth", "step", 0.74)
+			elif lead_step == 4:
+				shake = maxf(shake, 0.34)
+				audio.play_monster_sound("behemoth", "step", 0.70)
+	var foe_range: float = enemy_encounter_range
+	if near >= 0:
+		var near_foe = tiles[near].obj
+		if "encounter_range_override" in near_foe and float(near_foe.encounter_range_override) > 0.0:
+			foe_range = float(near_foe.encounter_range_override)
+	var encounter_position: float = near - foe_range
 	if near>=0: p=minf(p,maxf(previous_position,encounter_position))
 	if jt>=0 and pending!=0: p=minf(p,jt+.5)
 	var prev_fight: int = fight

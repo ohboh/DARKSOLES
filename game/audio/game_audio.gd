@@ -165,6 +165,7 @@ const MONSTER_SOUNDS := {
 		"attack": "res://sfx/Monster Sounds/Behemoth/Behemoth_Attack.ogg",
 		"damage": "res://sfx/Monster Sounds/Behemoth/Behemtoh_Damage.ogg",
 		"death": "res://sfx/Monster Sounds/Behemoth/Behemoth_Death.ogg",
+		"step": "res://sfx/Monster Sounds/Behemoth/Behemoth_Step.ogg",
 	},
 	"bat": {
 		"emerge": "res://sfx/Monster Sounds/Bat/Bat_Emerge.ogg",
@@ -192,6 +193,7 @@ const ENEMY_EVENT_LEVELS := {
 	"heavy_attack": -10.0,
 	"damage": -11.0,
 	"death": -9.0,
+	"step": -8.0,
 }
 var _monster_cache: Dictionary = {}
 @export_group("Music")
@@ -279,18 +281,21 @@ func _get_monster_stream(voice_set: String, kind: String) -> AudioStream:
 		_monster_cache[path] = load(path)
 	return _monster_cache[path] as AudioStream
 
-func play_enemy(enemy, kind: String) -> bool:
-	if enemy == null:
-		return false
-	var voice_set: String = enemy.voice_set if "voice_set" in enemy else ""
+func play_monster_sound(voice_set: String, kind: String, pitch_mult: float = 1.0) -> bool:
 	var stream: AudioStream = _get_monster_stream(voice_set, kind)
 	if stream == null:
 		return false
 	var voice: AudioStreamPlayer = _acquire_voice()
-	var pitch_mult: float = float(enemy.voice_pitch) if "voice_pitch" in enemy else 1.0
 	var level_db: float = float(event_levels.get("enemy_" + kind, ENEMY_EVENT_LEVELS.get(kind, -11.0)))
 	_play_on_voice(voice, stream, level_db, pitch_variation, pitch_mult)
 	return true
+
+func play_enemy(enemy, kind: String) -> bool:
+	if enemy == null:
+		return false
+	var voice_set: String = enemy.voice_set if "voice_set" in enemy else ""
+	var pitch_mult: float = float(enemy.voice_pitch) if "voice_pitch" in enemy else 1.0
+	return play_monster_sound(voice_set, kind, pitch_mult)
 
 func play(event: String, override_sound: AudioStream = null):
 	if not SOUNDS.has(event): return

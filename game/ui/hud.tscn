@@ -303,6 +303,46 @@ theme_override_font_sizes/font_size = 22
 text = "0 steps"
 vertical_alignment = 1
 
+[node name="BossBar" type="Control" parent="Play" unique_id=1258876124]
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.14
+anchor_top = 0.088
+anchor_right = 0.86
+anchor_bottom = 0.145
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Play/BossBar" unique_id=1258876125]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.56
+theme_override_colors/font_color = Color(0.95, 0.88, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 20
+text = "BONE GOLEM"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Track" type="ColorRect" parent="Play/BossBar" unique_id=1258876126]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.62
+anchor_right = 1.0
+anchor_bottom = 0.88
+mouse_filter = 2
+color = Color(0.12, 0.09, 0.09, 0.85)
+
+[node name="Fill" type="ColorRect" parent="Play/BossBar/Track" unique_id=1258876127]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.76, 0.14, 0.12, 1)
+
 [node name="BranchPrompt" type="Label" parent="Play" unique_id=398952671]
 visible = false
 layout_mode = 1

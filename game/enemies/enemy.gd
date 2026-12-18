@@ -31,6 +31,24 @@ func is_undead() -> bool:
 @export var first_attack_delay := .7
 @export var recovery_range := Vector2(.7,1.3)
 @export var stun_damage_multiplier := 2
+@export_range(0.0, 1.0, 0.01) var fast_unblockable_chance := 0.0
+@export_range(0.25, 1.2, 0.01) var fast_unblockable_windup := 0.56
+@export_range(0.0, 1.0, 0.01) var feint_chance := 0.0
+@export_range(0.15, 0.8, 0.02) var feint_pause_duration := 0.38
+
+@export_group("Boss")
+@export var is_boss := false
+@export var boss_name := ""
+@export var can_talk := true
+@export_range(0.0, 2.5, 0.05) var encounter_range_override := 0.0
+@export var phase2_sprite: Texture2D
+@export_range(0.1, 0.9, 0.05) var phase2_hp_ratio := 0.5
+@export_range(0.5, 1.2, 0.02) var phase2_timing_scale := 0.82
+@export_range(0.0, 1.0, 0.01) var phase2_heavy_chance := 0.65
+@export_range(0.0, 1.0, 0.01) var phase2_fast_unblockable_chance := 0.38
+@export_range(0.0, 1.0, 0.01) var phase2_feint_chance := 0.42
+@export_range(0.0, 1.0, 0.01) var phase2_combo_chance := 0.40
+@export var phase2_notice := "IT ENRAGES"
 
 @export_group("Conversation")
 ## Plead, Reason, Threaten: chance to peacefully end this encounter.
@@ -71,9 +89,17 @@ func provoke():
 	timer = anger_first_delay
 
 var hp: int
+var max_hp: int = 2
+var phase: int = 1
+var phase2_just_triggered := false
 var mode := "idle"
 var timer := 0.
 var heavy := false
+var fast_unblockable := false
+var feint_armed := false
+var feint_remaining := 0.0
+var feint_trigger_ratio := 0.45
+var combo_queued := false
 var dur := 1.
 var hit := 0.
 var talking := false
@@ -90,6 +116,13 @@ func start_encounter(depth: float):
 	talked = false
 	talking = false
 	glow_fade = 1.0
+	phase = 1
+	phase2_just_triggered = false
+	fast_unblockable = false
+	feint_armed = false
+	feint_remaining = 0.0
+	combo_queued = false
+	mode = "idle"
 	if not Engine.is_editor_hint() and not sprite_variants.is_empty() and sprite != null and sprite.material_override != null:
 		var variant_idx := randi_range(0, sprite_variants.size() - 1)
 		var tex: Texture2D = sprite_variants[variant_idx]
@@ -98,7 +131,8 @@ func start_encounter(depth: float):
 		if variant_idx < variant_y_offsets.size():
 			rest_pose.origin.y = variant_y_offsets[variant_idx]
 			sprite.transform = rest_pose
-	hp = maxi(minimum_health,base_health + mini(3,int(depth/30.)))
+	hp = maxi(minimum_health, base_health) if is_boss else maxi(minimum_health, base_health + mini(3, int(depth / 30.)))
+	max_hp = hp
 	timer = first_attack_delay * attack_timing_scale
 
 func take_hit(amount: int, stun: float):
@@ -106,30 +140,74 @@ func take_hit(amount: int, stun: float):
 		was_attacked = true
 	hit = .15
 	hp -= amount * (stun_damage_multiplier if mode=="stun" else 1)
+	if is_boss and phase == 1 and hp > 0 and hp <= int(ceil(float(max_hp) * phase2_hp_ratio)):
+		phase = 2
+		phase2_just_triggered = true
+		if phase2_sprite != null and sprite != null and sprite.material_override != null:
+			sprite.material_override.set_shader_parameter("illustration", phase2_sprite)
+		mode = "idle"
+		timer = 0.9
+		fast_unblockable = false
+		feint_armed = false
+		feint_remaining = 0.0
+		combo_queued = false
+		return
 	if hp>0 and stun>0:
 		mode="stun"
 		timer=stun
 
 # Return true once, on the frame an attack lands. The player resolves guard and parry.
 func advance_attack(dt: float, depth: float) -> bool:
-	timer -= dt
+	if mode == "wind":
+		if feint_remaining > 0.0:
+			feint_remaining = maxf(0.0, feint_remaining - dt)
+			return false
+		timer -= dt
+		if feint_armed and dur > 0.0 and timer > 0.0 and (timer / dur) <= feint_trigger_ratio:
+			feint_armed = false
+			feint_remaining = feint_pause_duration
+			return false
+	else:
+		timer -= dt
 	if timer>0: return false
+	var t_scale: float = attack_timing_scale * (phase2_timing_scale if (is_boss and phase == 2) else 1.0)
 	match mode:
 		"idle":
 			flurry_attack = flurry > 0
-			heavy = flurry_attack or randf()<heavy_chance
-			dur = (heavy_windup if heavy else light_windup)*(1.-minf(.3,depth/500.))*attack_timing_scale
-			if flurry_attack: dur = anger_windup
-			timer=dur
-			mode="wind"
+			var h_chance: float = phase2_heavy_chance if (is_boss and phase == 2) else heavy_chance
+			var fu_chance: float = phase2_fast_unblockable_chance if (is_boss and phase == 2) else fast_unblockable_chance
+			var f_chance: float = phase2_feint_chance if (is_boss and phase == 2) else feint_chance
+			fast_unblockable = (not flurry_attack) and randf() < fu_chance
+			if fast_unblockable:
+				heavy = true
+				dur = fast_unblockable_windup * t_scale
+				feint_armed = false
+			else:
+				heavy = flurry_attack or randf() < h_chance
+				dur = (heavy_windup if heavy else light_windup) * (1. - minf(.3, depth / 500.)) * t_scale
+				if flurry_attack:
+					dur = anger_windup
+				feint_armed = (not flurry_attack) and randf() < f_chance
+				feint_trigger_ratio = randf_range(0.36, 0.54)
+			timer = dur
+			mode = "wind"
 			if is_inside_tree() and not voice_set.is_empty() and voice_set != "none":
 				get_tree().call_group("game_audio", "play_enemy", self, "heavy_attack" if heavy else "attack")
 		"wind":
 			mode="idle"
-			timer=randf_range(recovery_range.x,recovery_range.y)*attack_timing_scale
-			if flurry_attack:
-				flurry -= 1
-				timer = anger_recovery
+			var was_flurry := flurry_attack
+			fast_unblockable = false
+			feint_armed = false
+			feint_remaining = 0.0
+			if is_boss and phase == 2 and phase2_combo_chance > 0.0 and not combo_queued and randf() < phase2_combo_chance:
+				combo_queued = true
+				timer = 0.42
+			else:
+				combo_queued = false
+				timer = randf_range(recovery_range.x, recovery_range.y) * t_scale
+				if was_flurry:
+					flurry -= 1
+					timer = anger_recovery
 			return true
 		"stun":
 			mode="idle"
@@ -145,11 +223,21 @@ func animate(dt: float, clock: float):
 		var tint = Color.WHITE
 		tint.a = (.35 + .6 * (1. - timer / dur)) * glow_fade
 		glow.modulate = tint
-	var rim := lerpf(0.26, 0.55, clampf(1.0-timer/dur, 0.0, 1.0)) * glow_fade if heavy and mode=="wind" else 0.0
+	var rim := 0.22 if (is_boss and phase == 2) else 0.0
+	if heavy and mode == "wind":
+		var wind_p: float = clampf(1.0 - timer / dur, 0.0, 1.0)
+		var peak_rim: float = 0.95 if fast_unblockable else (0.78 if is_boss else 0.55)
+		rim = maxf(rim, lerpf(0.26, peak_rim, wind_p) * glow_fade)
 	sprite.material_override.set_shader_parameter("heavy_rim", rim)
 	sprite.material_override.set_shader_parameter("hit_flash",hit/.15)
-	var angle=.07*(1.-timer/dur) if mode=="wind" else .009*sin(clock*2.)
+	var sway_freq: float = 1.35 if is_boss else 2.0
+	var sway_amp: float = 0.016 if is_boss else 0.009
+	var angle: float = .07 * (1. - timer / dur) if mode == "wind" else sway_amp * sin(clock * sway_freq)
 	sprite.transform=rest_pose
 	sprite.rotate_z(angle)
+	if is_boss:
+		sprite.position.y += 0.022 * sin(clock * 1.35)
+	if feint_remaining > 0.0:
+		sprite.position.x += sin(clock * 55.0) * 0.016
 	sprite.rotate_x(-hit)
 	if mode=="stun": sprite.position.x+=sin(clock*40)*.055

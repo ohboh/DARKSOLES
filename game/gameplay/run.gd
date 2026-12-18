@@ -132,7 +132,7 @@ func toggle_pause():
 	paused = not paused
 	weapons.set_playback_speed(0.0 if paused else movement_scale * attack_speed_multiplier())
 	if audio:
-		audio.play("choice" if paused else "ui_cancel")
+		audio.play("ui_hover" if paused else "ui_cancel")
 	if ui:
 		ui.refresh()
 
@@ -353,7 +353,7 @@ func begin_talk():
 		state = "run"
 		return
 	if state != "run" or fight < 0 or tiles[fight].obj.talked: return
-	audio.play("choice")
+	audio.play("ui_hover")
 	talk_enemy = fight
 	var enemy = tiles[fight].obj
 	dialogue = enemy.wounded_greeting if enemy.was_attacked else enemy.talk_greeting
@@ -507,7 +507,7 @@ func pickup_choice(index: int):
 			state = "run"
 		"weapon_offer":
 			if index == 0:
-				audio.play("choice")
+				audio.play("ui_hover")
 				offer_from_chest = false
 				state = "weapon_hand"
 			else:
@@ -531,7 +531,7 @@ func pickup_choice(index: int):
 					state = "weapon_offer"
 				return
 			if index == 1 and not arm: return
-			audio.play("choice")
+			audio.play("ui_hover")
 			selected_hand = index
 			selected_actions.clear()
 			assigned_pickup_slots.clear()
@@ -569,7 +569,7 @@ func pickup_choice(index: int):
 				else:
 					state = "run"
 			else:
-				audio.play("choice")
+				audio.play("ui_hover")
 
 func set_merchant_line(text: String):
 	merchant_line = text
@@ -583,7 +583,6 @@ func open_merchant(tile_idx: int):
 	merchant_farewell_wait = 0.0
 	set_merchant_line(active_merchant.pick_greeting())
 	pending_merchant_item = -1
-	audio.play("choice")
 	state = "merchant"
 
 func merchant_option(slot_idx: int):
@@ -603,14 +602,14 @@ func merchant_option(slot_idx: int):
 func merchant_open_shop():
 	if state != "merchant" or active_merchant == null:
 		return
-	audio.play("choice")
+	audio.play("ui_hover")
 	state = "merchant_shop"
 
 func merchant_open_talk():
 	if state != "merchant" or active_merchant == null:
 		return
 	set_merchant_line(active_merchant.pick_talk_line())
-	audio.play("choice")
+	audio.play("ui_hover")
 	state = "merchant_talk"
 
 func merchant_ask():
@@ -727,7 +726,7 @@ func leave_merchant():
 	if active_merchant != null and merchant_index >= 0 and tiles.has(merchant_index):
 		set_merchant_line(active_merchant.pick_leave_line(merchant_bought_anything))
 		merchant_farewell_wait = clampf(merchant_line.length() / 30.0 + 0.95, 1.25, 2.0)
-		audio.play("choice" if merchant_bought_anything else "ui_cancel")
+		audio.play("ui_hover" if merchant_bought_anything else "ui_cancel")
 		state = "merchant_farewell"
 		return
 	if merchant_index >= 0 and tiles.has(merchant_index):
@@ -752,7 +751,9 @@ func choices():
 		return tiles[jt].paths.keys()
 	return []
 func choose(d):
-	if d in choices(): pending=d; audio.play("choice")
+	if d in choices() and pending != d:
+		pending = d
+		audio.play("ui_hover")
 func junction_time_scale() -> float:
 	if state == "run" and near < 0 and pending == 9 and choices().size() > 1:
 		return 0.28

@@ -31,10 +31,15 @@ extends Node
 	"fire_hit": -14,
 	"banish": -11,
 	"banish_fail": -16,
-	"choice": -16,
-	"ui_cancel": -16,
-	"ui_hover": -18,
+	"choice": -22,
+	"ui_cancel": -20,
+	"ui_hover": -23,
 	"break": -11,
+}
+const DEFAULT_EVENT_LEVELS := {
+	"choice": -22.0,
+	"ui_cancel": -20.0,
+	"ui_hover": -23.0,
 }
 const SOUNDS = {
 	"step": preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_1.wav"),
@@ -305,7 +310,7 @@ func play(event: String, override_sound: AudioStream = null):
 	last_played_event = event
 	last_played_stream = chosen
 	var variation := door_pitch_variation if event.begins_with("door") else pitch_variation
-	_play_on_voice(voice, chosen, float(event_levels.get(event, -12)), variation)
+	_play_on_voice(voice, chosen, float(event_levels.get(event, DEFAULT_EVENT_LEVELS.get(event, -12.0))), variation)
 
 func set_playback_speed(speed: float):
 	speed = clampf(speed, 0.05, 2.0)

@@ -45,7 +45,8 @@ func refresh():
 		$Play/Dialogue.text = run.dialogue
 		$Play/Dialogue.visible_characters = int(run.dialogue_age * 30.0)
 		$Play/BranchPrompt.visible = run.pending == 9 and run.choices().size() > 1
-		$Play/Distance.text="%d m"%int(run.p*2)
+		var steps: int = run.steps_taken()
+		$Play/Distance.text="1 step" if steps==1 else "%d steps"%steps
 		$Play/Notice.text=run.notice if run.notice_t>0 else ""
 		for i in 3:
 			var slot=get_node("Play/BottomRow/Slot%d"%(i+1))
@@ -74,8 +75,8 @@ func refresh():
 	elif $Merchant.visible:
 		refresh_merchant()
 	elif $Death.visible:
-		$Death/Summary.text="%d m descended   ·   %d foes slain"%[run.p*2,run.kills]
-		$Death/Best.text="Best descent   /   %d m"%run.best
+		$Death/Summary.text="%d steps   ·   %d foes slain"%[run.steps_taken(),run.kills]
+		$Death/Best.text="Best descent   /   %d steps"%run.best
 	$WeaponPreview.visible=$Relic.visible
 	$PauseButton.visible=run.state not in ["title","dead"] and not run.paused
 	$Pause.visible=run.paused

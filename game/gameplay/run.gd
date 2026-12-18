@@ -281,6 +281,8 @@ func cooldown_speed_multiplier() -> float:
 	return 1.0 + minf(0.60, float(speed) * 0.12)
 func stats_summary() -> String:
 	return "HP %d/%d · ATK +%d · SPD %d · CHM %d · LCK %d" % [hp, maximum, bonus_damage, speed, charm, luck]
+func steps_taken() -> int:
+	return int(p * float(weapons.steps_per_tile))
 func _roll_luck_bonus() -> int:
 	return 1 if luck > 0 and randf() < minf(0.40, float(luck) * 0.10) else 0
 func _roll_luck_dreg() -> int:
@@ -298,7 +300,7 @@ func damage(n):
 		state="dead"
 		audio.play("death")
 		weapons.cue(&"death",arm)
-		best=maxi(best,int(p*2))
+		best=maxi(best,steps_taken())
 		var save=ConfigFile.new()
 		save.set_value("run","best",best)
 		save.save("user://descent.cfg")

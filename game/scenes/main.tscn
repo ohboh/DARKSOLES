@@ -97,7 +97,7 @@ event_levels = {
 "impact": -9,
 "parry": -16,
 "relic": -15,
-"step": -12,
+"step": -2,
 "swing": -12
 }
 

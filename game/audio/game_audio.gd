@@ -4,7 +4,7 @@ extends Node
 @export_range(0.0, 0.15, 0.01) var pitch_variation := 0.05
 @export_range(0.0, 0.3, 0.01) var door_pitch_variation := 0.12
 @export var event_levels := {
-	"step": -11,
+	"step": -2,
 	"draw": -9,
 	"swing": -12,
 	"impact": -9,

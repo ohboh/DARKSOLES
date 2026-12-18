@@ -109,23 +109,49 @@ func _gui_input(event):
 		if event.position.y < $Play/BottomRow.position.y:
 			run.choose(clampi(int(event.position.x/size.x*3.),0,2)-1)
 
+func _is_two_choice_menu() -> bool:
+	if run.state in ["treasure", "wraps_offer", "weapon_offer", "weapon_hand", "merchant", "merchant_talk"]:
+		return true
+	return run.state == "weapon_actions" and run.weapon_actions().size() == 2
+
+func _is_decision_menu() -> bool:
+	return run.state in ["talk", "treasure", "wraps_offer", "weapon_offer", "weapon_hand", "weapon_actions", "weapon_slots", "merchant", "merchant_shop", "merchant_talk"]
+
 func _press_slot(index: int):
+	var idx: int = index
+	if run.state == "weapon_actions" and run.weapon_actions().size() == 1:
+		idx = 0
+	elif _is_two_choice_menu() and idx == 2:
+		idx = 1
 	match run.state:
 		"run", "talk":
-			run.act(index)
+			run.act(idx)
 		"treasure":
-			if index == 0:
+			if idx == 0:
 				run.decide_treasure(true)
-			elif index == 1:
+			elif idx == 1:
 				run.decide_treasure(false)
 		"wraps_offer", "weapon_offer", "weapon_hand", "weapon_actions", "weapon_slots":
-			pickup_button(index)
+			pickup_button(idx)
 			return
 		"merchant", "merchant_shop", "merchant_talk":
-			run.merchant_option(index)
+			run.merchant_option(idx)
 		_:
 			return
 	refresh()
+
+func _press_direction(dir: int):
+	if run.state == "run":
+		run.choose(dir)
+		return
+	if _is_decision_menu():
+		if _is_two_choice_menu():
+			if dir == -1:
+				_press_slot(0)
+			elif dir == 1:
+				_press_slot(1)
+		else:
+			_press_slot(dir + 1)
 
 func _press_space():
 	match run.state:
@@ -152,22 +178,44 @@ func _press_space():
 			return
 	refresh()
 
-func _unhandled_key_input(event):
+func _input(event):
+	if not (event is InputEventKey): return
 	if not run or not event.pressed or event.echo: return
 	if event.keycode == KEY_ESCAPE:
 		run.toggle_pause()
+		get_viewport().set_input_as_handled()
 		return
 	if run.paused: return
 	match event.keycode:
 		KEY_ENTER:
-			if run.state in ["title","dead"]: run.request_run()
-		KEY_SPACE: _press_space()
-		KEY_1,KEY_Q: _press_slot(0)
-		KEY_2,KEY_W: _press_slot(1)
-		KEY_3,KEY_E: _press_slot(2)
-		KEY_LEFT,KEY_A: run.choose(-1)
-		KEY_UP,KEY_DOWN,KEY_S: run.choose(0)
-		KEY_RIGHT,KEY_D: run.choose(1)
+			if run.state in ["title", "dead"]:
+				run.request_run()
+				get_viewport().set_input_as_handled()
+			elif run.state == "weapon_actions" and not run.selected_actions.is_empty():
+				run.replace_slot(-1)
+				refresh()
+				get_viewport().set_input_as_handled()
+		KEY_SPACE:
+			_press_space()
+			get_viewport().set_input_as_handled()
+		KEY_1, KEY_Q:
+			_press_slot(0)
+			get_viewport().set_input_as_handled()
+		KEY_2, KEY_W:
+			_press_slot(1)
+			get_viewport().set_input_as_handled()
+		KEY_3, KEY_E:
+			_press_slot(2)
+			get_viewport().set_input_as_handled()
+		KEY_LEFT, KEY_A:
+			_press_direction(-1)
+			get_viewport().set_input_as_handled()
+		KEY_UP, KEY_DOWN, KEY_S:
+			_press_direction(0)
+			get_viewport().set_input_as_handled()
+		KEY_RIGHT, KEY_D:
+			_press_direction(1)
+			get_viewport().set_input_as_handled()
 
 func pickup_button(index: int):
 	match run.state:

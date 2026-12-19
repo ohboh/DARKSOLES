@@ -36,7 +36,7 @@ void fragment() {
 	bool is_red = preserve_red > 0.5 && (tex.r - max(tex.g, tex.b)) > 0.14;
 	if (visual_mode < 0.5 || visual_mode > 2.5) {
 		if (emissive > 0.5) {
-			vec3 flame_tint = mix(vec3(1.15, 0.52, 0.14), vec3(0.68, 1.08, 0.48), clamp(layer_mood, 0.0, 1.0));
+			vec3 flame_tint = mix(vec3(1.15, 0.52, 0.14), vec3(1.05, 0.92, 0.58), clamp(layer_mood, 0.0, 1.0));
 			ALBEDO = mix(tex, flame_tint, 0.28) * 1.25;
 		} else {
 			vec3 nrm = normalize(NORMAL);

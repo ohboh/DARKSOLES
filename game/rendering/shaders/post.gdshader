@@ -11,10 +11,10 @@ vec3 grade_dark_fantasy(vec3 c, float radius, float parry_flash) {
 	vec3 graded = c + vec3(0.18, 0.15, 0.12) * parry_flash;
 	float luma = dot(graded, vec3(0.30, 0.59, 0.11));
 	graded = mix(vec3(luma), graded, 0.86);
-	// Subtle split-tone: Gaol cool slate/warm torch, Sump damp green/mossy highlights.
+	// Subtle split-tone: Gaol cool slate/warm torch, Sump damp slate/pale stone.
 	float m = clamp(layer_mood, 0.0, 1.0);
-	vec3 shadow_tint = mix(vec3(0.86, 0.92, 1.06), vec3(0.76, 0.98, 0.88), m);
-	vec3 highlight_tint = mix(vec3(1.07, 0.99, 0.90), vec3(0.92, 1.06, 0.92), m);
+	vec3 shadow_tint = mix(vec3(0.86, 0.92, 1.06), vec3(0.84, 0.91, 0.93), m);
+	vec3 highlight_tint = mix(vec3(1.07, 0.99, 0.90), vec3(0.98, 1.00, 0.95), m);
 	graded *= mix(shadow_tint, highlight_tint, smoothstep(0.08, 0.65, luma));
 	// Moody dark dungeon vignette.
 	float vig = 1.0 - smoothstep(0.75, 1.48, radius) * 0.34;

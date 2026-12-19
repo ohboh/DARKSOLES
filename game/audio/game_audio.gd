@@ -230,10 +230,6 @@ var active_music_index: int = 0
 	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_4.wav"),
 	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_5.wav"),
 ]
-@export var sump_footstep_samples: Array[AudioStream] = [
-	preload("res://addons/soundza_game_sfx_starter/footsteps/wet_footstep_1.wav"),
-	preload("res://addons/soundza_game_sfx_starter/footsteps/mud_steps_5.wav"),
-]
 var last_footstep := -1
 var last_variant: Dictionary = {}
 var last_played_event := ""
@@ -342,23 +338,20 @@ func play(event: String, override_sound: AudioStream = null):
 	var chosen: AudioStream
 	if override_sound != null:
 		chosen = override_sound
-	elif event == "step":
-		var step_pool: Array[AudioStream] = sump_footstep_samples if (active_layer >= 1 and not sump_footstep_samples.is_empty()) else footstep_samples
-		if not step_pool.is_empty():
-			var index := random.randi_range(0, step_pool.size() - 1)
-			if index == last_footstep and step_pool.size() > 1:
-				index = (index + random.randi_range(1, step_pool.size() - 1)) % step_pool.size()
-			last_footstep = index
-			chosen = step_pool[index]
-		else:
-			chosen = SOUNDS["step"]
+	elif event == "step" and not footstep_samples.is_empty():
+		var index := random.randi_range(0, footstep_samples.size() - 1)
+		if index == last_footstep and footstep_samples.size() > 1:
+			index = (index + random.randi_range(1, footstep_samples.size() - 1)) % footstep_samples.size()
+		last_footstep = index
+		chosen = footstep_samples[index]
 	else:
 		var entry = SOUNDS[event]
 		chosen = _pick_variant(event, entry) if entry is Array else entry
 	last_played_event = event
 	last_played_stream = chosen
 	var variation := door_pitch_variation if event.begins_with("door") else pitch_variation
-	_play_on_voice(voice, chosen, float(event_levels.get(event, DEFAULT_EVENT_LEVELS.get(event, -12.0))), variation)
+	var base_pitch: float = 0.93 if (event == "step" and active_layer >= 1) else 1.0
+	_play_on_voice(voice, chosen, float(event_levels.get(event, DEFAULT_EVENT_LEVELS.get(event, -12.0))), variation, base_pitch)
 
 func set_playback_speed(speed: float):
 	speed = clampf(speed, 0.05, 2.0)

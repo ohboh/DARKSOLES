@@ -44,9 +44,9 @@ vec3 dark_fantasy_light(vec3 point, vec3 eye, float time) {
 	float m = clamp(layer_mood, 0.0, 1.0);
 	float torch = torch_intensity(point, time);
 	float near_lantern = pool(point, eye, 14.5);
-	vec3 warm_fire = mix(vec3(1.26, 0.78, 0.40), vec3(0.68, 1.12, 0.74), m) * torch * 1.55;
-	vec3 player_glow = mix(vec3(0.84, 0.76, 0.68), vec3(0.64, 0.84, 0.74), m) * near_lantern * 0.98;
-	vec3 cold_ambient = mix(vec3(0.11, 0.13, 0.17), vec3(0.06, 0.15, 0.11), m);
+	vec3 warm_fire = mix(vec3(1.26, 0.78, 0.40), vec3(1.02, 0.96, 0.78), m) * torch * 1.55;
+	vec3 player_glow = mix(vec3(0.84, 0.76, 0.68), vec3(0.76, 0.80, 0.78), m) * near_lantern * 0.98;
+	vec3 cold_ambient = mix(vec3(0.11, 0.13, 0.17), vec3(0.08, 0.11, 0.11), m);
 	return warm_fire + player_glow + cold_ambient;
 }
 
@@ -54,7 +54,7 @@ vec3 dark_fantasy_fog(vec3 color, vec3 point, vec3 eye) {
 	float m = clamp(layer_mood, 0.0, 1.0);
 	float dist = length(point - eye);
 	float fog = smoothstep(mix(6.0, 5.0, m), mix(22.0, 19.5, m), dist);
-	vec3 fog_color = mix(vec3(0.025, 0.030, 0.044), vec3(0.018, 0.046, 0.034), m);
+	vec3 fog_color = mix(vec3(0.025, 0.030, 0.044), vec3(0.022, 0.030, 0.028), m);
 	return mix(color, fog_color, fog * 0.90);
 }
 

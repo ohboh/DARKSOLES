@@ -5,8 +5,8 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 # Unused exit assemblies are removed once, when the streaming system places this tile.
 @export var door_variants: Array[PackedScene] = [
 	preload("res://game/world/modules/doorway_2.tscn"),
-	preload("res://game/world/modules/doorway_3.tscn"),
 ]
+@export var portcullis_scene: PackedScene = preload("res://game/world/modules/doorway_3.tscn")
 @export var door_scene: PackedScene = preload("res://game/world/modules/doorway.tscn")
 @export var stairs_scene: PackedScene = preload("res://game/world/modules/descending_flight.tscn")
 @export var junction_sconce_scene: PackedScene = preload("res://game/world/modules/sconce.tscn")
@@ -251,13 +251,13 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 					_randomize_sconce(fwd_sconce, "candle")
 
 	if terrain == "door":
-		var candidates: Array[PackedScene] = []
-		if is_sewer and not door_variants.is_empty():
-			candidates.append_array(door_variants)
+		var picked_scene: PackedScene
+		if is_sewer and portcullis_scene != null:
+			picked_scene = portcullis_scene
 		else:
-			candidates.append(door_scene)
+			var candidates: Array[PackedScene] = [door_scene]
 			candidates.append_array(door_variants)
-		var picked_scene := candidates.pick_random() as PackedScene
+			picked_scene = candidates.pick_random() as PackedScene
 		var doorway := picked_scene.instantiate() as Node3D
 		door_sound = "door_iron" if picked_scene.resource_path.ends_with("doorway_2.tscn") else ("door_portcullis" if picked_scene.resource_path.ends_with("doorway_3.tscn") else "door")
 		add_child(doorway)

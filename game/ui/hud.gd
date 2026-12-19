@@ -635,12 +635,12 @@ func refresh_title_card():
 		heading.add_theme_font_override("font", layer_font)
 	else:
 		heading.remove_theme_font_override("font")
-	var accent: Color = Color(0.68, 0.90, 0.72) if idx >= 1 else Color(0.92, 0.89, 0.82)
-	var rule_col: Color = Color(0.46, 0.72, 0.54) if idx >= 1 else Color(0.72, 0.72, 0.72)
+	var accent: Color = Color(0.82, 0.88, 0.82) if idx >= 1 else Color(0.92, 0.89, 0.82)
+	var rule_col: Color = Color(0.56, 0.66, 0.60) if idx >= 1 else Color(0.72, 0.72, 0.72)
 	heading.add_theme_color_override("font_color", accent)
 	$TitleCard/TopRule.color = rule_col
 	$TitleCard/BottomRule.color = rule_col
-	$TitleCard/Background.color = Color(0.01, 0.03, 0.02, 0.94) if idx >= 1 else Color(0.0, 0.0, 0.0, 0.94)
+	$TitleCard/Background.color = Color(0.01, 0.015, 0.014, 0.94) if idx >= 1 else Color(0.0, 0.0, 0.0, 0.94)
 	var age: float = float(run.layer_card_age)
 	var dur: float = maxf(0.1, float(run.layer_card_duration))
 	var fade_in: float = smoothstep(0.0, 0.45, age)

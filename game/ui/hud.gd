@@ -328,6 +328,30 @@ func _handle_key_input(event: InputEventKey):
 		KEY_RIGHT, KEY_D:
 			_press_direction(1)
 			get_viewport().set_input_as_handled()
+		KEY_F1:
+			if run.dev_hotkeys_enabled:
+				run.dev_warp_layer(0)
+				get_viewport().set_input_as_handled()
+		KEY_F2:
+			if run.dev_hotkeys_enabled:
+				run.dev_warp_layer(1)
+				get_viewport().set_input_as_handled()
+		KEY_F3:
+			if run.dev_hotkeys_enabled:
+				run.dev_warp_boss()
+				get_viewport().set_input_as_handled()
+		KEY_F4:
+			if run.dev_hotkeys_enabled:
+				run.dev_warp_merchant()
+				get_viewport().set_input_as_handled()
+		KEY_F5:
+			if run.dev_hotkeys_enabled:
+				run.dev_open_boss_reward()
+				get_viewport().set_input_as_handled()
+		KEY_F6:
+			if run.dev_hotkeys_enabled:
+				run.dev_boost()
+				get_viewport().set_input_as_handled()
 
 func _handle_joy_button(event: InputEventJoypadButton):
 	if not event.pressed: return

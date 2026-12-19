@@ -3,6 +3,7 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 const PROPHET_ENEMY_SCENE: PackedScene = preload("res://game/enemies/prophet_enemy.tscn")
 ## Distance in corridor tiles at which the player stops and combat begins. One tile is 4 world units.
 @export_range(0.25, 3.0, 0.05) var enemy_encounter_range := 1.0
+@export var dev_hotkeys_enabled := true
 @onready var cam=$Player
 @onready var world=$Dungeon
 @onready var weapons=$Player/AnimatedWeapons
@@ -798,6 +799,62 @@ func leave_merchant():
 	pending_merchant_item = -1
 	audio.play("ui_cancel")
 	state = "run"
+
+func _dev_warp(layer_idx: int, mode: String, show_card: bool):
+	if transitioning or state in ["title", "dead"]:
+		return
+	paused = false
+	clear_outgoing_corridor()
+	fight = -1; near = -1; projectile = -1; jt = -1; pending = 9
+	treasure_index = -1; merchant_index = -1; active_merchant = null; pending_merchant_item = -1
+	last_boss_leadup_tile = -1; pending_boss_reward = false
+	p = 0.0; origin = Vector3.ZERO; heading = 0.0; anchor = 0.0; light_dirty = true
+	_last_light_p = -999.0; _last_light_yaw = -999.0
+	world.reset_to_layer(layer_idx, mode)
+	generate(12)
+	active_layer = layer_idx
+	layer_mood = minf(1.0, float(layer_idx))
+	RenderingServer.global_shader_parameter_set("layer_mood", layer_mood)
+	if audio:
+		audio.set_layer_audio(layer_idx)
+	if show_card:
+		show_layer_card(layer_idx)
+	else:
+		state = "run"
+		if ui:
+			ui.refresh()
+
+func dev_warp_layer(layer_idx: int):
+	_dev_warp(layer_idx, "start", true)
+
+func dev_warp_boss():
+	if transitioning or state in ["title", "dead"]:
+		return
+	_dev_warp(active_layer, "boss", false)
+	say("DEV: Boss ahead")
+
+func dev_warp_merchant():
+	if transitioning or state in ["title", "dead"]:
+		return
+	_dev_warp(active_layer, "merchant", false)
+	say("DEV: Merchant ahead")
+
+func dev_open_boss_reward():
+	if transitioning or state in ["title", "dead"]:
+		return
+	if last_boss_name.is_empty():
+		last_boss_name = "DEV RESPITE"
+	open_boss_reward()
+
+func dev_boost():
+	if transitioning or state in ["title", "dead"]:
+		return
+	arm = true
+	hp = maximum
+	grant_dregs(20)
+	if audio:
+		audio.play("heal")
+	say("DEV: Full HP + 20 Dregs")
 
 func show_layer_card(layer_idx: int):
 	active_layer = layer_idx

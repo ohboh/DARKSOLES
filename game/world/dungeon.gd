@@ -103,6 +103,37 @@ func reset():
 	pending_layer_arrival=-1
 	plan=[]
 
+func reset_to_layer(layer_idx: int, mode: String = "start"):
+	for tile in tiles.values(): tile.node.queue_free()
+	tiles.clear()
+	tail = 0
+	last_foe = -9
+	boss_exit_tile = -1
+	gen_layer = maxi(0, layer_idx)
+	pending_layer_stairs = 0
+	pending_layer_stairs_total = layer_transition_stairs
+	pending_layer_arrival = -1
+	plan = []
+	match mode:
+		"boss":
+			next_j = 999
+			initial_transition = 999
+			next_merchant_tile = 999
+			safe_until_tile = 2
+			next_boss_tile = 2 + boss_leadup_tiles + 1
+		"merchant":
+			next_j = 18
+			initial_transition = 14
+			safe_until_tile = 8
+			next_merchant_tile = 5
+			next_boss_tile = randi_range(boss_tile_range.x, boss_tile_range.y)
+		_:
+			next_j = first_junction
+			initial_transition = randi_range(5, 8)
+			safe_until_tile = 3
+			next_merchant_tile = randi_range(merchant_tile_range.x, merchant_tile_range.y)
+			next_boss_tile = randi_range(boss_tile_range.x, boss_tile_range.y)
+
 func branch(junction:int,kind:String,outgoing:Dictionary):
 	var lost_merchant := -1
 	var lost_boss := -1

@@ -325,6 +325,8 @@ func hit(idx,amount,stun=0.):
 		audio.play_impact(t.obj)
 		if t.obj.hp > 0 and amount > 0:
 			audio.play_enemy(t.obj, "damage")
+		var hit_shake: float = 0.17 if (t.obj.hp <= 0 or amount >= 2 or stun > 0.0) else 0.12
+		shake = maxf(shake, hit_shake)
 		hit_stop_remaining = cam.hit_stop_duration
 		if hit_stop_remaining > 0: weapons.set_playback_speed(0.0)
 	if t.obj.hp > 0 and t.obj.phase2_just_triggered:
@@ -462,6 +464,7 @@ func combat(enemy,dt):
 		enemy.mode="stun"
 		enemy.timer=cam.parry_stun
 		success=.3
+		shake = maxf(shake, 0.15)
 		say("PARRY")
 		audio.play("shield_parry" if parry_kind == "shield" else "parry")
 		weapons.cue(&"parry_success",arm)
@@ -989,7 +992,8 @@ func _process(delta):
 			pitch_target += deg_to_rad(8.5) * smoothstep(2.6, 1.3, boss_dist)
 	cam.rotation.x=lerp_angle(cam.rotation.x,pitch_target,1.-exp(-7.*dt))
 	cam.rotation.y=yaw
-	cam.position=loc+Vector3(sin(time*97)*shake*.06,eye_height+.018*sin(p*TAU)+cos(time*83)*shake*.04,0)
+	var shake_offset := Vector3(sin(time * 97.0) * shake * 0.06, cos(time * 83.0) * shake * 0.04, 0.0).rotated(Vector3.UP, yaw)
+	cam.position = loc + Vector3(0.0, eye_height + 0.018 * sin(p * TAU), 0.0) + shake_offset
 	weapons.animate(self,dt)
 	audio.update_steps(p, state=="run" and fight<0 and weapons.intro_stage==0, weapons.steps_per_tile)
 	bolt.visible=projectile>=0 and tiles.has(projectile)

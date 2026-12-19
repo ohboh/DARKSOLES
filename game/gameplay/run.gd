@@ -43,6 +43,17 @@ var merchant_line_age := 0.0
 var merchant_bought_anything := false
 var merchant_farewell_wait := 0.0
 var pending_merchant_item := -1
+const LAYER_INFO := [
+	{"num": "LAYER I", "title": "THE GAOL", "sub": "Stone cells and forgotten bones."},
+	{"num": "LAYER II", "title": "THE SUMP", "sub": "Where the city's filth sinks and breathes."},
+]
+var active_layer: int = 0
+var layer_mood: float = 0.0
+var layer_card_layer: int = 0
+var layer_card_age: float = 0.0
+var layer_card_duration: float = 2.85
+var last_boss_name: String = ""
+var pending_boss_reward: bool = false
 var equipped := ["sword", "shield"]
 var slot_hands := [0, 1, 0]
 var offered_weapon := "sword"
@@ -183,6 +194,7 @@ func request_run():
 	weapons.set_playback_speed(1.0)
 	weapons.start_run()
 	transitioning = false
+	show_layer_card(0)
 
 func clear_outgoing_corridor():
 	for tile in outgoing_corridor.values():
@@ -255,6 +267,10 @@ func reset_run(with_music: bool = true):
 	paused=false; _last_light_p=-999.0; _last_light_yaw=-999.0; _last_parry=-1.0; last_boss_leadup_tile=-1
 	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0; charm=0; luck=0; speed=0
 	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; merchant_bought_anything=false; merchant_farewell_wait=0.0; pending_merchant_item=-1
+	active_layer=0; layer_mood=0.0; layer_card_layer=0; layer_card_age=0.0; last_boss_name=""; pending_boss_reward=false
+	RenderingServer.global_shader_parameter_set("layer_mood", 0.0)
+	if audio:
+		audio.set_layer_audio(0)
 	near=-1; fight=-1; projectile=-1; pending=9; jt=-1
 	notice_t=0.
 	origin=Vector3.ZERO; heading=0.; anchor=0.; state="run"
@@ -345,13 +361,15 @@ func hit(idx,amount,stun=0.):
 			audio.play("break")
 			shake = maxf(shake, 0.55)
 			flash = maxf(flash, 0.25)
-			hp = mini(maximum, hp + 2)
+			last_boss_name = str(t.obj.boss_name)
 		var farewell: String = t.obj.pick_defeat_farewell()
 		if farewell.is_empty():
 			t.dead = true; t.obj.hide()
-			say("%s FELLED (+2 HP)" % t.obj.boss_name if t.obj.is_boss else "Slain")
+			say("%s FELLED" % t.obj.boss_name if t.obj.is_boss else "Slain")
 			if fight == idx: fight = -1
 			if near == idx: near = -1
+			if t.obj.is_boss:
+				open_boss_reward()
 		else:
 			t.obj.mode = "idle"
 			t.obj.talking = true
@@ -359,6 +377,7 @@ func hit(idx,amount,stun=0.):
 			dialogue = farewell
 			dialogue_age = 0.0
 			dialogue_wait = clampf(dialogue.length() / 30.0 + 1.2, 1.6, 2.4)
+			pending_boss_reward = bool(t.obj.is_boss)
 			state = "defeat_farewell"
 var dialogue := ""
 var dialogue_age := 0.0
@@ -670,9 +689,10 @@ func threaten_merchant():
 		return
 	var tile = tiles[merchant_index]
 	var threat_say: String = active_merchant.threaten_line if active_merchant else "Wrong choice."
+	var hostile_res: PackedScene = active_merchant.hostile_scene if (active_merchant != null and active_merchant.hostile_scene != null) else PROPHET_ENEMY_SCENE
 	if is_instance_valid(tile.obj):
 		tile.obj.queue_free()
-	var foe = PROPHET_ENEMY_SCENE.instantiate()
+	var foe = hostile_res.instantiate()
 	tile.node.add_child(foe)
 	foe.start_encounter(p)
 	foe.talked = true
@@ -779,6 +799,84 @@ func leave_merchant():
 	audio.play("ui_cancel")
 	state = "run"
 
+func show_layer_card(layer_idx: int):
+	active_layer = layer_idx
+	layer_card_layer = layer_idx
+	layer_card_age = 0.0
+	state = "layer_card"
+	if audio:
+		audio.set_layer_audio(layer_idx)
+		audio.play("layer_card")
+	if ui:
+		ui.refresh()
+
+func skip_layer_card():
+	if state == "layer_card" and layer_card_age >= 0.45:
+		layer_card_age = maxf(layer_card_age, layer_card_duration - 0.55)
+
+func open_boss_reward():
+	audio.play("shrine")
+	state = "boss_reward"
+	if ui:
+		ui.refresh()
+
+func boss_reward_back():
+	if state in ["boss_stat_might", "boss_stat_guile"]:
+		audio.play("ui_cancel")
+		state = "boss_reward"
+		if ui:
+			ui.refresh()
+
+func boss_reward_option(slot_idx: int):
+	match state:
+		"boss_reward":
+			if slot_idx == 0:
+				audio.play("ui_hover")
+				state = "boss_stat_might"
+			elif slot_idx == 1:
+				audio.play("ui_hover")
+				state = "boss_stat_guile"
+			elif slot_idx == 2:
+				if hp >= maximum:
+					audio.play("ui_cancel")
+					say("Already at full HP")
+					return
+				hp = maximum
+				audio.play("heal")
+				audio.play("shrine")
+				say("Restored to full HP")
+				state = "run"
+		"boss_stat_might":
+			if slot_idx == 0:
+				bonus_damage += 1
+				say("+1 ATK")
+			elif slot_idx == 1:
+				maximum += 1
+				hp = mini(maximum, hp + 1)
+				say("+1 Max HP")
+			elif slot_idx == 2:
+				speed += 1
+				say("+1 Speed")
+			else:
+				return
+			audio.play("relic")
+			state = "run"
+		"boss_stat_guile":
+			if slot_idx == 0:
+				charm += 1
+				say("+1 Charm")
+			elif slot_idx == 1:
+				luck += 1
+				say("+1 Luck")
+			else:
+				return
+			audio.play("relic")
+			state = "run"
+		_:
+			return
+	if ui:
+		ui.refresh()
+
 func replace_slot(i):
 	pickup_choice(i)
 
@@ -814,22 +912,39 @@ func advance(dt):
 	var previous_position: float = p
 	p += dt * cam.walking_speed * run_speed_multiplier() * slow
 	var cur_tile_idx: int = int(p)
+	if tiles.has(cur_tile_idx):
+		var cur_t = tiles[cur_tile_idx]
+		var target_mood: float = minf(1.0, float(int(cur_t.get("layer", active_layer))))
+		if cur_t.get("layer_transition", false):
+			var prog: float = float(cur_t.get("transition_progress", 0.0))
+			target_mood = clampf(prog, 0.0, 1.0)
+		if absf(layer_mood - target_mood) > 0.002:
+			layer_mood = move_toward(layer_mood, target_mood, dt * 1.4)
+			RenderingServer.global_shader_parameter_set("layer_mood", layer_mood)
+		var arrived: int = int(cur_t.get("layer_arrival", -1))
+		if arrived >= 0 and fight < 0:
+			cur_t.layer_arrival = -1
+			layer_mood = minf(1.0, float(arrived))
+			RenderingServer.global_shader_parameter_set("layer_mood", layer_mood)
+			show_layer_card(arrived)
+			return
 	if fight < 0 and cur_tile_idx != last_boss_leadup_tile and tiles.has(cur_tile_idx):
 		var cur_tile = tiles[cur_tile_idx]
 		if cur_tile.get("boss_leadup", false):
 			last_boss_leadup_tile = cur_tile_idx
 			var lead_step: int = int(cur_tile.get("boss_leadup_step", -1))
+			var in_sump: bool = int(cur_tile.get("layer", 0)) >= 1
 			if lead_step == 0:
-				say("The bones rattle ahead...")
+				say("The water trembles ahead..." if in_sump else "The bones rattle ahead...")
 				shake = maxf(shake, 0.24)
-				audio.play_monster_sound("behemoth", "step", 0.78)
+				audio.play_monster_sound("behemoth", "step", 0.66 if in_sump else 0.78)
 			elif lead_step == 2:
-				say("Something massive waits...")
+				say("A wet, booming croak echoes..." if in_sump else "Something massive waits...")
 				shake = maxf(shake, 0.28)
-				audio.play_monster_sound("behemoth", "step", 0.74)
+				audio.play_monster_sound("behemoth", "step", 0.62 if in_sump else 0.74)
 			elif lead_step == 4:
 				shake = maxf(shake, 0.34)
-				audio.play_monster_sound("behemoth", "step", 0.70)
+				audio.play_monster_sound("behemoth", "step", 0.58 if in_sump else 0.70)
 	var foe_range: float = enemy_encounter_range
 	if near >= 0:
 		var near_foe = tiles[near].obj
@@ -928,9 +1043,23 @@ func _process(delta):
 				dying.hide()
 				if fight == talk_enemy: fight = -1
 				if near == talk_enemy: near = -1
-				state = "run"
+				if pending_boss_reward:
+					pending_boss_reward = false
+					open_boss_reward()
+				else:
+					state = "run"
 		else:
+			if pending_boss_reward:
+				pending_boss_reward = false
+				open_boss_reward()
+			else:
+				state = "run"
+	elif state == "layer_card":
+		layer_card_age += minf(delta, 0.05)
+		if layer_card_age >= layer_card_duration:
 			state = "run"
+			if ui:
+				ui.refresh()
 	if transitioning: return
 	if hit_stop_remaining > 0:
 		hit_stop_remaining = maxf(0.0, hit_stop_remaining - delta)

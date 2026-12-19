@@ -36,12 +36,14 @@ extends Node
 	"ui_cancel": -20,
 	"ui_hover": -23,
 	"break": -11,
+	"layer_card": -9,
 }
 const DEFAULT_EVENT_LEVELS := {
 	"chest_ambush": -2.0,
 	"choice": -22.0,
 	"ui_cancel": -20.0,
 	"ui_hover": -23.0,
+	"layer_card": -9.0,
 }
 const SOUNDS = {
 	"step": preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_1.wav"),
@@ -127,6 +129,7 @@ const SOUNDS = {
 		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Ambiences & Environment/DOORDungn_Dungeon Door Closed 01_GNOMO_WLDP.wav"),
 		preload("res://addons/soundza_game_sfx_starter/doors_switches/break_crack_door.wav"),
 	],
+	"layer_card": preload("res://addons/soundza_game_sfx_starter/ui_menu/ominous_stinger.wav"),
 }
 @export var impact_sounds: Dictionary[String, AudioStream] = {
 	"flesh": SOUNDS["impact"],
@@ -214,15 +217,22 @@ var _monster_cache: Dictionary = {}
 @export_range(0.1, 5.0, 0.1) var music_crossfade_seconds := 1.5
 @export var title_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Mistridden_Woods.wav")
 @export var gameplay_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Necrons_Tower.wav")
+@export var sump_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Ruins_In_The_Deep.wav")
 var music_players: Array[AudioStreamPlayer] = []
 var music_tween: Tween
 var music_gameplay := false
+var active_layer: int = 0
+var active_music_index: int = 0
 @export var footstep_samples: Array[AudioStream] = [
 	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_1.wav"),
 	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_2.wav"),
 	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_3.wav"),
 	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_4.wav"),
 	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_5.wav"),
+]
+@export var sump_footstep_samples: Array[AudioStream] = [
+	preload("res://addons/soundza_game_sfx_starter/footsteps/wet_footstep_1.wav"),
+	preload("res://addons/soundza_game_sfx_starter/footsteps/mud_steps_5.wav"),
 ]
 var last_footstep := -1
 var last_variant: Dictionary = {}
@@ -238,7 +248,7 @@ var step_distance := 0.0
 
 func _ready():
 	add_to_group("game_audio")
-	for stream in [title_music, gameplay_music]:
+	for stream in [title_music, gameplay_music, sump_music]:
 		var player := AudioStreamPlayer.new()
 		player.stream = stream
 		player.volume_db = -80.0
@@ -246,6 +256,7 @@ func _ready():
 		music_players.append(player)
 	music_players[0].volume_db = music_volume_db
 	music_players[0].play()
+	active_music_index = 0
 	random.randomize()
 	for i in 10:
 		var voice := AudioStreamPlayer.new()
@@ -331,12 +342,16 @@ func play(event: String, override_sound: AudioStream = null):
 	var chosen: AudioStream
 	if override_sound != null:
 		chosen = override_sound
-	elif event == "step" and not footstep_samples.is_empty():
-		var index := random.randi_range(0, footstep_samples.size()-1)
-		if index == last_footstep and footstep_samples.size() > 1:
-			index = (index + random.randi_range(1, footstep_samples.size()-1)) % footstep_samples.size()
-		last_footstep = index
-		chosen = footstep_samples[index]
+	elif event == "step":
+		var step_pool: Array[AudioStream] = sump_footstep_samples if (active_layer >= 1 and not sump_footstep_samples.is_empty()) else footstep_samples
+		if not step_pool.is_empty():
+			var index := random.randi_range(0, step_pool.size() - 1)
+			if index == last_footstep and step_pool.size() > 1:
+				index = (index + random.randi_range(1, step_pool.size() - 1)) % step_pool.size()
+			last_footstep = index
+			chosen = step_pool[index]
+		else:
+			chosen = SOUNDS["step"]
 	else:
 		var entry = SOUNDS[event]
 		chosen = _pick_variant(event, entry) if entry is Array else entry
@@ -368,11 +383,36 @@ func update_steps(distance: float, walking: bool, steps_per_tile: float):
 		play("step")
 
 
+func _crossfade_music_to(target_idx: int):
+	if target_idx < 0 or target_idx >= music_players.size() or target_idx == active_music_index:
+		return
+	var prev_idx: int = active_music_index
+	active_music_index = target_idx
+	if music_tween and music_tween.is_valid():
+		music_tween.kill()
+	if not music_players[target_idx].playing:
+		music_players[target_idx].volume_db = -80.0
+		music_players[target_idx].play()
+	music_tween = create_tween().set_parallel(true)
+	for i in music_players.size():
+		if i == target_idx:
+			music_tween.tween_property(music_players[i], "volume_db", music_volume_db, music_crossfade_seconds)
+		elif music_players[i].playing:
+			music_tween.tween_property(music_players[i], "volume_db", -80.0, music_crossfade_seconds)
+	if prev_idx != target_idx:
+		music_tween.chain().tween_callback(func():
+			for i in music_players.size():
+				if i != active_music_index and music_players[i].playing:
+					music_players[i].stop()
+		)
+
+func set_layer_audio(layer_idx: int):
+	active_layer = layer_idx
+	if not music_gameplay:
+		return
+	_crossfade_music_to(2 if layer_idx >= 1 else 1)
+
 func start_gameplay_music():
 	if music_gameplay: return
 	music_gameplay = true
-	music_players[1].play()
-	music_tween = create_tween().set_parallel(true)
-	music_tween.tween_property(music_players[0], "volume_db", -80.0, music_crossfade_seconds)
-	music_tween.tween_property(music_players[1], "volume_db", music_volume_db, music_crossfade_seconds)
-	music_tween.chain().tween_callback(music_players[0].stop)
+	_crossfade_music_to(2 if active_layer >= 1 else 1)

@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Doom Toad.jpg" id="art_p1"]
+[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Doom Toad2.jpg" id="art_p2"]
+[ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
+[ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
+
+[sub_resource type="ShaderMaterial" id="EnemyInk"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("ink")
+shader_parameter/illustration = ExtResource("art_p1")
+shader_parameter/heavy_rim = 0.0
+shader_parameter/retreat_fade = 0.0
+shader_parameter/hit_flash = 0.0
+shader_parameter/outline_width = 4.0
+
+[node name="MireToad" instance=ExtResource("base")]
+enemy_type = "beast"
+impact_material = "slime"
+voice_set = "behemoth"
+voice_pitch = 0.68
+base_health = 26
+minimum_health = 26
+dregs_reward = 35
+heavy_chance = 0.5
+light_windup = 0.8
+heavy_windup = 0.98
+light_damage = 1
+heavy_damage = 2
+attack_timing_scale = 0.9
+first_attack_delay = 0.75
+recovery_range = Vector2(0.6, 0.92)
+fast_unblockable_chance = 0.24
+fast_unblockable_windup = 0.6
+feint_chance = 0.3
+feint_pause_duration = 0.36
+is_boss = true
+boss_name = "MIRE TOAD"
+can_talk = false
+encounter_range_override = 1.2
+phase2_sprite = ExtResource("art_p2")
+phase2_hp_ratio = 0.5
+phase2_timing_scale = 0.82
+phase2_heavy_chance = 0.64
+phase2_fast_unblockable_chance = 0.34
+phase2_feint_chance = 0.38
+phase2_combo_chance = 0.42
+phase2_notice = "THE MIRE TOAD SWELLS"
+
+[node name="Illustration" parent="." index="0"]
+transform = Transform3D(1.95, 0, 0, 0, 1.95, 0, 0, 0, 1, 0, 1.72, 0)
+material_override = SubResource("EnemyInk")
+
+[node name="AttackGlow" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, -0.24)
+pixel_size = 0.082

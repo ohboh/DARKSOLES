@@ -46,6 +46,36 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 @export var vault_tjunction_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Vault_TJunction.glb")
 @export var vault_cross_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Vault_Cross.glb")
 
+@export_group("Sewer Layer")
+@export var sewer_channel_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Floor_SewerChannel.glb")
+@export var sewer_grate_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Floor_Grate.glb")
+@export var sewer_moss_floor_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Floor_Mossy.glb")
+@export var sewer_corner_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Sewer_Corner.glb")
+@export var sewer_tjunction_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Sewer_TJunction.glb")
+@export var sewer_wall_variants: Array[PackedScene] = [
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_GrateDrain.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Mossy.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Ruined.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Portcullis.glb"),
+]
+@export var sewer_floor_props: Array[PackedScene] = [
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WoodenBarrel.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_Bucket.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_Bottles.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_RubblePile_Small.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_FallenBlocks.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_BrokenBeam.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_Sacks.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SkullPile.glb"),
+]
+@export var sewer_wall_props: Array[PackedScene] = [
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_DungeonLadder.glb"),
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WallChains.glb"),
+]
+@export var sewer_ceiling_props: Array[PackedScene] = [
+	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_Cobweb_Span.glb"),
+]
+
 @export_group("Procedural Props")
 @export_range(0.0, 1.0, 0.05) var floor_prop_chance := 0.38
 @export_range(0.0, 1.0, 0.05) var wall_prop_chance := 0.26
@@ -80,7 +110,8 @@ var door_sound := "door"
 var light_markers: Array[Marker3D] = []
 static var _stair_mesh_cache: Dictionary = {}
 
-func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: float = 1.05, material_cache: Dictionary = {}, encounter_kind: String = ""):
+func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: float = 1.05, material_cache: Dictionary = {}, encounter_kind: String = "", layer_idx: int = 0):
+	var is_sewer: bool = layer_idx >= 1
 	var wall_flat := {-1: false, 1: false}
 	var sconce_sides := {-1: false, 1: false}
 
@@ -101,8 +132,12 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 			elif exit_kind == "shrine":
 				_randomize_sconce(get_node_or_null("Exit" + suffix + "/Sconce"), "candle")
 			else:
-				_randomize_sconce(get_node_or_null("Exit" + suffix + "/Sconce"), "torch")
+				_randomize_sconce(get_node_or_null("Exit" + suffix + "/Sconce"), "lantern" if is_sewer else "torch")
 			get_node("Passage%d" % side).show()
+			if is_sewer and sewer_channel_scene:
+				var pass_floor := get_node_or_null("Passage%d/Deck/Flagstones" % side)
+				if pass_floor:
+					_replace_child_scene(pass_floor, sewer_channel_scene)
 		else:
 			discard("Passage%d" % side)
 			wall_flat[side] = true
@@ -111,9 +146,13 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		discard("EndWall")
 	else:
 		$EndWall.show()
-		var end_moss := wall_variants[0] if not wall_variants.is_empty() else null
-		if end_moss and end_moss.resource_path.ends_with("DNG_Wall_Mossy.glb") and randf() < 0.35:
-			_swap_wall($EndWall, end_moss)
+		if is_sewer and not sewer_wall_variants.is_empty() and randf() < 0.70:
+			var end_scene: PackedScene = sewer_wall_variants[0] if randf() < 0.5 else sewer_wall_variants[1]
+			_swap_wall($EndWall, end_scene)
+		else:
+			var end_moss := wall_variants[0] if not wall_variants.is_empty() else null
+			if end_moss and end_moss.resource_path.ends_with("DNG_Wall_Mossy.glb") and randf() < 0.35:
+				_swap_wall($EndWall, end_moss)
 
 	var is_boss_room: bool = encounter_kind in ["boss_room_entry", "boss", "boss_room_exit"]
 	var is_boss_zone: bool = is_boss_room or encounter_kind == "boss_leadup"
@@ -135,36 +174,52 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		var kept_suffix := "Right" if kept_side > 0 else "Left"
 		discard("Sconce" + dropped_suffix)
 		sconce_sides[kept_side] = true
-		_randomize_sconce(get_node_or_null("Sconce" + kept_suffix))
+		_randomize_sconce(get_node_or_null("Sconce" + kept_suffix), "lantern" if is_sewer else "")
 
 	if is_boss_room:
-		_build_boss_room(encounter_kind, material_cache)
+		_build_boss_room(encounter_kind, material_cache, layer_idx)
 	elif terrain != "stairs":
-		if exits.is_empty():
-			if not floor_variants.is_empty() and randf() < floor_variant_chance:
-				var candidates: Array = floor_variants
-				if not encounter_kind.is_empty():
-					candidates = floor_variants.filter(func(s: PackedScene) -> bool:
-						return s != null and not s.resource_path.ends_with("DNG_Floor_Rubble.glb")
-					)
-				if not candidates.is_empty():
-					_replace_child_scene($Deck/Flagstones, candidates.pick_random())
+		if is_sewer:
+			if exits.is_empty():
+				var froll := randf()
+				var sewer_floor: PackedScene = sewer_channel_scene if froll < 0.72 else (sewer_grate_scene if froll < 0.88 else sewer_moss_floor_scene)
+				if sewer_floor:
+					_replace_child_scene($Deck/Flagstones, sewer_floor)
+			else:
+				_apply_sewer_junction_floor(exits)
+			for side in [-1, 1]:
+				if not exits.has(side) and not sewer_wall_variants.is_empty() and randf() < 0.82:
+					var wall_scene: PackedScene = sewer_wall_variants.pick_random()
+					var wall_node: Node3D = get_node("Wall" + ("Left" if side < 0 else "Right"))
+					_swap_wall(wall_node, wall_scene)
+					wall_flat[side] = _is_flat_wall(wall_scene)
 		else:
-			var floor_moss := floor_variants[1] if floor_variants.size() > 1 else null
-			if floor_moss and floor_moss.resource_path.ends_with("DNG_Floor_Mossy.glb") and randf() < 0.35:
-				_replace_child_scene($Deck/Flagstones, floor_moss)
-		for side in [-1, 1]:
-			if not exits.has(side) and not wall_variants.is_empty() and randf() < wall_variant_chance:
-				var wall_scene: PackedScene = wall_variants.pick_random()
-				var wall_node: Node3D = get_node("Wall" + ("Left" if side < 0 else "Right"))
-				_swap_wall(wall_node, wall_scene)
-				wall_flat[side] = _is_flat_wall(wall_scene)
+			if exits.is_empty():
+				if not floor_variants.is_empty() and randf() < floor_variant_chance:
+					var candidates: Array = floor_variants
+					if not encounter_kind.is_empty():
+						candidates = floor_variants.filter(func(s: PackedScene) -> bool:
+							return s != null and not s.resource_path.ends_with("DNG_Floor_Rubble.glb")
+						)
+					if not candidates.is_empty():
+						_replace_child_scene($Deck/Flagstones, candidates.pick_random())
+			else:
+				var floor_moss := floor_variants[1] if floor_variants.size() > 1 else null
+				if floor_moss and floor_moss.resource_path.ends_with("DNG_Floor_Mossy.glb") and randf() < 0.35:
+					_replace_child_scene($Deck/Flagstones, floor_moss)
+			for side in [-1, 1]:
+				if not exits.has(side) and not wall_variants.is_empty() and randf() < wall_variant_chance:
+					var wall_scene: PackedScene = wall_variants.pick_random()
+					var wall_node: Node3D = get_node("Wall" + ("Left" if side < 0 else "Right"))
+					_swap_wall(wall_node, wall_scene)
+					wall_flat[side] = _is_flat_wall(wall_scene)
 	else:
 		# Keep flat stone/mossy walls on stairs so vertical stretching never distorts alcoves or bars.
 		var mossy_scene: PackedScene = wall_variants[0] if not wall_variants.is_empty() else null
+		var stair_moss_chance: float = 0.85 if is_sewer else 0.35
 		if mossy_scene and mossy_scene.resource_path.ends_with("DNG_Wall_Mossy.glb"):
 			for side in [-1, 1]:
-				if not exits.has(side) and randf() < 0.35:
+				if not exits.has(side) and randf() < stair_moss_chance:
 					_swap_wall(get_node("Wall" + ("Left" if side < 0 else "Right")), mossy_scene)
 
 	if not exits.is_empty():
@@ -196,8 +251,12 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 					_randomize_sconce(fwd_sconce, "candle")
 
 	if terrain == "door":
-		var candidates: Array[PackedScene] = [door_scene]
-		candidates.append_array(door_variants)
+		var candidates: Array[PackedScene] = []
+		if is_sewer and not door_variants.is_empty():
+			candidates.append_array(door_variants)
+		else:
+			candidates.append(door_scene)
+			candidates.append_array(door_variants)
 		var picked_scene := candidates.pick_random() as PackedScene
 		var doorway := picked_scene.instantiate() as Node3D
 		door_sound = "door_iron" if picked_scene.resource_path.ends_with("doorway_2.tscn") else ("door_portcullis" if picked_scene.resource_path.ends_with("doorway_3.tscn") else "door")
@@ -220,7 +279,7 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 				wall_node.scale.y = (3.0 + drop) / 3.0
 		PsxMaterial.apply(clean_stairs, material_cache, 0.0, 0.0, 0.04, 1.28)
 	else:
-		_populate_props(index, exits, terrain, encounter_kind, wall_flat, sconce_sides, has_arch, material_cache)
+		_populate_props(index, exits, terrain, encounter_kind, wall_flat, sconce_sides, has_arch, material_cache, layer_idx)
 
 	# Convert floor surfaces first (ceiling_fade = 0) so full-corridor conversion leaves floors bright.
 	var flagstones := get_node_or_null("Deck/Flagstones")
@@ -407,6 +466,32 @@ func _build_clean_stairs(flight: Node3D, drop: float) -> MeshInstance3D:
 	flight.add_child(cap)
 	return clean
 
+func _apply_sewer_junction_floor(exits: Dictionary):
+	var has_l: bool = exits.has(-1)
+	var has_f: bool = exits.has(0)
+	var has_r: bool = exits.has(1)
+	var scene: PackedScene = sewer_moss_floor_scene
+	var yaw: float = 0.0
+	if has_l and has_f and has_r:
+		scene = sewer_grate_scene
+	elif has_l and has_r:
+		scene = sewer_tjunction_scene
+	elif has_l and has_f:
+		scene = sewer_tjunction_scene
+		yaw = -PI * 0.5
+	elif has_f and has_r:
+		scene = sewer_tjunction_scene
+		yaw = PI * 0.5
+	elif has_r:
+		scene = sewer_corner_scene
+	elif has_l:
+		scene = sewer_corner_scene
+		yaw = -PI * 0.5
+	if scene:
+		var floor_inst := _replace_child_scene($Deck/Flagstones, scene)
+		if floor_inst:
+			floor_inst.rotation.y = yaw
+
 func _configure_junction_vault(exits: Dictionary):
 	var vault := get_node_or_null("Deck/Vault") as Node3D
 	if vault == null:
@@ -467,6 +552,10 @@ func _randomize_sconce(sconce: Node, preferred: String = ""):
 		var torch_list: Array = sconce_variants.filter(func(s: PackedScene) -> bool: return s != null and not s.resource_path.ends_with("PROP_WallSconce_Candle.glb"))
 		if not torch_list.is_empty():
 			pool = torch_list
+	elif preferred == "lantern":
+		var lantern_list: Array = sconce_variants.filter(func(s: PackedScene) -> bool: return s != null and s.resource_path.ends_with("PROP_WallSconce_CageLantern.glb"))
+		if not lantern_list.is_empty():
+			pool = lantern_list
 	var scene: PackedScene = pool.pick_random()
 	var old_fixture := sconce.get_node_or_null("Fixture")
 	if old_fixture:
@@ -532,24 +621,28 @@ func _spawn_boss_part(scene: PackedScene, pos: Vector3, rot_y: float = 0.0, scal
 	add_child(inst)
 	return inst
 
-func _build_boss_room(encounter_kind: String, material_cache: Dictionary):
-	var floor_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Floor_Flagstone.glb")
+func _build_boss_room(encounter_kind: String, material_cache: Dictionary, layer_idx: int = 0):
+	var is_sewer: bool = layer_idx >= 1
+	var floor_scene: PackedScene = sewer_moss_floor_scene if is_sewer else preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Floor_Flagstone.glb")
 	var ceil_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Ceiling_Flat.glb")
-	var wall_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Stone.glb")
+	var wall_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Mossy.glb") if is_sewer else preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Stone.glb")
+	var alt_wall_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_GrateDrain.glb") if is_sewer else wall_scene
 	var arch_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Archway.glb")
-	var pillar_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Pillar_Column.glb")
+	var pillar_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Pillar_Broken.glb") if is_sewer else preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Pillar_Column.glb")
 	var skull_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SkullPile.glb")
 	var banner_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WallBanner.glb")
 	var chain_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WallChains.glb")
 	var chandelier_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_IronChandelier.glb")
 
 	# Wide 12m floor (center Deck/Flagstones stays at x = 0)
+	if is_sewer and sewer_grate_scene:
+		_replace_child_scene($Deck/Flagstones, sewer_grate_scene)
 	for side in [-1, 1]:
 		var fl: Node3D = _spawn_boss_part(floor_scene, Vector3(float(side) * 4.0, 0.0, 0.0))
 		PsxMaterial.apply(fl, material_cache, 0.0, 0.0, 0.04, 1.28)
 		# Wide 6m-tall side walls at x = +/-6 facing inward
 		var rot: float = PI * 0.5 if side < 0 else -PI * 0.5
-		_spawn_boss_part(wall_scene, Vector3(float(side) * 6.0, 0.0, 0.0), rot)
+		_spawn_boss_part(alt_wall_scene if (is_sewer and encounter_kind == "boss") else wall_scene, Vector3(float(side) * 6.0, 0.0, 0.0), rot)
 		_spawn_boss_part(wall_scene, Vector3(float(side) * 6.0, 3.0, 0.0), rot)
 
 	# High 6m flat ceiling across the 12m span
@@ -572,14 +665,14 @@ func _build_boss_room(encounter_kind: String, material_cache: Dictionary):
 		_spawn_boss_part(wall_scene, Vector3(0.0, 3.0, z_wall), end_rot)
 		_spawn_boss_part(arch_scene, Vector3(0.0, 0.0, z_wall), end_rot)
 	else:
-		# Center boss arena: open floor around Bone Golem with dramatic side lighting
+		# Center boss arena: open floor around boss with dramatic side lighting
 		for side in [-1, 1]:
 			_spawn_boss_brazier(Vector3(float(side) * 2.7, 0.0, 0.6), material_cache)
 			var pillar: Node3D = _spawn_boss_part(pillar_scene, Vector3(float(side) * 4.4, 0.0, -0.8), 0.0, Vector3(1.15, 2.0, 1.15))
 			PsxMaterial.apply(pillar, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
 			var skulls: Node3D = _spawn_boss_part(skull_scene, Vector3(float(side) * 3.8, 0.0, 0.8), randf_range(0.0, TAU), Vector3.ONE * 1.2)
 			PsxMaterial.apply(skulls, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
-			var decor: PackedScene = banner_scene if side < 0 else chain_scene
+			var decor: PackedScene = chain_scene if is_sewer else (banner_scene if side < 0 else chain_scene)
 			var hanging: Node3D = _spawn_boss_part(decor, Vector3(float(side) * 5.65, 3.0, 0.0), -float(side) * PI * 0.5, Vector3.ONE * 1.15)
 			PsxMaterial.apply(hanging, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
 		var chandelier: Node3D = _spawn_boss_part(chandelier_scene, Vector3(0.0, 5.75, 0.0), 0.0, Vector3.ONE * 1.15)
@@ -589,7 +682,7 @@ func _build_boss_room(encounter_kind: String, material_cache: Dictionary):
 		chandelier.add_child(ch_light)
 		PsxMaterial.apply(chandelier, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
 
-func _populate_props(index: int, exits: Dictionary, terrain: String, encounter_kind: String, wall_flat: Dictionary, sconce_sides: Dictionary, has_arch: bool, material_cache: Dictionary):
+func _populate_props(index: int, exits: Dictionary, terrain: String, encounter_kind: String, wall_flat: Dictionary, sconce_sides: Dictionary, has_arch: bool, material_cache: Dictionary, layer_idx: int = 0):
 	if terrain != "hall" or not exits.is_empty():
 		return
 	if encounter_kind in ["boss_room_entry", "boss", "boss_room_exit"]:
@@ -600,18 +693,23 @@ func _populate_props(index: int, exits: Dictionary, terrain: String, encounter_k
 	if has_arch:
 		return
 
+	var is_sewer: bool = layer_idx >= 1
+	var active_floor_props: Array[PackedScene] = sewer_floor_props if (is_sewer and not sewer_floor_props.is_empty()) else floor_props
+	var active_wall_props: Array[PackedScene] = sewer_wall_props if (is_sewer and not sewer_wall_props.is_empty()) else wall_props
+	var active_ceiling_props: Array[PackedScene] = sewer_ceiling_props if (is_sewer and not sewer_ceiling_props.is_empty()) else ceiling_props
+
 	var floor_sides_used := {-1: false, 1: false}
-	if encounter_kind.is_empty() and not floor_props.is_empty() and randf() < floor_prop_chance:
+	if encounter_kind.is_empty() and not active_floor_props.is_empty() and randf() < floor_prop_chance:
 		var sides := [-1, 1]
 		sides.shuffle()
 		var count := 2 if randf() < 0.18 else 1
 		for i in count:
 			var side: int = sides[i]
-			var prop_scene: PackedScene = floor_props.pick_random()
+			var prop_scene: PackedScene = active_floor_props.pick_random()
 			var prop := prop_scene.instantiate() as Node3D
 			var prop_path := prop_scene.resource_path
 			var prop_scale := 0.95
-			var x_offset := randf_range(1.16, 1.26)
+			var x_offset := randf_range(1.26, 1.38) if is_sewer else randf_range(1.16, 1.26)
 			if prop_path.ends_with("PROP_RubblePile_Small.glb") or prop_path.ends_with("PROP_FallenBlocks.glb"):
 				prop_scale = 0.70
 				x_offset = randf_range(1.26, 1.36)
@@ -623,7 +721,7 @@ func _populate_props(index: int, exits: Dictionary, terrain: String, encounter_k
 				x_offset = randf_range(1.22, 1.32)
 			elif prop_path.ends_with("PROP_SkullPile.glb"):
 				prop_scale = 0.95
-				x_offset = randf_range(1.12, 1.24)
+				x_offset = randf_range(1.26, 1.36) if is_sewer else randf_range(1.12, 1.24)
 			elif prop_path.ends_with("PROP_Urns.glb"):
 				prop_scale = 0.95
 				x_offset = randf_range(1.14, 1.24)
@@ -632,7 +730,10 @@ func _populate_props(index: int, exits: Dictionary, terrain: String, encounter_k
 				x_offset = randf_range(1.14, 1.24)
 			elif prop_path.ends_with("PROP_Bucket.glb"):
 				prop_scale = 1.0
-				x_offset = randf_range(1.08, 1.22)
+				x_offset = randf_range(1.24, 1.36) if is_sewer else randf_range(1.08, 1.22)
+			elif prop_path.ends_with("PROP_Bottles.glb") or prop_path.ends_with("PROP_BrokenBeam.glb"):
+				prop_scale = 0.88
+				x_offset = randf_range(1.28, 1.38)
 			prop.position = Vector3(side * x_offset, 0.0, randf_range(-1.15, 1.15))
 			prop.rotation.y = randf_range(0.0, TAU)
 			prop.scale = Vector3.ONE * prop_scale
@@ -645,11 +746,11 @@ func _populate_props(index: int, exits: Dictionary, terrain: String, encounter_k
 				prop.add_child(light_marker)
 			PsxMaterial.apply(prop, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
 
-	if not wall_props.is_empty():
+	if not active_wall_props.is_empty():
 		for side in [-1, 1]:
 			if not wall_flat[side] or sconce_sides[side] or floor_sides_used[side] or randf() >= wall_prop_chance:
 				continue
-			var prop_scene: PackedScene = wall_props.pick_random()
+			var prop_scene: PackedScene = active_wall_props.pick_random()
 			var prop_path := prop_scene.resource_path
 			var is_hanging := prop_path.ends_with("PROP_WallBanner.glb") or prop_path.ends_with("PROP_WallChains.glb")
 			if not is_hanging and not encounter_kind.is_empty():
@@ -665,8 +766,8 @@ func _populate_props(index: int, exits: Dictionary, terrain: String, encounter_k
 			add_child(prop)
 			PsxMaterial.apply(prop, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
 
-	if not has_arch and not ceiling_props.is_empty() and randf() < ceiling_prop_chance:
-		var prop_scene: PackedScene = ceiling_props.pick_random()
+	if not has_arch and not active_ceiling_props.is_empty() and randf() < ceiling_prop_chance:
+		var prop_scene: PackedScene = active_ceiling_props.pick_random()
 		var prop_path := prop_scene.resource_path
 		var prop := prop_scene.instantiate() as Node3D
 		if prop_path.ends_with("PROP_Cobweb_Span.glb"):

@@ -106,3 +106,7 @@ visual_mode={
 "type": "float",
 "value": 0.0
 }
+layer_mood={
+"type": "float",
+"value": 0.0
+}

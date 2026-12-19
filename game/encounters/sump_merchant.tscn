@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://baheletqjc0ty" path="res://game/encounters/merchant.gd" id="1_script"]
+[ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Depraved Priest.jpg" id="3_art"]
+[ext_resource type="PackedScene" path="res://game/world/modules/candle.tscn" id="4_candle"]
+[ext_resource type="PackedScene" path="res://game/enemies/sump_merchant_enemy.tscn" id="5_hostile"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sump_merchant"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_shader")
+shader_parameter/illustration = ExtResource("3_art")
+shader_parameter/heavy_rim = 0.0
+shader_parameter/retreat_fade = 0.0
+shader_parameter/hit_flash = 0.0
+shader_parameter/outline_width = 4.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_sump_merchant"]
+size = Vector2(2.4, 2.4)
+
+[node name="SumpMerchant" type="Node3D"]
+script = ExtResource("1_script")
+merchant_name = "The Drain-Keeper"
+layer_index = 1
+hostile_scene = ExtResource("5_hostile")
+greetings = PackedStringArray("Still dry?", "What drifted down?", "Coin before rot.", "Mind the current.")
+talk_lines = PackedStringArray("Everything sinks here.", "The toad guards the sluice.", "Keep your boots high.", "Don't drink the run-off.")
+buy_lines = PackedStringArray("Kept dry for you.", "Fair salvage.", "Taken.")
+broke_lines = PackedStringArray("Wash along then.", "Dry purse.", "No credit in the sump.")
+leave_bought_lines = PackedStringArray("Watch the grates.", "Better you than the tide.", "Stay upright.")
+leave_empty_lines = PackedStringArray("Float away then.", "Nothing worth buying?", "The dark's wetter ahead.")
+full_hp_line = "No leak to patch."
+intact_arm_line = "Still got both."
+threaten_line = "Down the grate with you."
+
+[node name="Illustration" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+material_override = SubResource("ShaderMaterial_sump_merchant")
+mesh = SubResource("QuadMesh_sump_merchant")
+
+[node name="LeftCandle" parent="." instance=ExtResource("4_candle")]
+transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, -1.05, 0.45, 0.35)
+
+[node name="RightCandle" parent="." instance=ExtResource("4_candle")]
+transform = Transform3D(0.38, 0, 0, 0, 0.38, 0, 0, 0, 0.38, 1.05, 0.4, 0.3)
+
+[node name="LightSource" type="Marker3D" parent="." groups=["torch_sources"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -0.95)

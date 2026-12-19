@@ -12,6 +12,30 @@ var _stick_latch: Vector2i = Vector2i.ZERO
 var _lt_pressed: bool = false
 var _rt_pressed: bool = false
 @export var descriptions={"Shield Bash":"Staggers a foe.","Fireball":"Burns the nearest foe.","Mend":"Restores one life.","Banish":"Oneshot undead. Does nothing to other foes.","Prayer":"Gradually restores 3 life over time."}
+@export_group("Layer Title Fonts")
+@export var gaol_title_font: Font
+@export var sump_title_font: Font
+var _gaol_resolved_font: Font
+var _sump_resolved_font: Font
+
+func _resolve_optional_font(explicit: Font, paths: PackedStringArray) -> Font:
+	if explicit != null:
+		return explicit
+	for path in paths:
+		if ResourceLoader.exists(path):
+			var loaded = load(path)
+			if loaded is Font:
+				return loaded as Font
+	return null
+
+func _layer_title_font(layer_idx: int) -> Font:
+	if layer_idx >= 1:
+		if _sump_resolved_font == null:
+			_sump_resolved_font = _resolve_optional_font(sump_title_font, PackedStringArray(["res://art/fonts/sump_title.ttf", "res://art/fonts/sump_title.otf"]))
+		return _sump_resolved_font
+	if _gaol_resolved_font == null:
+		_gaol_resolved_font = _resolve_optional_font(gaol_title_font, PackedStringArray(["res://art/fonts/gaol_title.ttf", "res://art/fonts/gaol_title.otf"]))
+	return _gaol_resolved_font
 
 func _weapon_preview() -> Node:
 	var preview_node: Node = get_node_or_null("../WeaponPreview")
@@ -30,10 +54,12 @@ func bind(controller):
 	$Pause/PsxToggle.pressed.connect(run.toggle_psx_mode)
 	$Pause/Restart.pressed.connect(run.restart_from_pause)
 	$Merchant/Leave.pressed.connect(run.merchant_back_or_leave)
+	$BossReward/Back.pressed.connect(run.boss_reward_back)
 	for i in 3:
 		get_node("Relic/BottomRow/Slot%d"%(i+1)).pressed.connect(pickup_button.bind(i))
 		get_node("Play/BottomRow/Slot%d"%(i+1)).pressed.connect(run.act.bind(i))
 		get_node("Merchant/BottomRow/Item%d"%(i+1)).pressed.connect(run.merchant_option.bind(i))
+		get_node("BossReward/BottomRow/Choice%d"%(i+1)).pressed.connect(run.boss_reward_option.bind(i))
 	refresh()
 
 func refresh():
@@ -42,8 +68,10 @@ func refresh():
 	$Death.visible=run.state=="dead"
 	$Treasure.visible=run.state=="treasure"
 	$Merchant.visible=run.state in ["merchant","merchant_shop","merchant_talk","merchant_farewell"]
+	$BossReward.visible=run.state in ["boss_reward","boss_stat_might","boss_stat_guile"]
+	$TitleCard.visible=run.state=="layer_card"
 	$Play.visible=run.state in ["run","turn","talk","talk_reply","defeat_farewell"]
-	$DregsBar.visible=run.state not in ["title","dead"]
+	$DregsBar.visible=run.state not in ["title","dead","layer_card"]
 	if $DregsBar.visible:
 		$DregsBar/Count.text=str(run.dregs)
 	$DregsPopup.visible=run.dregs_popup_t>0.0 and $DregsBar.visible
@@ -92,13 +120,17 @@ func refresh():
 		refresh_pickup()
 	elif $Merchant.visible:
 		refresh_merchant()
+	elif $BossReward.visible:
+		refresh_boss_reward()
+	elif $TitleCard.visible:
+		refresh_title_card()
 	elif $Death.visible:
 		$Death/Summary.text="%d steps   ·   %d foes slain"%[run.steps_taken(),run.kills]
 		$Death/Best.text="Best descent   /   %d steps"%run.best
 	var wp := _weapon_preview() as CanvasItem
 	if wp:
 		wp.visible = $Relic.visible
-	$PauseButton.visible=run.state not in ["title","dead"] and not run.paused
+	$PauseButton.visible=run.state not in ["title","dead","layer_card"] and not run.paused
 	$Pause.visible=run.paused
 	if $Pause.visible:
 		var pause_labels: Array[String] = ["Resume", "PSX Filter: ON" if run.visual_mode == run.VisualMode.PSX else "PSX Filter: OFF", "Restart"]
@@ -142,16 +174,19 @@ func _gui_input(event):
 	if event is InputEventScreenTouch or event is InputEventMouseButton:
 		if not event.pressed: return
 		if event is InputEventMouseButton and event.button_index!=MOUSE_BUTTON_LEFT: return
+		if run.state == "layer_card":
+			run.skip_layer_card()
+			return
 		if event.position.y < $Play/BottomRow.position.y:
 			run.choose(clampi(int(event.position.x/size.x*3.),0,2)-1)
 
 func _is_two_choice_menu() -> bool:
-	if run.state in ["treasure", "wraps_offer", "weapon_offer", "weapon_hand", "merchant", "merchant_talk"]:
+	if run.state in ["treasure", "wraps_offer", "weapon_offer", "weapon_hand", "merchant", "merchant_talk", "boss_stat_guile"]:
 		return true
 	return run.state == "weapon_actions" and run.weapon_actions().size() == 2
 
 func _is_decision_menu() -> bool:
-	return run.state in ["talk", "treasure", "wraps_offer", "weapon_offer", "weapon_hand", "weapon_actions", "weapon_slots", "merchant", "merchant_shop", "merchant_talk"]
+	return run.state in ["talk", "treasure", "wraps_offer", "weapon_offer", "weapon_hand", "weapon_actions", "weapon_slots", "merchant", "merchant_shop", "merchant_talk", "boss_reward", "boss_stat_might", "boss_stat_guile"]
 
 func _press_slot(index: int):
 	var idx: int = index
@@ -172,6 +207,8 @@ func _press_slot(index: int):
 			return
 		"merchant", "merchant_shop", "merchant_talk":
 			run.merchant_option(idx)
+		"boss_reward", "boss_stat_might", "boss_stat_guile":
+			run.boss_reward_option(idx)
 		_:
 			return
 	refresh()
@@ -210,6 +247,10 @@ func _press_space():
 				return
 		"merchant", "merchant_shop", "merchant_talk":
 			run.merchant_back_or_leave()
+		"boss_stat_might", "boss_stat_guile":
+			run.boss_reward_back()
+		"layer_card":
+			run.skip_layer_card()
 		_:
 			return
 	refresh()
@@ -258,6 +299,9 @@ func _handle_key_input(event: InputEventKey):
 		KEY_ENTER:
 			if run.state in ["title", "dead"]:
 				run.request_run()
+				get_viewport().set_input_as_handled()
+			elif run.state == "layer_card":
+				run.skip_layer_card()
 				get_viewport().set_input_as_handled()
 			elif run.state == "weapon_actions" and not run.selected_actions.is_empty():
 				run.replace_slot(-1)
@@ -317,6 +361,11 @@ func _handle_joy_button(event: InputEventJoypadButton):
 	if run.state in ["title", "dead"]:
 		if event.button_index == JOY_BUTTON_A:
 			run.request_run()
+			get_viewport().set_input_as_handled()
+		return
+	if run.state == "layer_card":
+		if event.button_index in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_Y]:
+			run.skip_layer_card()
 			get_viewport().set_input_as_handled()
 		return
 	match event.button_index:
@@ -507,3 +556,69 @@ func refresh_merchant():
 			sub_lbl.text = item["subtitle"]
 			cost_lbl.text = "%d Dregs" % int(item["cost"])
 			button.modulate = Color.WHITE if (can_afford and not blocked_intact and not blocked_full_hp) else Color(0.6, 0.6, 0.6)
+
+func refresh_boss_reward():
+	var boss_title: String = run.last_boss_name if not str(run.last_boss_name).is_empty() else "BOSS"
+	$BossReward/Title.text = boss_title
+	$BossReward/Stats.text = run.stats_summary()
+	var items: Array = []
+	match run.state:
+		"boss_reward":
+			$BossReward/Instruction.text = "Upgrade a stat or rest"
+			$BossReward/Back.visible = false
+			var full_hp: bool = run.hp >= run.maximum
+			items = [
+				{"title": "Body", "sub": "ATK / HP / SPD", "disabled": false},
+				{"title": "Fortune", "sub": "Charm / Luck", "disabled": false},
+				{"title": "Rest", "sub": "Full HP" if not full_hp else "Already full", "disabled": full_hp},
+			]
+		"boss_stat_might":
+			$BossReward/Instruction.text = "Choose a physical gift"
+			$BossReward/Back.visible = true
+			items = [
+				{"title": "+1 ATK", "sub": "Harder strikes", "disabled": false},
+				{"title": "+1 Max HP", "sub": "And heal 1", "disabled": false},
+				{"title": "+1 Speed", "sub": "Quicker step", "disabled": false},
+			]
+		"boss_stat_guile":
+			$BossReward/Instruction.text = "Choose a quiet gift"
+			$BossReward/Back.visible = true
+			items = [
+				{"title": "+1 Charm", "sub": "Better talk", "disabled": false},
+				{"title": "+1 Luck", "sub": "Crits & loot", "disabled": false},
+			]
+	for i in 3:
+		var btn: Button = get_node("BossReward/BottomRow/Choice%d" % (i + 1))
+		if i >= items.size():
+			btn.visible = false
+			continue
+		var entry: Dictionary = items[i]
+		btn.visible = true
+		btn.disabled = bool(entry["disabled"])
+		btn.get_node("Title").text = str(entry["title"])
+		btn.get_node("Sub").text = str(entry["sub"])
+		btn.modulate = Color(0.55, 0.55, 0.55) if btn.disabled else Color.WHITE
+
+func refresh_title_card():
+	var idx: int = clampi(int(run.layer_card_layer), 0, run.LAYER_INFO.size() - 1)
+	var info: Dictionary = run.LAYER_INFO[idx]
+	$TitleCard/LayerNum.text = str(info["num"])
+	$TitleCard/Heading.text = str(info["title"])
+	$TitleCard/Subline.text = str(info["sub"])
+	var heading: Label = $TitleCard/Heading
+	var layer_font: Font = _layer_title_font(idx)
+	if layer_font != null:
+		heading.add_theme_font_override("font", layer_font)
+	else:
+		heading.remove_theme_font_override("font")
+	var accent: Color = Color(0.68, 0.90, 0.72) if idx >= 1 else Color(0.92, 0.89, 0.82)
+	var rule_col: Color = Color(0.46, 0.72, 0.54) if idx >= 1 else Color(0.72, 0.72, 0.72)
+	heading.add_theme_color_override("font_color", accent)
+	$TitleCard/TopRule.color = rule_col
+	$TitleCard/BottomRule.color = rule_col
+	$TitleCard/Background.color = Color(0.01, 0.03, 0.02, 0.94) if idx >= 1 else Color(0.0, 0.0, 0.0, 0.94)
+	var age: float = float(run.layer_card_age)
+	var dur: float = maxf(0.1, float(run.layer_card_duration))
+	var fade_in: float = smoothstep(0.0, 0.45, age)
+	var fade_out: float = smoothstep(dur, dur - 0.55, age)
+	$TitleCard.modulate.a = clampf(minf(fade_in, fade_out), 0.0, 1.0)

@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Foaming Mold.jpg" id="art"]
+[ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
+[ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
+
+[sub_resource type="ShaderMaterial" id="EnemyInk"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("ink")
+shader_parameter/illustration = ExtResource("art")
+shader_parameter/heavy_rim = 0.0
+shader_parameter/retreat_fade = 0.0
+shader_parameter/hit_flash = 0.0
+shader_parameter/outline_width = 4.0
+
+[node name="FoamingMold" instance=ExtResource("base")]
+enemy_type = "ooze"
+impact_material = "slime"
+voice_set = "slime"
+voice_pitch = 0.92
+base_health = 5
+minimum_health = 5
+dregs_reward = 3
+heavy_chance = 0.5
+light_windup = 0.8
+heavy_windup = 1.0
+recovery_range = Vector2(0.75, 1.12)
+can_talk = false
+
+[node name="Illustration" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 0)
+material_override = SubResource("EnemyInk")

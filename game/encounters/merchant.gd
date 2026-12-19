@@ -3,6 +3,7 @@ extends Node3D
 
 @export var merchant_name := "The Prophet"
 @export var layer_index := 0
+@export var hostile_scene: PackedScene = preload("res://game/enemies/prophet_enemy.tscn")
 @export var weapon_pool: Array[String] = ["sword", "shield", "tome", "cross"]
 
 @export_group("Eccentric Dialogue")

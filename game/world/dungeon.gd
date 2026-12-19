@@ -15,6 +15,9 @@ signal geometry_changed
 @export var sump_crawler_scene: PackedScene = preload("res://game/enemies/sump_crawler.tscn")
 @export var foaming_mold_scene: PackedScene = preload("res://game/enemies/foaming_mold.tscn")
 @export var plague_mass_scene: PackedScene = preload("res://game/enemies/plague_mass.tscn")
+@export var sewer_crab_scene: PackedScene = preload("res://game/enemies/sewer_crab.tscn")
+@export var shrieker_scene: PackedScene = preload("res://game/enemies/shrieker.tscn")
+@export var jewel_beast_scene: PackedScene = preload("res://game/enemies/jewel_beast.tscn")
 @export_group("Pickups")
 @export var treasure_scene: PackedScene = preload("res://game/encounters/treasure_chest.tscn")
 @export var shrine_scene: PackedScene = preload("res://game/encounters/shrine.tscn")
@@ -46,6 +49,10 @@ signal geometry_changed
 @export_range(0,100,1) var sump_crawler_weight := 16
 @export_range(0,100,1) var foaming_mold_weight := 12
 @export_range(0,100,1) var plague_mass_weight := 12
+@export_range(0,100,1) var sewer_crab_weight := 18
+@export_range(0,100,1) var shrieker_weight := 15
+@export_range(0,100,1) var jewel_beast_weight := 7
+@export_range(0,100,1) var gaol_jewel_beast_weight := 4
 @export_group("Dungeon")
 @export var corridor_scene: PackedScene = preload("res://game/world/corridor.tscn")
 @export_range(0,1,.01) var roaming_enemy_chance := .17
@@ -168,8 +175,8 @@ func reward(kind):
 		return ["", "", ""]
 	return ["","","foe"] if kind=="foe" else ["",kind]
 func pick_enemy(layer_idx: int = 0) -> PackedScene:
-	var scenes: Array = [sewer_roach_scene, sump_ghoul_scene, lizardman_scene, sump_crawler_scene, foaming_mold_scene, plague_mass_scene] if layer_idx >= 1 else [skeleton_scene, slime_scene, wraith_scene, bandit_scene, spider_scene, undead_scene]
-	var weights: PackedFloat32Array = PackedFloat32Array([sewer_roach_weight, sump_ghoul_weight, lizardman_weight, sump_crawler_weight, foaming_mold_weight, plague_mass_weight]) if layer_idx >= 1 else PackedFloat32Array([skeleton_weight, slime_weight, wraith_weight, bandit_weight, spider_weight, undead_weight])
+	var scenes: Array = [sewer_roach_scene, sump_ghoul_scene, lizardman_scene, sump_crawler_scene, foaming_mold_scene, plague_mass_scene, sewer_crab_scene, shrieker_scene, jewel_beast_scene] if layer_idx >= 1 else [skeleton_scene, slime_scene, wraith_scene, bandit_scene, spider_scene, undead_scene, jewel_beast_scene]
+	var weights: PackedFloat32Array = PackedFloat32Array([sewer_roach_weight, sump_ghoul_weight, lizardman_weight, sump_crawler_weight, foaming_mold_weight, plague_mass_weight, sewer_crab_weight, shrieker_weight, jewel_beast_weight]) if layer_idx >= 1 else PackedFloat32Array([skeleton_weight, slime_weight, wraith_weight, bandit_weight, spider_weight, undead_weight, gaol_jewel_beast_weight])
 	var total := 0.0
 	for i in scenes.size():
 		if scenes[i] == null:

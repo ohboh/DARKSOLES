@@ -31,7 +31,7 @@ func show_weapon(kind: String):
 		child.queue_free()
 	if kind == "tome":
 		var rig := preload("res://art/models/weapons_runtime.glb").instantiate() as Node3D
-		for child_name in ["Camera", "Sword_armature", "Shield_armature"]:
+		for child_name in ["Camera", "Sword_armature", "Shield_armature", "Cross", "post_01"]:
 			var unwanted := rig.get_node_or_null(child_name)
 			if unwanted:
 				rig.remove_child(unwanted)
@@ -71,8 +71,8 @@ func show_weapon(kind: String):
 		rig.rotation = Vector3(-0.22, PI, 0.0)
 		rig.position = Vector3(0.0, -0.02, 0.0)
 		return
-	if kind in ["cross", "wraps"]:
-		var scene_res: PackedScene = preload("res://game/encounters/wraps.tscn") if kind == "wraps" else preload("res://game/player/weapons/stick_cross.tscn")
+	if kind == "wraps":
+		var scene_res: PackedScene = preload("res://game/encounters/wraps.tscn")
 		var scene_root: Node = scene_res.instantiate()
 		var meshes := scene_root.find_children("*", "MeshInstance3D")
 		var bounds := AABB()
@@ -82,7 +82,7 @@ func show_weapon(kind: String):
 			bounds = aabb if not has_bounds else bounds.merge(aabb)
 			has_bounds = true
 		var center := bounds.get_center() if has_bounds else Vector3.ZERO
-		var mesh_scale: float = 1.15 if kind == "wraps" else 1.0
+		var mesh_scale: float = 1.15
 		for mesh in meshes:
 			var model := MeshInstance3D.new()
 			model.mesh = mesh.mesh
@@ -107,15 +107,23 @@ func show_weapon(kind: String):
 		scene_root.free()
 		return
 	var source=preload("res://art/models/weapons_runtime.glb").instantiate()
-	var mesh_name="Sword" if kind=="sword" else "Shield"
+	var mesh_name="Sword" if kind=="sword" else ("Shield" if kind=="shield" else "Cross")
 	for mesh in source.find_children("*","MeshInstance3D"):
-		if mesh.name!=mesh_name: continue
+		var matches: bool = mesh.name == mesh_name or (kind == "cross" and mesh.name == "post_01")
+		if not matches: continue
 		var model:=MeshInstance3D.new()
 		model.mesh=mesh.mesh
-		model.position=-mesh.get_aabb().get_center()
+		if kind == "cross":
+			model.rotation = Vector3(0.0, PI * 0.5, 0.0)
+			model.scale = Vector3.ONE * 2.0
+			model.position = -(model.basis * mesh.get_aabb().get_center())
+		else:
+			model.position=-mesh.get_aabb().get_center()
 		var mat:=ShaderMaterial.new()
 		mat.shader=preload("res://game/rendering/shaders/preview.gdshader")
-		mat.set_shader_parameter("atlas",mesh.get_active_material(0).albedo_texture)
+		var src_mat = mesh.get_active_material(0)
+		if src_mat is BaseMaterial3D and src_mat.albedo_texture:
+			mat.set_shader_parameter("atlas", src_mat.albedo_texture)
 		var outline:=ShaderMaterial.new()
 		outline.shader=preload("res://game/rendering/shaders/contour.gdshader")
 		mat.next_pass=outline

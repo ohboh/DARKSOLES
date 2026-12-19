@@ -35,8 +35,8 @@ var players: Array[AnimationPlayer] = []
 		weapon_kind = value
 		if is_inside_tree():
 			_sync_visible_weapon()
-var placeholder_nodes: Dictionary = {}
-var placeholder_rests: Dictionary = {}
+var cross_node: Node3D
+var cross_rest_transform := Transform3D.IDENTITY
 var gesture_action: StringName = &""
 var gesture_time := 0.0
 var gesture_duration := 0.0
@@ -51,19 +51,6 @@ var book_hold_timer := 0.0
 var book_playback_speed := 1.0
 
 func _ready():
-	for pair in [["cross", "CrossPlaceholder"]]:
-		var node := get_node_or_null(pair[1]) as Node3D
-		if node:
-			placeholder_nodes[pair[0]] = node
-			placeholder_rests[pair[0]] = node.transform
-			for pm in node.find_children("*", "MeshInstance3D", true, false):
-				var pmi := pm as MeshInstance3D
-				pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				var pmat = pmi.material_override if pmi.material_override else pmi.get_active_material(0)
-				if pmat is ShaderMaterial and pmat.next_pass is ShaderMaterial:
-					var poutline := pmat.next_pass as ShaderMaterial
-					outlined_materials.append({"mat": pmat, "outline": poutline})
-					pmat.next_pass = poutline if outlines_enabled else null
 	var rig = $Rig
 	var camera: Camera3D = rig.get_node_or_null("Camera")
 	var rig_cam_fov := 39.597752
@@ -85,6 +72,15 @@ func _ready():
 		book_armature.rotate_y(deg_to_rad(-112.0))
 		book_armature.position = Vector3(0.06, 0.045, -0.102)
 		book_rest_transform = book_armature.transform
+	cross_node = rig.get_node_or_null("Cross") as Node3D
+	if cross_node == null:
+		cross_node = rig.get_node_or_null("post_01") as Node3D
+	if cross_node:
+		cross_node.scale *= 0.78
+		cross_node.rotate_y(deg_to_rad(-18.0))
+		cross_node.rotate_x(deg_to_rad(6.0))
+		cross_node.position = Vector3(0.06, 0.055, -0.068)
+		cross_rest_transform = cross_node.transform
 	if Engine.is_editor_hint():
 		_sync_visible_weapon()
 		var preview: AnimationPlayer = rig.get_node("AnimationPlayer")
@@ -238,6 +234,10 @@ func cue(action: StringName, has_left: bool):
 			gesture_action = action
 			gesture_time = 0.0
 			gesture_duration = 0.50
+		&"prayer":
+			gesture_action = action
+			gesture_time = 0.0
+			gesture_duration = 0.65
 
 func _play_book_cast():
 	if book_player == null or not book_player.has_animation("OpenBook"):
@@ -281,15 +281,16 @@ func _sync_visible_weapon():
 			rig_book.visible = weapon_kind == "tome"
 			if weapon_kind == "tome":
 				has_custom_armature = true
-		if weapon_kind not in ["sword", "shield", "tome"]:
+		var rig_cross := rig.get_node_or_null("Cross") as Node3D
+		if rig_cross == null:
+			rig_cross = rig.get_node_or_null("post_01") as Node3D
+		if rig_cross:
+			rig_cross.visible = weapon_kind == "cross"
+		if weapon_kind not in ["sword", "shield", "tome", "cross"]:
 			var custom_armature := rig.get_node_or_null("%s_armature" % weapon_kind.capitalize()) as Node3D
 			if custom_armature:
 				custom_armature.visible = true
 				has_custom_armature = true
-	for kind in placeholder_nodes:
-		var node := placeholder_nodes[kind] as Node3D
-		if node:
-			node.visible = (weapon_kind == kind) and not has_custom_armature
 
 func set_shield_depth(depth: float):
 	if depth == current_shield_depth: return
@@ -314,10 +315,8 @@ func reset_playback():
 	gesture_time = 0.0
 	gesture_duration = 0.0
 	transform = rest_transform
-	for kind in placeholder_nodes:
-		var node := placeholder_nodes[kind] as Node3D
-		if node and placeholder_rests.has(kind):
-			node.transform = placeholder_rests[kind]
+	if cross_node:
+		cross_node.transform = cross_rest_transform
 	_reset_book_pose()
 	for side in 2:
 		hold_idle(side)
@@ -359,10 +358,8 @@ func animate(run, dt):
 	basis = rest_transform.basis * Basis(Vector3.BACK, lateral * deg_to_rad(walk_roll_degrees) * walk_strength)
 	var parrying: bool = players[0].is_playing() and players[0].current_animation == sword_parry
 	set_shield_depth(1.0 if parrying else 0.25)
-	for kind in placeholder_nodes:
-		var node := placeholder_nodes[kind] as Node3D
-		if node and placeholder_rests.has(kind):
-			node.transform = placeholder_rests[kind]
+	if cross_node:
+		cross_node.transform = cross_rest_transform
 	if book_armature:
 		book_armature.transform = book_rest_transform
 	if not gesture_action.is_empty() and gesture_duration > 0.0:
@@ -376,8 +373,10 @@ func animate(run, dt):
 			var peak := sin(clampf(gesture_time / gesture_duration, 0.0, 1.0) * PI)
 			if gesture_action in [&"fireball", &"mend"] and book_armature:
 				book_armature.position += Vector3(0.03, 0.025, 0.025) * peak
-			elif gesture_action == &"banish" and placeholder_nodes.has("cross"):
-				var cross := placeholder_nodes["cross"] as Node3D
-				cross.position += Vector3(-0.095, 0.09, -0.09) * peak
-				cross.rotate_x(-0.18 * peak)
+			elif gesture_action == &"banish" and cross_node:
+				cross_node.position += Vector3(-0.08, 0.045, 0.035) * peak
+				cross_node.rotate_z(0.14 * peak)
+			elif gesture_action == &"prayer" and cross_node:
+				cross_node.position += Vector3(0.015, 0.055, 0.030) * peak
+				cross_node.rotate_z(-0.10 * peak)
 	_sync_visible_weapon()

@@ -21,5 +21,11 @@ func _draw():
 		"Banish":
 			draw_line(Vector2(0, -15), Vector2(0, 15), col, 3)
 			draw_line(Vector2(-10, -5), Vector2(10, -5), col, 3)
+		"Prayer":
+			draw_line(Vector2(0, -14), Vector2(0, 14), col, 3)
+			draw_line(Vector2(-10, -4), Vector2(10, -4), col, 3)
+			for sx in [-1, 1]:
+				for sy in [-1, 1]:
+					draw_line(Vector2(6 * sx, -4 + 6 * sy), Vector2(10 * sx, -4 + 10 * sy), col, 2)
 		_:
 			draw_polyline(PackedVector2Array([Vector2(0,-15),Vector2(11,0),Vector2(0,15),Vector2(-11,0),Vector2(0,-15)]),col,3)

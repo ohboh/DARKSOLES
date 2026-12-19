@@ -11,7 +11,7 @@ var _pause_cursor: bool = false
 var _stick_latch: Vector2i = Vector2i.ZERO
 var _lt_pressed: bool = false
 var _rt_pressed: bool = false
-@export var descriptions={"Shield Bash":"Staggers a foe.","Fireball":"Burns the nearest foe.","Mend":"Restores one life.","Banish":"Oneshot undead. Does nothing to other foes."}
+@export var descriptions={"Shield Bash":"Staggers a foe.","Fireball":"Burns the nearest foe.","Mend":"Restores one life.","Banish":"Oneshot undead. Does nothing to other foes.","Prayer":"Gradually restores 3 life over time."}
 
 func bind(controller):
 	run=controller

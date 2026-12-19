@@ -58,6 +58,8 @@ var cd=[0.,0.,0.]
 var arm=true
 var guard=0.
 var parry=0.
+var regen_ticks: int = 0
+var regen_timer: float = 0.0
 var flash=0.
 var slash=0.
 var bash=0.
@@ -192,7 +194,7 @@ const WEAPONS := {
 	"sword": {"name": "Broken Sword", "summary": "Slash / Parry", "actions": ["Slash", "Sword Parry"]},
 	"shield": {"name": "Shield", "summary": "Guard / Bash / Parry", "actions": ["Shield", "Shield Bash", "Shield Parry"]},
 	"tome": {"name": "Dusty Tome", "summary": "Fireball / Mend", "actions": ["Fireball", "Mend"]},
-	"cross": {"name": "Stick Cross", "summary": "Banish undead", "actions": ["Banish"]},
+	"cross": {"name": "Stick Cross", "summary": "Banish / Prayer", "actions": ["Banish", "Prayer"]},
 }
 
 func weapon_name(kind: String) -> String:
@@ -249,7 +251,7 @@ func reset_run(with_music: bool = true):
 	clear_outgoing_corridor()
 	treasure_index=-1
 	world.reset()
-	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
+	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; regen_ticks=0; regen_timer=0.0; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
 	paused=false; _last_light_p=-999.0; _last_light_yaw=-999.0; _last_parry=-1.0; last_boss_leadup_tile=-1
 	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0; charm=0; luck=0; speed=0
 	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; merchant_bought_anything=false; merchant_farewell_wait=0.0; pending_merchant_item=-1
@@ -299,6 +301,8 @@ func damage(n):
 	hp-=n; flash=.45; shake=.35
 	if hp<=0:
 		state="dead"
+		regen_ticks=0
+		regen_timer=0.0
 		audio.play("death")
 		weapons.cue(&"death",arm)
 		best=maxi(best,steps_taken())
@@ -415,6 +419,10 @@ func act(i):
 			if near<0 or projectile>=0: return
 			projectile=near; flight=cam.flight_duration
 		"Mend": hp=mini(maximum,hp+cam.flask_healing); say("Mended")
+		"Prayer":
+			regen_ticks = cam.prayer_ticks
+			regen_timer = cam.prayer_interval
+			say("Blessed")
 		"Banish":
 			if fight<0: return
 			var foe=tiles[fight].obj
@@ -433,6 +441,7 @@ func act(i):
 	weapons.cue(StringName(id.to_lower().replace(" ","_")),arm)
 	if id == "Fireball": audio.play("cast")
 	elif id == "Mend": audio.play("heal")
+	elif id == "Prayer": audio.play("shrine")
 func resolve_weapon_strike(action: StringName, hand: int):
 	if hand == 1 and not arm: return
 	if state != "run" or fight < 0: return
@@ -933,6 +942,16 @@ func _process(delta):
 		for i in 3: cd[i]=maxf(0.,cd[i]-dt)
 		guard=maxf(0.,guard-dt); parry=maxf(0.,parry-dt); flash=maxf(0.,flash-dt); shake=maxf(0.,shake-dt)
 		slash=maxf(0.,slash-dt); success=maxf(0.,success-dt); bash=maxf(0.,bash-dt); notice_t=maxf(0.,notice_t-dt); dregs_popup_t=maxf(0.,dregs_popup_t-dt)
+		if regen_ticks > 0:
+			regen_timer -= dt
+			if regen_timer <= 0.0:
+				regen_ticks -= 1
+				if hp < maximum:
+					hp = mini(maximum, hp + cam.prayer_tick_healing)
+					say("+%d HP" % cam.prayer_tick_healing)
+					audio.play("heal")
+				if regen_ticks > 0:
+					regen_timer = cam.prayer_interval
 		if projectile>=0:
 			flight-=dt * attack_speed_multiplier()
 			if flight<=0:

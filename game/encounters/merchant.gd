@@ -55,7 +55,7 @@ const WEAPON_META := {
 	"sword": {"name": "Broken Sword", "subtitle": "Slash / Parry", "cost": 10},
 	"shield": {"name": "Shield", "subtitle": "Guard / Bash / Parry", "cost": 10},
 	"tome": {"name": "Dusty Tome", "subtitle": "Fireball / Mend", "cost": 12},
-	"cross": {"name": "Stick Cross", "subtitle": "Banish undead", "cost": 12},
+	"cross": {"name": "Stick Cross", "subtitle": "Banish / Prayer", "cost": 12},
 }
 
 const SUPPLY_POOL := [

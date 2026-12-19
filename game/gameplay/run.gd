@@ -956,7 +956,11 @@ func _process(delta):
 	var descent_weight=1. if tiles.has(index) and tiles[index].terrain=="stairs" else 0.
 	if descent_weight==0. and tiles.has(index+1) and tiles[index+1].terrain=="stairs":
 		descent_weight=smoothstep(.25,1.,p-index)
-	var pitch_target=level_pitch-deg_to_rad(cam.stair_look_down)*descent_weight
+	var pitch_target: float = level_pitch - deg_to_rad(cam.stair_look_down) * descent_weight
+	if near >= 0 and tiles.has(near) and not tiles[near].dead and tiles[near].obj.is_boss:
+		var boss_dist: float = float(near) - p
+		if boss_dist < 2.6:
+			pitch_target += deg_to_rad(8.5) * smoothstep(2.6, 1.3, boss_dist)
 	cam.rotation.x=lerp_angle(cam.rotation.x,pitch_target,1.-exp(-7.*dt))
 	cam.rotation.y=yaw
 	cam.position=loc+Vector3(sin(time*97)*shake*.06,eye_height+.018*sin(p*TAU)+cos(time*83)*shake*.04,0)

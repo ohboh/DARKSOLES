@@ -31,8 +31,8 @@ signal geometry_changed
 @export_range(4,40) var first_junction := 9
 @export_range(5,40) var lookahead := 8
 @export var junction_spacing := Vector2i(8,12)
-@export_range(0.0, 1.0, 0.05) var junction_chest_chance := 0.55
-@export_range(0.0, 1.0, 0.05) var single_exit_chest_chance := 0.18
+@export_range(0.0, 1.0, 0.05) var junction_chest_chance := 0.36
+@export_range(0.0, 1.0, 0.05) var single_exit_chest_chance := 0.12
 @export_range(0.0, 1.0, 0.05) var junction_shrine_chance := 0.45
 @export_range(0.0, 1.0, 0.05) var single_exit_shrine_chance := 0.16
 @export_range(0.0, 1.0, 0.05) var junction_empty_chance := 0.45

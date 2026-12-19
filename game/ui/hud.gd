@@ -2,6 +2,15 @@ extends Control
 
 var run
 var _had_overlay_draw := false
+const STICK_DEADZONE := 0.58
+const STICK_RELEASE := 0.30
+const TRIGGER_PRESS := 0.55
+const TRIGGER_RELEASE := 0.25
+var _pause_index: int = 0
+var _pause_cursor: bool = false
+var _stick_latch: Vector2i = Vector2i.ZERO
+var _lt_pressed: bool = false
+var _rt_pressed: bool = false
 @export var descriptions={"Shield Bash":"Staggers a foe.","Fireball":"Burns the nearest foe.","Mend":"Restores one life.","Banish":"Oneshot undead. Does nothing to other foes."}
 
 func bind(controller):
@@ -86,8 +95,19 @@ func refresh():
 	$PauseButton.visible=run.state not in ["title","dead"] and not run.paused
 	$Pause.visible=run.paused
 	if $Pause.visible:
-		$Pause/PsxToggle.text="PSX Filter: ON" if run.visual_mode==run.VisualMode.PSX else "PSX Filter: OFF"
+		var pause_labels: Array[String] = ["Resume", "PSX Filter: ON" if run.visual_mode == run.VisualMode.PSX else "PSX Filter: OFF", "Restart"]
+		var pause_buttons: Array[Button] = [$Pause/Resume, $Pause/PsxToggle, $Pause/Restart]
+		for i in 3:
+			if _pause_cursor:
+				pause_buttons[i].text = ("> " + pause_labels[i] + " <") if i == _pause_index else pause_labels[i]
+				pause_buttons[i].modulate = Color.WHITE if i == _pause_index else Color(0.65, 0.65, 0.65)
+			else:
+				pause_buttons[i].text = pause_labels[i]
+				pause_buttons[i].modulate = Color.WHITE
 		$Pause/Stats.text=run.stats_summary()
+	else:
+		_pause_cursor = false
+		_pause_index = 0
 	var need_overlay_draw: bool = run.success > 0.0 or run.fight >= 0
 	if need_overlay_draw or _had_overlay_draw:
 		_had_overlay_draw = need_overlay_draw
@@ -188,14 +208,46 @@ func _press_space():
 			return
 	refresh()
 
-func _input(event):
-	if not (event is InputEventKey): return
-	if not run or not event.pressed or event.echo: return
+func _move_pause(delta: int):
+	_pause_index = posmod(_pause_index + delta, 3)
+	_pause_cursor = true
+	if run.audio:
+		run.audio.play("ui_hover")
+	refresh()
+
+func _activate_pause():
+	match _pause_index:
+		0:
+			run.toggle_pause()
+		1:
+			run.toggle_psx_mode()
+			refresh()
+		2:
+			run.restart_from_pause()
+
+func _handle_key_input(event: InputEventKey):
+	if not event.pressed or event.echo: return
 	if event.keycode == KEY_ESCAPE:
+		var opening_pause: bool = not run.paused
 		run.toggle_pause()
+		if opening_pause and run.paused:
+			_pause_index = 0
+			_pause_cursor = true
+			refresh()
 		get_viewport().set_input_as_handled()
 		return
-	if run.paused: return
+	if run.paused:
+		match event.keycode:
+			KEY_UP, KEY_W:
+				_move_pause(-1)
+				get_viewport().set_input_as_handled()
+			KEY_DOWN, KEY_S:
+				_move_pause(1)
+				get_viewport().set_input_as_handled()
+			KEY_ENTER, KEY_SPACE:
+				_activate_pause()
+				get_viewport().set_input_as_handled()
+		return
 	match event.keycode:
 		KEY_ENTER:
 			if run.state in ["title", "dead"]:
@@ -226,6 +278,109 @@ func _input(event):
 		KEY_RIGHT, KEY_D:
 			_press_direction(1)
 			get_viewport().set_input_as_handled()
+
+func _handle_joy_button(event: InputEventJoypadButton):
+	if not event.pressed: return
+	if event.button_index == JOY_BUTTON_START:
+		if run.state in ["title", "dead"]:
+			run.request_run()
+		else:
+			var opening_pause: bool = not run.paused
+			run.toggle_pause()
+			if opening_pause and run.paused:
+				_pause_index = 0
+				_pause_cursor = true
+				refresh()
+		get_viewport().set_input_as_handled()
+		return
+	if run.paused:
+		match event.button_index:
+			JOY_BUTTON_B:
+				run.toggle_pause()
+				get_viewport().set_input_as_handled()
+			JOY_BUTTON_A:
+				_activate_pause()
+				get_viewport().set_input_as_handled()
+			JOY_BUTTON_DPAD_UP:
+				_move_pause(-1)
+				get_viewport().set_input_as_handled()
+			JOY_BUTTON_DPAD_DOWN:
+				_move_pause(1)
+				get_viewport().set_input_as_handled()
+		return
+	if run.state in ["title", "dead"]:
+		if event.button_index == JOY_BUTTON_A:
+			run.request_run()
+			get_viewport().set_input_as_handled()
+		return
+	match event.button_index:
+		JOY_BUTTON_X, JOY_BUTTON_LEFT_SHOULDER:
+			_press_slot(0)
+			get_viewport().set_input_as_handled()
+		JOY_BUTTON_A:
+			_press_slot(0 if _is_two_choice_menu() else 1)
+			get_viewport().set_input_as_handled()
+		JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER:
+			_press_slot(2)
+			get_viewport().set_input_as_handled()
+		JOY_BUTTON_Y, JOY_BUTTON_BACK:
+			_press_space()
+			get_viewport().set_input_as_handled()
+		JOY_BUTTON_DPAD_LEFT:
+			_press_direction(-1)
+			get_viewport().set_input_as_handled()
+		JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN:
+			_press_direction(0)
+			get_viewport().set_input_as_handled()
+		JOY_BUTTON_DPAD_RIGHT:
+			_press_direction(1)
+			get_viewport().set_input_as_handled()
+
+func _handle_joy_motion(event: InputEventJoypadMotion):
+	match event.axis:
+		JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y:
+			var ax: float = Input.get_joy_axis(event.device, JOY_AXIS_LEFT_X)
+			var ay: float = Input.get_joy_axis(event.device, JOY_AXIS_LEFT_Y)
+			if _stick_latch != Vector2i.ZERO:
+				if absf(ax) <= STICK_RELEASE and absf(ay) <= STICK_RELEASE:
+					_stick_latch = Vector2i.ZERO
+				return
+			if maxf(absf(ax), absf(ay)) < STICK_DEADZONE:
+				return
+			var dir: Vector2i = Vector2i(-1 if ax < 0.0 else 1, 0) if absf(ax) >= absf(ay) else Vector2i(0, -1 if ay < 0.0 else 1)
+			_stick_latch = dir
+			if run.paused:
+				if dir.y != 0:
+					_move_pause(dir.y)
+					get_viewport().set_input_as_handled()
+			elif run.state not in ["title", "dead"]:
+				_press_direction(dir.x if dir.x != 0 else 0)
+				get_viewport().set_input_as_handled()
+		JOY_AXIS_TRIGGER_LEFT:
+			if event.axis_value <= TRIGGER_RELEASE:
+				_lt_pressed = false
+			elif not _lt_pressed and event.axis_value >= TRIGGER_PRESS:
+				_lt_pressed = true
+				if not run.paused and run.state not in ["title", "dead"]:
+					_press_slot(0)
+					get_viewport().set_input_as_handled()
+		JOY_AXIS_TRIGGER_RIGHT:
+			if event.axis_value <= TRIGGER_RELEASE:
+				_rt_pressed = false
+			elif not _rt_pressed and event.axis_value >= TRIGGER_PRESS:
+				_rt_pressed = true
+				if not run.paused and run.state not in ["title", "dead"]:
+					_press_slot(2)
+					get_viewport().set_input_as_handled()
+
+func _input(event):
+	if not run: return
+	if event is InputEventKey:
+		_handle_key_input(event)
+	elif event is InputEventJoypadButton:
+		_handle_joy_button(event)
+	elif event is InputEventJoypadMotion:
+		_handle_joy_motion(event)
 
 func pickup_button(index: int):
 	match run.state:

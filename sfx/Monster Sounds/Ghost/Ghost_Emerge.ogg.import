@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://btto7b5kxmtsw"
+path="res://.godot/imported/Ghost_Emerge.ogg-83c75328896c5eb4625d33d4f500067e.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Ghost/Ghost_Emerge.ogg"
+dest_files=["res://.godot/imported/Ghost_Emerge.ogg-83c75328896c5eb4625d33d4f500067e.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

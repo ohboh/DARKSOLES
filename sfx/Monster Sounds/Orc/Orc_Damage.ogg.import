@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cy6khsairtrs4"
+path="res://.godot/imported/Orc_Damage.ogg-4c43efae5223af90b2587bc4d765b215.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Orc/Orc_Damage.ogg"
+dest_files=["res://.godot/imported/Orc_Damage.ogg-4c43efae5223af90b2587bc4d765b215.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

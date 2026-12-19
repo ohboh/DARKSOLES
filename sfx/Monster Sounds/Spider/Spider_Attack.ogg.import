@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bbg223pu0o55a"
+path="res://.godot/imported/Spider_Attack.ogg-2580182c026c0e9a8845937c6391e77c.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Spider/Spider_Attack.ogg"
+dest_files=["res://.godot/imported/Spider_Attack.ogg-2580182c026c0e9a8845937c6391e77c.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

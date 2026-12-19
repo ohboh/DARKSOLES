@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cj2rntaxas6qg"
+path="res://.godot/imported/Behemoth_Step.ogg-e7e6e92a1ef676480a0dacdc8c23d42f.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Behemoth/Behemoth_Step.ogg"
+dest_files=["res://.godot/imported/Behemoth_Step.ogg-e7e6e92a1ef676480a0dacdc8c23d42f.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

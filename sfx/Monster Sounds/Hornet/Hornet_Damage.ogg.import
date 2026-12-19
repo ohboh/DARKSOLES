@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dsr0tm2w6dcoo"
+path="res://.godot/imported/Hornet_Damage.ogg-ace0cce8b0dd3adca00204bf0b14c773.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Hornet/Hornet_Damage.ogg"
+dest_files=["res://.godot/imported/Hornet_Damage.ogg-ace0cce8b0dd3adca00204bf0b14c773.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

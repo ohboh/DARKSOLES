@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cher33vid4d0v"
+path="res://.godot/imported/Orc_Death.ogg-d6ecc13314114aa3c0f54a71bddc7d1c.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Orc/Orc_Death.ogg"
+dest_files=["res://.godot/imported/Orc_Death.ogg-d6ecc13314114aa3c0f54a71bddc7d1c.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

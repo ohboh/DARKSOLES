@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://06dnsan38hw2"
+path="res://.godot/imported/Orc_Step.wav-15a10b9cfab4bd6e90ff36360512c688.sample"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Orc/Orc_Step.wav"
+dest_files=["res://.godot/imported/Orc_Step.wav-15a10b9cfab4bd6e90ff36360512c688.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

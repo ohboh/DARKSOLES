@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://rsgo0fwamcy1"
+path="res://.godot/imported/Behemtoh_Damage.ogg-b17fb6398d58bc356643fc2b5d60c5e2.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Behemoth/Behemtoh_Damage.ogg"
+dest_files=["res://.godot/imported/Behemtoh_Damage.ogg-b17fb6398d58bc356643fc2b5d60c5e2.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

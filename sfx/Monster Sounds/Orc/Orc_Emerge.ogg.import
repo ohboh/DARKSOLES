@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dkjtvan3d1u2q"
+path="res://.godot/imported/Orc_Emerge.ogg-a7a7fd92023f6db2d039fb0246b3241d.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Orc/Orc_Emerge.ogg"
+dest_files=["res://.godot/imported/Orc_Emerge.ogg-a7a7fd92023f6db2d039fb0246b3241d.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

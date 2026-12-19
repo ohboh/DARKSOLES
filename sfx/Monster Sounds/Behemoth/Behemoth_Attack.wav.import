@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://ch1f538x5l0si"
+path="res://.godot/imported/Behemoth_Attack.wav-91acf07ada44d324e9b451bfbc3f35d8.sample"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Behemoth/Behemoth_Attack.wav"
+dest_files=["res://.godot/imported/Behemoth_Attack.wav-91acf07ada44d324e9b451bfbc3f35d8.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bjv4xpueoeu40"
+path="res://.godot/imported/Hornet_Death.wav-feaee4b2c9b37896b0b6dd033f11b4c3.sample"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Hornet/Hornet_Death.wav"
+dest_files=["res://.godot/imported/Hornet_Death.wav-feaee4b2c9b37896b0b6dd033f11b4c3.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

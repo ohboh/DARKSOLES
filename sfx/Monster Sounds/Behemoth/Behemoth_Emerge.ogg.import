@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dt81ulinrqn1"
+path="res://.godot/imported/Behemoth_Emerge.ogg-e70606dccf3bdb205fedb625eabc0aee.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Behemoth/Behemoth_Emerge.ogg"
+dest_files=["res://.godot/imported/Behemoth_Emerge.ogg-e70606dccf3bdb205fedb625eabc0aee.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

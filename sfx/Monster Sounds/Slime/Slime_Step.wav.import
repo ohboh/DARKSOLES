@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://coeisgju2mysc"
+path="res://.godot/imported/Slime_Step.wav-a774b1b6e5f60644ce5edff555754327.sample"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Slime/Slime_Step.wav"
+dest_files=["res://.godot/imported/Slime_Step.wav-a774b1b6e5f60644ce5edff555754327.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

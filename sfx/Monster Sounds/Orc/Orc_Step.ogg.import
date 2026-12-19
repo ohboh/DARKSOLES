@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bn16h0erd2hve"
+path="res://.godot/imported/Orc_Step.ogg-0723bbffdb2ef9cac505e27c04eda72d.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Orc/Orc_Step.ogg"
+dest_files=["res://.godot/imported/Orc_Step.ogg-0723bbffdb2ef9cac505e27c04eda72d.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

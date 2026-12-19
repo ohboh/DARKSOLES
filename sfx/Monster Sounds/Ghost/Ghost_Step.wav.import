@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bvcwcxoabcs6v"
+path="res://.godot/imported/Ghost_Step.wav-c1c699f25dd986a60821bb6ff6063fa8.sample"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Ghost/Ghost_Step.wav"
+dest_files=["res://.godot/imported/Ghost_Step.wav-c1c699f25dd986a60821bb6ff6063fa8.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

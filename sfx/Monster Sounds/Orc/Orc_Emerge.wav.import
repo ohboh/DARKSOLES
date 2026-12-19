@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bgf771gnrlycu"
+path="res://.godot/imported/Orc_Emerge.wav-23ae0294047d73f1d5c8f53d463eeb7f.sample"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Orc/Orc_Emerge.wav"
+dest_files=["res://.godot/imported/Orc_Emerge.wav-23ae0294047d73f1d5c8f53d463eeb7f.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

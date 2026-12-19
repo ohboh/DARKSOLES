@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://c5yu01p7c2i57"
+path="res://.godot/imported/Orc_Attack.ogg-8b73abae151c2d1be67c11092aa6d852.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Behemoth/Orc_Attack.ogg"
+dest_files=["res://.godot/imported/Orc_Attack.ogg-8b73abae151c2d1be67c11092aa6d852.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

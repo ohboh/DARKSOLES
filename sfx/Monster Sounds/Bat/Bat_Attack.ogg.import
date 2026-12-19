@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dttcj6wyvg1pb"
+path="res://.godot/imported/Bat_Attack.ogg-6355fc1c0186dc2bd0eab742ecbd637d.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Bat/Bat_Attack.ogg"
+dest_files=["res://.godot/imported/Bat_Attack.ogg-6355fc1c0186dc2bd0eab742ecbd637d.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

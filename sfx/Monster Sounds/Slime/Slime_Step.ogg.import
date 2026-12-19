@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bdnh5lijg2hb1"
+path="res://.godot/imported/Slime_Step.ogg-8730ccab5fe45a20cbf38fdab3ede941.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Slime/Slime_Step.ogg"
+dest_files=["res://.godot/imported/Slime_Step.ogg-8730ccab5fe45a20cbf38fdab3ede941.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

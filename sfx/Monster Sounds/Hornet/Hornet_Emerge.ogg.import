@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dbxhi7p0phmhf"
+path="res://.godot/imported/Hornet_Emerge.ogg-400dbd18b1fdfb6b61b1161b017db65b.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Hornet/Hornet_Emerge.ogg"
+dest_files=["res://.godot/imported/Hornet_Emerge.ogg-400dbd18b1fdfb6b61b1161b017db65b.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

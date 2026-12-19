@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://yeuy5mflvi3s"
+path="res://.godot/imported/Bat_Emerge.ogg-99e3d3c2a7d0a2dfd52fbafef3a6bd3f.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Bat/Bat_Emerge.ogg"
+dest_files=["res://.godot/imported/Bat_Emerge.ogg-99e3d3c2a7d0a2dfd52fbafef3a6bd3f.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bsd00qhl2jicx"
+path="res://.godot/imported/Dragon_Attack.wav-202b6378f9ffde04c211ce6aa1d7a4fd.sample"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Dragon/Dragon_Attack.wav"
+dest_files=["res://.godot/imported/Dragon_Attack.wav-202b6378f9ffde04c211ce6aa1d7a4fd.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://deojjt3cuaxat"
+path="res://.godot/imported/Bat_Death.ogg-dc40ff89f272f836283cf242707b596b.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Bat/Bat_Death.ogg"
+dest_files=["res://.godot/imported/Bat_Death.ogg-dc40ff89f272f836283cf242707b596b.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

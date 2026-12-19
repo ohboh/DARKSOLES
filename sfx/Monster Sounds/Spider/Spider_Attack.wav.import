@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://x6afmfftqnci"
+path="res://.godot/imported/Spider_Attack.wav-f825a470af68b8f74c92ccbdf15df9e6.sample"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Spider/Spider_Attack.wav"
+dest_files=["res://.godot/imported/Spider_Attack.wav-f825a470af68b8f74c92ccbdf15df9e6.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

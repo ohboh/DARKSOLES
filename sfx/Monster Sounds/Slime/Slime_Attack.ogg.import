@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://v2k2aqd8thm0"
+path="res://.godot/imported/Slime_Attack.ogg-f5222a0538a40dc828f97d42e17a558c.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Slime/Slime_Attack.ogg"
+dest_files=["res://.godot/imported/Slime_Attack.ogg-f5222a0538a40dc828f97d42e17a558c.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

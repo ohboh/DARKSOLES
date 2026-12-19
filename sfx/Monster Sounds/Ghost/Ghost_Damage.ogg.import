@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bbyoejxw13mnc"
+path="res://.godot/imported/Ghost_Damage.ogg-3942a51d05e0a9cdd947e92edb0f0bf8.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Ghost/Ghost_Damage.ogg"
+dest_files=["res://.godot/imported/Ghost_Damage.ogg-3942a51d05e0a9cdd947e92edb0f0bf8.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

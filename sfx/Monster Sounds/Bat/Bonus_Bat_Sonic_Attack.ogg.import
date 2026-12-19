@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://ci74ngbhym2a"
+path="res://.godot/imported/Bonus_Bat_Sonic_Attack.ogg-e44b17909e81306b0d62f89c736415f0.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Bat/Bonus_Bat_Sonic_Attack.ogg"
+dest_files=["res://.godot/imported/Bonus_Bat_Sonic_Attack.ogg-e44b17909e81306b0d62f89c736415f0.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

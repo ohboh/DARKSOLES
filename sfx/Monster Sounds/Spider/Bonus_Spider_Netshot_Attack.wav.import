@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://d3xu2m37sr78n"
+path="res://.godot/imported/Bonus_Spider_Netshot_Attack.wav-38d7c57f84336458940858f11db4b170.sample"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Spider/Bonus_Spider_Netshot_Attack.wav"
+dest_files=["res://.godot/imported/Bonus_Spider_Netshot_Attack.wav-38d7c57f84336458940858f11db4b170.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

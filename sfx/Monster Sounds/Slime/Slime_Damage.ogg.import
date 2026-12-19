@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dfmwt0rdahe5c"
+path="res://.godot/imported/Slime_Damage.ogg-a14ceb9de10399c2df3ebaeaceb63de9.oggvorbisstr"
+
+[deps]
+
+source_file="res://sfx/Monster Sounds/Slime/Slime_Damage.ogg"
+dest_files=["res://.godot/imported/Slime_Damage.ogg-a14ceb9de10399c2df3ebaeaceb63de9.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

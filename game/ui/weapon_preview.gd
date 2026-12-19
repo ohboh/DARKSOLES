@@ -31,7 +31,7 @@ func show_weapon(kind: String):
 		child.queue_free()
 	if kind == "tome":
 		var rig := preload("res://art/models/weapons_runtime.glb").instantiate() as Node3D
-		for child_name in ["Camera", "Sword_armature", "Shield_armature", "Cross", "post_01"]:
+		for child_name in ["Camera", "Sword_armature", "Shield_armature", "Cross_armature", "Armature.001", "Cross", "post_01"]:
 			var unwanted := rig.get_node_or_null(child_name)
 			if unwanted:
 				rig.remove_child(unwanted)
@@ -114,7 +114,7 @@ func show_weapon(kind: String):
 		var model:=MeshInstance3D.new()
 		model.mesh=mesh.mesh
 		if kind == "cross":
-			model.rotation = Vector3(0.0, PI * 0.5, 0.0)
+			model.rotation = Vector3(0.0, PI * 0.5, PI)
 			model.scale = Vector3.ONE * 2.0
 			model.position = -(model.basis * mesh.get_aabb().get_center())
 		else:

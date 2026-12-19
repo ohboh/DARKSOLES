@@ -29,14 +29,15 @@ var outlines_enabled := false
 @export var shield_use: StringName = &"Shield_Use"
 @export var shield_bash: StringName = &"Shield_Bash"
 @export var shield_parry: StringName = &"Shield_Parry"
+@export var cross_banish: StringName = &"Cross_Banish"
+@export var cross_heal: StringName = &"Cross_Heal"
+@export var cross_return: StringName = &"Cross_toIdle"
 var players: Array[AnimationPlayer] = []
 @export_enum("sword", "shield", "tome", "cross") var weapon_kind := "sword":
 	set(value):
 		weapon_kind = value
 		if is_inside_tree():
 			_sync_visible_weapon()
-var cross_node: Node3D
-var cross_rest_transform := Transform3D.IDENTITY
 var gesture_action: StringName = &""
 var gesture_time := 0.0
 var gesture_duration := 0.0
@@ -72,19 +73,10 @@ func _ready():
 		book_armature.rotate_y(deg_to_rad(-112.0))
 		book_armature.position = Vector3(0.06, 0.045, -0.102)
 		book_rest_transform = book_armature.transform
-	cross_node = rig.get_node_or_null("Cross") as Node3D
-	if cross_node == null:
-		cross_node = rig.get_node_or_null("post_01") as Node3D
-	if cross_node:
-		cross_node.scale *= 0.78
-		cross_node.rotate_y(deg_to_rad(-18.0))
-		cross_node.rotate_x(deg_to_rad(6.0))
-		cross_node.position = Vector3(0.06, 0.055, -0.068)
-		cross_rest_transform = cross_node.transform
 	if Engine.is_editor_hint():
 		_sync_visible_weapon()
 		var preview: AnimationPlayer = rig.get_node("AnimationPlayer")
-		preview.play("OpenBook" if weapon_kind == "tome" else ("Sword_Idle" if weapon_kind == "sword" else "Shield_Idle"))
+		preview.play("OpenBook" if weapon_kind == "tome" else ("Sword_Idle" if weapon_kind == "sword" else ("Cross_Idle" if weapon_kind == "cross" else "Shield_Idle")))
 		preview.seek(0, true)
 		preview.pause()
 		return
@@ -94,7 +86,7 @@ func _ready():
 		camera.queue_free()
 	var source: AnimationPlayer = rig.get_node("AnimationPlayer")
 	source.active = false
-	for side in ["Sword", "Shield"]:
+	for side in ["Sword", "Shield", "Cross"]:
 		var player := AnimationPlayer.new()
 		player.name = side + "Animations"
 		rig.add_child(player)
@@ -158,16 +150,18 @@ func _ready():
 		material.next_pass = outline if outlines_enabled else null
 		mesh.material_override = material
 	rest_transform = transform
-	for side in ["Sword", "Shield"]:
-		var root: Node3D = rig.get_node(side + "_armature")
-		weapon_roots.append(root)
+	for side in ["Sword", "Shield", "Cross"]:
+		var root := rig.get_node_or_null(side + "_armature") as Node3D
+		if root:
+			weapon_roots.append(root)
 	reset_playback()
 
 func emit_strike(action: StringName):
 	strike.emit(action)
 
 func hold_idle(side: int):
-	var clip: StringName = &"Sword_Idle" if side == 0 else &"Shield_Idle"
+	var clip: StringName = &"Sword_Idle" if side == 0 else (&"Shield_Idle" if side == 1 else &"Cross_Idle")
+	if side >= players.size() or not players[side].has_animation(clip): return
 	# Apply the idle immediately before pausing, without retaining the previous blend.
 	players[side].play(clip, 0.0)
 	players[side].seek(0, true)
@@ -179,12 +173,19 @@ func start_run():
 	players[1].play(shield_return, 0.0)
 	players[1].seek(0, true)
 	players[1].pause()
+	if players.size() > 2 and players[2].has_animation(cross_return):
+		players[2].play(cross_return, 0.0)
+		players[2].seek(0, true)
+		players[2].pause()
 	players[0].play(sword_draw, 0.0)
 	if weapon_kind == "sword": get_tree().call_group("game_audio", "play", "draw")
 	players[0].advance(0)
 
 func finish_action(clip: StringName, side: int):
 	if intro_stage > 0:
+		if side == 2:
+			hold_idle(2)
+			return
 		if intro_stage == 1 and side == 0 and clip == sword_draw:
 			intro_stage = 2
 			play_clip(0, sword_return)
@@ -192,11 +193,14 @@ func finish_action(clip: StringName, side: int):
 			hold_idle(0)
 			intro_stage = 3
 			play_clip(1, shield_return)
+			if players.size() > 2 and players[2].has_animation(cross_return):
+				play_clip(2, cross_return)
 		elif intro_stage == 3 and side == 1 and clip == shield_return:
 			hold_idle(1)
+			hold_idle(2)
 			intro_stage = 0
 		return
-	var return_clip := sword_return if side == 0 else shield_return
+	var return_clip: StringName = sword_return if side == 0 else (shield_return if side == 1 else cross_return)
 	if clip != return_clip and players[side].has_animation(return_clip):
 		play_clip(side, return_clip)
 	else:
@@ -231,13 +235,9 @@ func cue(action: StringName, has_left: bool):
 			gesture_duration = 0.62
 			_play_book_cast()
 		&"banish":
-			gesture_action = action
-			gesture_time = 0.0
-			gesture_duration = 0.50
+			if players.size() > 2: play_clip(2, cross_banish)
 		&"prayer":
-			gesture_action = action
-			gesture_time = 0.0
-			gesture_duration = 0.65
+			if players.size() > 2: play_clip(2, cross_heal)
 
 func _play_book_cast():
 	if book_player == null or not book_player.has_animation("OpenBook"):
@@ -281,11 +281,9 @@ func _sync_visible_weapon():
 			rig_book.visible = weapon_kind == "tome"
 			if weapon_kind == "tome":
 				has_custom_armature = true
-		var rig_cross := rig.get_node_or_null("Cross") as Node3D
-		if rig_cross == null:
-			rig_cross = rig.get_node_or_null("post_01") as Node3D
-		if rig_cross:
-			rig_cross.visible = weapon_kind == "cross"
+		var cross_armature := rig.get_node_or_null("Cross_armature") as Node3D
+		if cross_armature:
+			cross_armature.visible = weapon_kind == "cross"
 		if weapon_kind not in ["sword", "shield", "tome", "cross"]:
 			var custom_armature := rig.get_node_or_null("%s_armature" % weapon_kind.capitalize()) as Node3D
 			if custom_armature:
@@ -315,10 +313,8 @@ func reset_playback():
 	gesture_time = 0.0
 	gesture_duration = 0.0
 	transform = rest_transform
-	if cross_node:
-		cross_node.transform = cross_rest_transform
 	_reset_book_pose()
-	for side in 2:
+	for side in players.size():
 		hold_idle(side)
 	_sync_visible_weapon()
 
@@ -358,8 +354,6 @@ func animate(run, dt):
 	basis = rest_transform.basis * Basis(Vector3.BACK, lateral * deg_to_rad(walk_roll_degrees) * walk_strength)
 	var parrying: bool = players[0].is_playing() and players[0].current_animation == sword_parry
 	set_shield_depth(1.0 if parrying else 0.25)
-	if cross_node:
-		cross_node.transform = cross_rest_transform
 	if book_armature:
 		book_armature.transform = book_rest_transform
 	if not gesture_action.is_empty() and gesture_duration > 0.0:
@@ -373,10 +367,4 @@ func animate(run, dt):
 			var peak := sin(clampf(gesture_time / gesture_duration, 0.0, 1.0) * PI)
 			if gesture_action in [&"fireball", &"mend"] and book_armature:
 				book_armature.position += Vector3(0.03, 0.025, 0.025) * peak
-			elif gesture_action == &"banish" and cross_node:
-				cross_node.position += Vector3(-0.08, 0.045, 0.035) * peak
-				cross_node.rotate_z(0.14 * peak)
-			elif gesture_action == &"prayer" and cross_node:
-				cross_node.position += Vector3(0.015, 0.055, 0.030) * peak
-				cross_node.rotate_z(-0.10 * peak)
 	_sync_visible_weapon()

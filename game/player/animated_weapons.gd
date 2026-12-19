@@ -16,7 +16,7 @@ func configure(kinds: Array):
 	equipped = kinds.duplicate()
 	for hand in 2:
 		rigs[hand].weapon_kind = equipped[hand]
-		var left_authored: bool = equipped[hand] == "shield"
+		var left_authored: bool = equipped[hand] in ["shield", "cross"]
 		var mirrored: bool = (hand == 1 and not left_authored) or (hand == 0 and left_authored)
 		rigs[hand].scale.x = -1 if mirrored else 1
 		rigs[hand].rest_transform = rigs[hand].transform

@@ -12,6 +12,8 @@ shader_parameter/illustration = ExtResource("art")
 shader_parameter/heavy_rim = 0.0
 shader_parameter/retreat_fade = 0.0
 shader_parameter/hit_flash = 0.0
+shader_parameter/brightness = 0.55
+shader_parameter/sprite_gamma = 1.35
 shader_parameter/outline_width = 4.0
 
 [node name="FoamingMold" instance=ExtResource("base")]

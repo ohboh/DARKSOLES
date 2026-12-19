@@ -6,6 +6,8 @@ uniform float heavy_rim = 0.0;
 uniform float retreat_fade = 0.0;
 uniform float hit_flash = 0.0;
 uniform float hue_shift = 0.0;
+uniform float brightness : hint_range(0.1, 2.0) = 1.0;
+uniform float sprite_gamma : hint_range(0.5, 2.5) = 1.0;
 uniform float outline_width : hint_range(1.,10.) = 4.;
 global uniform float visual_mode;
 varying vec3 point;
@@ -19,6 +21,8 @@ void fragment() {
 		display_ink = max(ink * cos_a + cross(k, ink) * sin(hue_shift) + k * dot(k, ink) * (1.0 - cos_a), vec3(0.0));
 	}
 	float value = dot(ink, vec3(0.30, 0.59, 0.11));
+	display_ink = pow(max(display_ink, vec3(0.0)), vec3(sprite_gamma)) * brightness;
+	float ink_value = pow(max(value, 0.0), sprite_gamma) * brightness;
 	float light=illumination(point,CAMERA_POSITION_WORLD,TIME);
 	vec2 radius_uv=min(fwidth(UV)*outline_width*VIEWPORT_SIZE.x/540.,vec2(.025));
 	if (retreat_fade > 0.0) {
@@ -81,6 +85,6 @@ void fragment() {
 	} else if (visual_mode > 1.5) {
 		ALBEDO = mix(display_ink, vec3(1.0), hit_flash) * clamp(light * 1.15 + 0.38, 0.38, 1.25);
 	} else {
-		ALBEDO=mix(vec3(pow(value,.75)),vec3(1.),hit_flash)*min(1.,1.45*light);
+		ALBEDO=mix(vec3(pow(ink_value,.75)),vec3(1.),hit_flash)*min(1.,1.45*light);
 	}
 }

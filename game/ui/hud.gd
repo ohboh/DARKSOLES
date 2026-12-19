@@ -13,6 +13,10 @@ var _lt_pressed: bool = false
 var _rt_pressed: bool = false
 @export var descriptions={"Shield Bash":"Staggers a foe.","Fireball":"Burns the nearest foe.","Mend":"Restores one life.","Banish":"Oneshot undead. Does nothing to other foes.","Prayer":"Gradually restores 3 life over time."}
 
+func _weapon_preview() -> Node:
+	var preview_node: Node = get_node_or_null("../WeaponPreview")
+	return preview_node if preview_node != null else get_node_or_null("WeaponPreview")
+
 func bind(controller):
 	run=controller
 	$Play/Talk.pressed.connect(run.begin_talk)
@@ -91,7 +95,9 @@ func refresh():
 	elif $Death.visible:
 		$Death/Summary.text="%d steps   ·   %d foes slain"%[run.steps_taken(),run.kills]
 		$Death/Best.text="Best descent   /   %d steps"%run.best
-	$WeaponPreview.visible=$Relic.visible
+	var wp := _weapon_preview() as CanvasItem
+	if wp:
+		wp.visible = $Relic.visible
 	$PauseButton.visible=run.state not in ["title","dead"] and not run.paused
 	$Pause.visible=run.paused
 	if $Pause.visible:
@@ -442,7 +448,9 @@ func refresh_pickup():
 		button.visible=not labels[i].is_empty()
 		button.disabled=disabled[i]
 		button.text=labels[i]
-	$WeaponPreview.show_weapon(run.offered_weapon)
+	var wp: Node = _weapon_preview()
+	if wp:
+		wp.show_weapon(run.offered_weapon)
 
 func _set_merchant_card_labels(button: Button, show_cards: bool):
 	button.get_node("Title").visible = show_cards

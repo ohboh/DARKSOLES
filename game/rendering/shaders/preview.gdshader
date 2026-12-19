@@ -3,6 +3,14 @@ render_mode unshaded, cull_disabled;
 uniform sampler2D atlas : source_color, filter_nearest, repeat_enable, hint_default_white;
 uniform vec4 pigment : source_color = vec4(1.);
 global uniform float visual_mode;
+void vertex() {
+	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	if (visual_mode > 2.5 && clip.w > 0.05) {
+		vec2 snap_grid = vec2(270.0 * 0.56, 585.0 * 0.42) * 0.5;
+		clip.xy = floor(clip.xy / clip.w * snap_grid + 0.5) / snap_grid * clip.w;
+	}
+	POSITION = clip;
+}
 void fragment() {
 	vec3 tex = texture(atlas, UV).rgb * pigment.rgb;
 	if (visual_mode < 0.5 || visual_mode > 2.5) {

@@ -5,12 +5,19 @@ uniform sampler2D illustration : source_color, filter_nearest;
 uniform float heavy_rim = 0.0;
 uniform float retreat_fade = 0.0;
 uniform float hit_flash = 0.0;
+uniform float hue_shift = 0.0;
 uniform float outline_width : hint_range(1.,10.) = 4.;
 global uniform float visual_mode;
 varying vec3 point;
 void vertex(){point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment() {
 	vec3 ink = texture(illustration, UV).rgb;
+	vec3 display_ink = ink;
+	if (abs(hue_shift) > 0.001) {
+		const vec3 k = vec3(0.57735027);
+		float cos_a = cos(hue_shift);
+		display_ink = max(ink * cos_a + cross(k, ink) * sin(hue_shift) + k * dot(k, ink) * (1.0 - cos_a), vec3(0.0));
+	}
 	float value = dot(ink, vec3(0.30, 0.59, 0.11));
 	float light=illumination(point,CAMERA_POSITION_WORLD,TIME);
 	vec2 radius_uv=min(fwidth(UV)*outline_width*VIEWPORT_SIZE.x/540.,vec2(.025));
@@ -68,11 +75,11 @@ void fragment() {
 		}
 	} else if (visual_mode < 0.5 || visual_mode > 2.5) {
 		vec3 df_light = dark_fantasy_light(point, CAMERA_POSITION_WORLD, TIME) * 1.15 + vec3(0.14, 0.13, 0.15);
-		vec3 sprite_col = pow(max(ink, vec3(0.001)), vec3(0.92)) * df_light;
+		vec3 sprite_col = pow(max(display_ink, vec3(0.001)), vec3(0.92)) * df_light;
 		vec3 lit = mix(sprite_col, vec3(1.0), hit_flash);
 		ALBEDO = clamp(dark_fantasy_fog(lit, point, CAMERA_POSITION_WORLD), vec3(0.0), vec3(1.2));
 	} else if (visual_mode > 1.5) {
-		ALBEDO = mix(ink, vec3(1.0), hit_flash) * clamp(light * 1.15 + 0.38, 0.38, 1.25);
+		ALBEDO = mix(display_ink, vec3(1.0), hit_flash) * clamp(light * 1.15 + 0.38, 0.38, 1.25);
 	} else {
 		ALBEDO=mix(vec3(pow(value,.75)),vec3(1.),hit_flash)*min(1.,1.45*light);
 	}

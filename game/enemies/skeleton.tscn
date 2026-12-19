@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bnxkpkcn6v441"]
 
 [ext_resource type="Texture2D" uid="uid://ccxtkwv26gxr5" path="res://art/sprites/Identified Monster Ver.21/Skeleton.jpg" id="art"]
+[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Bloody Bone.jpg" id="art_bloody"]
 [ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
 
@@ -15,6 +16,8 @@ shader_parameter/hit_flash = 0.0
 shader_parameter/outline_width = 4.0
 
 [node name="Skeleton" unique_id=17744745 instance=ExtResource("base")]
+sprite_variants = Array[Texture2D]([ExtResource("art"), ExtResource("art_bloody")])
+variant_y_offsets = PackedFloat32Array(1.13, 1.04)
 impact_material = "bone"
 base_health = 1
 heavy_chance = 0.25

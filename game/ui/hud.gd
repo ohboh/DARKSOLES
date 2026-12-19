@@ -69,9 +69,10 @@ func refresh():
 	$Treasure.visible=run.state=="treasure"
 	$Merchant.visible=run.state in ["merchant","merchant_shop","merchant_talk","merchant_farewell"]
 	$BossReward.visible=run.state in ["boss_reward","boss_stat_might","boss_stat_guile"]
-	$TitleCard.visible=run.state=="layer_card"
-	$Play.visible=run.state in ["run","turn","talk","talk_reply","defeat_farewell"]
-	$DregsBar.visible=run.state not in ["title","dead","layer_card"]
+	var showing_title_card: bool = run.state == "run" and run.layer_card_timer > 0.0
+	$TitleCard.visible=showing_title_card
+	$Play.visible=not showing_title_card and run.state in ["run","turn","talk","talk_reply","defeat_farewell"]
+	$DregsBar.visible=not showing_title_card and run.state not in ["title","dead"]
 	if $DregsBar.visible:
 		$DregsBar/Count.text=str(run.dregs)
 	$DregsPopup.visible=run.dregs_popup_t>0.0 and $DregsBar.visible
@@ -122,15 +123,15 @@ func refresh():
 		refresh_merchant()
 	elif $BossReward.visible:
 		refresh_boss_reward()
-	elif $TitleCard.visible:
-		refresh_title_card()
 	elif $Death.visible:
 		$Death/Summary.text="%d steps   ·   %d foes slain"%[run.steps_taken(),run.kills]
 		$Death/Best.text="Best descent   /   %d steps"%run.best
+	if $TitleCard.visible:
+		refresh_title_card()
 	var wp := _weapon_preview() as CanvasItem
 	if wp:
 		wp.visible = $Relic.visible
-	$PauseButton.visible=run.state not in ["title","dead","layer_card"] and not run.paused
+	$PauseButton.visible=not showing_title_card and run.state not in ["title","dead"] and not run.paused
 	$Pause.visible=run.paused
 	if $Pause.visible:
 		var pause_labels: Array[String] = ["Resume", "PSX Filter: ON" if run.visual_mode == run.VisualMode.PSX else "PSX Filter: OFF", "Restart"]
@@ -174,9 +175,6 @@ func _gui_input(event):
 	if event is InputEventScreenTouch or event is InputEventMouseButton:
 		if not event.pressed: return
 		if event is InputEventMouseButton and event.button_index!=MOUSE_BUTTON_LEFT: return
-		if run.state == "layer_card":
-			run.skip_layer_card()
-			return
 		if event.position.y < $Play/BottomRow.position.y:
 			run.choose(clampi(int(event.position.x/size.x*3.),0,2)-1)
 
@@ -249,8 +247,6 @@ func _press_space():
 			run.merchant_back_or_leave()
 		"boss_stat_might", "boss_stat_guile":
 			run.boss_reward_back()
-		"layer_card":
-			run.skip_layer_card()
 		_:
 			return
 	refresh()
@@ -299,9 +295,6 @@ func _handle_key_input(event: InputEventKey):
 		KEY_ENTER:
 			if run.state in ["title", "dead"]:
 				run.request_run()
-				get_viewport().set_input_as_handled()
-			elif run.state == "layer_card":
-				run.skip_layer_card()
 				get_viewport().set_input_as_handled()
 			elif run.state == "weapon_actions" and not run.selected_actions.is_empty():
 				run.replace_slot(-1)
@@ -385,11 +378,6 @@ func _handle_joy_button(event: InputEventJoypadButton):
 	if run.state in ["title", "dead"]:
 		if event.button_index == JOY_BUTTON_A:
 			run.request_run()
-			get_viewport().set_input_as_handled()
-		return
-	if run.state == "layer_card":
-		if event.button_index in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_Y]:
-			run.skip_layer_card()
 			get_viewport().set_input_as_handled()
 		return
 	match event.button_index:
@@ -624,25 +612,16 @@ func refresh_boss_reward():
 		btn.modulate = Color(0.55, 0.55, 0.55) if btn.disabled else Color.WHITE
 
 func refresh_title_card():
-	var idx: int = clampi(int(run.layer_card_layer), 0, run.LAYER_INFO.size() - 1)
-	var info: Dictionary = run.LAYER_INFO[idx]
-	$TitleCard/LayerNum.text = str(info["num"])
-	$TitleCard/Heading.text = str(info["title"])
-	$TitleCard/Subline.text = str(info["sub"])
+	var idx: int = clampi(int(run.layer_card_layer), 0, run.LAYER_TITLES.size() - 1)
 	var heading: Label = $TitleCard/Heading
+	heading.text = run.LAYER_TITLES[idx]
 	var layer_font: Font = _layer_title_font(idx)
 	if layer_font != null:
 		heading.add_theme_font_override("font", layer_font)
 	else:
 		heading.remove_theme_font_override("font")
-	var accent: Color = Color(0.82, 0.88, 0.82) if idx >= 1 else Color(0.92, 0.89, 0.82)
-	var rule_col: Color = Color(0.56, 0.66, 0.60) if idx >= 1 else Color(0.72, 0.72, 0.72)
-	heading.add_theme_color_override("font_color", accent)
-	$TitleCard/TopRule.color = rule_col
-	$TitleCard/BottomRule.color = rule_col
-	$TitleCard/Background.color = Color(0.01, 0.015, 0.014, 0.94) if idx >= 1 else Color(0.0, 0.0, 0.0, 0.94)
-	var age: float = float(run.layer_card_age)
 	var dur: float = maxf(0.1, float(run.layer_card_duration))
-	var fade_in: float = smoothstep(0.0, 0.45, age)
-	var fade_out: float = smoothstep(dur, dur - 0.55, age)
+	var elapsed: float = dur - float(run.layer_card_timer)
+	var fade_in: float = smoothstep(0.0, 0.14, elapsed)
+	var fade_out: float = smoothstep(dur, dur - 0.55, elapsed)
 	$TitleCard.modulate.a = clampf(minf(fade_in, fade_out), 0.0, 1.0)

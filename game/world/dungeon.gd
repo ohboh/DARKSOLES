@@ -91,12 +91,12 @@ func reset():
 	tiles.clear()
 	tail=0
 	last_foe=-9
-	next_j=first_junction
-	initial_transition=randi_range(5,8)
+	next_j=maxi(first_junction, 9)
+	initial_transition=randi_range(7, 10)
 	next_merchant_tile=randi_range(merchant_tile_range.x, merchant_tile_range.y)
 	next_boss_tile=randi_range(boss_tile_range.x, boss_tile_range.y)
 	boss_exit_tile=-1
-	safe_until_tile=-1
+	safe_until_tile=6
 	gen_layer=0
 	pending_layer_stairs=0
 	pending_layer_stairs_total=layer_transition_stairs
@@ -128,9 +128,9 @@ func reset_to_layer(layer_idx: int, mode: String = "start"):
 			next_merchant_tile = 5
 			next_boss_tile = randi_range(boss_tile_range.x, boss_tile_range.y)
 		_:
-			next_j = first_junction
-			initial_transition = randi_range(5, 8)
-			safe_until_tile = 3
+			next_j = maxi(first_junction, 9)
+			initial_transition = randi_range(7, 10)
+			safe_until_tile = 6
 			next_merchant_tile = randi_range(merchant_tile_range.x, merchant_tile_range.y)
 			next_boss_tile = randi_range(boss_tile_range.x, boss_tile_range.y)
 
@@ -260,10 +260,10 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			t.layer = gen_layer
 			t.layer_arrival = gen_layer
 			pending_layer_arrival = -1
-			safe_until_tile = maxi(safe_until_tile, n + 3)
-			last_foe = maxi(last_foe, n + 3)
-			next_j = maxi(next_j, n + 4)
-			t.next_transition = maxi(due, n + 6)
+			safe_until_tile = maxi(safe_until_tile, n + 6)
+			last_foe = maxi(last_foe, n + 6)
+			next_j = maxi(next_j, n + 7)
+			t.next_transition = maxi(due, n + 7)
 		elif remaining>0:
 			t.terrain="stairs"
 			t.stairs_remaining=remaining-1

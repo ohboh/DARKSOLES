@@ -900,71 +900,22 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Background" type="ColorRect" parent="TitleCard"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0, 0, 0, 0.94)
-
-[node name="TopRule" type="ColorRect" parent="TitleCard"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.14
-anchor_top = 0.405
-anchor_right = 0.86
-anchor_bottom = 0.407
-mouse_filter = 2
-color = Color(0.72, 0.72, 0.72, 1)
-
-[node name="LayerNum" type="Label" parent="TitleCard"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.05
-anchor_top = 0.355
-anchor_right = 0.95
-anchor_bottom = 0.398
-theme_override_colors/font_color = Color(0.78, 0.78, 0.78, 1)
-theme_override_font_sizes/font_size = 18
-text = "LAYER I"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="Heading" type="Label" parent="TitleCard"]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.04
-anchor_top = 0.415
-anchor_right = 0.96
-anchor_bottom = 0.515
-theme_override_font_sizes/font_size = 64
+anchor_left = 0.03
+anchor_top = 0.28
+anchor_right = 0.97
+anchor_bottom = 0.68
+theme_override_colors/font_color = Color(0.96, 0.96, 0.95, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.45)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 86
 text = "THE GAOL"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="Subline" type="Label" parent="TitleCard"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.08
-anchor_top = 0.525
-anchor_right = 0.92
-anchor_bottom = 0.575
-theme_override_colors/font_color = Color(0.76, 0.76, 0.76, 1)
-theme_override_font_sizes/font_size = 19
-text = "Stone cells and forgotten bones."
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BottomRule" type="ColorRect" parent="TitleCard"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.14
-anchor_top = 0.585
-anchor_right = 0.86
-anchor_bottom = 0.587
-mouse_filter = 2
-color = Color(0.72, 0.72, 0.72, 1)
+autowrap_mode = 2
 
 [node name="PauseButton" parent="." unique_id=815922160 instance=ExtResource("action_button")]
 visible = false

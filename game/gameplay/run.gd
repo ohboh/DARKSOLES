@@ -44,15 +44,12 @@ var merchant_line_age := 0.0
 var merchant_bought_anything := false
 var merchant_farewell_wait := 0.0
 var pending_merchant_item := -1
-const LAYER_INFO := [
-	{"num": "LAYER I", "title": "THE GAOL", "sub": "Stone cells and forgotten bones."},
-	{"num": "LAYER II", "title": "THE SUMP", "sub": "Where the city's filth sinks and breathes."},
-]
+const LAYER_TITLES: Array[String] = ["THE GAOL", "THE SUMP"]
 var active_layer: int = 0
 var layer_mood: float = 0.0
 var layer_card_layer: int = 0
-var layer_card_age: float = 0.0
-var layer_card_duration: float = 2.85
+var layer_card_timer: float = 0.0
+var layer_card_duration: float = 3.0
 var last_boss_name: String = ""
 var pending_boss_reward: bool = false
 var equipped := ["sword", "shield"]
@@ -268,7 +265,7 @@ func reset_run(with_music: bool = true):
 	paused=false; _last_light_p=-999.0; _last_light_yaw=-999.0; _last_parry=-1.0; last_boss_leadup_tile=-1
 	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0; charm=0; luck=0; speed=0
 	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; merchant_bought_anything=false; merchant_farewell_wait=0.0; pending_merchant_item=-1
-	active_layer=0; layer_mood=0.0; layer_card_layer=0; layer_card_age=0.0; last_boss_name=""; pending_boss_reward=false
+	active_layer=0; layer_mood=0.0; layer_card_layer=0; layer_card_timer=0.0; last_boss_name=""; pending_boss_reward=false
 	RenderingServer.global_shader_parameter_set("layer_mood", 0.0)
 	if audio:
 		audio.set_layer_audio(0)
@@ -817,12 +814,11 @@ func _dev_warp(layer_idx: int, mode: String, show_card: bool):
 	RenderingServer.global_shader_parameter_set("layer_mood", layer_mood)
 	if audio:
 		audio.set_layer_audio(layer_idx)
+	state = "run"
 	if show_card:
 		show_layer_card(layer_idx)
-	else:
-		state = "run"
-		if ui:
-			ui.refresh()
+	elif ui:
+		ui.refresh()
 
 func dev_warp_layer(layer_idx: int):
 	_dev_warp(layer_idx, "start", true)
@@ -859,17 +855,12 @@ func dev_boost():
 func show_layer_card(layer_idx: int):
 	active_layer = layer_idx
 	layer_card_layer = layer_idx
-	layer_card_age = 0.0
-	state = "layer_card"
+	layer_card_timer = layer_card_duration
 	if audio:
 		audio.set_layer_audio(layer_idx)
 		audio.play("layer_card")
 	if ui:
 		ui.refresh()
-
-func skip_layer_card():
-	if state == "layer_card" and layer_card_age >= 0.45:
-		layer_card_age = maxf(layer_card_age, layer_card_duration - 0.55)
 
 func open_boss_reward():
 	audio.play("shrine")
@@ -984,7 +975,6 @@ func advance(dt):
 			layer_mood = minf(1.0, float(arrived))
 			RenderingServer.global_shader_parameter_set("layer_mood", layer_mood)
 			show_layer_card(arrived)
-			return
 	if fight < 0 and cur_tile_idx != last_boss_leadup_tile and tiles.has(cur_tile_idx):
 		var cur_tile = tiles[cur_tile_idx]
 		if cur_tile.get("boss_leadup", false):
@@ -1111,12 +1101,6 @@ func _process(delta):
 				open_boss_reward()
 			else:
 				state = "run"
-	elif state == "layer_card":
-		layer_card_age += minf(delta, 0.05)
-		if layer_card_age >= layer_card_duration:
-			state = "run"
-			if ui:
-				ui.refresh()
 	if transitioning: return
 	if hit_stop_remaining > 0:
 		hit_stop_remaining = maxf(0.0, hit_stop_remaining - delta)
@@ -1128,6 +1112,8 @@ func _process(delta):
 	var dt := frame_dt * time_scale
 	time+=dt
 	if state not in ["title","dead"]:
+		if layer_card_timer > 0.0:
+			layer_card_timer = maxf(0.0, layer_card_timer - dt)
 		for i in 3: cd[i]=maxf(0.,cd[i]-dt)
 		guard=maxf(0.,guard-dt); parry=maxf(0.,parry-dt); flash=maxf(0.,flash-dt); shake=maxf(0.,shake-dt)
 		slash=maxf(0.,slash-dt); success=maxf(0.,success-dt); bash=maxf(0.,bash-dt); notice_t=maxf(0.,notice_t-dt); dregs_popup_t=maxf(0.,dregs_popup_t-dt)

@@ -801,6 +801,7 @@ func _dev_warp(layer_idx: int, mode: String, show_card: bool):
 	if transitioning or state in ["title", "dead"]:
 		return
 	paused = false
+	weapons.set_playback_speed(movement_scale * attack_speed_multiplier())
 	clear_outgoing_corridor()
 	fight = -1; near = -1; projectile = -1; jt = -1; pending = 9
 	treasure_index = -1; merchant_index = -1; active_merchant = null; pending_merchant_item = -1
@@ -838,6 +839,8 @@ func dev_warp_merchant():
 func dev_open_boss_reward():
 	if transitioning or state in ["title", "dead"]:
 		return
+	paused = false
+	weapons.set_playback_speed(movement_scale * attack_speed_multiplier())
 	if last_boss_name.is_empty():
 		last_boss_name = "DEV RESPITE"
 	open_boss_reward()
@@ -845,12 +848,16 @@ func dev_open_boss_reward():
 func dev_boost():
 	if transitioning or state in ["title", "dead"]:
 		return
+	paused = false
+	weapons.set_playback_speed(movement_scale * attack_speed_multiplier())
 	arm = true
 	hp = maximum
 	grant_dregs(20)
 	if audio:
 		audio.play("heal")
 	say("DEV: Full HP + 20 Dregs")
+	if ui:
+		ui.refresh()
 
 func show_layer_card(layer_idx: int):
 	active_layer = layer_idx

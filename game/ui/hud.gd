@@ -53,6 +53,12 @@ func bind(controller):
 	$Pause/Resume.pressed.connect(run.toggle_pause)
 	$Pause/PsxToggle.pressed.connect(run.toggle_psx_mode)
 	$Pause/Restart.pressed.connect(run.restart_from_pause)
+	$Pause/DevPanel/Row1/Gaol.pressed.connect(run.dev_warp_layer.bind(0))
+	$Pause/DevPanel/Row1/Sump.pressed.connect(run.dev_warp_layer.bind(1))
+	$Pause/DevPanel/Row1/Boss.pressed.connect(run.dev_warp_boss)
+	$Pause/DevPanel/Row2/Merchant.pressed.connect(run.dev_warp_merchant)
+	$Pause/DevPanel/Row2/Reward.pressed.connect(run.dev_open_boss_reward)
+	$Pause/DevPanel/Row2/Boost.pressed.connect(run.dev_boost)
 	$Merchant/Leave.pressed.connect(run.merchant_back_or_leave)
 	$BossReward/Back.pressed.connect(run.boss_reward_back)
 	for i in 3:
@@ -144,6 +150,7 @@ func refresh():
 				pause_buttons[i].text = pause_labels[i]
 				pause_buttons[i].modulate = Color.WHITE
 		$Pause/Stats.text=run.stats_summary()
+		$Pause/DevPanel.visible = run.dev_hotkeys_enabled
 	else:
 		_pause_cursor = false
 		_pause_index = 0

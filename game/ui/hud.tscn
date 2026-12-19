@@ -995,3 +995,71 @@ anchor_top = 0.62
 anchor_right = 0.78
 anchor_bottom = 0.685
 text = "Restart"
+
+[node name="DevPanel" type="Control" parent="Pause"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Pause/DevPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.08
+anchor_top = 0.725
+anchor_right = 0.92
+anchor_bottom = 0.755
+theme_override_colors/font_color = Color(0.68, 0.68, 0.68, 1)
+theme_override_font_sizes/font_size = 14
+text = "DEV"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Row1" type="HBoxContainer" parent="Pause/DevPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.08
+anchor_top = 0.76
+anchor_right = 0.92
+anchor_bottom = 0.825
+theme_override_constants/separation = 10
+
+[node name="Gaol" parent="Pause/DevPanel/Row1" instance=ExtResource("action_button")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Gaol"
+
+[node name="Sump" parent="Pause/DevPanel/Row1" instance=ExtResource("action_button")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Sump"
+
+[node name="Boss" parent="Pause/DevPanel/Row1" instance=ExtResource("action_button")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Boss"
+
+[node name="Row2" type="HBoxContainer" parent="Pause/DevPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.08
+anchor_top = 0.84
+anchor_right = 0.92
+anchor_bottom = 0.905
+theme_override_constants/separation = 10
+
+[node name="Merchant" parent="Pause/DevPanel/Row2" instance=ExtResource("action_button")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Merchant"
+
+[node name="Reward" parent="Pause/DevPanel/Row2" instance=ExtResource("action_button")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Reward"
+
+[node name="Boost" parent="Pause/DevPanel/Row2" instance=ExtResource("action_button")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Boost"

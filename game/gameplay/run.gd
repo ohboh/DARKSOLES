@@ -328,6 +328,7 @@ func hit(idx,amount,stun=0.):
 		shake = maxf(shake, 0.65)
 		flash = maxf(flash, 0.35)
 		say(t.obj.phase2_notice)
+		audio.play("break")
 		audio.play_enemy(t.obj, "emerge")
 	if t.obj.hp <= 0:
 		kills += 1
@@ -335,6 +336,7 @@ func hit(idx,amount,stun=0.):
 			audio.play("enemy_defeated")
 		grant_dregs(int(t.obj.dregs_reward) + _roll_luck_dreg())
 		if t.obj.is_boss:
+			audio.play("break")
 			shake = maxf(shake, 0.55)
 			flash = maxf(flash, 0.25)
 			hp = mini(maximum, hp + 2)

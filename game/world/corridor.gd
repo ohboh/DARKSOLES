@@ -115,10 +115,16 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		if end_moss and end_moss.resource_path.ends_with("DNG_Wall_Mossy.glb") and randf() < 0.35:
 			_swap_wall($EndWall, end_moss)
 
-	var is_boss_zone: bool = encounter_kind in ["boss_leadup", "boss"]
+	var is_boss_room: bool = encounter_kind in ["boss_room_entry", "boss", "boss_room_exit"]
+	var is_boss_zone: bool = is_boss_room or encounter_kind == "boss_leadup"
 	var has_arch := (encounter_kind == "boss_leadup" and index % 2 == 0) or (not is_boss_zone and terrain == "hall" and exits.is_empty() and index > 1 and index % arch_interval == 2 and index % 3 != 0)
 	if not has_arch:
 		discard("Arch")
+
+	if is_boss_room:
+		discard("WallLeft")
+		discard("WallRight")
+		discard("Deck/Vault")
 
 	if not exits.is_empty() or terrain == "stairs" or is_boss_zone or index % 3 != 0:
 		discard("SconceLeft")
@@ -131,7 +137,9 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		sconce_sides[kept_side] = true
 		_randomize_sconce(get_node_or_null("Sconce" + kept_suffix))
 
-	if terrain != "stairs":
+	if is_boss_room:
+		_build_boss_room(encounter_kind, material_cache)
+	elif terrain != "stairs":
 		if exits.is_empty():
 			if not floor_variants.is_empty() and randf() < floor_variant_chance:
 				var candidates: Array = floor_variants
@@ -516,10 +524,77 @@ func _populate_boss_props(index: int, encounter_kind: String, wall_flat: Diction
 		add_child(cage)
 		PsxMaterial.apply(cage, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
 
+func _spawn_boss_part(scene: PackedScene, pos: Vector3, rot_y: float = 0.0, scale_vec: Vector3 = Vector3.ONE) -> Node3D:
+	var inst: Node3D = scene.instantiate() as Node3D
+	inst.position = pos
+	inst.rotation.y = rot_y
+	inst.scale = scale_vec
+	add_child(inst)
+	return inst
+
+func _build_boss_room(encounter_kind: String, material_cache: Dictionary):
+	var floor_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Floor_Flagstone.glb")
+	var ceil_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Ceiling_Flat.glb")
+	var wall_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Stone.glb")
+	var arch_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Archway.glb")
+	var pillar_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Pillar_Column.glb")
+	var skull_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SkullPile.glb")
+	var banner_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WallBanner.glb")
+	var chain_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WallChains.glb")
+	var chandelier_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_IronChandelier.glb")
+
+	# Wide 12m floor (center Deck/Flagstones stays at x = 0)
+	for side in [-1, 1]:
+		var fl: Node3D = _spawn_boss_part(floor_scene, Vector3(float(side) * 4.0, 0.0, 0.0))
+		PsxMaterial.apply(fl, material_cache, 0.0, 0.0, 0.04, 1.28)
+		# Wide 6m-tall side walls at x = +/-6 facing inward
+		var rot: float = PI * 0.5 if side < 0 else -PI * 0.5
+		_spawn_boss_part(wall_scene, Vector3(float(side) * 6.0, 0.0, 0.0), rot)
+		_spawn_boss_part(wall_scene, Vector3(float(side) * 6.0, 3.0, 0.0), rot)
+
+	# High 6m flat ceiling across the 12m span
+	for cx in [-4.0, 0.0, 4.0]:
+		_spawn_boss_part(ceil_scene, Vector3(cx, 6.0, 0.0))
+
+	if encounter_kind == "boss_room_entry" or encounter_kind == "boss_room_exit":
+		var is_entry: bool = encounter_kind == "boss_room_entry"
+		var z_wall: float = 2.0 if is_entry else -2.0
+		var end_rot: float = PI if is_entry else 0.0
+		for side in [-1, 1]:
+			_spawn_boss_part(wall_scene, Vector3(float(side) * 4.0, 0.0, z_wall), end_rot)
+			_spawn_boss_part(wall_scene, Vector3(float(side) * 4.0, 3.0, z_wall), end_rot)
+			var pillar: Node3D = _spawn_boss_part(pillar_scene, Vector3(float(side) * 3.2, 0.0, 0.0), 0.0, Vector3(1.15, 2.0, 1.15))
+			PsxMaterial.apply(pillar, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
+			_spawn_boss_brazier(Vector3(float(side) * 2.6, 0.0, 0.0), material_cache)
+			var skulls: Node3D = _spawn_boss_part(skull_scene, Vector3(float(side) * 4.8, 0.0, 0.0), randf_range(0.0, TAU), Vector3.ONE * 1.15)
+			PsxMaterial.apply(skulls, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
+		# Seal upper 3m->6m transition and frame the doorway
+		_spawn_boss_part(wall_scene, Vector3(0.0, 3.0, z_wall), end_rot)
+		_spawn_boss_part(arch_scene, Vector3(0.0, 0.0, z_wall), end_rot)
+	else:
+		# Center boss arena: open floor around Bone Golem with dramatic side lighting
+		for side in [-1, 1]:
+			_spawn_boss_brazier(Vector3(float(side) * 2.7, 0.0, 0.6), material_cache)
+			var pillar: Node3D = _spawn_boss_part(pillar_scene, Vector3(float(side) * 4.4, 0.0, -0.8), 0.0, Vector3(1.15, 2.0, 1.15))
+			PsxMaterial.apply(pillar, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
+			var skulls: Node3D = _spawn_boss_part(skull_scene, Vector3(float(side) * 3.8, 0.0, 0.8), randf_range(0.0, TAU), Vector3.ONE * 1.2)
+			PsxMaterial.apply(skulls, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
+			var decor: PackedScene = banner_scene if side < 0 else chain_scene
+			var hanging: Node3D = _spawn_boss_part(decor, Vector3(float(side) * 5.65, 3.0, 0.0), -float(side) * PI * 0.5, Vector3.ONE * 1.15)
+			PsxMaterial.apply(hanging, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
+		var chandelier: Node3D = _spawn_boss_part(chandelier_scene, Vector3(0.0, 5.75, 0.0), 0.0, Vector3.ONE * 1.15)
+		var ch_light := Marker3D.new()
+		ch_light.position = Vector3(0.0, -1.6, 0.0)
+		ch_light.add_to_group("torch_sources")
+		chandelier.add_child(ch_light)
+		PsxMaterial.apply(chandelier, material_cache, 0.0, 3.0, 0.09, 1.45, 1.55, 0.38)
+
 func _populate_props(index: int, exits: Dictionary, terrain: String, encounter_kind: String, wall_flat: Dictionary, sconce_sides: Dictionary, has_arch: bool, material_cache: Dictionary):
 	if terrain != "hall" or not exits.is_empty():
 		return
-	if encounter_kind in ["boss_leadup", "boss"]:
+	if encounter_kind in ["boss_room_entry", "boss", "boss_room_exit"]:
+		return
+	if encounter_kind == "boss_leadup":
 		_populate_boss_props(index, encounter_kind, wall_flat, has_arch, material_cache)
 		return
 	if has_arch:

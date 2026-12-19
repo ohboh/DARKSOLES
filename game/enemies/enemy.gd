@@ -166,6 +166,8 @@ func advance_attack(dt: float, depth: float) -> bool:
 		if feint_armed and dur > 0.0 and timer > 0.0 and (timer / dur) <= feint_trigger_ratio:
 			feint_armed = false
 			feint_remaining = feint_pause_duration
+			if is_inside_tree():
+				get_tree().call_group("game_audio", "play_feint", self)
 			return false
 	else:
 		timer -= dt

@@ -188,12 +188,22 @@ const MONSTER_SOUNDS := {
 	},
 }
 const ENEMY_EVENT_LEVELS := {
-	"emerge": -10.0,
-	"attack": -12.0,
-	"heavy_attack": -10.0,
-	"damage": -11.0,
-	"death": -9.0,
-	"step": -8.0,
+	"emerge": -4.0,
+	"attack": -6.0,
+	"heavy_attack": -4.0,
+	"damage": -6.0,
+	"death": -3.0,
+	"step": 2.0,
+}
+const MONSTER_GAIN_DB := {
+	"slime": 10.0,
+	"spider": 8.0,
+	"ghost": 0.0,
+	"orc": -2.0,
+	"behemoth": 8.0,
+	"bat": 4.0,
+	"dragon": -1.0,
+	"hornet": 4.0,
 }
 var _monster_cache: Dictionary = {}
 @export_group("Music")
@@ -286,16 +296,31 @@ func play_monster_sound(voice_set: String, kind: String, pitch_mult: float = 1.0
 	if stream == null:
 		return false
 	var voice: AudioStreamPlayer = _acquire_voice()
-	var level_db: float = float(event_levels.get("enemy_" + kind, ENEMY_EVENT_LEVELS.get(kind, -11.0)))
-	_play_on_voice(voice, stream, level_db, pitch_variation, pitch_mult)
+	var base_level: float = float(event_levels.get("enemy_" + kind, ENEMY_EVENT_LEVELS.get(kind, -6.0)))
+	var gain: float = float(MONSTER_GAIN_DB.get(voice_set, 0.0))
+	var final_pitch: float = pitch_mult
+	if kind == "heavy_attack" and MONSTER_SOUNDS.has(voice_set) and not (MONSTER_SOUNDS[voice_set] as Dictionary).has("heavy_attack"):
+		final_pitch *= 0.88
+	_play_on_voice(voice, stream, base_level + gain, pitch_variation, final_pitch)
 	return true
 
 func play_enemy(enemy, kind: String) -> bool:
 	if enemy == null:
 		return false
-	var voice_set: String = enemy.voice_set if "voice_set" in enemy else ""
-	var pitch_mult: float = float(enemy.voice_pitch) if "voice_pitch" in enemy else 1.0
+	var raw_vs = enemy.get("voice_set")
+	var voice_set: String = str(raw_vs) if raw_vs != null else ""
+	var raw_pitch = enemy.get("voice_pitch")
+	var pitch_mult: float = float(raw_pitch) if raw_pitch != null else 1.0
 	return play_monster_sound(voice_set, kind, pitch_mult)
+
+func play_feint(enemy):
+	if enemy == null:
+		return
+	var mat_val = enemy.get("impact_material")
+	var mat: String = str(mat_val) if mat_val != null else "flesh"
+	var sound: AudioStream = impact_sounds.get(mat, SOUNDS["impact"])
+	var voice: AudioStreamPlayer = _acquire_voice()
+	_play_on_voice(voice, sound, -6.0, pitch_variation, 0.78)
 
 func play(event: String, override_sound: AudioStream = null):
 	if not SOUNDS.has(event): return

@@ -52,6 +52,7 @@ var next_j=9
 var last_foe=-9
 var next_merchant_tile=94
 var next_boss_tile=219
+var boss_exit_tile=-1
 var safe_until_tile=-1
 var plan=[]
 var psx_material_cache: Dictionary = {}
@@ -67,6 +68,7 @@ func reset():
 	initial_transition=randi_range(5,8)
 	next_merchant_tile=randi_range(merchant_tile_range.x, merchant_tile_range.y)
 	next_boss_tile=randi_range(boss_tile_range.x, boss_tile_range.y)
+	boss_exit_tile=-1
 	safe_until_tile=-1
 	plan=[]
 
@@ -85,6 +87,7 @@ func branch(junction:int,kind:String,outgoing:Dictionary):
 		next_merchant_tile = lost_merchant
 	if lost_boss >= 0:
 		next_boss_tile = lost_boss
+		boss_exit_tile = -1
 	safe_until_tile = -1
 	plan=reward(kind)
 	tail=junction+1
@@ -162,23 +165,40 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 		var due=previous.get("next_transition",initial_transition)
 		var remaining:int=previous.get("stairs_remaining",0)
 		var stair_due:int=previous.get("stair_due",12)
-		var t={"terrain":"hall","exit_height":node.position.y,"next_transition":due,"stairs_remaining":0,"stair_due":stair_due,"node":node,"paths":{},"done":false,"kind":"","dead":false,"boss_leadup":false,"boss_leadup_step":-1,"is_boss":false}
+		var t={"terrain":"hall","exit_height":node.position.y,"next_transition":due,"stairs_remaining":0,"stair_due":stair_due,"node":node,"paths":{},"done":false,"kind":"","dead":false,"boss_leadup":false,"boss_leadup_step":-1,"is_boss":false,"boss_room":""}
 		tiles[n]=t
-		var boss_zone: bool = not layer_bosses.is_empty() and n >= next_boss_tile - boss_leadup_tiles and n <= next_boss_tile
-		var pre_boss_zone: bool = not layer_bosses.is_empty() and n >= next_boss_tile - boss_leadup_tiles - 4 and n <= next_boss_tile + 3
+		var is_boss_exit: bool = n == boss_exit_tile
+		var boss_leadup_start: int = next_boss_tile - 1 - boss_leadup_tiles
+		var boss_zone: bool = not layer_bosses.is_empty() and n >= boss_leadup_start and n <= next_boss_tile
+		var pre_boss_zone: bool = is_boss_exit or (not layer_bosses.is_empty() and n >= boss_leadup_start - 4 and n <= next_boss_tile + 3)
 		if remaining>0:
 			t.terrain="stairs"
 			t.stairs_remaining=remaining-1
-		elif boss_zone and n < next_boss_tile:
+		elif is_boss_exit:
+			plan.clear()
+			t.boss_room = "boss_room_exit"
+			boss_exit_tile = -1
+			safe_until_tile = maxi(safe_until_tile, n + 3)
+			last_foe = maxi(last_foe, n + 3)
+			next_j = maxi(next_j, n + 3)
+			t.next_transition = maxi(due, n + 3)
+		elif boss_zone and n < next_boss_tile - 1:
 			plan.clear()
 			t.boss_leadup = true
-			t.boss_leadup_step = n - (next_boss_tile - boss_leadup_tiles)
+			t.boss_leadup_step = n - boss_leadup_start
+			next_j = maxi(next_j, next_boss_tile + 4)
+			t.next_transition = maxi(due, next_boss_tile + 4)
+		elif boss_zone and n == next_boss_tile - 1:
+			plan.clear()
+			t.boss_room = "boss_room_entry"
 			next_j = maxi(next_j, next_boss_tile + 4)
 			t.next_transition = maxi(due, next_boss_tile + 4)
 		elif boss_zone and n == next_boss_tile:
 			plan.clear()
 			t.kind = "foe"
 			t.is_boss = true
+			t.boss_room = "boss"
+			boss_exit_tile = n + 1
 			safe_until_tile = n + 4
 			last_foe = maxi(last_foe, n + 4)
 			next_j = maxi(next_j, n + 4)
@@ -231,7 +251,7 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			next_j = maxi(next_j, n + t.stairs_remaining + MIN_HALLS_AFTER_DOOR + 1)
 		elif previous.get("terrain","hall")!="stairs" and not pre_boss_zone and n>3 and n>safe_until_tile and n>last_foe+4 and randf()<roaming_enemy_chance: t.kind="foe"
 		if t.terrain=="stairs": t.exit_height-=stair_drop
-		var cfg_kind: String = "boss" if t.is_boss else ("boss_leadup" if t.boss_leadup else t.kind)
+		var cfg_kind: String = str(t.boss_room) if not str(t.boss_room).is_empty() else ("boss_leadup" if t.boss_leadup else t.kind)
 		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,cfg_kind)
 		match t.kind:
 			"foe":

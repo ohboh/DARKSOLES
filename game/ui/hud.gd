@@ -208,19 +208,19 @@ func _input(event):
 		KEY_SPACE:
 			_press_space()
 			get_viewport().set_input_as_handled()
-		KEY_1, KEY_Q:
+		KEY_1, KEY_Z, KEY_J:
 			_press_slot(0)
 			get_viewport().set_input_as_handled()
-		KEY_2, KEY_W:
+		KEY_2, KEY_X, KEY_K:
 			_press_slot(1)
 			get_viewport().set_input_as_handled()
-		KEY_3, KEY_E:
+		KEY_3, KEY_C, KEY_L:
 			_press_slot(2)
 			get_viewport().set_input_as_handled()
 		KEY_LEFT, KEY_A:
 			_press_direction(-1)
 			get_viewport().set_input_as_handled()
-		KEY_UP, KEY_DOWN, KEY_S:
+		KEY_UP, KEY_DOWN, KEY_W, KEY_S:
 			_press_direction(0)
 			get_viewport().set_input_as_handled()
 		KEY_RIGHT, KEY_D:

@@ -24,6 +24,7 @@ extends Node
 	"chest": -13,
 	"relic": -13,
 	"ambush": -12,
+	"chest_ambush": -2,
 	"talk_spared": -13,
 	"heal": -13,
 	"shrine": -13,
@@ -37,6 +38,7 @@ extends Node
 	"break": -11,
 }
 const DEFAULT_EVENT_LEVELS := {
+	"chest_ambush": -2.0,
 	"choice": -22.0,
 	"ui_cancel": -20.0,
 	"ui_hover": -23.0,
@@ -101,6 +103,7 @@ const SOUNDS = {
 	"chest": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/DSGNStngr-USABLE_Keys 01_GNOMO_WLDP.wav"),
 	"relic": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/DSGNStngr-USABLE_Checkpoint Stinger 01_GNOMO_WLDP.wav"),
 	"ambush": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNStngr-COMBAT_Enemy Summoned 01_GNOMO_WLDP.wav"),
+	"chest_ambush": preload("res://addons/soundza_game_sfx_starter/hits_impacts/cinematic_impact_hit.wav"),
 	"talk_spared": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/DSGNStngr_Character Recruited 01_GNOMO_WLDP.wav"),
 	"heal": [
 		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/DSGNStngr-USABLE_Potion Use 01_GNOMO_WLDP.wav"),

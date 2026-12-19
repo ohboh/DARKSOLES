@@ -2,6 +2,7 @@ extends Node3D
 signal geometry_changed
 @export_group("Encounters")
 @export var skeleton_scene: PackedScene = preload("res://game/enemies/skeleton.tscn")
+@export var bloody_bone_scene: PackedScene = preload("res://game/enemies/bloody_bone.tscn")
 @export var slime_scene: PackedScene = preload("res://game/enemies/slime.tscn")
 @export var wraith_scene: PackedScene = preload("res://game/enemies/wraith.tscn")
 @export var bandit_scene: PackedScene = preload("res://game/enemies/bandit.tscn")

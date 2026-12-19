@@ -469,7 +469,8 @@ func combat(enemy,dt):
 		damage(enemy.heavy_damage if enemy.heavy else enemy.light_damage)
 func decide_treasure(open:bool):
 	if state!="treasure": return
-	var chest=tiles[treasure_index]
+	var idx: int = treasure_index
+	var chest=tiles[idx]
 	chest.dead=true
 	chest.obj.hide()
 	treasure_index=-1
@@ -477,18 +478,24 @@ func decide_treasure(open:bool):
 	if not open:
 		audio.play("ui_cancel")
 		return
-	audio.play("chest")
-	var ambush_chance: float = maxf(0.02, float(chest.obj.slime_ambush_chance) - float(luck) * 0.04)
-	if world.slime_scene and randf() < ambush_chance:
-		audio.play("ambush")
+	var ambush_chance: float = maxf(0.02, float(chest.obj.ambush_chance) - float(luck) * 0.04)
+	if world.bloody_bone_scene and randf() < ambush_chance:
+		audio.play("chest_ambush")
+		audio.play("break")
+		audio.play_monster_sound("bat", "heavy_attack", 1.1)
 		chest.obj.queue_free()
-		chest.obj=world.slime_scene.instantiate()
+		chest.obj = world.bloody_bone_scene.instantiate()
 		chest.node.add_child(chest.obj)
 		chest.obj.start_encounter(p)
-		audio.play_enemy(chest.obj, "emerge")
-		chest.kind="foe"
-		chest.dead=false
+		chest.kind = "foe"
+		chest.dead = false
+		fight = idx
+		near = idx
+		shake = maxf(shake, 0.48)
+		flash = maxf(flash, 0.30)
+		say("AMBUSH!")
 		return
+	audio.play("chest")
 	if randf() < chest.obj.heal_chance:
 		offered_weapon = "wraps"
 		offered_heal_amount = chest.obj.heal_amount

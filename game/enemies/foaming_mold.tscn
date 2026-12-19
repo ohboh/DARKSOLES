@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Foaming Mold.jpg" id="art"]
+[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Flux3.jpg" id="art"]
 [ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
 
@@ -12,8 +12,6 @@ shader_parameter/illustration = ExtResource("art")
 shader_parameter/heavy_rim = 0.0
 shader_parameter/retreat_fade = 0.0
 shader_parameter/hit_flash = 0.0
-shader_parameter/brightness = 0.55
-shader_parameter/sprite_gamma = 1.35
 shader_parameter/outline_width = 4.0
 
 [node name="FoamingMold" instance=ExtResource("base")]

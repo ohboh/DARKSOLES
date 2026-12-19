@@ -41,6 +41,7 @@ func is_undead() -> bool:
 @export var boss_name := ""
 @export var can_talk := true
 @export_range(0.0, 2.5, 0.05) var encounter_range_override := 0.0
+@export var has_phase2 := true
 @export var phase2_sprite: Texture2D
 @export_range(0.1, 0.9, 0.05) var phase2_hp_ratio := 0.5
 @export_range(0.5, 1.2, 0.02) var phase2_timing_scale := 0.82
@@ -140,7 +141,7 @@ func take_hit(amount: int, stun: float):
 		was_attacked = true
 	hit = .15
 	hp -= amount * (stun_damage_multiplier if mode=="stun" else 1)
-	if is_boss and phase == 1 and hp > 0 and hp <= int(ceil(float(max_hp) * phase2_hp_ratio)):
+	if is_boss and has_phase2 and phase == 1 and hp > 0 and hp <= int(ceil(float(max_hp) * phase2_hp_ratio)):
 		phase = 2
 		phase2_just_triggered = true
 		if phase2_sprite != null and sprite != null and sprite.material_override != null:

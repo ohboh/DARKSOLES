@@ -63,6 +63,22 @@ text = "DARKSOLES"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="DevWarning" type="Label" parent="Title"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.08
+anchor_top = 0.78
+anchor_right = 0.92
+anchor_bottom = 0.92
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.82, 0.74, 0.56, 0.9)
+theme_override_font_sizes/font_size = 18
+text = "THIS IS A DEVELOPMENT BUILD
+Work in progress — visuals, balance, and content are subject to change."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="Descend" type="Button" parent="Title" unique_id=1269742815]
 layout_mode = 1
 anchors_preset = 15
@@ -143,6 +159,103 @@ anchor_bottom = 0.7153846
 focus_mode = 0
 action_mode = 0
 text = "Rise again"
+
+[node name="DevEnd" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Background" type="ColorRect" parent="DevEnd"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Rule" type="ColorRect" parent="DevEnd"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.14444444
+anchor_top = 0.255
+anchor_right = 0.85555553
+anchor_bottom = 0.256
+mouse_filter = 2
+color = Color(0.65, 0.65, 0.65, 1)
+
+[node name="Eyebrow" type="Label" parent="DevEnd"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.06
+anchor_top = 0.285
+anchor_right = 0.94
+anchor_bottom = 0.325
+theme_override_colors/font_color = Color(0.82, 0.74, 0.56, 1)
+theme_override_font_sizes/font_size = 20
+text = "FATE SPINNER FELLED"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Heading" type="Label" parent="DevEnd"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.05
+anchor_top = 0.33
+anchor_right = 0.95
+anchor_bottom = 0.42
+theme_override_font_sizes/font_size = 48
+text = "END OF DEV BUILD"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Message" type="Label" parent="DevEnd"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.1
+anchor_top = 0.425
+anchor_right = 0.9
+anchor_bottom = 0.505
+theme_override_colors/font_color = Color(0.78, 0.78, 0.78, 1)
+theme_override_font_sizes/font_size = 20
+text = "Thank you for playing this development build.
+More depths await in future updates."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Summary" type="Label" parent="DevEnd"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.53
+anchor_right = 1.0
+anchor_bottom = 0.565
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Best" type="Label" parent="DevEnd"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.575
+anchor_right = 1.0
+anchor_bottom = 0.605
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Restart" type="Button" parent="DevEnd"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.22222222
+anchor_top = 0.67
+anchor_right = 0.7777778
+anchor_bottom = 0.7315385
+focus_mode = 0
+action_mode = 0
+text = "Descend again"
 
 [node name="Relic" type="Control" parent="." unique_id=1093032754]
 visible = false

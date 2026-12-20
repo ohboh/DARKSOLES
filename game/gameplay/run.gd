@@ -60,6 +60,7 @@ var layer_card_duration: float = 3.0
 var last_boss_name: String = ""
 var last_boss_tile: int = -1
 var pending_boss_reward: bool = false
+var pending_dev_end: bool = false
 var pit_jump_t: float = 0.0
 var pit_jump_start := Vector3.ZERO
 var pit_jump_yaw: float = 0.0
@@ -211,7 +212,7 @@ func set_visual_mode(mode: int):
 		ui.refresh()
 
 func toggle_pause():
-	if transitioning or state in ["title", "dead", "pit_jump"]:
+	if transitioning or state in ["title", "dead", "dev_end", "pit_jump"]:
 		return
 	paused = not paused
 	if paused and shield_held:
@@ -345,7 +346,7 @@ func reset_run(with_music: bool = true):
 	paused=false; _last_light_p=-999.0; _last_light_yaw=-999.0; _last_parry=-1.0; last_boss_leadup_tile=-1
 	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0; charm=0; luck=0; speed=0
 	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; merchant_bought_anything=false; merchant_farewell_wait=0.0; pending_merchant_item=-1
-	active_layer=0; step_distance_offset=0.0; layer_mood=0.0; layer_card_layer=0; layer_card_timer=0.0; last_boss_name=""; last_boss_tile=-1; pending_boss_reward=false; pit_jump_t=0.0; pit_landed=false
+	active_layer=0; step_distance_offset=0.0; layer_mood=0.0; layer_card_layer=0; layer_card_timer=0.0; last_boss_name=""; last_boss_tile=-1; pending_boss_reward=false; pending_dev_end=false; pit_jump_t=0.0; pit_landed=false
 	RenderingServer.global_shader_parameter_set("layer_mood", 0.0)
 	if audio:
 		audio.set_layer_audio(0)
@@ -477,12 +478,15 @@ func hit(idx,amount,stun=0.):
 					t.node.reveal_boss_pit()
 				shake = maxf(shake, 0.65)
 		var farewell: String = t.obj.pick_defeat_farewell()
+		var is_undergloom_boss: bool = bool(t.obj.is_boss) and int(t.get("layer", active_layer)) >= 3
 		if farewell.is_empty():
 			t.dead = true; t.obj.hide()
 			say("%s FELLED" % t.obj.boss_name if t.obj.is_boss else "Slain")
 			if fight == idx: fight = -1
 			if near == idx: near = -1
-			if t.obj.is_boss:
+			if is_undergloom_boss:
+				open_dev_end()
+			elif t.obj.is_boss:
 				open_boss_reward()
 		else:
 			t.obj.mode = "idle"
@@ -491,7 +495,8 @@ func hit(idx,amount,stun=0.):
 			dialogue = farewell
 			dialogue_age = 0.0
 			dialogue_wait = clampf(dialogue.length() / 30.0 + 1.2, 1.6, 2.4)
-			pending_boss_reward = bool(t.obj.is_boss)
+			pending_dev_end = is_undergloom_boss
+			pending_boss_reward = bool(t.obj.is_boss) and not is_undergloom_boss
 			state = "defeat_farewell"
 var dialogue := ""
 var dialogue_age := 0.0
@@ -996,7 +1001,7 @@ func leave_merchant():
 	state = "run"
 
 func _dev_warp(layer_idx: int, mode: String, show_card: bool):
-	if transitioning or state in ["title", "dead"]:
+	if transitioning or state in ["title", "dead", "dev_end"]:
 		return
 	paused = false
 	shield_held = false
@@ -1006,7 +1011,7 @@ func _dev_warp(layer_idx: int, mode: String, show_card: bool):
 	fight = -1; near = -1; projectile = -1; jt = -1; pending = 9
 	duck = 0.0; duck_anim = 0.0; duck_cd = 0.0; duck_dir = 0; duck_success = 0.0
 	treasure_index = -1; merchant_index = -1; active_merchant = null; pending_merchant_item = -1
-	last_boss_leadup_tile = -1; last_boss_tile = -1; pending_boss_reward = false; pit_jump_t = 0.0; pit_landed = false
+	last_boss_leadup_tile = -1; last_boss_tile = -1; pending_boss_reward = false; pending_dev_end = false; pit_jump_t = 0.0; pit_landed = false
 	step_distance_offset = 0.0
 	p = 0.0; origin = Vector3.ZERO; heading = 0.0; path_yaw_offset = 0.0; anchor = 0.0; light_dirty = true
 	_last_light_p = -999.0; _last_light_yaw = -999.0
@@ -1030,19 +1035,19 @@ func dev_warp_mushroom():
 	dev_warp_layer(3)
 
 func dev_warp_boss():
-	if transitioning or state in ["title", "dead"]:
+	if transitioning or state in ["title", "dead", "dev_end"]:
 		return
 	_dev_warp(active_layer, "boss", false)
 	say("DEV: Boss ahead")
 
 func dev_warp_merchant():
-	if transitioning or state in ["title", "dead"]:
+	if transitioning or state in ["title", "dead", "dev_end"]:
 		return
 	_dev_warp(active_layer, "merchant", false)
 	say("DEV: Merchant ahead")
 
 func dev_open_boss_reward():
-	if transitioning or state in ["title", "dead"]:
+	if transitioning or state in ["title", "dead", "dev_end"]:
 		return
 	paused = false
 	shield_held = false
@@ -1053,7 +1058,7 @@ func dev_open_boss_reward():
 	open_boss_reward()
 
 func dev_boost():
-	if transitioning or state in ["title", "dead"]:
+	if transitioning or state in ["title", "dead", "dev_end"]:
 		return
 	paused = false
 	shield_held = false
@@ -1083,6 +1088,24 @@ func open_boss_reward():
 		release_shield(false)
 	audio.play("shrine")
 	state = "boss_reward"
+	if ui:
+		ui.refresh()
+
+func open_dev_end():
+	if shield_held:
+		release_shield(false)
+	pending_dev_end = false
+	pending_boss_reward = false
+	duck = 0.0; duck_anim = 0.0; duck_cd = 0.0; duck_dir = 0; duck_success = 0.0
+	regen_ticks = 0
+	regen_timer = 0.0
+	best = maxi(best, steps_taken())
+	var save := ConfigFile.new()
+	save.set_value("run", "best", best)
+	save.save("user://descent.cfg")
+	state = "dev_end"
+	if audio:
+		audio.play("layer_card")
 	if ui:
 		ui.refresh()
 
@@ -1345,13 +1368,19 @@ func _process(delta):
 				dying.hide()
 				if fight == talk_enemy: fight = -1
 				if near == talk_enemy: near = -1
-				if pending_boss_reward:
+				if pending_dev_end:
+					pending_dev_end = false
+					open_dev_end()
+				elif pending_boss_reward:
 					pending_boss_reward = false
 					open_boss_reward()
 				else:
 					state = "run"
 		else:
-			if pending_boss_reward:
+			if pending_dev_end:
+				pending_dev_end = false
+				open_dev_end()
+			elif pending_boss_reward:
 				pending_boss_reward = false
 				open_boss_reward()
 			else:
@@ -1366,7 +1395,7 @@ func _process(delta):
 	audio.set_playback_speed(time_scale)
 	var dt := frame_dt * time_scale
 	time+=dt
-	if state not in ["title","dead"]:
+	if state not in ["title","dead","dev_end"]:
 		if layer_card_timer > 0.0:
 			layer_card_timer = maxf(0.0, layer_card_timer - dt)
 		for i in 3: cd[i]=maxf(0.,cd[i]-dt)
@@ -1424,7 +1453,7 @@ func _process(delta):
 				clear_outgoing_corridor()
 				fight = -1; near = -1; projectile = -1; jt = -1; pending = 9
 				treasure_index = -1; merchant_index = -1; active_merchant = null; pending_merchant_item = -1
-				last_boss_leadup_tile = -1; last_boss_tile = -1; pending_boss_reward = false
+				last_boss_leadup_tile = -1; last_boss_tile = -1; pending_boss_reward = false; pending_dev_end = false
 				world.enter_layer_after_pit(pit_target_layer)
 				p = 0.0; origin = Vector3.ZERO; heading = 0.0; path_yaw_offset = 0.0; anchor = 0.0; light_dirty = true
 				_last_light_p = -999.0; _last_light_yaw = -999.0
@@ -1553,7 +1582,7 @@ func _process(delta):
 		post.set_shader_parameter("parry",success)
 		_last_parry=success
 	if palette_rect.visible:
-		quantize.set_shader_parameter("menu",state in ["title","dead"])
+		quantize.set_shader_parameter("menu",state in ["title","dead","dev_end"])
 	ui.refresh()
 
 

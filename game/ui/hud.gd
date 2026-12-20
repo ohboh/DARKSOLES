@@ -82,6 +82,7 @@ func bind(controller):
 	$Play/Talk.pressed.connect(run.begin_talk)
 	$Title/Descend.pressed.connect(run.request_run)
 	$Death/Restart.pressed.connect(run.request_run)
+	$DevEnd/Restart.pressed.connect(run.request_run)
 	$Treasure/BottomRow/Open.pressed.connect(run.decide_treasure.bind(true))
 	$Treasure/BottomRow/Leave.pressed.connect(run.decide_treasure.bind(false))
 	$Relic/Leave.pressed.connect(run.replace_slot.bind(-1))
@@ -117,13 +118,14 @@ func refresh():
 	$Title.visible=run.state=="title"
 	$Relic.visible=run.state.begins_with("weapon_") or run.state == "wraps_offer"
 	$Death.visible=run.state=="dead"
+	$DevEnd.visible=run.state=="dev_end"
 	$Treasure.visible=run.state=="treasure"
 	$Merchant.visible=run.state in ["merchant","merchant_shop","merchant_talk","merchant_farewell"]
 	$BossReward.visible=run.state in ["boss_reward","boss_stat_might","boss_stat_guile"]
 	var showing_title_card: bool = run.state == "run" and run.layer_card_timer > 0.0
 	$TitleCard.visible=showing_title_card
 	$Play.visible=not showing_title_card and run.state in ["run","turn","talk","talk_reply","defeat_farewell"]
-	$DregsBar.visible=not showing_title_card and run.state not in ["title","dead"]
+	$DregsBar.visible=not showing_title_card and run.state not in ["title","dead","dev_end"]
 	if $DregsBar.visible and run.dregs != _last_dregs:
 		_last_dregs = run.dregs
 		_dregs_count.text = str(run.dregs)
@@ -209,12 +211,15 @@ func refresh():
 	elif $Death.visible:
 		$Death/Summary.text="%d steps   ·   %d foes slain"%[run.steps_taken(),run.kills]
 		$Death/Best.text="Best descent   /   %d steps"%run.best
+	elif $DevEnd.visible:
+		$DevEnd/Summary.text="%d steps   ·   %d foes slain"%[run.steps_taken(),run.kills]
+		$DevEnd/Best.text="Best descent   /   %d steps"%run.best
 	if $TitleCard.visible:
 		refresh_title_card()
 	var wp := _weapon_preview() as CanvasItem
 	if wp:
 		wp.visible = $Relic.visible
-	$PauseButton.visible=not showing_title_card and run.state not in ["title","dead","pit_jump"] and not run.paused
+	$PauseButton.visible=not showing_title_card and run.state not in ["title","dead","dev_end","pit_jump"] and not run.paused
 	$Pause.visible=run.paused
 	if $Pause.visible:
 		var psx_label: String = "PSX Filter: TRUE PSX" if run.visual_mode == run.VisualMode.TRUE_PSX else ("PSX Filter: PSX" if run.visual_mode == run.VisualMode.PSX else "PSX Filter: OFF")
@@ -342,7 +347,7 @@ func _press_direction(dir: int):
 
 func _press_space():
 	match run.state:
-		"title", "dead":
+		"title", "dead", "dev_end":
 			run.request_run()
 			return
 		"run", "talk":
@@ -421,7 +426,7 @@ func _handle_key_input(event: InputEventKey):
 		return
 	match event.keycode:
 		KEY_ENTER:
-			if run.state in ["title", "dead"]:
+			if run.state in ["title", "dead", "dev_end"]:
 				run.request_run()
 				get_viewport().set_input_as_handled()
 			elif run.state == "weapon_actions" and not run.selected_actions.is_empty():
@@ -508,7 +513,7 @@ func _handle_joy_button(event: InputEventJoypadButton):
 				run.release_slot(2)
 		return
 	if event.button_index == JOY_BUTTON_START:
-		if run.state in ["title", "dead"]:
+		if run.state in ["title", "dead", "dev_end"]:
 			run.request_run()
 		else:
 			var opening_pause: bool = not run.paused
@@ -534,7 +539,7 @@ func _handle_joy_button(event: InputEventJoypadButton):
 				_move_pause(1)
 				get_viewport().set_input_as_handled()
 		return
-	if run.state in ["title", "dead"]:
+	if run.state in ["title", "dead", "dev_end"]:
 		if event.button_index == JOY_BUTTON_A:
 			run.request_run()
 			get_viewport().set_input_as_handled()
@@ -594,7 +599,7 @@ func _handle_joy_motion(event: InputEventJoypadMotion):
 				if dir.y != 0:
 					_move_pause(dir.y)
 					get_viewport().set_input_as_handled()
-			elif run.state not in ["title", "dead"]:
+			elif run.state not in ["title", "dead", "dev_end"]:
 				if run.state == "run" and run.fight >= 0:
 					if dir.x != 0:
 						run.try_duck(dir.x)
@@ -614,7 +619,7 @@ func _handle_joy_motion(event: InputEventJoypadMotion):
 					run.release_slot(0)
 			elif not _lt_pressed and event.axis_value >= TRIGGER_PRESS:
 				_lt_pressed = true
-				if not run.paused and run.state not in ["title", "dead"]:
+				if not run.paused and run.state not in ["title", "dead", "dev_end"]:
 					_press_slot(0)
 					get_viewport().set_input_as_handled()
 		JOY_AXIS_TRIGGER_RIGHT:
@@ -624,7 +629,7 @@ func _handle_joy_motion(event: InputEventJoypadMotion):
 					run.release_slot(2)
 			elif not _rt_pressed and event.axis_value >= TRIGGER_PRESS:
 				_rt_pressed = true
-				if not run.paused and run.state not in ["title", "dead"]:
+				if not run.paused and run.state not in ["title", "dead", "dev_end"]:
 					_press_slot(2)
 					get_viewport().set_input_as_handled()
 

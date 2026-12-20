@@ -13,8 +13,8 @@ var movement_scale := 1.0
 @onready var ui=$Interface/HUD
 @onready var hurt_vignette=$Interface/HurtVignette
 @onready var composite_copy: BackBufferCopy = $Interface/Composite
-enum VisualMode { DARK_FANTASY = 0, INK_1BIT = 1, RAW = 2, PSX = 3 }
-@export_enum("Dark Fantasy:0", "Ink 1-Bit (Editor):1", "Raw (Editor):2", "PSX:3") var visual_mode: int = VisualMode.PSX
+enum VisualMode { DARK_FANTASY = 0, INK_1BIT = 1, RAW = 2, PSX = 3, TRUE_PSX = 4 }
+@export_enum("Dark Fantasy (OFF):0", "Ink 1-Bit (Editor):1", "Raw (Editor):2", "PSX:3", "True PSX:4") var visual_mode: int = VisualMode.PSX
 @export_range(1.0, 4.0, 1.0) var psx_pixel_scale := 2.0
 @onready var dither_rect: ColorRect = $Interface/Dither
 @onready var palette_rect: ColorRect = $Interface/Palette
@@ -140,7 +140,7 @@ func _sync_3d_resolution_scale():
 	var vp := get_viewport()
 	if vp == null:
 		return
-	if visual_mode == VisualMode.PSX:
+	if visual_mode == VisualMode.TRUE_PSX:
 		var vp_w: float = maxf(1.0, float(vp.size.x))
 		var base_cell: float = maxf(1.0, floor(vp_w / 540.0 + 0.5))
 		var eff_scale: float = clampf(1.0 / (base_cell * maxf(1.0, psx_pixel_scale)), 0.25, 1.0)
@@ -155,7 +155,7 @@ func _sync_3d_resolution_scale():
 			post.set_shader_parameter("psx_pixel_scale", psx_pixel_scale)
 
 func set_visual_mode(mode: int):
-	visual_mode = posmod(mode, 4)
+	visual_mode = posmod(mode, 5)
 	var ink_mode: bool = (visual_mode == VisualMode.INK_1BIT)
 	if dither_rect:
 		dither_rect.visible = visual_mode != VisualMode.RAW
@@ -183,7 +183,12 @@ func toggle_pause():
 		ui.refresh()
 
 func toggle_psx_mode():
-	set_visual_mode(VisualMode.DARK_FANTASY if visual_mode == VisualMode.PSX else VisualMode.PSX)
+	var next_mode: int = VisualMode.PSX
+	if visual_mode == VisualMode.PSX:
+		next_mode = VisualMode.TRUE_PSX
+	elif visual_mode == VisualMode.TRUE_PSX:
+		next_mode = VisualMode.DARK_FANTASY
+	set_visual_mode(next_mode)
 	if audio:
 		audio.play("ui_hover")
 
@@ -197,6 +202,7 @@ func visual_mode_label() -> String:
 	match visual_mode:
 		VisualMode.DARK_FANTASY: return "FX: DARK"
 		VisualMode.PSX: return "FX: PSX"
+		VisualMode.TRUE_PSX: return "FX: TRUE PSX"
 		VisualMode.INK_1BIT: return "FX: INK"
 		_: return "FX: RAW"
 func fade_title_in():

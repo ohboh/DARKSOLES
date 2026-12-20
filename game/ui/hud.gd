@@ -207,7 +207,8 @@ func refresh():
 	$PauseButton.visible=not showing_title_card and run.state not in ["title","dead","pit_jump"] and not run.paused
 	$Pause.visible=run.paused
 	if $Pause.visible:
-		var pause_labels: Array[String] = ["Resume", "PSX Filter: ON" if run.visual_mode == run.VisualMode.PSX else "PSX Filter: OFF", "Restart"]
+		var psx_label: String = "PSX Filter: TRUE PSX" if run.visual_mode == run.VisualMode.TRUE_PSX else ("PSX Filter: PSX" if run.visual_mode == run.VisualMode.PSX else "PSX Filter: OFF")
+		var pause_labels: Array[String] = ["Resume", psx_label, "Restart"]
 		var pause_buttons: Array[Button] = [$Pause/Resume, $Pause/PsxToggle, $Pause/Restart]
 		for i in 3:
 			if _pause_cursor:

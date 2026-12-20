@@ -34,10 +34,20 @@ void fragment(){
 		vec3 psx = floor(clamp(graded + vec3(dither_bias), vec3(0.0), vec3(1.0)) * 24.0 + 0.5) / 24.0;
 		COLOR = vec4(psx, 1.0);
 	} else if (visual_mode > 2.5) {
-		// True PS1 mode: native nearest-scaled 3D buffer + grid-aligned Bayer dithering + 15-bit quantization.
-		float cell = max(1.0, psx_pixel_scale);
-		vec2 cell_coord = floor(FRAGCOORD.xy / cell);
-		vec3 sc = texture(screen, SCREEN_UV).rgb;
+		// TRUE PSX (>3.5): native nearest-scaled 3D buffer. PSX (2.5..3.5): full-res 3D downscaled in post.
+		float cell;
+		vec2 cell_coord;
+		vec3 sc;
+		if (visual_mode > 3.5) {
+			cell = max(1.0, psx_pixel_scale);
+			cell_coord = floor(FRAGCOORD.xy / cell);
+			sc = texture(screen, SCREEN_UV).rgb;
+		} else {
+			cell = base_cell * psx_pixel_scale;
+			cell_coord = floor(FRAGCOORD.xy / cell);
+			vec2 snap_uv = (cell_coord + 0.5) * cell * SCREEN_PIXEL_SIZE;
+			sc = texture(screen, snap_uv).rgb;
+		}
 		vec3 graded = grade_dark_fantasy(sc, radius, parry);
 		float ord = (b[int(mod(cell_coord.y, 4.0)) * 4 + int(mod(cell_coord.x, 4.0))] + 0.5) / 16.0;
 		float dither_bias = (ord - 0.5) / 15.0;

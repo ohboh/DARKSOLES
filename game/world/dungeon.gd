@@ -146,6 +146,13 @@ func _load_scene(path: String) -> PackedScene:
 		_scene_cache[path] = loaded
 	return loaded
 
+func _layer_enemy_keys(layer_idx: int) -> Array[String]:
+	if layer_idx >= 2:
+		return ["treant", "strangler_vine", "mandragora", "wood_golem", "grove_hag", "dire_wolf", "scarecrow", "fungus_folk", "spore_roper", "poison_giant", "giant_maggot", "black_death", "frayed_one", "rot_millipede", "foaming_mold", "jewel_beast"]
+	if layer_idx >= 1:
+		return ["sewer_roach", "sump_ghoul", "lizardman", "sump_crawler", "foaming_mold", "atlantis", "mire_toad", "sewer_crab", "shrieker", "jewel_beast", "sump_crocodile"]
+	return ["skeleton", "bloody_bone", "slime", "wraith", "bandit", "spider", "undead", "jewel_beast"]
+
 func _warm_layer(layer_idx: int) -> void:
 	if layer_idx == _cached_layer:
 		return
@@ -155,6 +162,9 @@ func _warm_layer(layer_idx: int) -> void:
 		_load_scene(BOSS_PATHS[layer_idx % BOSS_PATHS.size()])
 	if not MERCHANT_PATHS.is_empty():
 		_load_scene(MERCHANT_PATHS[layer_idx % MERCHANT_PATHS.size()])
+	for key in _layer_enemy_keys(layer_idx):
+		if ENEMY_PATHS.has(key):
+			_load_scene(str(ENEMY_PATHS[key]))
 var _trail_phase: float = 0.0
 var _trail_mode_straight: bool = false
 var _trail_mode_until: int = -1

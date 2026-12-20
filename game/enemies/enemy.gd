@@ -56,6 +56,7 @@ func is_undead() -> bool:
 @export var phase2_swarm_name := ""
 @export_range(0.5, 2.5, 0.02) var phase2_swarm_scale := 1.24
 @export_range(0.5, 2.5, 0.02) var phase2_swarm_y := 1.28
+@export_range(0.5, 2.5, 0.02) var phase2_swarm_spacing := 1.48
 @export_enum("none", "slime", "spider", "ghost", "orc", "behemoth", "bat", "dragon", "hornet") var phase2_voice_set := "none"
 @export_range(0.5, 1.5, 0.02) var phase2_voice_pitch := 1.0
 
@@ -103,6 +104,12 @@ var phase: int = 1
 var phase2_just_triggered := false
 var swarm_remaining: int = 0
 var swarm_just_advanced := false
+var _swarm_sprites: Array[MeshInstance3D] = []
+var _swarm_base_poses: Array[Transform3D] = []
+var _swarm_alive: Array[bool] = []
+var _swarm_fade: Array[float] = []
+var _swarm_active: int = -1
+var _swarm_surge: Array[float] = []
 var mode := "idle"
 var timer := 0.
 var heavy := false
@@ -127,9 +134,72 @@ var glow_fade := 1.0
 func display_boss_name() -> String:
 	if is_boss and phase == 2 and phase2_swarm_count > 0 and swarm_remaining > 0:
 		var label: String = phase2_swarm_name if not phase2_swarm_name.is_empty() else boss_name
-		var current_idx: int = phase2_swarm_count - swarm_remaining + 1
-		return "%s  (%d/%d)" % [label, current_idx, phase2_swarm_count]
+		return "%s  (%d LEFT)" % [label, swarm_remaining]
 	return boss_name
+
+func _clear_swarm_sprites():
+	for node in _swarm_sprites:
+		if is_instance_valid(node):
+			node.queue_free()
+	_swarm_sprites.clear()
+	_swarm_base_poses.clear()
+	_swarm_alive.clear()
+	_swarm_fade.clear()
+	_swarm_surge.clear()
+	_swarm_active = -1
+	if sprite != null:
+		sprite.visible = true
+
+func _spawn_swarm_sprites():
+	_clear_swarm_sprites()
+	if sprite != null:
+		sprite.visible = false
+	var count: int = maxi(1, phase2_swarm_count)
+	for i in range(count):
+		var mi := MeshInstance3D.new()
+		mi.name = "SwarmSprite%d" % i
+		if sprite != null:
+			mi.mesh = sprite.mesh
+			if sprite.material_override is ShaderMaterial:
+				var mat := (sprite.material_override as ShaderMaterial).duplicate() as ShaderMaterial
+				if phase2_sprite != null:
+					mat.set_shader_parameter("illustration", phase2_sprite)
+				mat.set_shader_parameter("heavy_rim", 0.0)
+				mat.set_shader_parameter("retreat_fade", 0.0)
+				mat.set_shader_parameter("hit_flash", 0.0)
+				mi.material_override = mat
+		var u: float = float(i) - float(count - 1) * 0.5
+		var is_center: bool = absf(u) < 0.1
+		var x: float = u * phase2_swarm_spacing
+		var y: float = phase2_swarm_y + (0.04 if is_center else 0.0)
+		var z: float = 0.22 if is_center else -0.22
+		var sc: float = phase2_swarm_scale * (1.04 if is_center else 0.96)
+		var pose := Transform3D(Basis.from_scale(Vector3(sc, sc, 1.0)), Vector3(x, y, z))
+		mi.transform = pose
+		add_child(mi)
+		_swarm_sprites.append(mi)
+		_swarm_base_poses.append(pose)
+		_swarm_alive.append(true)
+		_swarm_fade.append(0.0)
+		_swarm_surge.append(0.0)
+	_swarm_active = int(count / 2)
+	_sync_swarm_glow()
+
+func _pick_next_swarm_active() -> int:
+	var order: Array[int] = [0, 2, 1]
+	for idx in order:
+		if idx >= 0 and idx < _swarm_alive.size() and _swarm_alive[idx]:
+			return idx
+	for i in range(_swarm_alive.size()):
+		if _swarm_alive[i]:
+			return i
+	return -1
+
+func _sync_swarm_glow():
+	if _swarm_active >= 0 and _swarm_active < _swarm_base_poses.size() and glow != null:
+		var pos: Vector3 = _swarm_base_poses[_swarm_active].origin
+		glow.position = Vector3(pos.x, pos.y, pos.z + 0.32 - 0.2)
+		glow.pixel_size = 0.052
 
 func _ready():
 	start_encounter(0.)
@@ -143,6 +213,7 @@ func start_encounter(depth: float):
 	phase2_just_triggered = false
 	swarm_remaining = 0
 	swarm_just_advanced = false
+	_clear_swarm_sprites()
 	rest_pose = _base_rest_pose
 	sprite.transform = rest_pose
 	glow.position = _base_glow_pos
@@ -179,12 +250,7 @@ func take_hit(amount: int, stun: float):
 				swarm_remaining = phase2_swarm_count
 				hp = phase2_swarm_hp
 				max_hp = phase2_swarm_hp
-				if phase2_sprite != null and sprite != null and sprite.material_override != null:
-					sprite.material_override.set_shader_parameter("illustration", phase2_sprite)
-				rest_pose = Transform3D(Basis.from_scale(Vector3(phase2_swarm_scale, phase2_swarm_scale, 1.0)), Vector3(0.0, phase2_swarm_y, 0.0))
-				sprite.transform = rest_pose
-				glow.position = Vector3(0.0, phase2_swarm_y, -0.2)
-				glow.pixel_size = 0.056
+				_spawn_swarm_sprites()
 				if not phase2_voice_set.is_empty() and phase2_voice_set != "none":
 					voice_set = phase2_voice_set
 					voice_pitch = phase2_voice_pitch
@@ -208,9 +274,13 @@ func take_hit(amount: int, stun: float):
 			combo_queued = false
 			return
 	elif is_boss and phase == 2 and phase2_swarm_count > 0 and hp <= 0:
+		if _swarm_active >= 0 and _swarm_active < _swarm_alive.size():
+			_swarm_alive[_swarm_active] = false
 		if swarm_remaining > 1:
 			swarm_remaining -= 1
 			swarm_just_advanced = true
+			_swarm_active = _pick_next_swarm_active()
+			_sync_swarm_glow()
 			hp = phase2_swarm_hp
 			max_hp = phase2_swarm_hp
 			mode = "idle"
@@ -300,6 +370,48 @@ func animate(dt: float, clock: float):
 		var wind_p: float = clampf(1.0 - timer / dur, 0.0, 1.0)
 		var peak_rim: float = 0.95 if fast_unblockable else (0.78 if is_boss else 0.55)
 		rim = maxf(rim, lerpf(0.26, peak_rim, wind_p) * glow_fade)
+	if not _swarm_sprites.is_empty():
+		for i in range(_swarm_sprites.size()):
+			var mi: MeshInstance3D = _swarm_sprites[i]
+			var mat: ShaderMaterial = mi.material_override as ShaderMaterial
+			if not _swarm_alive[i]:
+				_swarm_fade[i] = minf(1.0, _swarm_fade[i] + dt / 0.36)
+				if mat != null:
+					mat.set_shader_parameter("retreat_fade", _swarm_fade[i])
+					mat.set_shader_parameter("heavy_rim", 0.0)
+					mat.set_shader_parameter("hit_flash", 0.0)
+				mi.visible = _swarm_fade[i] < 0.99
+				continue
+			var is_active: bool = (i == _swarm_active)
+			_swarm_surge[i] = move_toward(_swarm_surge[i], 0.32 if is_active else 0.0, dt * 1.8)
+			var phase_off: float = float(i) * 2.1
+			var sway: float = 0.014 * sin(clock * 1.9 + phase_off)
+			var bob: float = 0.024 * sin(clock * 1.7 + phase_off)
+			var pose: Transform3D = _swarm_base_poses[i]
+			pose.origin.z += _swarm_surge[i]
+			pose.origin.y += bob
+			mi.transform = pose
+			if is_active:
+				var active_angle: float = 0.07 * (1.0 - timer / dur) if mode == "wind" else sway
+				mi.rotate_z(active_angle)
+				if feint_remaining > 0.0:
+					mi.position.x += sin(clock * 55.0) * 0.016
+				mi.rotate_x(-hit)
+				if mode == "stun":
+					mi.position.x += sin(clock * 40.0) * 0.055
+				if glow != null:
+					glow.position = Vector3(mi.position.x, mi.position.y, mi.position.z - 0.2)
+				if mat != null:
+					mat.set_shader_parameter("heavy_rim", rim)
+					mat.set_shader_parameter("hit_flash", hit / 0.15)
+					mat.set_shader_parameter("brightness", 1.0)
+			else:
+				mi.rotate_z(sway)
+				if mat != null:
+					mat.set_shader_parameter("heavy_rim", 0.0)
+					mat.set_shader_parameter("hit_flash", 0.0)
+					mat.set_shader_parameter("brightness", 0.78)
+		return
 	sprite.material_override.set_shader_parameter("heavy_rim", rim)
 	sprite.material_override.set_shader_parameter("hit_flash",hit/.15)
 	var sway_freq: float = 1.35 if is_boss else 2.0

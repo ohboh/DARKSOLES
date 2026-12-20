@@ -182,9 +182,9 @@ func _draw():
 		draw_arc(center,42,0,TAU,80,ring_color,3 if is_fu else 2)
 		draw_arc(center,42+114*enemy.timer/enemy.dur,0,TAU,100,outer_color,5 if is_fu else 4)
 		if is_fu:
-			draw_string(get_theme_default_font(),Vector2(0,center.y-56),"!",HORIZONTAL_ALIGNMENT_CENTER,540,26,Color(1.0, 0.22, 0.16))
+			draw_string(get_theme_default_font(),Vector2(center.x-100.0,center.y-56),"!",HORIZONTAL_ALIGNMENT_CENTER,200.0,26,Color(1.0, 0.22, 0.16))
 	elif enemy.mode=="stun":
-		draw_string(get_theme_default_font(),Vector2(0,center.y-137),"STUNNED",HORIZONTAL_ALIGNMENT_CENTER,540,17)
+		draw_string(get_theme_default_font(),Vector2(center.x-100.0,center.y-137),"STUNNED",HORIZONTAL_ALIGNMENT_CENTER,200.0,17)
 
 func _gui_input(event):
 	if not run or run.paused: return

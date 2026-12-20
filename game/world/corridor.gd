@@ -118,37 +118,23 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 	preload("res://art/PSX_Trees/Models/psx_pine_small.glb"),
 	preload("res://art/PSX_Trees/Models/psx_pine_dead.glb"),
 	preload("res://art/PSX_Trees/Models/psx_pine.glb"),
-	preload("res://art/PSX_Trees/Models/psx_birch.glb"),
 ]
 @export var forest_trees_far: Array[PackedScene] = [
 	preload("res://art/PSX_Trees/Models/psx_pine.glb"),
 	preload("res://art/PSX_Trees/Models/psx_spruce.glb"),
 	preload("res://art/PSX_Trees/Models/psx_dead.glb"),
-	preload("res://art/PSX_Trees/Models/psx_oak_bare.glb"),
 ]
 @export var forest_ground_cover: Array[PackedScene] = [
 	preload("res://art/PSX_Grass/Models/fern_woodland_large.glb"),
 	preload("res://art/PSX_Grass/Models/fern_woodland.glb"),
-	preload("res://art/PSX_Grass/Models/fern_bracken.glb"),
-	preload("res://art/PSX_Trees/Models/psx_fern.glb"),
-	preload("res://art/PSX_Grass/Models/grass_short_patch.glb"),
-	preload("res://art/PSX_Grass/Models/grass_medium_clump.glb"),
 	preload("res://art/PSX_Grass/Models/grass_medium_dense.glb"),
-	preload("res://art/PSX_Grass/Models/grass_tall_cluster.glb"),
 	preload("res://art/PSX_Grass/Models/ground_clover.glb"),
-	preload("res://art/PSX_Grass/Models/ground_ivy_mat.glb"),
-	preload("res://art/PSX_Grass/Models/moss_cushion.glb"),
 	preload("res://art/PSX_Grass/Models/flower_bluebell.glb"),
-	preload("res://art/PSX_Grass/Models/flower_foxglove.glb"),
 ]
 @export var forest_shrubs: Array[PackedScene] = [
-	preload("res://art/PSX_Grass/Models/bush_bramble.glb"),
 	preload("res://art/PSX_Grass/Models/bush_low_wild.glb"),
-	preload("res://art/PSX_Grass/Models/bush_dense_hedge.glb"),
-	preload("res://art/PSX_Grass/Models/bush_berry.glb"),
-	preload("res://art/PSX_Grass/Models/bush_dead_twigs.glb"),
+	preload("res://art/PSX_Grass/Models/bush_bramble.glb"),
 	preload("res://art/PSX_Trees/Models/psx_bush.glb"),
-	preload("res://art/PSX_Trees/Models/psx_bush_low.glb"),
 	preload("res://art/PSX_Trees/Models/psx_stump.glb"),
 	preload("res://art/PSX_Trees/Models/psx_log.glb"),
 ]
@@ -173,24 +159,14 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 @export var mushroom_ground_cover: Array[PackedScene] = [
 	preload("res://art/PSX_Grass/Models/mushroom_cluster.glb"),
 	preload("res://art/mushrooms/Mushroom_11/Mushroom_11.glb"),
-	preload("res://art/mushrooms/Mushroom_11.1/Mushroom_11.1.glb"),
 	preload("res://art/PSX_Grass/Models/moss_cushion.glb"),
-	preload("res://art/PSX_Grass/Models/ground_clover.glb"),
 	preload("res://art/PSX_Grass/Models/fern_woodland.glb"),
-	preload("res://art/PSX_Grass/Models/fern_dry.glb"),
 	preload("res://art/PSX_Grass/Models/flower_lavender.glb"),
-	preload("res://art/PSX_Grass/Models/flower_bluebell.glb"),
-	preload("res://art/PSX_Grass/Models/grass_dead_patch.glb"),
-	preload("res://art/PSX_Grass/Models/grass_short_patch.glb"),
 ]
 @export var mushroom_shrubs: Array[PackedScene] = [
 	preload("res://art/PSX_Grass/Models/mushroom_cluster.glb"),
 	preload("res://art/PSX_Grass/Models/bush_bramble.glb"),
-	preload("res://art/PSX_Grass/Models/bush_low_wild.glb"),
-	preload("res://art/PSX_Grass/Models/bush_dead_twigs.glb"),
-	preload("res://art/PSX_Trees/Models/psx_dead_bush.glb"),
 	preload("res://art/PSX_Trees/Models/psx_stump.glb"),
-	preload("res://art/PSX_Trees/Models/psx_log.glb"),
 	preload("res://art/PSX_Grass/Models/fern_woodland_large.glb"),
 ]
 var hinge: Node3D
@@ -202,6 +178,13 @@ static var _stair_mesh_cache: Dictionary = {}
 static var _forest_mesh_cache: Dictionary = {}
 static var _starkcrafts_parts: Dictionary = {}
 static var _starkcrafts_loaded: bool = false
+static var _prop_parts_cache: Dictionary = {}
+
+const FOREST_PROP_LIFT := 0.05
+const FOREST_PROP_CONTRAST := 1.22
+const FOREST_PROP_BOOST := 1.26
+const FOREST_PROP_RIM := 0.10
+const MUSHROOM_PROP_BOOST := 1.35
 
 const STARKCRAFTS_SCALES := {
 	"PSX_Tree1": 0.56,
@@ -221,6 +204,7 @@ static func clear_static_caches() -> void:
 	_forest_mesh_cache.clear()
 	_starkcrafts_parts.clear()
 	_starkcrafts_loaded = false
+	_prop_parts_cache.clear()
 
 func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: float = 1.05, material_cache: Dictionary = {}, encounter_kind: String = "", layer_idx: int = 0, force_sewer_channel: bool = false, sub_biome: int = 0, is_river_end: bool = false, trail_data: Dictionary = {}):
 	if terrain == "river_mouth" or terrain == "river_bridge":
@@ -229,7 +213,7 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		return
 	if layer_idx >= 2:
 		_build_forest_tile(index, exits, encounter_kind, sub_biome, material_cache, trail_data)
-		_finalize_tile(exits, material_cache)
+		_finalize_tile(exits, material_cache, true)
 		return
 	var is_sewer: bool = layer_idx >= 1
 	var wall_flat := {-1: false, 1: false}
@@ -407,35 +391,36 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 
 	_finalize_tile(exits, material_cache)
 
-func _finalize_tile(exits: Dictionary, material_cache: Dictionary):
-	# Convert floor surfaces first (ceiling_fade = 0) so full-corridor conversion leaves floors bright.
-	var flagstones := get_node_or_null("Deck/Flagstones")
-	if flagstones:
-		PsxMaterial.apply(flagstones, material_cache, 0.0, 0.0, 0.04, 1.28)
-	for side in [-1, 1]:
-		if exits.has(side):
-			var exit_node := get_node_or_null("Exit" + ("Left" if side < 0 else "Right"))
-			if exit_node:
-				PsxMaterial.apply(exit_node, material_cache, 0.25, 2.8, 0.10, 1.45, 1.60, 0.35)
-		var passage_floor := get_node_or_null("Passage%d/Deck/Flagstones" % side)
-		if passage_floor:
-			PsxMaterial.apply(passage_floor, material_cache, 0.0, 0.0, 0.05, 1.30, 1.25, 0.0)
-		var passage_far := get_node_or_null("Passage%d/FarWall" % side)
-		if passage_far:
-			PsxMaterial.apply(passage_far, material_cache, 0.75, 0.0, 0.04, 1.25, 1.25, 0.0)
-	PsxMaterial.apply(self, material_cache, 1.0, 0.0, 0.03, 1.22)
-	var excluded: Array[Node] = []
-	if hinge:
-		excluded.append(hinge)
-	if gate:
-		excluded.append(gate)
-	for side in [-1, 1]:
-		var passage := get_node_or_null("Passage%d" % side) as Node3D
-		if passage:
-			excluded.append(passage)
-			if passage.visible:
-				PsxMaterial.merge_static_meshes(passage)
-	PsxMaterial.merge_static_meshes(self, excluded)
+func _finalize_tile(exits: Dictionary, material_cache: Dictionary, skip_merge: bool = false):
+	if not skip_merge:
+		# Convert floor surfaces first (ceiling_fade = 0) so full-corridor conversion leaves floors bright.
+		var flagstones := get_node_or_null("Deck/Flagstones")
+		if flagstones:
+			PsxMaterial.apply(flagstones, material_cache, 0.0, 0.0, 0.04, 1.28)
+		for side in [-1, 1]:
+			if exits.has(side):
+				var exit_node := get_node_or_null("Exit" + ("Left" if side < 0 else "Right"))
+				if exit_node:
+					PsxMaterial.apply(exit_node, material_cache, 0.25, 2.8, 0.10, 1.45, 1.60, 0.35)
+			var passage_floor := get_node_or_null("Passage%d/Deck/Flagstones" % side)
+			if passage_floor:
+				PsxMaterial.apply(passage_floor, material_cache, 0.0, 0.0, 0.05, 1.30, 1.25, 0.0)
+			var passage_far := get_node_or_null("Passage%d/FarWall" % side)
+			if passage_far:
+				PsxMaterial.apply(passage_far, material_cache, 0.75, 0.0, 0.04, 1.25, 1.25, 0.0)
+		PsxMaterial.apply(self, material_cache, 1.0, 0.0, 0.03, 1.22)
+		var excluded: Array[Node] = []
+		if hinge:
+			excluded.append(hinge)
+		if gate:
+			excluded.append(gate)
+		for side in [-1, 1]:
+			var passage := get_node_or_null("Passage%d" % side) as Node3D
+			if passage:
+				excluded.append(passage)
+				if passage.visible:
+					PsxMaterial.merge_static_meshes(passage)
+		PsxMaterial.merge_static_meshes(self, excluded)
 	light_markers.clear()
 	for marker in find_children("*", "Marker3D", true, false):
 		if marker is Marker3D and marker.is_in_group("torch_sources"):
@@ -514,6 +499,105 @@ func _ensure_starkcrafts_parts() -> void:
 			}
 	root.free()
 
+func _get_prop_parts(scene: PackedScene, material_cache: Dictionary, boost: float) -> Array:
+	if scene == null:
+		return []
+	var key := "%s|%.2f" % [scene.resource_path, boost]
+	var cached = _prop_parts_cache.get(key)
+	if cached != null:
+		return cached as Array
+	var inst := scene.instantiate() as Node3D
+	if inst == null:
+		return []
+	PsxMaterial.apply(inst, material_cache, 0.0, 0.0, FOREST_PROP_LIFT, FOREST_PROP_CONTRAST, boost, FOREST_PROP_RIM)
+	var parts: Array = []
+	var stack: Array[Node] = [inst]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		for child in node.get_children():
+			stack.append(child)
+		if node is MeshInstance3D:
+			var mi := node as MeshInstance3D
+			if mi.mesh == null:
+				continue
+			var rel: Transform3D = mi.transform
+			var anc: Node = mi.get_parent()
+			while anc != null and anc != inst:
+				if anc is Node3D:
+					rel = (anc as Node3D).transform * rel
+				anc = anc.get_parent()
+			for s in mi.mesh.get_surface_count():
+				var mat := mi.get_active_material(s)
+				if mat is ShaderMaterial:
+					parts.append({"mesh": mi.mesh, "surface": s, "xform": rel, "mat": mat})
+	inst.free()
+	_prop_parts_cache[key] = parts
+	return parts
+
+func _get_starkcrafts_parts(part_key: String, material_cache: Dictionary) -> Array:
+	_ensure_starkcrafts_parts()
+	var cache_key := "_sc_%s" % part_key
+	var cached = _prop_parts_cache.get(cache_key)
+	if cached != null:
+		return cached as Array
+	var part = _starkcrafts_parts.get(part_key)
+	if part == null:
+		return []
+	var mi := MeshInstance3D.new()
+	mi.mesh = part["mesh"]
+	mi.transform = part["xform"]
+	PsxMaterial.apply(mi, material_cache, 0.0, 0.0, FOREST_PROP_LIFT, FOREST_PROP_CONTRAST, FOREST_PROP_BOOST, FOREST_PROP_RIM)
+	var parts: Array = []
+	for s in mi.mesh.get_surface_count():
+		var mat := mi.get_active_material(s)
+		if mat is ShaderMaterial:
+			parts.append({"mesh": mi.mesh, "surface": s, "xform": part["xform"], "mat": mat})
+	mi.free()
+	_prop_parts_cache[cache_key] = parts
+	return parts
+
+func _append_parts_to_batch(batches: Dictionary, parts: Array, pos: Vector3, scale_val: float, rot_y: float) -> void:
+	if parts.is_empty():
+		return
+	var xf := Transform3D(Basis(Vector3.UP, rot_y).scaled(Vector3.ONE * scale_val), pos)
+	for p in parts:
+		var mat: Material = p["mat"]
+		if not batches.has(mat):
+			batches[mat] = []
+		(batches[mat] as Array).append({"mesh": p["mesh"], "surface": p["surface"], "xform": xf * (p["xform"] as Transform3D)})
+
+func _append_mesh_to_batch(batches: Dictionary, mesh: ArrayMesh, xform: Transform3D, material_cache: Dictionary, ceiling_fade: float, lift_override: float, contrast_override: float, light_boost: float, cave_stars: float = 0.0, detail_tex: Texture2D = null) -> void:
+	if mesh == null:
+		return
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	PsxMaterial.apply(mi, material_cache, ceiling_fade, 0.0, lift_override, contrast_override, light_boost, 0.0, Vector2.ZERO, cave_stars, detail_tex)
+	for s in mesh.get_surface_count():
+		var mat := mi.get_active_material(s)
+		if mat is ShaderMaterial:
+			if not batches.has(mat):
+				batches[mat] = []
+			(batches[mat] as Array).append({"mesh": mesh, "surface": s, "xform": xform})
+	mi.free()
+
+func _commit_batch_mesh(parent_node: Node3D, batches: Dictionary, node_name: String = "MergedStatic") -> MeshInstance3D:
+	if batches.is_empty():
+		return null
+	var merged := ArrayMesh.new()
+	for mat in batches:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for item in batches[mat]:
+			st.append_from(item["mesh"], item["surface"], item["xform"])
+		st.set_material(mat)
+		st.commit(merged)
+	var batch := MeshInstance3D.new()
+	batch.name = node_name
+	batch.mesh = merged
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent_node.add_child(batch)
+	return batch
+
 func _spawn_starkcrafts_part(part_key: String, pos: Vector3, scale_val: float, rot_y: float, material_cache: Dictionary, parent_node: Node = null, boost: float = 1.25) -> Node3D:
 	_ensure_starkcrafts_parts()
 	var part = _starkcrafts_parts.get(part_key)
@@ -528,7 +612,7 @@ func _spawn_starkcrafts_part(part_key: String, pos: Vector3, scale_val: float, r
 	mi.transform = part["xform"]
 	pivot.add_child(mi)
 	(parent_node if parent_node != null else self).add_child(pivot)
-	PsxMaterial.apply(pivot, material_cache, 0.0, 0.0, 0.05, 1.20, boost, 0.10)
+	PsxMaterial.apply(pivot, material_cache, 0.0, 0.0, FOREST_PROP_LIFT, FOREST_PROP_CONTRAST, boost, FOREST_PROP_RIM)
 	return pivot
 
 func _trail_x_at_z(z: float, trail_data: Dictionary) -> float:
@@ -1023,14 +1107,15 @@ func _build_river_tile(terrain: String, index: int, material_cache: Dictionary, 
 				var tz: float = randf_range(-1.1, 1.1)
 				_spawn_forest_prop(forest_trees_far.pick_random(), Vector3(tx, _river_bank_y(tx) - 0.15, tz), randf_range(0.82, 1.12), randf_range(0.0, TAU), material_cache)
 
-func _spawn_forest_tree(is_mushroom: bool, is_far: bool, pos: Vector3, scale_val: float, rot_y: float, material_cache: Dictionary, parent_node: Node = null) -> Node3D:
+func _batch_forest_tree(batches: Dictionary, is_mushroom: bool, is_far: bool, pos: Vector3, scale_val: float, rot_y: float, material_cache: Dictionary) -> void:
 	if is_mushroom:
 		if not is_far and randf() < 0.16 and not forest_trees_near.is_empty():
-			return _spawn_forest_prop(forest_trees_near[1], pos, scale_val * 0.78, rot_y, material_cache, parent_node, 1.25)
+			_append_parts_to_batch(batches, _get_prop_parts(forest_trees_near[1], material_cache, FOREST_PROP_BOOST), pos, scale_val * 0.78, rot_y)
+			return
 		var near_pool: Array[PackedScene] = mushroom_giants_near if not mushroom_giants_near.is_empty() else mushroom_giants_far
 		var far_pool: Array[PackedScene] = mushroom_giants_far if not mushroom_giants_far.is_empty() else mushroom_giants_near
 		if near_pool.is_empty():
-			return null
+			return
 		var tier: float = randf()
 		var chosen_pool: Array[PackedScene] = near_pool
 		var tier_scale: float = 1.0
@@ -1064,41 +1149,42 @@ func _spawn_forest_tree(is_mushroom: bool, is_far: bool, pos: Vector3, scale_val
 		var final_scale: float = tier_scale * clampf(scale_val, 0.88, 1.15)
 		if final_scale >= 2.3:
 			spawn_pos.y -= 0.14
-		return _spawn_forest_prop(chosen_pool.pick_random(), spawn_pos, final_scale, rot_y, material_cache, parent_node, 1.38)
-	# Dark Forest mixes verified StarkCrafts trees with PSX_Trees GLBs for rich silhouette variety.
+		_append_parts_to_batch(batches, _get_prop_parts(chosen_pool.pick_random(), material_cache, MUSHROOM_PROP_BOOST), spawn_pos, final_scale, rot_y)
+		return
 	if randf() < 0.42:
 		var sc_keys: Array = ["PSX_Tree3", "PSX_Tree4", "PSX_Tree2"] if is_far else ["PSX_Tree1", "PSX_Tree2", "PSX_Tree4"]
-		var spawned := _spawn_starkcrafts_part(str(sc_keys.pick_random()), pos, scale_val, rot_y, material_cache, parent_node, 1.26)
-		if spawned != null:
-			return spawned
+		var sc_parts: Array = _get_starkcrafts_parts(str(sc_keys.pick_random()), material_cache)
+		if not sc_parts.is_empty():
+			_append_parts_to_batch(batches, sc_parts, pos, scale_val, rot_y)
+			return
 	var t_pool: Array[PackedScene] = forest_trees_far if is_far else forest_trees_near
 	if t_pool.is_empty():
-		return null
-	return _spawn_forest_prop(t_pool.pick_random(), pos, scale_val, rot_y, material_cache, parent_node, 1.26)
+		return
+	_append_parts_to_batch(batches, _get_prop_parts(t_pool.pick_random(), material_cache, FOREST_PROP_BOOST), pos, scale_val, rot_y)
 
-func _spawn_forest_cover(is_mushroom: bool, pos: Vector3, scale_val: float, rot_y: float, material_cache: Dictionary, parent_node: Node = null) -> Node3D:
-	var roll: float = randf()
-	if roll < 0.28:
-		var sc_key: String = "PSX_Lavender" if is_mushroom else str(["PSX_Grass", "PSX_Dandelion", "PSX_Reed"].pick_random())
-		var spawned := _spawn_starkcrafts_part(sc_key, pos, scale_val, rot_y, material_cache, parent_node, 1.28)
-		if spawned != null:
-			return spawned
+func _batch_forest_cover(batches: Dictionary, is_mushroom: bool, pos: Vector3, scale_val: float, rot_y: float, material_cache: Dictionary) -> void:
+	if randf() < 0.30:
+		var sc_key: String = "PSX_Lavender" if is_mushroom else str(["PSX_Grass", "PSX_Dandelion"].pick_random())
+		var sc_parts: Array = _get_starkcrafts_parts(sc_key, material_cache)
+		if not sc_parts.is_empty():
+			_append_parts_to_batch(batches, sc_parts, pos, scale_val, rot_y)
+			return
 	var pool: Array[PackedScene] = mushroom_ground_cover if is_mushroom else forest_ground_cover
 	if pool.is_empty():
-		return null
-	return _spawn_forest_prop(pool.pick_random(), pos, scale_val, rot_y, material_cache, parent_node, 1.26)
+		return
+	_append_parts_to_batch(batches, _get_prop_parts(pool.pick_random(), material_cache, FOREST_PROP_BOOST), pos, scale_val, rot_y)
 
-func _spawn_forest_shrub(is_mushroom: bool, pos: Vector3, scale_val: float, rot_y: float, material_cache: Dictionary, parent_node: Node = null) -> Node3D:
-	var roll: float = randf()
-	if roll < 0.26:
+func _batch_forest_shrub(batches: Dictionary, is_mushroom: bool, pos: Vector3, scale_val: float, rot_y: float, material_cache: Dictionary) -> void:
+	if randf() < 0.28:
 		var sc_key: String = "PSX_Rock" if (is_mushroom or randf() < 0.55) else "PSX_Treetrunk"
-		var spawned := _spawn_starkcrafts_part(sc_key, pos, scale_val, rot_y, material_cache, parent_node, 1.22)
-		if spawned != null:
-			return spawned
+		var sc_parts: Array = _get_starkcrafts_parts(sc_key, material_cache)
+		if not sc_parts.is_empty():
+			_append_parts_to_batch(batches, sc_parts, pos, scale_val, rot_y)
+			return
 	var pool: Array[PackedScene] = mushroom_shrubs if is_mushroom else forest_shrubs
 	if pool.is_empty():
-		return null
-	return _spawn_forest_prop(pool.pick_random(), pos, scale_val, rot_y, material_cache, parent_node, 1.24)
+		return
+	_append_parts_to_batch(batches, _get_prop_parts(pool.pick_random(), material_cache, FOREST_PROP_BOOST), pos, scale_val, rot_y)
 
 func _build_forest_tile(index: int, exits: Dictionary, encounter_kind: String, sub_biome: int, material_cache: Dictionary, trail_data: Dictionary = {}):
 	var is_mushroom: bool = sub_biome >= 1
@@ -1123,144 +1209,112 @@ func _build_forest_tile(index: int, exits: Dictionary, encounter_kind: String, s
 					if n:
 						n.get_parent().remove_child(n)
 						n.queue_free()
-				var p_floor := MeshInstance3D.new()
-				p_floor.name = "ForestPassageFloor"
-				p_floor.mesh = p_meshes["floor"]
-				p_floor.position = Vector3(float(side) * 2.0, 0.0, 0.0)
-				if side < 0:
-					p_floor.rotation.y = PI
-				p_node.add_child(p_floor)
-				PsxMaterial.apply(p_floor, material_cache, 0.0, 0.0, 0.06, 1.18, 1.18, 0.0, Vector2.ZERO, 0.0, trail_tex)
-				var p_roof := MeshInstance3D.new()
-				p_roof.name = "ForestPassageRoof"
-				p_roof.mesh = p_meshes["roof"]
-				p_roof.position = Vector3(float(side) * 2.0, 0.0, 0.0)
-				if side < 0:
-					p_roof.rotation.y = PI
-				p_node.add_child(p_roof)
-				PsxMaterial.apply(p_roof, material_cache, 0.35, 0.0, 0.03, 1.18, 1.0, 0.0, Vector2.ZERO, 1.0)
-				# Lush trees and bushes lining open side branch (clear of |z| < 1.55 footpath).
-				for x_dist in [3.8, 6.8, 9.8, 12.6]:
+				var p_batches: Dictionary = {}
+				var p_xf := Transform3D(Basis(Vector3.UP, PI if side < 0 else 0.0), Vector3(float(side) * 2.0, 0.0, 0.0))
+				_append_mesh_to_batch(p_batches, p_meshes["floor"], p_xf, material_cache, 0.0, 0.06, 1.18, 1.18, 0.0, trail_tex)
+				_append_mesh_to_batch(p_batches, p_meshes["roof"], p_xf, material_cache, 0.35, 0.03, 1.18, 1.0, 1.0)
+				for x_dist in [4.0, 7.6, 11.4]:
 					for z_sign in [-1.0, 1.0]:
 						var px: float = float(side) * (x_dist + randf_range(-0.55, 0.55))
 						var tz: float = z_sign * randf_range(2.85, 3.85)
-						_spawn_forest_tree(is_mushroom, x_dist > 8.0, Vector3(px, -0.06, tz), randf_range(0.84, 1.16), randf_range(0.0, TAU), material_cache, p_node)
+						_batch_forest_tree(p_batches, is_mushroom, x_dist > 8.0, Vector3(px, -0.06, tz), randf_range(0.84, 1.16), randf_range(0.0, TAU), material_cache)
 						var cz: float = z_sign * randf_range(1.70, 2.45)
-						_spawn_forest_cover(is_mushroom, Vector3(px + randf_range(-0.6, 0.6), -0.02, cz), randf_range(0.95, 1.30), randf_range(0.0, TAU), material_cache, p_node)
-				for x_dist in [4.5, 8.2, 11.4]:
+						_batch_forest_cover(p_batches, is_mushroom, Vector3(px + randf_range(-0.6, 0.6), -0.02, cz), randf_range(0.95, 1.30), randf_range(0.0, TAU), material_cache)
+				for x_dist in [5.4, 9.6]:
 					for z_sign in [-1.0, 1.0]:
-						_spawn_forest_shrub(is_mushroom, Vector3(float(side) * x_dist, -0.03, z_sign * randf_range(2.05, 2.75)), randf_range(0.85, 1.22), randf_range(0.0, TAU), material_cache, p_node)
+						_batch_forest_shrub(p_batches, is_mushroom, Vector3(float(side) * x_dist, -0.03, z_sign * randf_range(2.05, 2.75)), randf_range(0.85, 1.22), randf_range(0.0, TAU), material_cache)
+				_commit_batch_mesh(p_node, p_batches, "MergedStatic")
 				var exit_kind: String = str(exits[side])
 				if exit_kind == "relic" or exit_kind == "shrine":
 					_spawn_brazier_at(Vector3(float(side) * 2.15, 0.0, -1.55), 0.78, material_cache, p_node)
 
-	var fl_mi := MeshInstance3D.new()
-	fl_mi.name = "ForestFloor"
-	fl_mi.mesh = _build_forest_floor_mesh(index, open_l, open_r, has_fwd, is_mushroom, is_boss_room, trail_data)
-	add_child(fl_mi)
-	PsxMaterial.apply(fl_mi, material_cache, 0.0, 0.0, 0.06, 1.18, 1.18, 0.0, Vector2.ZERO, 0.0, trail_tex)
-
-	var roof_mi := MeshInstance3D.new()
-	roof_mi.name = "CavernArch"
-	roof_mi.mesh = _get_forest_roof_mesh(open_l, open_r)
-	add_child(roof_mi)
-	PsxMaterial.apply(roof_mi, material_cache, 0.35, 0.0, 0.03, 1.18, 1.0, 0.0, Vector2.ZERO, 1.0)
+	var main_batches: Dictionary = {}
+	var floor_mesh := _build_forest_floor_mesh(index, open_l, open_r, has_fwd, is_mushroom, is_boss_room, trail_data)
+	_append_mesh_to_batch(main_batches, floor_mesh, Transform3D.IDENTITY, material_cache, 0.0, 0.06, 1.18, 1.18, 0.0, trail_tex)
+	_append_mesh_to_batch(main_batches, _get_forest_roof_mesh(open_l, open_r), Transform3D.IDENTITY, material_cache, 0.35, 0.03, 1.18, 1.0, 1.0)
 
 	if is_boss_room:
 		for side in [-1, 1]:
 			var bx_z: float = 0.6 if encounter_kind == "boss" else 0.0
 			_spawn_brazier_at(Vector3(float(side) * 3.1, 0.0, bx_z), 0.96, material_cache)
 			if not mushroom_giants_far.is_empty():
-				_spawn_forest_prop(mushroom_giants_far.pick_random(), Vector3(float(side) * randf_range(5.8, 6.6), -0.18, -0.8), randf_range(2.50, 3.20), randf_range(0.0, TAU), material_cache, null, 1.38)
+				_append_parts_to_batch(main_batches, _get_prop_parts(mushroom_giants_far.pick_random(), material_cache, MUSHROOM_PROP_BOOST), Vector3(float(side) * randf_range(5.8, 6.6), -0.18, -0.8), randf_range(2.50, 3.20), randf_range(0.0, TAU))
 			else:
-				_spawn_forest_tree(true, true, Vector3(float(side) * randf_range(5.8, 6.6), -0.06, -0.8), randf_range(1.12, 1.15), randf_range(0.0, TAU), material_cache)
-			_spawn_forest_tree(false, true, Vector3(float(side) * randf_range(7.8, 9.6), -0.08, 0.9), randf_range(0.95, 1.24), randf_range(0.0, TAU), material_cache)
-			for k in 3:
+				_batch_forest_tree(main_batches, true, true, Vector3(float(side) * randf_range(5.8, 6.6), -0.06, -0.8), randf_range(1.12, 1.15), randf_range(0.0, TAU), material_cache)
+			_batch_forest_tree(main_batches, false, true, Vector3(float(side) * randf_range(7.8, 9.6), -0.08, 0.9), randf_range(0.95, 1.24), randf_range(0.0, TAU), material_cache)
+			for k in 2:
 				var cx: float = float(side) * randf_range(4.3, 7.2)
 				var cz: float = randf_range(-1.6, 1.6)
-				_spawn_forest_cover(true, Vector3(cx, -0.02, cz), randf_range(0.95, 1.32), randf_range(0.0, TAU), material_cache)
-			_spawn_forest_shrub(true, Vector3(float(side) * randf_range(5.0, 7.4), -0.03, randf_range(-1.3, 1.3)), randf_range(0.95, 1.28), randf_range(0.0, TAU), material_cache)
+				_batch_forest_cover(main_batches, true, Vector3(cx, -0.02, cz), randf_range(0.95, 1.32), randf_range(0.0, TAU), material_cache)
+			_batch_forest_shrub(main_batches, true, Vector3(float(side) * randf_range(5.0, 7.4), -0.03, randf_range(-1.3, 1.3)), randf_range(0.95, 1.28), randf_range(0.0, TAU), material_cache)
 			var skulls := preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SkullPile.glb").instantiate() as Node3D
 			skulls.position = Vector3(float(side) * 3.9, 0.0, 0.9)
 			skulls.rotation.y = randf_range(0.0, TAU)
 			skulls.scale = Vector3.ONE * 1.18
 			add_child(skulls)
 			PsxMaterial.apply(skulls, material_cache, 0.0, 0.0, 0.08, 1.38, 1.40, 0.30)
+		_commit_batch_mesh(self, main_batches, "MergedStatic")
 		return
 
-	# Dense flat-ground woodland flanking the curving footpath (always >= 1.55m clear of trail center).
+	# Dense flat-ground woodland batched directly into one mesh per tile (zero prop node overhead).
 	for side in [-1, 1]:
 		if exits.has(side):
 			continue
 		var s_f: float = float(side)
-		# Near layer: 2 trees/giant mushrooms framing the winding trail.
-		for zi in 2:
+		var near_n: int = 2 if (randf() < 0.65 or (index + side) % 2 == 0) else 1
+		for zi in near_n:
 			var tz: float = randf_range(-1.55, -0.25) if zi == 0 else randf_range(0.25, 1.55)
 			var cx: float = _trail_x_at_z(tz, trail_data)
 			var nx: float = cx + s_f * randf_range(2.75, 4.35)
 			if absf(nx) <= 11.6:
-				_spawn_forest_tree(is_mushroom, false, Vector3(nx, -0.08, tz), randf_range(0.84, 1.14), randf_range(0.0, TAU), material_cache)
-		# Mid layer: 2 taller trees/giant mushrooms for rich canopy depth.
-		for zi in 2:
+				_batch_forest_tree(main_batches, is_mushroom, false, Vector3(nx, -0.08, tz), randf_range(0.84, 1.14), randf_range(0.0, TAU), material_cache)
+		var mid_n: int = 2 if randf() < 0.35 else 1
+		for zi in mid_n:
 			var tz: float = randf_range(-1.55, 0.0) if zi == 0 else randf_range(0.0, 1.55)
 			var cx: float = _trail_x_at_z(tz, trail_data)
 			var mx: float = cx + s_f * randf_range(4.8, 7.6)
 			if absf(mx) <= 11.4:
-				_spawn_forest_tree(is_mushroom, true, Vector3(mx, -0.08, tz), randf_range(0.95, 1.30), randf_range(0.0, TAU), material_cache)
-		# Deep background layer: 1-2 trees extending smoothly into the dark mist.
-		var bg_count: int = 2 if randf() < 0.70 else 1
-		for bi in bg_count:
-			var bx: float = s_f * randf_range(8.5, 14.0)
-			var bz: float = randf_range(-1.5, 1.5)
-			var bcx: float = _trail_x_at_z(bz, trail_data)
-			if absf(bx - bcx) >= 4.2:
-				_spawn_forest_tree(is_mushroom, true, Vector3(bx, -0.08, bz), randf_range(1.02, 1.34), randf_range(0.0, TAU), material_cache)
-		# Trail-edge lush ground cover: 3-4 grass tufts, ferns, clover, wildflowers.
-		var cover_n: int = 4 if (is_mushroom or randf() < 0.65) else 3
-		for ci in cover_n:
+				_batch_forest_tree(main_batches, is_mushroom, true, Vector3(mx, -0.08, tz), randf_range(0.95, 1.30), randf_range(0.0, TAU), material_cache)
+		var bx: float = s_f * randf_range(7.8, 12.2)
+		var bz: float = randf_range(-1.5, 1.5)
+		var bcx: float = _trail_x_at_z(bz, trail_data)
+		if absf(bx - bcx) >= 4.2:
+			_batch_forest_tree(main_batches, is_mushroom, true, Vector3(bx, -0.08, bz), randf_range(1.02, 1.34), randf_range(0.0, TAU), material_cache)
+		for ci in 3:
 			var uz: float = randf_range(-1.75, 1.75)
 			var ucx: float = _trail_x_at_z(uz, trail_data)
 			var ux: float = ucx + s_f * randf_range(1.55, 2.75)
 			if absf(ux) <= 11.8:
 				var cover_sc: float = randf_range(0.65, 1.55) if is_mushroom else randf_range(0.88, 1.28)
-				_spawn_forest_cover(is_mushroom, Vector3(ux, -0.02, uz), cover_sc, randf_range(0.0, TAU), material_cache)
-		# Mid-height shrubs, brambles, logs, stumps & mossy rocks filling between trunks.
-		var shrub_n: int = 3 if randf() < 0.60 else 2
-		for si in shrub_n:
+				_batch_forest_cover(main_batches, is_mushroom, Vector3(ux, -0.02, uz), cover_sc, randf_range(0.0, TAU), material_cache)
+		for si in 2:
 			var sz: float = randf_range(-1.65, 1.65)
 			var scx: float = _trail_x_at_z(sz, trail_data)
-			var sx: float = scx + s_f * randf_range(2.2, 5.2)
+			var sx: float = scx + s_f * randf_range(2.2, 4.8)
 			if absf(sx) <= 11.6:
-				_spawn_forest_shrub(is_mushroom, Vector3(sx, -0.03, sz), randf_range(0.82, 1.22), randf_range(0.0, TAU), material_cache)
+				_batch_forest_shrub(main_batches, is_mushroom, Vector3(sx, -0.03, sz), randf_range(0.82, 1.22), randf_range(0.0, TAU), material_cache)
 
 	if not exits.is_empty() and not exits.has(0):
 		var de := _get_forest_deadend_meshes(is_mushroom)
-		var de_fl := MeshInstance3D.new()
-		de_fl.name = "ForestDeadEndFloor"
-		de_fl.mesh = de["floor"]
-		add_child(de_fl)
-		PsxMaterial.apply(de_fl, material_cache, 0.0, 0.0, 0.06, 1.18, 1.18, 0.0, Vector2.ZERO, 0.0, trail_tex)
-		var de_rk := MeshInstance3D.new()
-		de_rk.name = "ForestDeadEndRock"
-		de_rk.mesh = de["rock"]
-		add_child(de_rk)
-		PsxMaterial.apply(de_rk, material_cache, 0.35, 0.0, 0.03, 1.18, 1.0, 0.0, Vector2.ZERO, 1.0)
-		# Dense flat thicket fading cleanly into dark mist (no stone back wall).
-		var stop_xs: Array[float] = [-5.4, -3.2, -1.1, 1.1, 3.2, 5.4]
+		_append_mesh_to_batch(main_batches, de["floor"], Transform3D.IDENTITY, material_cache, 0.0, 0.06, 1.18, 1.18, 0.0, trail_tex)
+		_append_mesh_to_batch(main_batches, de["rock"], Transform3D.IDENTITY, material_cache, 0.35, 0.03, 1.18, 1.0, 1.0)
+		var stop_xs: Array[float] = [-4.8, -2.4, 0.0, 2.4, 4.8]
 		for sx in stop_xs:
 			var sz: float = randf_range(-6.8, -2.8)
-			_spawn_forest_tree(is_mushroom, absf(sx) > 2.5, Vector3(sx, -0.08, sz), randf_range(0.95, 1.28), randf_range(0.0, TAU), material_cache)
-		var back_xs: Array[float] = [-7.5, -4.8, -2.4, 0.0, 2.4, 4.8, 7.5]
+			_batch_forest_tree(main_batches, is_mushroom, absf(sx) > 2.5, Vector3(sx, -0.08, sz), randf_range(0.95, 1.28), randf_range(0.0, TAU), material_cache)
+		var back_xs: Array[float] = [-6.4, -3.2, 0.0, 3.2, 6.4]
 		for sx in back_xs:
 			var sz: float = randf_range(-10.5, -6.5)
-			_spawn_forest_tree(is_mushroom, true, Vector3(sx, -0.08, sz), randf_range(1.05, 1.38), randf_range(0.0, TAU), material_cache)
-		for k in 8:
-			var bx: float = randf_range(-4.5, 4.5)
-			var bz: float = randf_range(-5.5, -2.2)
-			if k < 4:
-				_spawn_forest_shrub(is_mushroom, Vector3(bx, -0.03, bz), randf_range(0.90, 1.28), randf_range(0.0, TAU), material_cache)
+			_batch_forest_tree(main_batches, is_mushroom, true, Vector3(sx, -0.08, sz), randf_range(1.05, 1.38), randf_range(0.0, TAU), material_cache)
+		for k in 6:
+			var bx_d: float = randf_range(-4.5, 4.5)
+			var bz_d: float = randf_range(-5.5, -2.2)
+			if k < 3:
+				_batch_forest_shrub(main_batches, is_mushroom, Vector3(bx_d, -0.03, bz_d), randf_range(0.90, 1.28), randf_range(0.0, TAU), material_cache)
 			else:
-				_spawn_forest_cover(is_mushroom, Vector3(bx, -0.02, bz), randf_range(0.95, 1.35), randf_range(0.0, TAU), material_cache)
+				_batch_forest_cover(main_batches, is_mushroom, Vector3(bx_d, -0.02, bz_d), randf_range(0.95, 1.35), randf_range(0.0, TAU), material_cache)
+
+	_commit_batch_mesh(self, main_batches, "MergedStatic")
 
 	if exits.is_empty() and index % 3 == 0:
 		var l_side: float = 1.0 if index % 6 == 0 else -1.0
@@ -1275,7 +1329,7 @@ func _build_forest_tile(index: int, exits: Dictionary, encounter_kind: String, s
 		else:
 			_spawn_brazier_at(Vector3(lx, 0.0, 0.0), 0.80, material_cache)
 
-	if encounter_kind == "boss_leadup":
+	if encounter_kind == "boss_leadup" and index % 2 == 0:
 		for side in [-1, 1]:
 			var bx: float = _trail_x_at_z(0.0, trail_data) + float(side) * 2.15
 			_spawn_brazier_at(Vector3(bx, 0.0, 0.0), 0.88, material_cache)

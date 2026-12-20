@@ -1312,9 +1312,9 @@ func _process(delta):
 			var sb: float = db.length_squared() + (10000.0 if db.dot(forward) < -3.8 else 0.0)
 			return sa < sb
 		)
-		while lights.size()<12: lights.append(Vector3(1e6,1e6,1e6))
-		lights.resize(12)
-		for i in 12:
+		while lights.size()<8: lights.append(Vector3(1e6,1e6,1e6))
+		lights.resize(8)
+		for i in 8:
 			RenderingServer.global_shader_parameter_set("torch_%d"%i,lights[i])
 		light_dirty=false
 		_last_light_p=p

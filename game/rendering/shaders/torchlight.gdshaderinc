@@ -23,8 +23,6 @@ float illumination(vec3 point, vec3 eye, float time) {
 	torch = max(torch, max(pool(point, torch_2, 3.8), pool(point, torch_3, 3.8)));
 	torch = max(torch, max(pool(point, torch_4, 3.8), pool(point, torch_5, 3.8)));
 	torch = max(torch, max(pool(point, torch_6, 3.8), pool(point, torch_7, 3.8)));
-	torch = max(torch, max(pool(point, torch_8, 3.8), pool(point, torch_9, 3.8)));
-	torch = max(torch, max(pool(point, torch_10, 3.8), pool(point, torch_11, 3.8)));
 	float flicker = 0.94 + 0.06 * sin(time * 13.0) * sin(time * 7.3);
 	return 0.85 * torch * flicker + 0.60 * pool(point, eye, 12.5);
 }
@@ -34,8 +32,6 @@ float torch_intensity(vec3 point, float time) {
 	torch = max(torch, max(pool(point, torch_2, 5.6), pool(point, torch_3, 5.6)));
 	torch = max(torch, max(pool(point, torch_4, 5.6), pool(point, torch_5, 5.6)));
 	torch = max(torch, max(pool(point, torch_6, 5.6), pool(point, torch_7, 5.6)));
-	torch = max(torch, max(pool(point, torch_8, 5.6), pool(point, torch_9, 5.6)));
-	torch = max(torch, max(pool(point, torch_10, 5.6), pool(point, torch_11, 5.6)));
 	float flicker = 0.91 + 0.09 * sin(time * 11.5) * sin(time * 6.7);
 	return torch * flicker;
 }

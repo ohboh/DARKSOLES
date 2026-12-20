@@ -23,7 +23,6 @@ void fragment() {
 	float value = dot(ink, vec3(0.30, 0.59, 0.11));
 	display_ink = pow(max(display_ink, vec3(0.0)), vec3(sprite_gamma)) * brightness;
 	float ink_value = pow(max(value, 0.0), sprite_gamma) * brightness;
-	float light=illumination(point,CAMERA_POSITION_WORLD,TIME);
 	vec2 radius_uv=min(fwidth(UV)*outline_width*VIEWPORT_SIZE.x/540.,vec2(.025));
 	if (retreat_fade > 0.0) {
 		vec2 cell = floor(FRAGCOORD.xy / max(1.0, floor(VIEWPORT_SIZE.x / 540.0 + 0.5)));
@@ -79,12 +78,14 @@ void fragment() {
 		}
 	} else if (visual_mode < 0.5 || visual_mode > 2.5) {
 		vec3 df_light = dark_fantasy_light(point, CAMERA_POSITION_WORLD, TIME) * 1.15 + vec3(0.14, 0.13, 0.15);
-		vec3 sprite_col = pow(max(display_ink, vec3(0.001)), vec3(0.92)) * df_light;
+		vec3 sprite_col = mix(display_ink, sqrt(max(display_ink, vec3(0.0))), 0.16) * df_light;
 		vec3 lit = mix(sprite_col, vec3(1.0), hit_flash);
 		ALBEDO = clamp(dark_fantasy_fog(lit, point, CAMERA_POSITION_WORLD), vec3(0.0), vec3(1.2));
 	} else if (visual_mode > 1.5) {
+		float light = illumination(point, CAMERA_POSITION_WORLD, TIME);
 		ALBEDO = mix(display_ink, vec3(1.0), hit_flash) * clamp(light * 1.15 + 0.38, 0.38, 1.25);
 	} else {
+		float light = illumination(point, CAMERA_POSITION_WORLD, TIME);
 		ALBEDO=mix(vec3(pow(ink_value,.75)),vec3(1.),hit_flash)*min(1.,1.45*light);
 	}
 }

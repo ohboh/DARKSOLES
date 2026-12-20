@@ -24,6 +24,25 @@ var _swipe_index: int = -1
 var _gaol_resolved_font: Font
 var _sump_resolved_font: Font
 var _underwood_resolved_font: Font
+var _play_slots: Array[Button] = []
+var _play_captions: Array[Label] = []
+var _play_icons: Array[Node] = []
+var _play_cooldowns: Array[ColorRect] = []
+var _last_steps: int = -1
+var _last_dregs: int = -1
+var _last_notice: String = "__init__"
+var _last_dialogue_text: String = "__init__"
+var _last_dialogue_chars: int = -1
+var _last_slot_captions: Array[String] = ["", "", ""]
+@onready var _dregs_count: Label = $DregsBar/Count
+@onready var _play_distance: Label = $Play/Distance
+@onready var _play_notice: Label = $Play/Notice
+@onready var _play_talk: Button = $Play/Talk
+@onready var _play_dialogue: Label = $Play/Dialogue
+@onready var _play_boss_bar: Control = $Play/BossBar
+@onready var _play_boss_name: Label = $Play/BossBar/Name
+@onready var _play_boss_fill: Control = $Play/BossBar/Track/Fill
+@onready var _play_branch_prompt: Control = $Play/BranchPrompt
 
 func _resolve_optional_font(explicit: Font, paths: PackedStringArray) -> Font:
 	if explicit != null:
@@ -75,8 +94,13 @@ func bind(controller):
 	$Merchant/Leave.pressed.connect(run.merchant_back_or_leave)
 	$BossReward/Back.pressed.connect(run.boss_reward_back)
 	for i in 3:
+		var ps: Button = get_node("Play/BottomRow/Slot%d"%(i+1))
+		_play_slots.append(ps)
+		_play_captions.append(ps.get_node("Caption") as Label)
+		_play_icons.append(ps.get_node("Icon"))
+		_play_cooldowns.append(ps.get_node("Cooldown") as ColorRect)
 		get_node("Relic/BottomRow/Slot%d"%(i+1)).pressed.connect(pickup_button.bind(i))
-		get_node("Play/BottomRow/Slot%d"%(i+1)).pressed.connect(run.act.bind(i))
+		ps.pressed.connect(run.act.bind(i))
 		get_node("Merchant/BottomRow/Item%d"%(i+1)).pressed.connect(run.merchant_option.bind(i))
 		get_node("BossReward/BottomRow/Choice%d"%(i+1)).pressed.connect(run.boss_reward_option.bind(i))
 	refresh()
@@ -92,8 +116,9 @@ func refresh():
 	$TitleCard.visible=showing_title_card
 	$Play.visible=not showing_title_card and run.state in ["run","turn","talk","talk_reply","defeat_farewell"]
 	$DregsBar.visible=not showing_title_card and run.state not in ["title","dead"]
-	if $DregsBar.visible:
-		$DregsBar/Count.text=str(run.dregs)
+	if $DregsBar.visible and run.dregs != _last_dregs:
+		_last_dregs = run.dregs
+		_dregs_count.text = str(run.dregs)
 	$DregsPopup.visible=run.dregs_popup_t>0.0 and $DregsBar.visible
 	if $DregsPopup.visible:
 		$DregsPopup.text=run.dregs_popup
@@ -101,41 +126,64 @@ func refresh():
 	if $Play.visible:
 		var talking: bool = run.state in ["talk", "talk_reply"]
 		var fight_enemy = run.tiles[run.fight].obj if (run.fight >= 0 and run.tiles.has(run.fight)) else null
-		$Play/Talk.visible = run.state == "talk" or (run.state == "run" and fight_enemy != null and fight_enemy.can_talk and not fight_enemy.talked)
-		$Play/Talk.text = "Back" if run.state == "talk" else "Talk"
-		$Play/BossBar.visible = fight_enemy != null and fight_enemy.is_boss and not talking and run.state != "defeat_farewell"
-		if $Play/BossBar.visible:
-			$Play/BossBar/Name.text = fight_enemy.display_boss_name()
-			$Play/BossBar/Track/Fill.anchor_right = clampf(float(fight_enemy.hp) / float(maxi(1, fight_enemy.max_hp)), 0.0, 1.0)
-		$Play/Dialogue.visible = talking or run.state == "defeat_farewell"
-		$Play/Dialogue.text = run.dialogue
-		$Play/Dialogue.visible_characters = int(run.dialogue_age * 30.0)
-		$Play/BranchPrompt.visible = run.pending == 9 and run.choices().size() > 1
+		_play_talk.visible = run.state == "talk" or (run.state == "run" and fight_enemy != null and fight_enemy.can_talk and not fight_enemy.talked)
+		var talk_txt: String = "Back" if run.state == "talk" else "Talk"
+		if _play_talk.text != talk_txt:
+			_play_talk.text = talk_txt
+		_play_boss_bar.visible = fight_enemy != null and fight_enemy.is_boss and not talking and run.state != "defeat_farewell"
+		if _play_boss_bar.visible:
+			var bname: String = fight_enemy.display_boss_name()
+			if _play_boss_name.text != bname:
+				_play_boss_name.text = bname
+			_play_boss_fill.anchor_right = clampf(float(fight_enemy.hp) / float(maxi(1, fight_enemy.max_hp)), 0.0, 1.0)
+		_play_dialogue.visible = talking or run.state == "defeat_farewell"
+		if _play_dialogue.visible:
+			if _last_dialogue_text != run.dialogue:
+				_last_dialogue_text = run.dialogue
+				_play_dialogue.text = run.dialogue
+			var dchars: int = int(run.dialogue_age * 30.0)
+			if dchars != _last_dialogue_chars:
+				_last_dialogue_chars = dchars
+				_play_dialogue.visible_characters = dchars
+		_play_branch_prompt.visible = run.pending == 9 and run.choices().size() > 1
 		var steps: int = run.steps_taken()
-		$Play/Distance.text="1 step" if steps==1 else "%d steps"%steps
-		$Play/Notice.text=run.notice if run.notice_t>0 else ""
+		if steps != _last_steps:
+			_last_steps = steps
+			_play_distance.text = "1 step" if steps == 1 else "%d steps" % steps
+		var next_notice: String = run.notice if run.notice_t > 0 else ""
+		if next_notice != _last_notice:
+			_last_notice = next_notice
+			_play_notice.text = next_notice
 		for i in 3:
-			var slot=get_node("Play/BottomRow/Slot%d"%(i+1))
+			var slot: Button = _play_slots[i]
 			slot.disabled = run.state in ["talk_reply", "defeat_farewell"]
-			var caption: Label = slot.get_node("Caption")
+			var caption: Label = _play_captions[i]
 			caption.anchor_top = 0.0 if talking else 0.57391304
 			caption.anchor_bottom = 1.0 if talking else 0.95652174
 			caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			if talking:
-				slot.get_node("Caption").text = ["Plead", "Reason", "Threaten"][i]
-				slot.get_node("Icon").visible = false
-				slot.get_node("Cooldown").visible = false
+				var tcap: String = ["Plead", "Reason", "Threaten"][i]
+				if _last_slot_captions[i] != tcap:
+					_last_slot_captions[i] = tcap
+					caption.text = tcap
+				_play_icons[i].visible = false
+				_play_cooldowns[i].visible = false
 				slot.modulate = Color.WHITE
 				continue
-			slot.get_node("Icon").visible = true
-			var action=run.slots[i]
-			slot.get_node("Caption").text=("Parry" if action in ["Sword Parry", "Shield Parry"] else "Slash" if action=="Sword" else action) + (" · R" if run.slot_hands[i]==0 else " · L") if not action.is_empty() else "Empty"
-			slot.get_node("Icon").action=action
-			var cover=slot.get_node("Cooldown")
-			cover.visible=run.cd[i]>0
-			var total_cd: float = maxf(0.01, run.slot_cooldown(i))
-			cover.anchor_top=1.-run.cd[i]/total_cd
-			slot.modulate=Color(.4,.4,.4) if not run.arm and run.slot_hands[i]==1 else Color.WHITE
+			_play_icons[i].visible = true
+			var action: String = str(run.slots[i])
+			var cap_txt: String = ("Parry" if action in ["Sword Parry", "Shield Parry"] else "Slash" if action == "Sword" else action) + (" · R" if run.slot_hands[i] == 0 else " · L") if not action.is_empty() else "Empty"
+			if _last_slot_captions[i] != cap_txt:
+				_last_slot_captions[i] = cap_txt
+				caption.text = cap_txt
+			if _play_icons[i].action != action:
+				_play_icons[i].action = action
+			var cover: ColorRect = _play_cooldowns[i]
+			cover.visible = run.cd[i] > 0
+			if cover.visible:
+				var total_cd: float = maxf(0.01, run.slot_cooldown(i))
+				cover.anchor_top = 1.0 - run.cd[i] / total_cd
+			slot.modulate = Color(.4, .4, .4) if not run.arm and run.slot_hands[i] == 1 else Color.WHITE
 	elif $Relic.visible:
 		refresh_pickup()
 	elif $Merchant.visible:

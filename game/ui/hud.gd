@@ -163,7 +163,7 @@ func refresh():
 		_swipe_active = false
 		_swipe_triggered = false
 		_swipe_index = -1
-	var need_overlay_draw: bool = run.success > 0.0 or run.duck_success > 0.0 or run.fight >= 0
+	var need_overlay_draw: bool = run.success > 0.0 or run.fight >= 0
 	if need_overlay_draw or _had_overlay_draw:
 		_had_overlay_draw = need_overlay_draw
 		queue_redraw()
@@ -172,16 +172,6 @@ func _draw():
 	if not run or not $Play.visible or run.state in ["talk", "talk_reply", "defeat_farewell"]: return
 	draw_set_transform(Vector2.ZERO,0,size/Vector2(540,1170))
 	if run.success>0: draw_arc(Vector2(270,491),6+(0.3-run.success)*648,0,TAU,72,Color.WHITE,2)
-	if run.duck_success > 0.0:
-		var t_ev: float = 1.0 - clampf(run.duck_success / 0.26, 0.0, 1.0)
-		var ev_col := Color(0.88, 0.96, 1.0, (1.0 - t_ev) * 0.85)
-		if run.duck_dir == 0:
-			var y_off: float = 590.0 + t_ev * 48.0
-			draw_polyline(PackedVector2Array([Vector2(215, y_off - 24), Vector2(270, y_off), Vector2(325, y_off - 24)]), ev_col, 3.0)
-		else:
-			var side: float = float(run.duck_dir)
-			var x_off: float = 270.0 + side * (110.0 + t_ev * 55.0)
-			draw_polyline(PackedVector2Array([Vector2(x_off - side * 24.0, 445), Vector2(x_off, 491), Vector2(x_off - side * 24.0, 537)]), ev_col, 3.0)
 	if run.fight<0: return
 	var enemy=run.tiles[run.fight].obj
 	var center=run.cam.unproject_position(enemy.glow.global_position)*Vector2(540,1170)/size

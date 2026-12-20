@@ -135,12 +135,18 @@ var pending_layer_arrival: int = -1
 var plan=[]
 var psx_material_cache: Dictionary = {}
 var _trail_phase: float = 0.0
+var _trail_mode_straight: bool = false
+var _trail_mode_until: int = -1
+
+func _roll_trail_stretch(from_tile: int) -> void:
+	_trail_mode_straight = randf() < 0.45
+	_trail_mode_until = from_tile + (randi_range(6, 12) if _trail_mode_straight else randi_range(7, 14))
 
 func _trail_curve_pos(s: float) -> float:
-	return clampf(1.95 * sin(s * 0.50 + _trail_phase) + 0.75 * cos(s * 0.88 + _trail_phase * 1.6), -2.55, 2.55)
+	return clampf(1.05 * sin(s * 0.28 + _trail_phase) + 0.35 * cos(s * 0.52 + _trail_phase * 1.6), -1.25, 1.25)
 
 func _trail_curve_vel(s: float) -> float:
-	return clampf(1.95 * 0.50 * cos(s * 0.50 + _trail_phase) - 0.75 * 0.88 * sin(s * 0.88 + _trail_phase * 1.6), -1.35, 1.35)
+	return clampf(1.05 * 0.28 * cos(s * 0.28 + _trail_phase) - 0.35 * 0.52 * sin(s * 0.52 + _trail_phase * 1.6), -0.55, 0.55)
 
 func _eval_hermite(u: float, x0: float, x1: float, m0: float, m1: float) -> float:
 	var u2: float = u * u
@@ -200,6 +206,7 @@ func reset():
 	pending_layer_arrival=-1
 	plan=[]
 	_trail_phase = randf_range(0.0, TAU)
+	_roll_trail_stretch(0)
 
 func reset_to_layer(layer_idx: int, mode: String = "start"):
 	for tile in tiles.values(): tile.node.queue_free()
@@ -219,6 +226,7 @@ func reset_to_layer(layer_idx: int, mode: String = "start"):
 	pending_layer_arrival = -1
 	plan = []
 	_trail_phase = randf_range(0.0, TAU)
+	_roll_trail_stretch(0)
 	var span: int = layer_span(gen_layer)
 	var merch_center: int = int(span * 0.43)
 	match mode:
@@ -284,6 +292,7 @@ func branch(junction:int,kind:String,outgoing:Dictionary):
 	plan=reward(kind)
 	tail=junction+1
 	last_foe=-9
+	_roll_trail_stretch(junction + 1)
 
 func reward(kind):
 	if kind == "empty" or str(kind).is_empty():
@@ -538,14 +547,22 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 		var trail_out_x: float = 0.0
 		var trail_out_slope: float = 0.0
 		if tile_layer >= 2 and t.terrain == "hall" and t.paths.is_empty() and not boss_zone and not is_boss_exit and n > layer_start_tile:
+			if n >= _trail_mode_until:
+				_roll_trail_stretch(n)
 			var straight_end: bool = (
 				n >= next_j - 1
 				or (not layer_bosses.is_empty() and n >= boss_leadup_start - 2 and n <= next_boss_tile + 2)
 			)
-			if not straight_end:
+			if straight_end:
+				trail_out_x = 0.0
+				trail_out_slope = 0.0
+			elif _trail_mode_straight:
+				trail_out_x = move_toward(trail_in_x, 0.0, 0.55)
+				trail_out_slope = 0.0
+			else:
 				var raw_out: float = _trail_curve_pos(float(n + 1))
-				trail_out_x = clampf(raw_out, trail_in_x - 1.35, trail_in_x + 1.35)
-				trail_out_slope = _trail_curve_vel(float(n + 1))
+				trail_out_x = clampf(raw_out, trail_in_x - 0.65, trail_in_x + 0.65)
+				trail_out_slope = clampf(_trail_curve_vel(float(n + 1)), -0.55, 0.55)
 		else:
 			if not t.paths.is_empty() or tile_layer < 2 or t.terrain != "hall":
 				trail_in_x = 0.0

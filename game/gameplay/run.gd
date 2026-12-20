@@ -1236,7 +1236,7 @@ func _process(delta):
 		loc.y=world.walking_height(p)
 		var lat_x: float = world.walking_offset_x(p)
 		loc += Vector3(lat_x, 0.0, 0.0).rotated(Vector3.UP, yaw)
-		var target_yaw_off: float = world.walking_path_yaw(p) * 0.65
+		var target_yaw_off: float = world.walking_path_yaw(p) * 0.45
 		var focus_idx: int = -1
 		if fight >= 0 and tiles.has(fight):
 			focus_idx = fight

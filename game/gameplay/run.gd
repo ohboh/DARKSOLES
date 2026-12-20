@@ -4,12 +4,14 @@ const PROPHET_ENEMY_SCENE: PackedScene = preload("res://game/enemies/prophet_ene
 ## Distance in corridor tiles at which the player stops and combat begins. One tile is 4 world units.
 @export_range(0.25, 3.0, 0.05) var enemy_encounter_range := 1.0
 @export var dev_hotkeys_enabled := true
-@onready var cam=$Player
-@onready var world=$Dungeon
-@onready var weapons=$Player/AnimatedWeapons
+@onready var world_view: SubViewportContainer = $Interface/WorldView
+@onready var world_viewport: SubViewport = $Interface/WorldView/WorldViewport
+@onready var cam=$Interface/WorldView/WorldViewport/Player
+@onready var world=$Interface/WorldView/WorldViewport/Dungeon
+@onready var weapons=$Interface/WorldView/WorldViewport/Player/AnimatedWeapons
 var hit_stop_remaining := 0.0
 var movement_scale := 1.0
-@onready var bolt=$Fireball
+@onready var bolt=$Interface/WorldView/WorldViewport/Fireball
 @onready var ui=$Interface/HUD
 @onready var hurt_vignette=$Interface/HurtVignette
 @onready var composite_copy: BackBufferCopy = $Interface/Composite
@@ -138,21 +140,14 @@ func _ready():
 
 func _sync_3d_resolution_scale():
 	var vp := get_viewport()
-	if vp == null:
-		return
-	if visual_mode == VisualMode.TRUE_PSX:
-		var vp_w: float = maxf(1.0, float(vp.size.x))
-		var base_cell: float = maxf(1.0, floor(vp_w / 540.0 + 0.5))
-		var eff_scale: float = clampf(1.0 / (base_cell * maxf(1.0, psx_pixel_scale)), 0.25, 1.0)
-		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_NEAREST
-		vp.scaling_3d_scale = eff_scale
-		if post:
-			post.set_shader_parameter("psx_pixel_scale", maxf(1.0, floor(1.0 / eff_scale + 0.5)))
-	else:
+	if vp != null:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 		vp.scaling_3d_scale = 1.0
-		if post:
-			post.set_shader_parameter("psx_pixel_scale", psx_pixel_scale)
+	if world_view != null:
+		world_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		world_view.stretch_shrink = maxi(1, int(round(psx_pixel_scale))) if visual_mode == VisualMode.TRUE_PSX else 1
+	if post:
+		post.set_shader_parameter("psx_pixel_scale", psx_pixel_scale)
 
 func set_visual_mode(mode: int):
 	visual_mode = posmod(mode, 5)

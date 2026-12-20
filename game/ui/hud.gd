@@ -237,7 +237,8 @@ func _draw():
 	if run.success>0: draw_arc(Vector2(270,491),6+(0.3-run.success)*648,0,TAU,72,Color.WHITE,2)
 	if run.fight<0: return
 	var enemy=run.tiles[run.fight].obj
-	var center=run.cam.unproject_position(enemy.glow.global_position)*Vector2(540,1170)/size
+	var cam_vp_size: Vector2 = Vector2(run.cam.get_viewport().get_visible_rect().size)
+	var center: Vector2 = run.cam.unproject_position(enemy.glow.global_position) * Vector2(540, 1170) / cam_vp_size
 	if enemy.mode=="wind":
 		var is_fu: bool = bool(enemy.fast_unblockable)
 		var ring_color: Color = Color(1.0, 0.16, 0.12) if is_fu else Color.WHITE

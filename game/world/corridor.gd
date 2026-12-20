@@ -1042,8 +1042,8 @@ func _spawn_forest_tree(is_mushroom: bool, is_far: bool, pos: Vector3, scale_val
 		return _spawn_forest_prop(m_pool.pick_random(), pos, scale_val * 1.18, rot_y, material_cache, parent_node, 1.38)
 	# Dark Forest mixes verified StarkCrafts trees with PSX_Trees GLBs for rich silhouette variety.
 	if randf() < 0.42:
-		var sc_keys: Array[String] = ["PSX_Tree3", "PSX_Tree4", "PSX_Tree2"] if is_far else ["PSX_Tree1", "PSX_Tree2", "PSX_Tree4"]
-		var spawned := _spawn_starkcrafts_part(sc_keys.pick_random(), pos, scale_val, rot_y, material_cache, parent_node, 1.26)
+		var sc_keys: Array = ["PSX_Tree3", "PSX_Tree4", "PSX_Tree2"] if is_far else ["PSX_Tree1", "PSX_Tree2", "PSX_Tree4"]
+		var spawned := _spawn_starkcrafts_part(str(sc_keys.pick_random()), pos, scale_val, rot_y, material_cache, parent_node, 1.26)
 		if spawned != null:
 			return spawned
 	var t_pool: Array[PackedScene] = forest_trees_far if is_far else forest_trees_near
@@ -1054,7 +1054,7 @@ func _spawn_forest_tree(is_mushroom: bool, is_far: bool, pos: Vector3, scale_val
 func _spawn_forest_cover(is_mushroom: bool, pos: Vector3, scale_val: float, rot_y: float, material_cache: Dictionary, parent_node: Node = null) -> Node3D:
 	var roll: float = randf()
 	if roll < 0.28:
-		var sc_key: String = "PSX_Lavender" if is_mushroom else (["PSX_Grass", "PSX_Dandelion", "PSX_Reed"].pick_random() as String)
+		var sc_key: String = "PSX_Lavender" if is_mushroom else str(["PSX_Grass", "PSX_Dandelion", "PSX_Reed"].pick_random())
 		var spawned := _spawn_starkcrafts_part(sc_key, pos, scale_val, rot_y, material_cache, parent_node, 1.28)
 		if spawned != null:
 			return spawned

@@ -11,7 +11,7 @@ const EMISSIVE_MATERIALS := ["M_TorchFlame", "M_GlowingEmbers"]
 
 static var outlines_enabled := false
 
-static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outline_width: float = 0.0, lift_override: float = 0.04, contrast_override: float = 1.25, light_boost: float = 1.0, rim_strength: float = 0.0, uv_scroll: Vector2 = Vector2.ZERO) -> void:
+static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outline_width: float = 0.0, lift_override: float = 0.04, contrast_override: float = 1.25, light_boost: float = 1.0, rim_strength: float = 0.0, uv_scroll: Vector2 = Vector2.ZERO, cave_stars: float = 0.0) -> void:
 	if root == null:
 		return
 	var stack: Array[Node] = [root]
@@ -52,7 +52,7 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 				var effective_fade := 0.0 if (is_emissive or is_mushroom_glow) else ceiling_fade
 				var tex_id := (tex.resource_path if not tex.resource_path.is_empty() else str(tex.get_rid().get_id())) if tex != null else ""
 				var id_part := "%s@%s" % [mat_name, tex_id]
-				var key := "%s|%s|%.2f|%d|%d|%.2f|%.1f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f" % [
+				var key := "%s|%s|%.2f|%d|%d|%.2f|%.1f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.1f" % [
 					id_part,
 					pigment.to_html(false),
 					emissive_val,
@@ -66,6 +66,7 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 					rim_strength,
 					uv_scroll.x,
 					uv_scroll.y,
+					cave_stars,
 				]
 				var mat: ShaderMaterial = cache.get(key)
 				if mat == null:
@@ -83,6 +84,7 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 					mat.set_shader_parameter("light_boost", light_boost)
 					mat.set_shader_parameter("rim_strength", rim_strength)
 					mat.set_shader_parameter("uv_scroll", uv_scroll)
+					mat.set_shader_parameter("cave_stars", cave_stars)
 					if outline_width > 0.0:
 						mat.set_meta("outline_width", outline_width)
 						if outlines_enabled:

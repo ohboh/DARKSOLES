@@ -374,6 +374,7 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			t.sub_biome = 0
 			pending_river_tiles -= 1
 			if pending_river_tiles <= 0:
+				t.river_end = true
 				gen_layer = pending_layer_arrival
 			safe_until_tile = maxi(safe_until_tile, n + 5)
 			last_foe = maxi(last_foe, n + 5)
@@ -478,11 +479,11 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			if t.paths.has(0): plan=reward(t.paths[0])
 			next_j=n+randi_range(junction_spacing.x,junction_spacing.y)
 		elif n>=due and not pre_boss_zone:
-			var eligible=n>=stair_due
-			var standalone=eligible and (gen_layer >= 2 or randf()<standalone_stairs_chance)
-			if gen_layer >= 2 and not standalone:
-				t.next_transition = n + randi_range(8, 13)
+			if gen_layer >= 2:
+				t.next_transition = n + 20
 			else:
+				var eligible=n>=stair_due
+				var standalone=eligible and randf()<standalone_stairs_chance
 				t.terrain="stairs" if standalone else "door"
 				if standalone or (eligible and randf()<stairs_behind_door_chance):
 					t.stairs_remaining=stair_sections-1 if standalone else stair_sections
@@ -495,7 +496,8 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 		var tile_layer: int = int(t.layer)
 		var sub_biome: int = int(t.get("sub_biome", 0))
 		var force_sewer_channel: bool = tile_layer == 1 and str(previous.get("terrain", "")) == "stairs"
-		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,cfg_kind,tile_layer,force_sewer_channel,sub_biome)
+		var is_river_end: bool = bool(t.get("river_end", false))
+		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,cfg_kind,tile_layer,force_sewer_channel,sub_biome,is_river_end)
 		match t.kind:
 			"foe":
 				var scene: PackedScene

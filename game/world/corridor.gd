@@ -173,13 +173,13 @@ static func clear_static_caches() -> void:
 	_stair_mesh_cache.clear()
 	_forest_mesh_cache.clear()
 
-func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: float = 1.05, material_cache: Dictionary = {}, encounter_kind: String = "", layer_idx: int = 0, force_sewer_channel: bool = false, sub_biome: int = 0):
+func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: float = 1.05, material_cache: Dictionary = {}, encounter_kind: String = "", layer_idx: int = 0, force_sewer_channel: bool = false, sub_biome: int = 0, is_river_end: bool = false):
 	if terrain == "river_mouth" or terrain == "river_bridge":
-		_build_river_tile(terrain, index, material_cache)
+		_build_river_tile(terrain, index, material_cache, is_river_end)
 		_finalize_tile(exits, material_cache)
 		return
 	if layer_idx >= 2:
-		_build_forest_tile(index, exits, terrain, drop, encounter_kind, sub_biome, material_cache)
+		_build_forest_tile(index, exits, encounter_kind, sub_biome, material_cache)
 		_finalize_tile(exits, material_cache)
 		return
 	var is_sewer: bool = layer_idx >= 1
@@ -424,15 +424,15 @@ func _forest_bank_y(x: float, z: float, open_l: bool, open_r: bool, wide_clearin
 func _forest_bank_color(x: float, is_mushroom: bool, wide_clearing: bool = false) -> Color:
 	var flat_w: float = 4.2 if wide_clearing else 1.75
 	var u: float = clampf((absf(x) - flat_w) / (12.0 - flat_w), 0.0, 1.0)
-	var trail_col: Color = Color(0.84, 0.80, 0.90) if is_mushroom else Color(0.96, 0.92, 0.86)
-	var bank_col: Color = Color(0.44, 0.38, 0.62) if is_mushroom else Color(0.42, 0.56, 0.38)
+	var trail_col: Color = Color(0.86, 0.82, 0.94) if is_mushroom else Color(0.96, 0.92, 0.86)
+	var bank_col: Color = Color(0.60, 0.54, 0.76) if is_mushroom else Color(0.58, 0.70, 0.52)
 	return trail_col.lerp(bank_col, smoothstep(0.0, 0.85, u))
 
 func _cavern_arch_y(x: float, open_l: bool, open_r: bool) -> float:
 	var ax: float = clampf(absf(x) / 12.0, 0.0, 1.0)
-	var y: float = 2.15 + 8.6 * sqrt(maxf(0.0, 1.0 - ax * ax))
+	var y: float = 2.15 + 10.65 * sqrt(maxf(0.0, 1.0 - ax * ax))
 	if (x < -2.0 and open_l) or (x > 2.0 and open_r):
-		y = maxf(y, 4.2)
+		y = maxf(y, 4.6)
 	return y
 
 func _river_bank_y(x: float) -> float:
@@ -468,8 +468,8 @@ func _build_cavern_arch_mesh(drop: float, sloped: bool, open_l: bool, open_r: bo
 			var p3 := Vector3(x0, y0 + sy1, z1)
 			var n0 := Vector3(-x0 * 0.65, -(y0 - 2.15), 0.0).normalized()
 			var n1 := Vector3(-x1 * 0.65, -(y1 - 2.15), 0.0).normalized()
-			var c0: Color = col_low.lerp(col_top, clampf((y0 - 2.15) / 8.6, 0.0, 1.0))
-			var c1: Color = col_low.lerp(col_top, clampf((y1 - 2.15) / 8.6, 0.0, 1.0))
+			var c0: Color = col_low.lerp(col_top, clampf((y0 - 2.15) / 10.65, 0.0, 1.0))
+			var c1: Color = col_low.lerp(col_top, clampf((y1 - 2.15) / 10.65, 0.0, 1.0))
 			_add_colored_quad(
 				st_r, p0, p3, p2, p1,
 				n0, n0, n1, n1,
@@ -483,13 +483,12 @@ func _build_cavern_arch_mesh(drop: float, sloped: bool, open_l: bool, open_r: bo
 	st_r.commit(roof_mesh)
 	return roof_mesh
 
-func _get_forest_slab_meshes(drop: float, sloped: bool, open_l: bool, open_r: bool, is_mushroom: bool, wide_clearing: bool) -> Dictionary:
-	var key := "forest_v2_%.3f_%d_%d_%d_%d_%d" % [drop, 1 if sloped else 0, 1 if open_l else 0, 1 if open_r else 0, 1 if is_mushroom else 0, 1 if wide_clearing else 0]
+func _get_forest_slab_meshes(open_l: bool, open_r: bool, is_mushroom: bool, wide_clearing: bool) -> Dictionary:
+	var key := "forest_v3_%d_%d_%d_%d" % [1 if open_l else 0, 1 if open_r else 0, 1 if is_mushroom else 0, 1 if wide_clearing else 0]
 	var cached = _forest_mesh_cache.get(key)
 	if cached != null:
 		return cached
-	var ground_tex: Texture2D = mushroom_floor_tex if is_mushroom else forest_dirt_tex
-	var ground_mat := _make_tex_mat(ground_tex, "M_MushroomFloor" if is_mushroom else "M_ForestDirt")
+	var ground_mat := _make_tex_mat(forest_dirt_tex, "M_MushroomFloor" if is_mushroom else "M_ForestDirt")
 	var rock_mat := _make_tex_mat(cavern_rock_tex, "M_CavernRock")
 
 	var x_min: float = -2.0 if open_l else -12.0
@@ -509,20 +508,17 @@ func _get_forest_slab_meshes(drop: float, sloped: bool, open_l: bool, open_r: bo
 		var tz1: float = float(iz + 1) / float(z_segs)
 		var z0: float = lerpf(2.0, -2.0, tz0)
 		var z1: float = lerpf(2.0, -2.0, tz1)
-		var sy0: float = -drop * tz0 if sloped else 0.0
-		var sy1: float = -drop * tz1 if sloped else 0.0
-		var dz_slope: float = drop / 4.0 if sloped else 0.0
 		for ix in range(xs.size() - 1):
 			var x0: float = xs[ix]
 			var x1: float = xs[ix + 1]
-			var p0 := Vector3(x0, _forest_bank_y(x0, z0, open_l, open_r, wide_clearing) + sy0, z0)
-			var p1 := Vector3(x1, _forest_bank_y(x1, z0, open_l, open_r, wide_clearing) + sy0, z0)
-			var p2 := Vector3(x1, _forest_bank_y(x1, z1, open_l, open_r, wide_clearing) + sy1, z1)
-			var p3 := Vector3(x0, _forest_bank_y(x0, z1, open_l, open_r, wide_clearing) + sy1, z1)
-			var n0 := Vector3(-(_forest_bank_y(x0 + eps, z0, open_l, open_r, wide_clearing) - _forest_bank_y(x0 - eps, z0, open_l, open_r, wide_clearing)) / (2.0 * eps), 1.0, dz_slope).normalized()
-			var n1 := Vector3(-(_forest_bank_y(x1 + eps, z0, open_l, open_r, wide_clearing) - _forest_bank_y(x1 - eps, z0, open_l, open_r, wide_clearing)) / (2.0 * eps), 1.0, dz_slope).normalized()
-			var n2 := Vector3(-(_forest_bank_y(x1 + eps, z1, open_l, open_r, wide_clearing) - _forest_bank_y(x1 - eps, z1, open_l, open_r, wide_clearing)) / (2.0 * eps), 1.0, dz_slope).normalized()
-			var n3 := Vector3(-(_forest_bank_y(x0 + eps, z1, open_l, open_r, wide_clearing) - _forest_bank_y(x0 - eps, z1, open_l, open_r, wide_clearing)) / (2.0 * eps), 1.0, dz_slope).normalized()
+			var p0 := Vector3(x0, _forest_bank_y(x0, z0, open_l, open_r, wide_clearing), z0)
+			var p1 := Vector3(x1, _forest_bank_y(x1, z0, open_l, open_r, wide_clearing), z0)
+			var p2 := Vector3(x1, _forest_bank_y(x1, z1, open_l, open_r, wide_clearing), z1)
+			var p3 := Vector3(x0, _forest_bank_y(x0, z1, open_l, open_r, wide_clearing), z1)
+			var n0 := Vector3(-(_forest_bank_y(x0 + eps, z0, open_l, open_r, wide_clearing) - _forest_bank_y(x0 - eps, z0, open_l, open_r, wide_clearing)) / (2.0 * eps), 1.0, 0.0).normalized()
+			var n1 := Vector3(-(_forest_bank_y(x1 + eps, z0, open_l, open_r, wide_clearing) - _forest_bank_y(x1 - eps, z0, open_l, open_r, wide_clearing)) / (2.0 * eps), 1.0, 0.0).normalized()
+			var n2 := Vector3(-(_forest_bank_y(x1 + eps, z1, open_l, open_r, wide_clearing) - _forest_bank_y(x1 - eps, z1, open_l, open_r, wide_clearing)) / (2.0 * eps), 1.0, 0.0).normalized()
+			var n3 := Vector3(-(_forest_bank_y(x0 + eps, z1, open_l, open_r, wide_clearing) - _forest_bank_y(x0 - eps, z1, open_l, open_r, wide_clearing)) / (2.0 * eps), 1.0, 0.0).normalized()
 			var c0: Color = _forest_bank_color(x0, is_mushroom, wide_clearing)
 			var c1: Color = _forest_bank_color(x1, is_mushroom, wide_clearing)
 			_add_colored_quad(
@@ -537,33 +533,114 @@ func _get_forest_slab_meshes(drop: float, sloped: bool, open_l: bool, open_r: bo
 	st_f.set_material(ground_mat)
 	st_f.commit(floor_mesh)
 
-	var roof_mesh: ArrayMesh = _build_cavern_arch_mesh(drop, sloped, open_l, open_r, rock_mat)
+	var roof_mesh: ArrayMesh = _build_cavern_arch_mesh(0.0, false, open_l, open_r, rock_mat)
 	var data := {"floor": floor_mesh, "roof": roof_mesh}
 	_forest_mesh_cache[key] = data
 	return data
 
-func _get_forest_passage_mesh(is_mushroom: bool) -> ArrayMesh:
-	var key := "forest_passage_%d" % (1 if is_mushroom else 0)
+func _get_forest_passage_meshes(is_mushroom: bool) -> Dictionary:
+	var key := "forest_passage_v3_%d" % (1 if is_mushroom else 0)
 	var cached = _forest_mesh_cache.get(key)
 	if cached != null:
-		return cached as ArrayMesh
-	var ground_tex: Texture2D = mushroom_floor_tex if is_mushroom else forest_dirt_tex
-	var ground_mat := _make_tex_mat(ground_tex, "M_MushroomFloor" if is_mushroom else "M_ForestDirt")
-	var col: Color = Color(0.84, 0.80, 0.90) if is_mushroom else Color(0.96, 0.92, 0.86)
-	var mesh := ArrayMesh.new()
+		return cached
+	var ground_mat := _make_tex_mat(forest_dirt_tex, "M_MushroomFloor" if is_mushroom else "M_ForestDirt")
+	var rock_mat := _make_tex_mat(cavern_rock_tex, "M_CavernRock")
+	var col: Color = Color(0.86, 0.82, 0.94) if is_mushroom else Color(0.96, 0.92, 0.86)
+	var floor_mesh := ArrayMesh.new()
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Local span x in [0, 12], z in [-2, 2]; flipped for side = -1 via position/rotation.
 	_add_colored_quad(
 		st,
-		Vector3(-2.0, 0.0, 2.0), Vector3(2.0, 0.0, 2.0), Vector3(2.0, 0.0, -2.0), Vector3(-2.0, 0.0, -2.0),
+		Vector3(0.0, 0.0, 2.0), Vector3(12.0, 0.0, 2.0), Vector3(12.0, 0.0, -2.0), Vector3(0.0, 0.0, -2.0),
 		Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP,
-		Vector2(-0.7, 0.7), Vector2(0.7, 0.7), Vector2(0.7, -0.7), Vector2(-0.7, -0.7),
+		Vector2(0.0, 0.7), Vector2(4.2, 0.7), Vector2(4.2, -0.7), Vector2(0.0, -0.7),
 		col, col, col, col
 	)
 	st.set_material(ground_mat)
-	st.commit(mesh)
-	_forest_mesh_cache[key] = mesh
-	return mesh
+	st.commit(floor_mesh)
+
+	var roof_mesh := ArrayMesh.new()
+	var st_r := SurfaceTool.new()
+	st_r.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rc := Color(0.36, 0.38, 0.42)
+	_add_colored_quad(
+		st_r,
+		Vector3(0.0, 10.6, -2.0), Vector3(12.0, 10.6, -2.0), Vector3(12.0, 10.6, 2.0), Vector3(0.0, 10.6, 2.0),
+		Vector3.DOWN, Vector3.DOWN, Vector3.DOWN, Vector3.DOWN,
+		Vector2(0.0, -0.5), Vector2(3.0, -0.5), Vector2(3.0, 0.5), Vector2(0.0, 0.5),
+		rc, rc, rc, rc
+	)
+	st_r.set_material(rock_mat)
+	st_r.commit(roof_mesh)
+
+	var data := {"floor": floor_mesh, "roof": roof_mesh}
+	_forest_mesh_cache[key] = data
+	return data
+
+func _get_forest_deadend_meshes(is_mushroom: bool) -> Dictionary:
+	var key := "forest_deadend_v3_%d" % (1 if is_mushroom else 0)
+	var cached = _forest_mesh_cache.get(key)
+	if cached != null:
+		return cached
+	var ground_mat := _make_tex_mat(forest_dirt_tex, "M_MushroomFloor" if is_mushroom else "M_ForestDirt")
+	var rock_mat := _make_tex_mat(cavern_rock_tex, "M_CavernRock")
+	var xs: Array[float] = [-12.0, -8.5, -5.0, -2.0, 0.0, 2.0, 5.0, 8.5, 12.0]
+	var floor_mesh := ArrayMesh.new()
+	var st_f := SurfaceTool.new()
+	st_f.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var far_bank_col: Color = Color(0.48, 0.44, 0.62) if is_mushroom else Color(0.46, 0.56, 0.42)
+	for ix in range(xs.size() - 1):
+		var x0: float = xs[ix]
+		var x1: float = xs[ix + 1]
+		var y0: float = _forest_bank_y(x0, -2.0, false, false, false)
+		var y1: float = _forest_bank_y(x1, -2.0, false, false, false)
+		var c0: Color = _forest_bank_color(x0, is_mushroom, false)
+		var c1: Color = _forest_bank_color(x1, is_mushroom, false)
+		_add_colored_quad(
+			st_f,
+			Vector3(x0, y0, -2.0), Vector3(x1, y1, -2.0), Vector3(x1, 2.6, -9.5), Vector3(x0, 2.6, -9.5),
+			Vector3(0.0, 0.94, 0.34), Vector3(0.0, 0.94, 0.34), Vector3(0.0, 0.94, 0.34), Vector3(0.0, 0.94, 0.34),
+			Vector2(x0 * 0.35, -0.7), Vector2(x1 * 0.35, -0.7), Vector2(x1 * 0.35, -3.3), Vector2(x0 * 0.35, -3.3),
+			c0, c1, far_bank_col, far_bank_col
+		)
+	st_f.set_material(ground_mat)
+	st_f.commit(floor_mesh)
+
+	var rock_mesh := ArrayMesh.new()
+	var st_r := SurfaceTool.new()
+	st_r.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var col_low := Color(0.56, 0.56, 0.58)
+	var col_top := Color(0.32, 0.34, 0.38)
+	for ix in range(xs.size() - 1):
+		var x0: float = xs[ix]
+		var x1: float = xs[ix + 1]
+		var ry0: float = _cavern_arch_y(x0, false, false)
+		var ry1: float = _cavern_arch_y(x1, false, false)
+		var rc0: Color = col_low.lerp(col_top, clampf((ry0 - 2.15) / 10.65, 0.0, 1.0))
+		var rc1: Color = col_low.lerp(col_top, clampf((ry1 - 2.15) / 10.65, 0.0, 1.0))
+		# Far curved cavern back wall
+		_add_colored_quad(
+			st_r,
+			Vector3(x0, 2.6, -9.5), Vector3(x1, 2.6, -9.5), Vector3(x1, ry1, -9.5), Vector3(x0, ry0, -9.5),
+			Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK,
+			Vector2(x0 * 0.25, 0.7), Vector2(x1 * 0.25, 0.7), Vector2(x1 * 0.25, 3.0), Vector2(x0 * 0.25, 3.0),
+			col_low, col_low, rc1, rc0
+		)
+		# Roof bridging z = -2.0 to -9.5
+		_add_colored_quad(
+			st_r,
+			Vector3(x0, ry0, -2.0), Vector3(x0, ry0, -9.5), Vector3(x1, ry1, -9.5), Vector3(x1, ry1, -2.0),
+			Vector3.DOWN, Vector3.DOWN, Vector3.DOWN, Vector3.DOWN,
+			Vector2(x0 * 0.25, -0.5), Vector2(x0 * 0.25, -2.4), Vector2(x1 * 0.25, -2.4), Vector2(x1 * 0.25, -0.5),
+			rc0, rc0, rc1, rc1
+		)
+	st_r.set_material(rock_mat)
+	st_r.commit(rock_mesh)
+
+	var data := {"floor": floor_mesh, "rock": rock_mesh}
+	_forest_mesh_cache[key] = data
+	return data
 
 func _get_river_meshes() -> Dictionary:
 	var key := "river_meshes_v2"
@@ -613,8 +690,8 @@ func _get_river_meshes() -> Dictionary:
 	var bank_mesh := ArrayMesh.new()
 	var st_b := SurfaceTool.new()
 	st_b.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var wet_col := Color(0.32, 0.36, 0.30)
-	var high_col := Color(0.46, 0.56, 0.40)
+	var wet_col := Color(0.42, 0.48, 0.40)
+	var high_col := Color(0.58, 0.70, 0.52)
 	var bank_xs: Array[float] = [5.4, 6.6, 8.2, 10.0, 12.0]
 	for side in [-1.0, 1.0]:
 		for i in range(bank_xs.size() - 1):
@@ -646,9 +723,9 @@ func _get_river_meshes() -> Dictionary:
 	var st_mw := SurfaceTool.new()
 	st_mw.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var mw_col := Color(0.55, 0.56, 0.58)
-	_add_colored_quad(st_mw, Vector3(-12.0, -0.95, 2.0), Vector3(-1.95, -0.95, 2.0), Vector3(-1.95, 10.75, 2.0), Vector3(-12.0, 10.75, 2.0), Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD, Vector2(0.0, 3.0), Vector2(2.8, 3.0), Vector2(2.8, 0.0), Vector2(0.0, 0.0), mw_col, mw_col, mw_col, mw_col)
-	_add_colored_quad(st_mw, Vector3(1.95, -0.95, 2.0), Vector3(12.0, -0.95, 2.0), Vector3(12.0, 10.75, 2.0), Vector3(1.95, 10.75, 2.0), Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD, Vector2(0.0, 3.0), Vector2(2.8, 3.0), Vector2(2.8, 0.0), Vector2(0.0, 0.0), mw_col, mw_col, mw_col, mw_col)
-	_add_colored_quad(st_mw, Vector3(-1.95, 2.92, 2.0), Vector3(1.95, 2.92, 2.0), Vector3(1.95, 10.75, 2.0), Vector3(-1.95, 10.75, 2.0), Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD, Vector2(0.0, 2.2), Vector2(1.1, 2.2), Vector2(1.1, 0.0), Vector2(0.0, 0.0), mw_col, mw_col, mw_col, mw_col)
+	_add_colored_quad(st_mw, Vector3(-12.0, -0.95, 2.0), Vector3(-1.95, -0.95, 2.0), Vector3(-1.95, 12.85, 2.0), Vector3(-12.0, 12.85, 2.0), Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD, Vector2(0.0, 3.6), Vector2(2.8, 3.6), Vector2(2.8, 0.0), Vector2(0.0, 0.0), mw_col, mw_col, mw_col, mw_col)
+	_add_colored_quad(st_mw, Vector3(1.95, -0.95, 2.0), Vector3(12.0, -0.95, 2.0), Vector3(12.0, 12.85, 2.0), Vector3(1.95, 12.85, 2.0), Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD, Vector2(0.0, 3.6), Vector2(2.8, 3.6), Vector2(2.8, 0.0), Vector2(0.0, 0.0), mw_col, mw_col, mw_col, mw_col)
+	_add_colored_quad(st_mw, Vector3(-1.95, 2.92, 2.0), Vector3(1.95, 2.92, 2.0), Vector3(1.95, 12.85, 2.0), Vector3(-1.95, 12.85, 2.0), Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD, Vector2(0.0, 2.8), Vector2(1.1, 2.8), Vector2(1.1, 0.0), Vector2(0.0, 0.0), mw_col, mw_col, mw_col, mw_col)
 	st_mw.set_material(rock_mat)
 	st_mw.commit(mouth_wall)
 
@@ -689,7 +766,7 @@ func _spawn_brazier_at(pos: Vector3, scale_val: float, material_cache: Dictionar
 	brazier.add_child(b_light)
 	PsxMaterial.apply(brazier, material_cache, 0.0, 0.0, 0.08, 1.38, 1.45, 0.30)
 
-func _build_river_tile(terrain: String, index: int, material_cache: Dictionary):
+func _build_river_tile(terrain: String, index: int, material_cache: Dictionary, is_river_end: bool = false):
 	for node_name in ["WallLeft", "WallRight", "ExitLeft", "ExitRight", "Passage-1", "Passage1", "EndWall", "Arch", "SconceLeft", "SconceRight", "Deck/Vault", "Deck/Flagstones"]:
 		discard(node_name)
 	var meshes := _get_river_meshes()
@@ -710,13 +787,28 @@ func _build_river_tile(terrain: String, index: int, material_cache: Dictionary):
 	bank_mi.name = "RiverBanks"
 	bank_mi.mesh = meshes["bank"]
 	add_child(bank_mi)
-	PsxMaterial.apply(bank_mi, material_cache, 0.0, 0.0, 0.04, 1.24)
+	PsxMaterial.apply(bank_mi, material_cache, 0.0, 0.0, 0.06, 1.22, 1.12)
 
 	var roof_mi := MeshInstance3D.new()
 	roof_mi.name = "CavernArch"
 	roof_mi.mesh = meshes["roof"]
 	add_child(roof_mi)
-	PsxMaterial.apply(roof_mi, material_cache, 0.45, 0.0, 0.03, 1.18)
+	PsxMaterial.apply(roof_mi, material_cache, 0.35, 0.0, 0.03, 1.18, 1.0, 0.0, Vector2.ZERO, 1.0)
+
+	if is_river_end:
+		var skirt_mesh := ArrayMesh.new()
+		var st_sk := SurfaceTool.new()
+		st_sk.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var sk_mat := _make_tex_mat(forest_dirt_tex, "M_ForestDirt")
+		var sk_col := Color(0.55, 0.62, 0.48)
+		_add_colored_quad(st_sk, Vector3(-6.2, -0.88, -2.0), Vector3(6.2, -0.88, -2.0), Vector3(6.2, 0.02, -2.0), Vector3(-6.2, 0.02, -2.0), Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector2(0.0, 0.0), Vector2(4.0, 0.0), Vector2(4.0, 0.4), Vector2(0.0, 0.4), sk_col, sk_col, sk_col, sk_col)
+		st_sk.set_material(sk_mat)
+		st_sk.commit(skirt_mesh)
+		var sk_mi := MeshInstance3D.new()
+		sk_mi.name = "ForestShoreSkirt"
+		sk_mi.mesh = skirt_mesh
+		add_child(sk_mi)
+		PsxMaterial.apply(sk_mi, material_cache, 0.0, 0.0, 0.06, 1.22, 1.12)
 
 	for side in [-1, 1]:
 		if terrain == "river_mouth" or index % 2 == 0:
@@ -752,16 +844,15 @@ func _build_river_tile(terrain: String, index: int, material_cache: Dictionary):
 				var tz: float = randf_range(-1.1, 1.1)
 				_spawn_forest_prop(forest_trees_far.pick_random(), Vector3(tx, _river_bank_y(tx) - 0.15, tz), randf_range(0.82, 1.12), randf_range(0.0, TAU), material_cache)
 
-func _build_forest_tile(index: int, exits: Dictionary, terrain: String, drop: float, encounter_kind: String, sub_biome: int, material_cache: Dictionary):
+func _build_forest_tile(index: int, exits: Dictionary, encounter_kind: String, sub_biome: int, material_cache: Dictionary):
 	var is_mushroom: bool = sub_biome >= 1
 	var is_boss_room: bool = encounter_kind in ["boss_room_entry", "boss", "boss_room_exit"]
-	var sloped: bool = terrain == "stairs"
 	var open_l: bool = exits.has(-1)
 	var open_r: bool = exits.has(1)
 	for node_name in ["WallLeft", "WallRight", "ExitLeft", "ExitRight", "EndWall", "Arch", "SconceLeft", "SconceRight", "Deck/Vault", "Deck/Flagstones"]:
 		discard(node_name)
 
-	var p_floor_mesh: ArrayMesh = _get_forest_passage_mesh(is_mushroom)
+	var p_meshes := _get_forest_passage_meshes(is_mushroom)
 	var near_pool: Array[PackedScene] = mushroom_giants_near if is_mushroom else forest_trees_near
 	var far_pool: Array[PackedScene] = mushroom_giants_far if is_mushroom else forest_trees_far
 	var under_pool: Array[PackedScene] = mushroom_understory if is_mushroom else forest_understory
@@ -780,10 +871,20 @@ func _build_forest_tile(index: int, exits: Dictionary, terrain: String, drop: fl
 						n.queue_free()
 				var p_floor := MeshInstance3D.new()
 				p_floor.name = "ForestPassageFloor"
-				p_floor.mesh = p_floor_mesh
-				p_floor.position = Vector3(float(side) * 4.0, 0.0, 0.0)
+				p_floor.mesh = p_meshes["floor"]
+				p_floor.position = Vector3(float(side) * 2.0, 0.0, 0.0)
+				if side < 0:
+					p_floor.rotation.y = PI
 				p_node.add_child(p_floor)
-				PsxMaterial.apply(p_floor, material_cache, 0.0, 0.0, 0.04, 1.24)
+				PsxMaterial.apply(p_floor, material_cache, 0.0, 0.0, 0.07, 1.20, 1.15)
+				var p_roof := MeshInstance3D.new()
+				p_roof.name = "ForestPassageRoof"
+				p_roof.mesh = p_meshes["roof"]
+				p_roof.position = Vector3(float(side) * 2.0, 0.0, 0.0)
+				if side < 0:
+					p_roof.rotation.y = PI
+				p_node.add_child(p_roof)
+				PsxMaterial.apply(p_roof, material_cache, 0.35, 0.0, 0.03, 1.18, 1.0, 0.0, Vector2.ZERO, 1.0)
 				if not near_pool.is_empty():
 					for off_z in [-2.6, 2.6]:
 						_spawn_forest_prop(near_pool.pick_random(), Vector3(float(side) * 4.4, -0.10, off_z), randf_range(0.88, 1.20) if is_mushroom else randf_range(0.75, 1.00), randf_range(0.0, TAU), material_cache, p_node, 1.35 if is_mushroom else 1.25)
@@ -791,18 +892,18 @@ func _build_forest_tile(index: int, exits: Dictionary, terrain: String, drop: fl
 				if exit_kind == "relic" or exit_kind == "shrine":
 					_spawn_brazier_at(Vector3(float(side) * 2.15, 0.0, -1.55), 0.78, material_cache, p_node)
 
-	var slab := _get_forest_slab_meshes(drop, sloped, open_l, open_r, is_mushroom, is_boss_room)
+	var slab := _get_forest_slab_meshes(open_l, open_r, is_mushroom, is_boss_room)
 	var fl_mi := MeshInstance3D.new()
 	fl_mi.name = "ForestFloor"
 	fl_mi.mesh = slab["floor"]
 	add_child(fl_mi)
-	PsxMaterial.apply(fl_mi, material_cache, 0.0, 0.0, 0.04, 1.24)
+	PsxMaterial.apply(fl_mi, material_cache, 0.0, 0.0, 0.07, 1.20, 1.15)
 
 	var roof_mi := MeshInstance3D.new()
 	roof_mi.name = "CavernArch"
 	roof_mi.mesh = slab["roof"]
 	add_child(roof_mi)
-	PsxMaterial.apply(roof_mi, material_cache, 0.45, 0.0, 0.03, 1.18)
+	PsxMaterial.apply(roof_mi, material_cache, 0.35, 0.0, 0.03, 1.18, 1.0, 0.0, Vector2.ZERO, 1.0)
 
 	if is_boss_room:
 		for side in [-1, 1]:
@@ -822,17 +923,14 @@ func _build_forest_tile(index: int, exits: Dictionary, terrain: String, drop: fl
 			PsxMaterial.apply(skulls, material_cache, 0.0, 0.0, 0.08, 1.38, 1.40, 0.30)
 		return
 
-	var y_mid: float = -drop * 0.5 if sloped else 0.0
 	for side in [-1, 1]:
 		if exits.has(side):
 			continue
 		var near_z: float = randf_range(-1.1, 1.1)
-		var far_z: float = -near_z * 0.7 + randf_range(-0.4, 0.4)
-		far_z = clampf(far_z, -1.35, 1.35)
+		var far_z: float = clampf(-near_z * 0.7 + randf_range(-0.4, 0.4), -1.35, 1.35)
 		if not near_pool.is_empty():
 			var nx: float = float(side) * (randf_range(3.4, 4.5) if is_mushroom else randf_range(4.2, 5.2))
-			var n_slope_y: float = lerpf(0.0, -drop, (2.0 - near_z) / 4.0) if sloped else 0.0
-			var n_y: float = _forest_bank_y(nx, near_z, open_l, open_r) - 0.16 + n_slope_y
+			var n_y: float = _forest_bank_y(nx, near_z, open_l, open_r) - 0.16
 			var n_sc: float = randf_range(0.95, 1.35) if is_mushroom else randf_range(0.76, 1.04)
 			var n_scene: PackedScene = near_pool.pick_random()
 			if is_mushroom and randf() < 0.22 and not forest_trees_near.is_empty():
@@ -841,11 +939,10 @@ func _build_forest_tile(index: int, exits: Dictionary, terrain: String, drop: fl
 			_spawn_forest_prop(n_scene, Vector3(nx, n_y, near_z), n_sc, randf_range(0.0, TAU), material_cache, null, 1.35 if is_mushroom else 1.25)
 		if not far_pool.is_empty():
 			var fx: float = float(side) * (randf_range(5.8, 8.0) if is_mushroom else randf_range(6.8, 8.8))
-			var f_slope_y: float = lerpf(0.0, -drop, (2.0 - far_z) / 4.0) if sloped else 0.0
-			var f_y: float = _forest_bank_y(fx, far_z, open_l, open_r) - 0.22 + f_slope_y
+			var f_y: float = _forest_bank_y(fx, far_z, open_l, open_r) - 0.22
 			var f_sc: float = randf_range(1.05, 1.48) if is_mushroom else randf_range(0.84, 1.18)
 			_spawn_forest_prop(far_pool.pick_random(), Vector3(fx, f_y, far_z), f_sc, randf_range(0.0, TAU), material_cache, null, 1.35 if is_mushroom else 1.25)
-		if not under_pool.is_empty() and not sloped:
+		if not under_pool.is_empty():
 			var n_small: int = 3 if is_mushroom else 2
 			for k in n_small:
 				var ux: float = float(side) * randf_range(1.85, 3.3)
@@ -854,18 +951,32 @@ func _build_forest_tile(index: int, exits: Dictionary, terrain: String, drop: fl
 				var u_sc: float = randf_range(0.92, 1.35) if is_mushroom else randf_range(0.82, 1.20)
 				_spawn_forest_prop(under_pool.pick_random(), Vector3(ux, u_y, uz), u_sc, randf_range(0.0, TAU), material_cache)
 
-	if not exits.is_empty() and not exits.has(0) and not near_pool.is_empty():
-		var stop_xs: Array[float] = [-2.4, 0.0, 2.4]
-		for sx in stop_xs:
-			var sz: float = -3.0 if absf(sx) > 0.1 else -3.8
-			var sc: float = randf_range(1.10, 1.48) if is_mushroom else randf_range(0.85, 1.14)
-			_spawn_forest_prop(near_pool.pick_random(), Vector3(sx, _forest_bank_y(sx, -1.9, open_l, open_r) - 0.16, sz), sc, randf_range(0.0, TAU), material_cache, null, 1.35 if is_mushroom else 1.25)
+	if not exits.is_empty() and not exits.has(0):
+		var de := _get_forest_deadend_meshes(is_mushroom)
+		var de_fl := MeshInstance3D.new()
+		de_fl.name = "ForestDeadEndFloor"
+		de_fl.mesh = de["floor"]
+		add_child(de_fl)
+		PsxMaterial.apply(de_fl, material_cache, 0.0, 0.0, 0.07, 1.20, 1.15)
+		var de_rk := MeshInstance3D.new()
+		de_rk.name = "ForestDeadEndRock"
+		de_rk.mesh = de["rock"]
+		add_child(de_rk)
+		PsxMaterial.apply(de_rk, material_cache, 0.35, 0.0, 0.03, 1.18, 1.0, 0.0, Vector2.ZERO, 1.0)
+		if not near_pool.is_empty():
+			var stop_xs: Array[float] = [-2.4, 0.0, 2.4]
+			for sx in stop_xs:
+				var sz: float = -3.4 if absf(sx) > 0.1 else -4.6
+				var t_slope: float = clampf((-2.0 - sz) / 7.5, 0.0, 1.0)
+				var base_y: float = lerpf(_forest_bank_y(sx, -2.0, open_l, open_r), 2.6, t_slope) - 0.18
+				var sc: float = randf_range(1.10, 1.48) if is_mushroom else randf_range(0.85, 1.14)
+				_spawn_forest_prop(near_pool.pick_random(), Vector3(sx, base_y, sz), sc, randf_range(0.0, TAU), material_cache, null, 1.35 if is_mushroom else 1.25)
 
-	if exits.is_empty() and not sloped and index % 4 == 0:
+	if exits.is_empty() and index % 4 == 0:
 		var l_side: float = 1.0 if index % 8 == 0 else -1.0
 		if is_mushroom:
 			var mx: float = l_side * 2.55
-			var my: float = _forest_bank_y(mx, 0.0, open_l, open_r) - 0.08 + y_mid
+			var my: float = _forest_bank_y(mx, 0.0, open_l, open_r) - 0.08
 			var glow_shroom := _spawn_forest_prop(mushroom_giants_near[0] if not mushroom_giants_near.is_empty() else null, Vector3(mx, my, 0.0), 1.25, randf_range(0.0, TAU), material_cache, null, 1.50)
 			if glow_shroom != null:
 				var ml := Marker3D.new()
@@ -874,7 +985,7 @@ func _build_forest_tile(index: int, exits: Dictionary, terrain: String, drop: fl
 				glow_shroom.add_child(ml)
 		else:
 			var bx: float = l_side * 2.1
-			var by: float = _forest_bank_y(bx, 0.0, open_l, open_r) - 0.02 + y_mid
+			var by: float = _forest_bank_y(bx, 0.0, open_l, open_r) - 0.02
 			_spawn_brazier_at(Vector3(bx, by, 0.0), 0.80, material_cache)
 
 	if encounter_kind == "boss_leadup":

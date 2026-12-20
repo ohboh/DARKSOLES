@@ -15,10 +15,49 @@ uniform float preserve_red : hint_range(0.0, 1.0) = 0.0;
 uniform float light_boost : hint_range(0.5, 2.5) = 1.0;
 uniform float rim_strength : hint_range(0.0, 1.0) = 0.0;
 uniform vec2 uv_scroll = vec2(0.0);
+uniform float cave_stars : hint_range(0.0, 1.0) = 0.0;
 global uniform float visual_mode;
 
 varying vec3 world_point;
 varying vec3 v_color;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+
+vec3 cave_moss_stars(vec3 wp, float t) {
+	float high_mask = smoothstep(5.4, 9.2, wp.y);
+	if (high_mask <= 0.001) {
+		return vec3(0.0);
+	}
+	vec2 g1 = wp.xz * 1.95;
+	vec2 id1 = floor(g1);
+	vec2 lv1 = fract(g1) - 0.5;
+	float h1 = hash21(id1);
+	float s1 = 0.0;
+	if (h1 > 0.90) {
+		vec2 off1 = (vec2(hash21(id1 + 7.1), hash21(id1 + 19.3)) - 0.5) * 0.55;
+		float d1 = length(lv1 - off1);
+		float tw1 = 0.65 + 0.35 * sin(t * (1.2 + h1 * 1.7) + h1 * 50.0);
+		s1 = smoothstep(0.11, 0.015, d1) * tw1;
+	}
+	vec2 g2 = wp.xz * 0.85 + vec2(13.7, 5.1);
+	vec2 id2 = floor(g2);
+	vec2 lv2 = fract(g2) - 0.5;
+	float h2 = hash21(id2);
+	float s2 = 0.0;
+	if (h2 > 0.93) {
+		vec2 off2 = (vec2(hash21(id2 + 3.7), hash21(id2 + 27.9)) - 0.5) * 0.45;
+		float d2 = length(lv2 - off2);
+		float tw2 = 0.7 + 0.3 * sin(t * (0.8 + h2 * 1.2) + h2 * 37.0);
+		s2 = smoothstep(0.15, 0.02, d2) * tw2 * 1.15;
+	}
+	float m3 = clamp(layer_mood - 2.0, 0.0, 1.0);
+	vec3 col = mix(vec3(0.50, 0.92, 0.78), vec3(0.68, 0.62, 1.0), m3);
+	return col * (s1 + s2) * high_mask * 0.95;
+}
 
 void vertex() {
 	world_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -53,12 +92,19 @@ void fragment() {
 			float fresnel = pow(1.0 - clamp(abs(dot(nrm, normalize(VIEW))), 0.0, 1.0), 2.2);
 			vec3 rim = vec3(rim_strength * fresnel * 0.45) * df_light;
 			float vault_shadow = 1.0 - ceiling_fade * 0.35 * smoothstep(1.1, 2.8, world_point.y - CAMERA_POSITION_WORLD.y);
+			float ao_df = mix(1.0, clamp(dot(v_color, vec3(0.30, 0.59, 0.11)), 0.55, 1.15), vertex_ao);
 			vec3 base_col = pow(max(tex, vec3(0.001)), vec3(0.92)) * mix(vec3(1.0), v_color, 0.60);
-			vec3 lit = (base_col * ao * facing * df_light * boost + rim) * vault_shadow;
+			vec3 lit = (base_col * ao_df * facing * df_light * boost + rim) * vault_shadow;
 			if (emissive > 0.25) {
 				lit += tex * 0.62;
 			}
-			ALBEDO = clamp(dark_fantasy_fog(lit, world_point, CAMERA_POSITION_WORLD), vec3(0.0), vec3(1.2));
+			vec3 out_col = dark_fantasy_fog(lit, world_point, CAMERA_POSITION_WORLD);
+			if (cave_stars > 0.5) {
+				float dist_c = length(world_point - CAMERA_POSITION_WORLD);
+				float star_fog = smoothstep(8.0, 30.0, dist_c);
+				out_col += cave_moss_stars(world_point, TIME) * (1.0 - star_fog * 0.55);
+			}
+			ALBEDO = clamp(out_col, vec3(0.0), vec3(1.2));
 		}
 	} else if (visual_mode > 1.5) {
 		if (emissive > 0.85) {

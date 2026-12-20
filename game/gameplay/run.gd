@@ -101,6 +101,7 @@ var notice_t=0.
 var turn_t=0.
 var turn_dir=0
 var heading=0.
+var path_yaw_offset: float = 0.0
 var origin=Vector3.ZERO
 var anchor=0.
 var outgoing_corridor: Dictionary={}
@@ -277,7 +278,7 @@ func reset_run(with_music: bool = true):
 		audio.set_layer_audio(0)
 	near=-1; fight=-1; projectile=-1; pending=9; jt=-1
 	notice_t=0.
-	origin=Vector3.ZERO; heading=0.; anchor=0.; state="run"
+	origin=Vector3.ZERO; heading=0.; path_yaw_offset=0.0; anchor=0.; state="run"
 	generate(12)
 func at(distance_:float):
 	return origin+Vector3(0,0,-TILE_SIZE*(distance_-anchor)).rotated(Vector3.UP,heading)
@@ -558,8 +559,10 @@ func decide_treasure(open:bool):
 		audio.play("chest_ambush")
 		audio.play("break")
 		audio.play_monster_sound("bat", "heavy_attack", 1.1)
+		var prev_x: float = chest.obj.position.x if is_instance_valid(chest.obj) else 0.0
 		chest.obj.queue_free()
 		chest.obj = ambush_scene.instantiate()
+		chest.obj.position.x = prev_x
 		chest.node.add_child(chest.obj)
 		chest.obj.start_encounter(p)
 		chest.kind = "foe"
@@ -734,9 +737,11 @@ func threaten_merchant():
 	var tile = tiles[merchant_index]
 	var threat_say: String = active_merchant.threaten_line if active_merchant else "Wrong choice."
 	var hostile_res: PackedScene = active_merchant.hostile_scene if (active_merchant != null and active_merchant.hostile_scene != null) else PROPHET_ENEMY_SCENE
+	var prev_x: float = tile.obj.position.x if is_instance_valid(tile.obj) else 0.0
 	if is_instance_valid(tile.obj):
 		tile.obj.queue_free()
 	var foe = hostile_res.instantiate()
+	foe.position.x = prev_x
 	tile.node.add_child(foe)
 	foe.start_encounter(p)
 	foe.talked = true
@@ -853,7 +858,7 @@ func _dev_warp(layer_idx: int, mode: String, show_card: bool):
 	duck = 0.0; duck_anim = 0.0; duck_cd = 0.0; duck_dir = 0; duck_success = 0.0
 	treasure_index = -1; merchant_index = -1; active_merchant = null; pending_merchant_item = -1
 	last_boss_leadup_tile = -1; pending_boss_reward = false
-	p = 0.0; origin = Vector3.ZERO; heading = 0.0; anchor = 0.0; light_dirty = true
+	p = 0.0; origin = Vector3.ZERO; heading = 0.0; path_yaw_offset = 0.0; anchor = 0.0; light_dirty = true
 	_last_light_p = -999.0; _last_light_yaw = -999.0
 	world.reset_to_layer(layer_idx, mode)
 	generate(12)
@@ -1217,6 +1222,7 @@ func _process(delta):
 			turn_t+=dt/.7
 			if turn_t>=1:
 				clear_outgoing_corridor()
+				path_yaw_offset = 0.0
 				state="run"
 	var yaw=heading
 	var loc=at(p)
@@ -1225,7 +1231,29 @@ func _process(delta):
 		var pivot=smoothstep(0.,.50,turn_t)
 		yaw=turn_entry_heading-turn_dir*PI*.5*pivot
 		loc=turn_center.lerp(turn_to,clampf((turn_t-.50)*2.,0.,1.))
-	if state!="turn": loc.y=world.walking_height(p)
+		path_yaw_offset = lerp_angle(path_yaw_offset, 0.0, 1.0 - exp(-10.0 * dt))
+	if state!="turn":
+		loc.y=world.walking_height(p)
+		var lat_x: float = world.walking_offset_x(p)
+		loc += Vector3(lat_x, 0.0, 0.0).rotated(Vector3.UP, yaw)
+		var target_yaw_off: float = world.walking_path_yaw(p) * 0.65
+		var focus_idx: int = -1
+		if fight >= 0 and tiles.has(fight):
+			focus_idx = fight
+		elif near >= 0 and float(near) - p < 1.75 and tiles.has(near):
+			focus_idx = near
+		elif treasure_index >= 0 and tiles.has(treasure_index):
+			focus_idx = treasure_index
+		elif merchant_index >= 0 and tiles.has(merchant_index):
+			focus_idx = merchant_index
+		if focus_idx >= 0:
+			var focus_obj = tiles[focus_idx].get("obj")
+			if is_instance_valid(focus_obj) and focus_obj is Node3D:
+				var local_to: Vector3 = ((focus_obj as Node3D).global_position - loc).rotated(Vector3.UP, -yaw)
+				if local_to.z < -0.25:
+					target_yaw_off = clampf(-atan2(local_to.x, -local_to.z), -0.42, 0.42)
+		path_yaw_offset = lerp_angle(path_yaw_offset, target_yaw_off, 1.0 - exp(-6.5 * dt))
+	var view_yaw: float = yaw + path_yaw_offset
 	world.update_doors(p)
 	var index=floori(p)
 	var descent_weight=1. if tiles.has(index) and tiles[index].terrain=="stairs" else 0.
@@ -1247,17 +1275,22 @@ func _process(delta):
 			duck_offset = Vector3(0.0, -0.44 * duck_w, 0.0)
 			pitch_target -= deg_to_rad(5.5) * duck_w
 		else:
-			duck_offset = Vector3(float(duck_dir) * 0.36 * duck_w, -0.24 * duck_w, 0.0).rotated(Vector3.UP, yaw)
+			duck_offset = Vector3(float(duck_dir) * 0.36 * duck_w, -0.24 * duck_w, 0.0).rotated(Vector3.UP, view_yaw)
 			duck_roll = -float(duck_dir) * deg_to_rad(8.5) * duck_w
 	cam.rotation.x=lerp_angle(cam.rotation.x,pitch_target,1.-exp(-7.*dt))
-	cam.rotation.y=yaw
+	cam.rotation.y=view_yaw
 	cam.rotation.z=duck_roll
-	var shake_offset := Vector3(sin(time * 97.0) * shake * 0.06, cos(time * 83.0) * shake * 0.04, 0.0).rotated(Vector3.UP, yaw)
+	var shake_offset := Vector3(sin(time * 97.0) * shake * 0.06, cos(time * 83.0) * shake * 0.04, 0.0).rotated(Vector3.UP, view_yaw)
 	cam.position = loc + Vector3(0.0, eye_height + 0.018 * sin(p * TAU), 0.0) + shake_offset + duck_offset
 	weapons.animate(self,dt)
 	audio.update_steps(p, state=="run" and fight<0 and weapons.intro_stage==0, weapons.steps_per_tile)
 	bolt.visible=projectile>=0 and tiles.has(projectile)
-	if bolt.visible: bolt.position=cam.position.lerp(tiles[projectile].node.position+Vector3.UP,1.-flight/cam.flight_duration)
+	if bolt.visible:
+		var target_pos: Vector3 = tiles[projectile].node.position + Vector3.UP
+		var target_obj = tiles[projectile].get("obj")
+		if is_instance_valid(target_obj) and target_obj is Node3D:
+			target_pos = (target_obj as Node3D).global_position + Vector3.UP
+		bolt.position = cam.position.lerp(target_pos, 1.0 - flight / cam.flight_duration)
 	for k in tiles.keys():
 		var t = tiles[k]
 		if t.dead: continue

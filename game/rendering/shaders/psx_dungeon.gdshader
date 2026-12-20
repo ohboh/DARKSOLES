@@ -16,10 +16,13 @@ uniform float light_boost : hint_range(0.5, 2.5) = 1.0;
 uniform float rim_strength : hint_range(0.0, 1.0) = 0.0;
 uniform vec2 uv_scroll = vec2(0.0);
 uniform float cave_stars : hint_range(0.0, 1.0) = 0.0;
+uniform sampler2D detail_atlas : source_color, filter_nearest, repeat_enable, hint_default_white;
+uniform float use_detail_blend : hint_range(0.0, 1.0) = 0.0;
 global uniform float visual_mode;
 
 varying vec3 world_point;
 varying vec3 v_color;
+varying float v_blend;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -62,6 +65,7 @@ vec3 cave_moss_stars(vec3 wp, float t) {
 void vertex() {
 	world_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_color = COLOR.rgb;
+	v_blend = COLOR.a;
 	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	if (visual_mode > 2.5 && clip.w > 0.05) {
 		vec2 snap_grid = vec2(270.0, 585.0) * 0.5;
@@ -76,6 +80,10 @@ void fragment() {
 		discard;
 	}
 	vec3 tex = tex_sample.rgb * pigment.rgb;
+	if (use_detail_blend > 0.5) {
+		vec3 detail_tex = texture(detail_atlas, UV + uv_scroll * TIME).rgb * pigment.rgb;
+		tex = mix(tex, detail_tex, clamp(v_blend, 0.0, 1.0));
+	}
 	float ao = mix(1.0, clamp(dot(v_color, vec3(0.30, 0.59, 0.11)), 0.25, 1.15), vertex_ao);
 	float luma = dot(tex, vec3(0.30, 0.59, 0.11));
 	bool is_red = preserve_red > 0.5 && (tex.r - max(tex.g, tex.b)) > 0.14;

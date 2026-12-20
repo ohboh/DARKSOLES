@@ -11,7 +11,7 @@ const EMISSIVE_MATERIALS := ["M_TorchFlame", "M_GlowingEmbers"]
 
 static var outlines_enabled := false
 
-static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outline_width: float = 0.0, lift_override: float = 0.04, contrast_override: float = 1.25, light_boost: float = 1.0, rim_strength: float = 0.0, uv_scroll: Vector2 = Vector2.ZERO, cave_stars: float = 0.0) -> void:
+static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outline_width: float = 0.0, lift_override: float = 0.04, contrast_override: float = 1.25, light_boost: float = 1.0, rim_strength: float = 0.0, uv_scroll: Vector2 = Vector2.ZERO, cave_stars: float = 0.0, detail_tex: Texture2D = null) -> void:
 	if root == null:
 		return
 	var stack: Array[Node] = [root]
@@ -42,18 +42,20 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 					tex = base.albedo_texture
 					pigment = base.albedo_color
 					is_emissive = is_emissive or base.emission_enabled
-					is_cutout = base.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR or base.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA or base.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
+					is_cutout = base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
 				if not is_cutout:
 					var lower_name := mat_name.to_lower()
-					is_cutout = lower_name.contains("leaf") or lower_name.contains("fern") or lower_name.contains("grass") or lower_name.contains("bush") or lower_name.contains("reed") or lower_name.contains("vine") or lower_name.contains("clover") or lower_name.contains("flower") or lower_name.contains("lily") or lower_name.contains("duckweed")
+					is_cutout = lower_name.contains("crown") or lower_name.contains("corwn") or lower_name.contains("dandelion") or lower_name.contains("lavender") or lower_name.contains("shrub") or lower_name.contains("leaf") or lower_name.contains("fern") or lower_name.contains("grass") or lower_name.contains("bush") or lower_name.contains("reed") or lower_name.contains("vine") or lower_name.contains("clover") or lower_name.contains("flower") or lower_name.contains("lily") or lower_name.contains("duckweed")
 				var is_mushroom_glow := mat_name == "Mushroom_Glow"
 				var emissive_val: float = 1.0 if is_emissive else (0.55 if is_mushroom_glow else 0.0)
 				var is_red := mat_name in RED_MATERIALS
 				var effective_fade := 0.0 if (is_emissive or is_mushroom_glow) else ceiling_fade
 				var tex_id := (tex.resource_path if not tex.resource_path.is_empty() else str(tex.get_rid().get_id())) if tex != null else ""
+				var detail_id := (detail_tex.resource_path if not detail_tex.resource_path.is_empty() else str(detail_tex.get_rid().get_id())) if detail_tex != null else ""
 				var id_part := "%s@%s" % [mat_name, tex_id]
-				var key := "%s|%s|%.2f|%d|%d|%.2f|%.1f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.1f" % [
+				var key := "%s|%s|%s|%.2f|%d|%d|%.2f|%.1f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.1f" % [
 					id_part,
+					detail_id,
 					pigment.to_html(false),
 					emissive_val,
 					int(is_cutout),
@@ -74,6 +76,11 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 					mat.shader = SHADER
 					if tex:
 						mat.set_shader_parameter("atlas", tex)
+					if detail_tex != null:
+						mat.set_shader_parameter("detail_atlas", detail_tex)
+						mat.set_shader_parameter("use_detail_blend", 1.0)
+					else:
+						mat.set_shader_parameter("use_detail_blend", 0.0)
 					mat.set_shader_parameter("pigment", pigment)
 					mat.set_shader_parameter("emissive", emissive_val)
 					mat.set_shader_parameter("alpha_cutout", 1.0 if is_cutout else 0.0)

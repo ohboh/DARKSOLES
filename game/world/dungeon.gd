@@ -134,6 +134,39 @@ var transition_from_layer: int = 0
 var pending_layer_arrival: int = -1
 var plan=[]
 var psx_material_cache: Dictionary = {}
+var _trail_phase: float = 0.0
+
+func _trail_curve_pos(s: float) -> float:
+	return clampf(1.95 * sin(s * 0.50 + _trail_phase) + 0.75 * cos(s * 0.88 + _trail_phase * 1.6), -2.55, 2.55)
+
+func _trail_curve_vel(s: float) -> float:
+	return clampf(1.95 * 0.50 * cos(s * 0.50 + _trail_phase) - 0.75 * 0.88 * sin(s * 0.88 + _trail_phase * 1.6), -1.35, 1.35)
+
+func _eval_hermite(u: float, x0: float, x1: float, m0: float, m1: float) -> float:
+	var u2: float = u * u
+	var u3: float = u2 * u
+	return (2.0 * u3 - 3.0 * u2 + 1.0) * x0 + (u3 - 2.0 * u2 + u) * m0 + (-2.0 * u3 + 3.0 * u2) * x1 + (u3 - u2) * m1
+
+func _eval_hermite_deriv(u: float, x0: float, x1: float, m0: float, m1: float) -> float:
+	var u2: float = u * u
+	return (6.0 * u2 - 6.0 * u) * x0 + (3.0 * u2 - 4.0 * u + 1.0) * m0 + (-6.0 * u2 + 6.0 * u) * x1 + (3.0 * u2 - 2.0 * u) * m1
+
+func walking_offset_x(distance: float) -> float:
+	var index: int = floori(distance)
+	var tile = tiles.get(index)
+	if tile == null or int(tile.get("layer", 0)) < 2:
+		return 0.0
+	var u: float = clampf(distance - float(index), 0.0, 1.0)
+	return _eval_hermite(u, float(tile.get("trail_in_x", 0.0)), float(tile.get("trail_out_x", 0.0)), float(tile.get("trail_in_slope", 0.0)), float(tile.get("trail_out_slope", 0.0)))
+
+func walking_path_yaw(distance: float) -> float:
+	var index: int = floori(distance)
+	var tile = tiles.get(index)
+	if tile == null or int(tile.get("layer", 0)) < 2:
+		return 0.0
+	var u: float = clampf(distance - float(index), 0.0, 1.0)
+	var dx_du: float = _eval_hermite_deriv(u, float(tile.get("trail_in_x", 0.0)), float(tile.get("trail_out_x", 0.0)), float(tile.get("trail_in_slope", 0.0)), float(tile.get("trail_out_slope", 0.0)))
+	return -atan2(dx_du, 4.0)
 
 func layer_span(layer_idx: int) -> int:
 	return forest_tile_span if layer_idx >= 2 else layer_tile_span
@@ -166,6 +199,7 @@ func reset():
 	transition_from_layer=0
 	pending_layer_arrival=-1
 	plan=[]
+	_trail_phase = randf_range(0.0, TAU)
 
 func reset_to_layer(layer_idx: int, mode: String = "start"):
 	for tile in tiles.values(): tile.node.queue_free()
@@ -184,6 +218,7 @@ func reset_to_layer(layer_idx: int, mode: String = "start"):
 	transition_from_layer = maxi(0, gen_layer - 1)
 	pending_layer_arrival = -1
 	plan = []
+	_trail_phase = randf_range(0.0, TAU)
 	var span: int = layer_span(gen_layer)
 	var merch_center: int = int(span * 0.43)
 	match mode:
@@ -341,7 +376,7 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 		var due=previous.get("next_transition",initial_transition)
 		var remaining:int=previous.get("stairs_remaining",0)
 		var stair_due:int=previous.get("stair_due",12)
-		var t={"terrain":"hall","exit_height":node.position.y,"next_transition":due,"stairs_remaining":0,"stair_due":stair_due,"node":node,"paths":{},"done":false,"kind":"","dead":false,"boss_leadup":false,"boss_leadup_step":-1,"is_boss":false,"boss_room":"","layer":gen_layer,"sub_biome":1 if is_mushroom_tile(n, gen_layer) else 0,"layer_arrival":-1,"layer_transition":false,"transition_from":transition_from_layer,"transition_progress":0.0}
+		var t={"terrain":"hall","exit_height":node.position.y,"next_transition":due,"stairs_remaining":0,"stair_due":stair_due,"node":node,"paths":{},"done":false,"kind":"","dead":false,"boss_leadup":false,"boss_leadup_step":-1,"is_boss":false,"boss_room":"","layer":gen_layer,"sub_biome":1 if is_mushroom_tile(n, gen_layer) else 0,"layer_arrival":-1,"layer_transition":false,"transition_from":transition_from_layer,"transition_progress":0.0,"trail_in_x":0.0,"trail_out_x":0.0,"trail_in_slope":0.0,"trail_out_slope":0.0,"trail_mid_x":0.0}
 		tiles[n]=t
 		var is_boss_exit: bool = n == boss_exit_tile
 		var boss_leadup_start: int = next_boss_tile - 1 - boss_leadup_tiles
@@ -497,7 +532,31 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 		var sub_biome: int = int(t.get("sub_biome", 0))
 		var force_sewer_channel: bool = tile_layer == 1 and str(previous.get("terrain", "")) == "stairs"
 		var is_river_end: bool = bool(t.get("river_end", false))
-		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,cfg_kind,tile_layer,force_sewer_channel,sub_biome,is_river_end)
+		var prev_has_trail: bool = not previous.is_empty() and int(previous.get("layer", 0)) >= 2 and str(previous.get("terrain", "hall")) == "hall"
+		var trail_in_x: float = float(previous.get("trail_out_x", 0.0)) if prev_has_trail else 0.0
+		var trail_in_slope: float = float(previous.get("trail_out_slope", 0.0)) if prev_has_trail else 0.0
+		var trail_out_x: float = 0.0
+		var trail_out_slope: float = 0.0
+		if tile_layer >= 2 and t.terrain == "hall" and t.paths.is_empty() and not boss_zone and not is_boss_exit and n > layer_start_tile:
+			var straight_end: bool = (
+				n >= next_j - 1
+				or (not layer_bosses.is_empty() and n >= boss_leadup_start - 2 and n <= next_boss_tile + 2)
+			)
+			if not straight_end:
+				var raw_out: float = _trail_curve_pos(float(n + 1))
+				trail_out_x = clampf(raw_out, trail_in_x - 1.35, trail_in_x + 1.35)
+				trail_out_slope = _trail_curve_vel(float(n + 1))
+		else:
+			if not t.paths.is_empty() or tile_layer < 2 or t.terrain != "hall":
+				trail_in_x = 0.0
+				trail_in_slope = 0.0
+		t.trail_in_x = trail_in_x
+		t.trail_in_slope = trail_in_slope
+		t.trail_out_x = trail_out_x
+		t.trail_out_slope = trail_out_slope
+		t.trail_mid_x = _eval_hermite(0.5, trail_in_x, trail_out_x, trail_in_slope, trail_out_slope)
+		var trail_data: Dictionary = {"in_x": trail_in_x, "out_x": trail_out_x, "in_slope": trail_in_slope, "out_slope": trail_out_slope}
+		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,cfg_kind,tile_layer,force_sewer_channel,sub_biome,is_river_end,trail_data)
 		match t.kind:
 			"foe":
 				var scene: PackedScene
@@ -517,11 +576,13 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 					continue
 				last_foe=n
 				t.obj=scene.instantiate()
+				t.obj.position.x = float(t.trail_mid_x)
 				node.add_child(t.obj)
 				t.obj.start_encounter(p)
 			"shrine","relic":
 				var scene=shrine_scene if t.kind=="shrine" else treasure_scene
 				t.obj=scene.instantiate()
+				t.obj.position.x = float(t.trail_mid_x)
 				node.add_child(t.obj)
 				if t.kind=="shrine":
 					for marker in t.obj.find_children("*", "Marker3D", true, false):
@@ -533,6 +594,7 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 					t.kind=""
 					continue
 				t.obj=mscene.instantiate()
+				t.obj.position.x = float(t.trail_mid_x)
 				node.add_child(t.obj)
 				for marker in t.obj.find_children("*", "Marker3D", true, false):
 					if marker is Marker3D and marker.is_in_group("torch_sources"):

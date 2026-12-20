@@ -5,7 +5,7 @@
 [ext_resource type="Shader" uid="uid://b5s286llgbxho" path="res://game/rendering/shaders/hurt_vignette.gdshader" id="blood_shader"]
 [ext_resource type="PackedScene" uid="uid://sguq7dk7ogvw" path="res://game/player/equipment/fireball.tscn" id="bolt"]
 [ext_resource type="Script" uid="uid://cxton12qsrrss" path="res://game/world/dungeon.gd" id="controller"]
-[ext_resource type="PackedScene" path="res://game/ui/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" uid="uid://bqyqhfx8v0act" path="res://game/ui/hud.tscn" id="hud"]
 [ext_resource type="Shader" uid="uid://bpuli36q3mes8" path="res://game/rendering/shaders/palette.gdshader" id="palette"]
 [ext_resource type="PackedScene" uid="uid://bq35djgyvbfnc" path="res://game/player/player.tscn" id="player"]
 [ext_resource type="Shader" uid="uid://dsgvkjekw4b4g" path="res://game/rendering/shaders/post.gdshader" id="post"]
@@ -15,8 +15,6 @@
 [sub_resource type="ShaderMaterial" id="postfx"]
 resource_local_to_scene = true
 shader = ExtResource("post")
-shader_parameter/parry = 0.0
-shader_parameter/psx_pixel_scale = 2.0
 
 [sub_resource type="ShaderMaterial" id="quantize"]
 resource_local_to_scene = true
@@ -35,10 +33,11 @@ shader_parameter/beat = 0.0
 [node name="Darksoles" type="Node3D" unique_id=1091938980]
 script = ExtResource("run")
 enemy_encounter_range = 0.45
+true_psx_scale = 0.6
 
 [node name="Interface" type="CanvasLayer" parent="." unique_id=817013011]
 
-[node name="WorldViewport" type="SubViewport" parent="Interface"]
+[node name="WorldViewport" type="SubViewport" parent="Interface" unique_id=1057058486]
 own_world_3d = true
 handle_input_locally = false
 gui_disable_input = true
@@ -53,7 +52,7 @@ bash_stun = 0.6000000000000001
 
 [node name="Fireball" parent="Interface/WorldViewport" unique_id=1391911953 instance=ExtResource("bolt")]
 
-[node name="WorldDisplay" type="TextureRect" parent="Interface"]
+[node name="WorldDisplay" type="TextureRect" parent="Interface" unique_id=309344139]
 texture_filter = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -61,7 +60,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 expand_mode = 1
 
-[node name="WeaponPreview" type="SubViewportContainer" parent="Interface" unique_id=898601271]
+[node name="WeaponPreview" type="Control" parent="Interface" unique_id=898601271]
 visible = false
 anchors_preset = -1
 anchor_left = 0.22
@@ -69,7 +68,6 @@ anchor_top = 0.3
 anchor_right = 0.78
 anchor_bottom = 0.72
 mouse_filter = 2
-stretch = true
 script = ExtResource("preview")
 
 [node name="Dither" type="ColorRect" parent="Interface" unique_id=822374025]
@@ -80,8 +78,6 @@ anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="HUD" parent="Interface" unique_id=826006307 instance=ExtResource("hud")]
-layout_mode = 3
-anchors_preset = 15
 grow_horizontal = 2
 grow_vertical = 2
 

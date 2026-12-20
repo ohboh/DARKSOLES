@@ -1,16 +1,32 @@
-extends SubViewportContainer
+extends Control
+const PREVIEW_SHADER := preload("res://game/rendering/shaders/preview.gdshader")
+const PREVIEW_SHADER_LINEAR := preload("res://game/rendering/shaders/preview_linear.gdshader")
+const OUTLINE_SHADER := preload("res://game/rendering/shaders/contour.gdshader")
 var current_kind := ""
 var pivot: Node3D
+var viewport: SubViewport
+var display: TextureRect
+var bilinear_enabled := true
+var outlines_enabled := false
+var preview_materials: Array[Dictionary] = []
 
 func _ready():
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var viewport := SubViewport.new()
+	viewport = SubViewport.new()
 	viewport.size=Vector2i(300,400)
 	viewport.transparent_bg=true
 	viewport.gui_disable_input=true
 	viewport.own_world_3d=true
-	viewport.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
+	viewport.render_target_update_mode=SubViewport.UPDATE_WHEN_PARENT_VISIBLE
 	add_child(viewport)
+	display = TextureRect.new()
+	display.set_anchors_preset(Control.PRESET_FULL_RECT)
+	display.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	display.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	display.stretch_mode = TextureRect.STRETCH_SCALE
+	display.texture = viewport.get_texture()
+	display.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if bilinear_enabled else CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(display)
 	pivot=Node3D.new()
 	viewport.add_child(pivot)
 	var camera:=Camera3D.new()
@@ -19,6 +35,44 @@ func _ready():
 	camera.size=.55
 	viewport.add_child(camera)
 
+func _make_preview_material(atlas_tex: Texture2D = null, pigment_color = null) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = PREVIEW_SHADER_LINEAR if bilinear_enabled else PREVIEW_SHADER
+	if atlas_tex != null:
+		mat.set_shader_parameter("atlas", atlas_tex)
+	if pigment_color is Color:
+		mat.set_shader_parameter("pigment", pigment_color)
+	var outline := ShaderMaterial.new()
+	outline.shader = OUTLINE_SHADER
+	mat.next_pass = outline if outlines_enabled else null
+	preview_materials.append({"mat": mat, "outline": outline})
+	return mat
+
+func sync_render_size(world_size: Vector2i):
+	if viewport == null:
+		return
+	var frac_x := clampf(anchor_right - anchor_left, 0.05, 1.0)
+	var frac_y := clampf(anchor_bottom - anchor_top, 0.05, 1.0)
+	viewport.size = Vector2i(maxi(32, roundi(float(world_size.x) * frac_x)), maxi(32, roundi(float(world_size.y) * frac_y)))
+
+func set_bilinear_enabled(enabled: bool):
+	bilinear_enabled = enabled
+	if display != null:
+		display.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if enabled else CanvasItem.TEXTURE_FILTER_NEAREST
+	var target_shader := PREVIEW_SHADER_LINEAR if enabled else PREVIEW_SHADER
+	for entry in preview_materials:
+		var mat := entry["mat"] as ShaderMaterial
+		if mat:
+			mat.shader = target_shader
+
+func set_outlines_enabled(enabled: bool):
+	outlines_enabled = enabled
+	for entry in preview_materials:
+		var mat := entry["mat"] as ShaderMaterial
+		var outline := entry["outline"] as ShaderMaterial
+		if mat:
+			mat.next_pass = outline if enabled else null
+
 func show_weapon(kind: String):
 	if kind==current_kind: return
 	current_kind=kind
@@ -26,6 +80,7 @@ func show_weapon(kind: String):
 		pivot.rotation=Vector3(0.32, -0.35, -0.18)
 	else:
 		pivot.rotation=Vector3(0., PI/2 if kind=="shield" else (-0.35 if kind in ["tome", "cross"] else 0.), 0.)
+	preview_materials.clear()
 	for child in pivot.get_children():
 		pivot.remove_child(child)
 		child.queue_free()
@@ -43,14 +98,8 @@ func show_weapon(kind: String):
 			if mesh == null or mesh.mesh == null:
 				continue
 			var src_mat = mesh.get_active_material(0)
-			var mat := ShaderMaterial.new()
-			mat.shader = preload("res://game/rendering/shaders/preview.gdshader")
 			var tex: Texture2D = src_mat.albedo_texture if (src_mat is BaseMaterial3D and src_mat.albedo_texture) else fallback_tex
-			mat.set_shader_parameter("atlas", tex)
-			var outline := ShaderMaterial.new()
-			outline.shader = preload("res://game/rendering/shaders/contour.gdshader")
-			mat.next_pass = outline
-			mesh.material_override = mat
+			mesh.material_override = _make_preview_material(tex)
 		var src_ap := rig.get_node_or_null("AnimationPlayer") as AnimationPlayer
 		if src_ap and src_ap.has_animation("OpenBook"):
 			var anim := src_ap.get_animation("OpenBook").duplicate() as Animation
@@ -89,20 +138,15 @@ func show_weapon(kind: String):
 			model.transform = mesh.transform
 			model.position = (model.position - center) * mesh_scale
 			model.scale *= mesh_scale
-			var mat := ShaderMaterial.new()
-			mat.shader = preload("res://game/rendering/shaders/preview.gdshader")
 			var src_mat = mesh.material_override if mesh.material_override else mesh.get_active_material(0)
+			var pigment_color = null
+			var atlas_tex: Texture2D = null
 			if src_mat is ShaderMaterial:
-				var pigment = src_mat.get_shader_parameter("pigment")
-				if pigment is Color:
-					mat.set_shader_parameter("pigment", pigment)
+				pigment_color = src_mat.get_shader_parameter("pigment")
 				var atlas = src_mat.get_shader_parameter("atlas")
 				if atlas is Texture2D:
-					mat.set_shader_parameter("atlas", atlas)
-			var outline := ShaderMaterial.new()
-			outline.shader = preload("res://game/rendering/shaders/contour.gdshader")
-			mat.next_pass = outline
-			model.material_override = mat
+					atlas_tex = atlas
+			model.material_override = _make_preview_material(atlas_tex, pigment_color)
 			pivot.add_child(model)
 		scene_root.free()
 		return
@@ -119,15 +163,9 @@ func show_weapon(kind: String):
 			model.position = -(model.basis * mesh.get_aabb().get_center())
 		else:
 			model.position=-mesh.get_aabb().get_center()
-		var mat:=ShaderMaterial.new()
-		mat.shader=preload("res://game/rendering/shaders/preview.gdshader")
 		var src_mat = mesh.get_active_material(0)
-		if src_mat is BaseMaterial3D and src_mat.albedo_texture:
-			mat.set_shader_parameter("atlas", src_mat.albedo_texture)
-		var outline:=ShaderMaterial.new()
-		outline.shader=preload("res://game/rendering/shaders/contour.gdshader")
-		mat.next_pass=outline
-		model.material_override=mat
+		var atlas_tex: Texture2D = src_mat.albedo_texture if (src_mat is BaseMaterial3D and src_mat.albedo_texture) else null
+		model.material_override = _make_preview_material(atlas_tex)
 		pivot.add_child(model)
 	source.free()
 

@@ -6,6 +6,7 @@ const PROPHET_ENEMY_SCENE: PackedScene = preload("res://game/enemies/prophet_ene
 @export var dev_hotkeys_enabled := true
 @onready var world_viewport: SubViewport = $Interface/WorldViewport
 @onready var world_display: TextureRect = $Interface/WorldDisplay
+@onready var weapon_preview = $Interface/WeaponPreview
 @onready var cam=$Interface/WorldViewport/Player
 @onready var world=$Interface/WorldViewport/Dungeon
 @onready var weapons=$Interface/WorldViewport/Player/AnimatedWeapons
@@ -162,6 +163,8 @@ func _sync_3d_resolution_scale():
 			world_viewport.size = Vector2i(maxi(64, roundi(base_size.x * s)), maxi(64, roundi(base_size.y * s)))
 		else:
 			world_viewport.size = Vector2i(maxi(64, roundi(base_size.x)), maxi(64, roundi(base_size.y)))
+	if weapon_preview != null and world_viewport != null:
+		weapon_preview.sync_render_size(world_viewport.size)
 	if world_display != null:
 		world_display.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if bilinear_filtering else CanvasItem.TEXTURE_FILTER_NEAREST
 	if post:
@@ -177,6 +180,8 @@ func set_bilinear_filtering(enabled: bool):
 		PsxMaterial.sync_illustrations(world, enabled)
 	if weapons != null:
 		weapons.set_bilinear_enabled(enabled)
+	if weapon_preview != null:
+		weapon_preview.set_bilinear_enabled(enabled)
 	if ui:
 		ui.refresh()
 
@@ -198,6 +203,8 @@ func set_visual_mode(mode: int):
 		PsxMaterial.sync_outlines(world.psx_material_cache, ink_mode)
 	if weapons:
 		weapons.set_outlines_enabled(ink_mode)
+	if weapon_preview != null:
+		weapon_preview.set_outlines_enabled(ink_mode)
 	_sync_3d_resolution_scale()
 	RenderingServer.global_shader_parameter_set("visual_mode", float(visual_mode))
 	if ui:

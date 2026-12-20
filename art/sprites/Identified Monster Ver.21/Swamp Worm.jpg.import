@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4tkeyo82bqnt"
 path.s3tc="res://.godot/imported/Swamp Worm.jpg-06839b50780bdd449bc688a00e77064c.s3tc.ctex"
+path.etc2="res://.godot/imported/Swamp Worm.jpg-06839b50780bdd449bc688a00e77064c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Swamp Worm.jpg"
-dest_files=["res://.godot/imported/Swamp Worm.jpg-06839b50780bdd449bc688a00e77064c.s3tc.ctex"]
+dest_files=["res://.godot/imported/Swamp Worm.jpg-06839b50780bdd449bc688a00e77064c.s3tc.ctex", "res://.godot/imported/Swamp Worm.jpg-06839b50780bdd449bc688a00e77064c.etc2.ctex"]
 
 [params]
 

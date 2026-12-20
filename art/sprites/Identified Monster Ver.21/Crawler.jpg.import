@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dsciqs4cjol4j"
 path.s3tc="res://.godot/imported/Crawler.jpg-5d4cc235638d9ee5e4fd72e346ea8e13.s3tc.ctex"
+path.etc2="res://.godot/imported/Crawler.jpg-5d4cc235638d9ee5e4fd72e346ea8e13.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Crawler.jpg"
-dest_files=["res://.godot/imported/Crawler.jpg-5d4cc235638d9ee5e4fd72e346ea8e13.s3tc.ctex"]
+dest_files=["res://.godot/imported/Crawler.jpg-5d4cc235638d9ee5e4fd72e346ea8e13.s3tc.ctex", "res://.godot/imported/Crawler.jpg-5d4cc235638d9ee5e4fd72e346ea8e13.etc2.ctex"]
 
 [params]
 

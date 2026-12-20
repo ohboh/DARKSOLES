@@ -212,7 +212,7 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		_finalize_tile(exits, material_cache)
 		return
 	if layer_idx >= 2:
-		_build_forest_tile(index, exits, encounter_kind, sub_biome, material_cache, trail_data)
+		_build_forest_tile(index, exits, encounter_kind, 1 if (layer_idx >= 3 or sub_biome >= 1) else 0, material_cache, trail_data)
 		_finalize_tile(exits, material_cache, true)
 		return
 	var is_sewer: bool = layer_idx >= 1
@@ -1186,6 +1186,139 @@ func _batch_forest_shrub(batches: Dictionary, is_mushroom: bool, pos: Vector3, s
 		return
 	_append_parts_to_batch(batches, _get_prop_parts(pool.pick_random(), material_cache, FOREST_PROP_BOOST), pos, scale_val, rot_y)
 
+func _build_forest_pit_floor_data(index: int, is_mushroom: bool) -> Dictionary:
+	var grass_tex: Texture2D = mushroom_grass_tex if is_mushroom else forest_grass_tex
+	var ground_mat := _make_tex_mat(grass_tex, "M_MushroomGrass" if is_mushroom else "M_ForestGrass")
+	var rock_mat := _make_tex_mat(cavern_rock_tex, "M_CavernRock")
+	var tile_z_off: float = -float(index) * 4.0
+	var uv_s: float = 0.45
+	var pit_r: float = 1.62
+	var segs: int = 16
+
+	var floor_mesh := ArrayMesh.new()
+	var st_f := SurfaceTool.new()
+	st_f.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	# Radial patch from the circular pit rim (r = 1.62) out to the tile's central square [-2, 2] x [-2, 2].
+	for i in segs:
+		var a0: float = float(i) * TAU / float(segs)
+		var a1: float = float(i + 1) * TAU / float(segs)
+		var d0 := Vector2(cos(a0), sin(a0))
+		var d1 := Vector2(cos(a1), sin(a1))
+		var o0: Vector2 = d0 * (2.0 / maxf(absf(d0.x), absf(d0.y)))
+		var o1: Vector2 = d1 * (2.0 / maxf(absf(d1.x), absf(d1.y)))
+		var r0: Vector2 = d0 * pit_r
+		var r1: Vector2 = d1 * pit_r
+		var col_rim := _forest_ground_color(is_mushroom, 1.0, pit_r) * Color(0.55, 0.50, 0.48, 1.0)
+		var col_o0 := _forest_ground_color(is_mushroom, 1.0 - smoothstep(3.4, 4.9, absf(o0.x)), absf(o0.x))
+		var col_o1 := _forest_ground_color(is_mushroom, 1.0 - smoothstep(3.4, 4.9, absf(o1.x)), absf(o1.x))
+		_add_colored_quad(
+			st_f,
+			Vector3(r0.x, 0.0, r0.y), Vector3(o0.x, 0.0, o0.y), Vector3(o1.x, 0.0, o1.y), Vector3(r1.x, 0.0, r1.y),
+			Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP,
+			Vector2(r0.x * uv_s, (tile_z_off + r0.y) * uv_s),
+			Vector2(o0.x * uv_s, (tile_z_off + o0.y) * uv_s),
+			Vector2(o1.x * uv_s, (tile_z_off + o1.y) * uv_s),
+			Vector2(r1.x * uv_s, (tile_z_off + r1.y) * uv_s),
+			col_rim, col_o0, col_o1, col_rim
+		)
+	# Flanking clearing bands [-16, -2] and [2, 16] matching _build_forest_floor_mesh.
+	var flanks := [[-16.0, -12.5, -9.2, -6.2, -4.8, -3.6, -2.5, -2.0], [2.0, 2.5, 3.6, 4.8, 6.2, 9.2, 12.5, 16.0]]
+	for xs in flanks:
+		for ix in range(xs.size() - 1):
+			var x0: float = float(xs[ix])
+			var x1: float = float(xs[ix + 1])
+			var b0: float = 1.0 - smoothstep(3.4, 4.9, absf(x0))
+			var b1: float = 1.0 - smoothstep(3.4, 4.9, absf(x1))
+			var c0 := _forest_ground_color(is_mushroom, b0, absf(x0))
+			var c1 := _forest_ground_color(is_mushroom, b1, absf(x1))
+			_add_colored_quad(
+				st_f,
+				Vector3(x0, 0.0, 2.0), Vector3(x1, 0.0, 2.0), Vector3(x1, 0.0, -2.0), Vector3(x0, 0.0, -2.0),
+				Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP,
+				Vector2(x0 * uv_s, (tile_z_off + 2.0) * uv_s),
+				Vector2(x1 * uv_s, (tile_z_off + 2.0) * uv_s),
+				Vector2(x1 * uv_s, (tile_z_off - 2.0) * uv_s),
+				Vector2(x0 * uv_s, (tile_z_off - 2.0) * uv_s),
+				c0, c1, c1, c0
+			)
+	st_f.set_material(ground_mat)
+	st_f.commit(floor_mesh)
+
+	# Dark mossy rock shaft dropping down to pitch black.
+	var shaft_mesh := ArrayMesh.new()
+	var st_s := SurfaceTool.new()
+	st_s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in segs:
+		var a0: float = float(i) * TAU / float(segs)
+		var a1: float = float(i + 1) * TAU / float(segs)
+		var d0 := Vector2(cos(a0), sin(a0))
+		var d1 := Vector2(cos(a1), sin(a1))
+		var r0 := d0 * pit_r
+		var r1 := d1 * pit_r
+		var n0 := Vector3(-d0.x, 0.0, -d0.y)
+		var n1 := Vector3(-d1.x, 0.0, -d1.y)
+		var c_top := Color(0.28, 0.25, 0.22)
+		var c_bot := Color(0.01, 0.01, 0.02)
+		_add_colored_quad(
+			st_s,
+			Vector3(r0.x, 0.0, r0.y), Vector3(r1.x, 0.0, r1.y), Vector3(r1.x, -7.0, r1.y), Vector3(r0.x, -7.0, r0.y),
+			n0, n1, n1, n0,
+			Vector2(float(i) * 0.5, 0.0), Vector2(float(i + 1) * 0.5, 0.0), Vector2(float(i + 1) * 0.5, 2.5), Vector2(float(i) * 0.5, 2.5),
+			c_top, c_top, c_bot, c_bot
+		)
+	st_s.set_material(rock_mat)
+	st_s.commit(shaft_mesh)
+
+	var black_mat := StandardMaterial3D.new()
+	black_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	black_mat.albedo_color = Color(0.0, 0.0, 0.0)
+	var cap_mesh := ArrayMesh.new()
+	var st_c := SurfaceTool.new()
+	st_c.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in segs:
+		var a0: float = float(i) * TAU / float(segs)
+		var a1: float = float(i + 1) * TAU / float(segs)
+		st_c.set_normal(Vector3.UP)
+		st_c.add_vertex(Vector3(0.0, -6.95, 0.0))
+		st_c.add_vertex(Vector3(cos(a1) * pit_r, -6.95, sin(a1) * pit_r))
+		st_c.add_vertex(Vector3(cos(a0) * pit_r, -6.95, sin(a0) * pit_r))
+	st_c.set_material(black_mat)
+	st_c.commit(cap_mesh)
+
+	# Removable flush cover over the hole while Yggdrasil is still alive.
+	var cover_mesh := ArrayMesh.new()
+	var st_cv := SurfaceTool.new()
+	st_cv.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cov_col := _forest_ground_color(is_mushroom, 1.0, 0.0)
+	for i in segs:
+		var a0: float = float(i) * TAU / float(segs)
+		var a1: float = float(i + 1) * TAU / float(segs)
+		var p0 := Vector2(cos(a0), sin(a0)) * (pit_r + 0.03)
+		var p1 := Vector2(cos(a1), sin(a1)) * (pit_r + 0.03)
+		st_cv.set_normal(Vector3.UP)
+		st_cv.set_color(cov_col)
+		st_cv.set_uv(Vector2(0.0, tile_z_off * uv_s))
+		st_cv.add_vertex(Vector3(0.0, 0.004, 0.0))
+		st_cv.set_color(cov_col)
+		st_cv.set_uv(Vector2(p0.x * uv_s, (tile_z_off + p0.y) * uv_s))
+		st_cv.add_vertex(Vector3(p0.x, 0.004, p0.y))
+		st_cv.set_color(cov_col)
+		st_cv.set_uv(Vector2(p1.x * uv_s, (tile_z_off + p1.y) * uv_s))
+		st_cv.add_vertex(Vector3(p1.x, 0.004, p1.y))
+	st_cv.set_material(ground_mat)
+	st_cv.commit(cover_mesh)
+
+	return {"floor": floor_mesh, "shaft": shaft_mesh, "cap": cap_mesh, "cover": cover_mesh}
+
+func reveal_boss_pit():
+	var cover := get_node_or_null("BossPitCover")
+	if cover != null:
+		cover.queue_free()
+	var rim := get_node_or_null("BossPitRim")
+	if rim != null:
+		rim.show()
+
 func _build_forest_tile(index: int, exits: Dictionary, encounter_kind: String, sub_biome: int, material_cache: Dictionary, trail_data: Dictionary = {}):
 	var is_mushroom: bool = sub_biome >= 1
 	var is_boss_room: bool = encounter_kind in ["boss_room_entry", "boss", "boss_room_exit"]
@@ -1229,30 +1362,77 @@ func _build_forest_tile(index: int, exits: Dictionary, encounter_kind: String, s
 					_spawn_brazier_at(Vector3(float(side) * 2.15, 0.0, -1.55), 0.78, material_cache, p_node)
 
 	var main_batches: Dictionary = {}
-	var floor_mesh := _build_forest_floor_mesh(index, open_l, open_r, has_fwd, is_mushroom, is_boss_room, trail_data)
-	_append_mesh_to_batch(main_batches, floor_mesh, Transform3D.IDENTITY, material_cache, 0.0, 0.06, 1.18, 1.18, 0.0, trail_tex)
+	var has_pit: bool = (encounter_kind == "boss" and not is_mushroom)
+	if has_pit:
+		var pit_data := _build_forest_pit_floor_data(index, is_mushroom)
+		_append_mesh_to_batch(main_batches, pit_data["floor"], Transform3D.IDENTITY, material_cache, 0.0, 0.06, 1.18, 1.18, 0.0, trail_tex)
+		_append_mesh_to_batch(main_batches, pit_data["shaft"], Transform3D.IDENTITY, material_cache, 0.0, 0.04, 1.12, 1.0, 0.0)
+		var cap_mi := MeshInstance3D.new()
+		cap_mi.name = "BossPitBottom"
+		cap_mi.mesh = pit_data["cap"]
+		cap_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(cap_mi)
+		var cover_mi := MeshInstance3D.new()
+		cover_mi.name = "BossPitCover"
+		cover_mi.mesh = pit_data["cover"]
+		cover_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(cover_mi)
+		PsxMaterial.apply(cover_mi, material_cache, 0.0, 0.0, 0.06, 1.18, 1.18, 0.0, Vector2.ZERO, 0.0, trail_tex)
+		var rim_root := Node3D.new()
+		rim_root.name = "BossPitRim"
+		rim_root.visible = false
+		add_child(rim_root)
+		for ri in 10:
+			var ang: float = float(ri) * TAU / 10.0 + randf_range(-0.12, 0.12)
+			var rx: float = cos(ang) * randf_range(1.66, 1.92)
+			var rz: float = sin(ang) * randf_range(1.66, 1.92)
+			var rock_parts: Array = _get_starkcrafts_parts("PSX_Rock", material_cache)
+			if not rock_parts.is_empty():
+				var rim_batches: Dictionary = {}
+				_append_parts_to_batch(rim_batches, rock_parts, Vector3(rx, -0.06, rz), randf_range(0.52, 0.85), ang + randf_range(-0.5, 0.5))
+				_commit_batch_mesh(rim_root, rim_batches, "RimRock%d" % ri)
+	else:
+		var floor_mesh := _build_forest_floor_mesh(index, open_l, open_r, has_fwd, is_mushroom, is_boss_room, trail_data)
+		_append_mesh_to_batch(main_batches, floor_mesh, Transform3D.IDENTITY, material_cache, 0.0, 0.06, 1.18, 1.18, 0.0, trail_tex)
 	_append_mesh_to_batch(main_batches, _get_forest_roof_mesh(open_l, open_r), Transform3D.IDENTITY, material_cache, 0.35, 0.03, 1.18, 1.0, 1.0)
 
 	if is_boss_room:
 		for side in [-1, 1]:
 			var bx_z: float = 0.6 if encounter_kind == "boss" else 0.0
 			_spawn_brazier_at(Vector3(float(side) * 3.1, 0.0, bx_z), 0.96, material_cache)
-			if not mushroom_giants_far.is_empty():
-				_append_parts_to_batch(main_batches, _get_prop_parts(mushroom_giants_far.pick_random(), material_cache, MUSHROOM_PROP_BOOST), Vector3(float(side) * randf_range(5.8, 6.6), -0.18, -0.8), randf_range(2.50, 3.20), randf_range(0.0, TAU))
+			if is_mushroom:
+				if not mushroom_giants_far.is_empty():
+					_append_parts_to_batch(main_batches, _get_prop_parts(mushroom_giants_far.pick_random(), material_cache, MUSHROOM_PROP_BOOST), Vector3(float(side) * randf_range(5.8, 6.6), -0.18, -0.8), randf_range(2.50, 3.20), randf_range(0.0, TAU))
+				else:
+					_batch_forest_tree(main_batches, true, true, Vector3(float(side) * randf_range(5.8, 6.6), -0.06, -0.8), randf_range(1.12, 1.15), randf_range(0.0, TAU), material_cache)
+				_batch_forest_tree(main_batches, true, true, Vector3(float(side) * randf_range(7.8, 9.6), -0.08, 0.9), randf_range(0.95, 1.24), randf_range(0.0, TAU), material_cache)
+				for k in 2:
+					var cx: float = float(side) * randf_range(4.3, 7.2)
+					var cz: float = randf_range(-1.6, 1.6)
+					_batch_forest_cover(main_batches, true, Vector3(cx, -0.02, cz), randf_range(0.95, 1.32), randf_range(0.0, TAU), material_cache)
+				_batch_forest_shrub(main_batches, true, Vector3(float(side) * randf_range(5.0, 7.4), -0.03, randf_range(-1.3, 1.3)), randf_range(0.95, 1.28), randf_range(0.0, TAU), material_cache)
 			else:
-				_batch_forest_tree(main_batches, true, true, Vector3(float(side) * randf_range(5.8, 6.6), -0.06, -0.8), randf_range(1.12, 1.15), randf_range(0.0, TAU), material_cache)
-			_batch_forest_tree(main_batches, false, true, Vector3(float(side) * randf_range(7.8, 9.6), -0.08, 0.9), randf_range(0.95, 1.24), randf_range(0.0, TAU), material_cache)
-			for k in 2:
-				var cx: float = float(side) * randf_range(4.3, 7.2)
-				var cz: float = randf_range(-1.6, 1.6)
-				_batch_forest_cover(main_batches, true, Vector3(cx, -0.02, cz), randf_range(0.95, 1.32), randf_range(0.0, TAU), material_cache)
-			_batch_forest_shrub(main_batches, true, Vector3(float(side) * randf_range(5.0, 7.4), -0.03, randf_range(-1.3, 1.3)), randf_range(0.95, 1.28), randf_range(0.0, TAU), material_cache)
+				_batch_forest_tree(main_batches, false, false, Vector3(float(side) * randf_range(5.4, 6.6), -0.08, -0.6), randf_range(1.05, 1.28), randf_range(0.0, TAU), material_cache)
+				_batch_forest_tree(main_batches, false, true, Vector3(float(side) * randf_range(7.4, 9.6), -0.08, 0.8), randf_range(1.02, 1.32), randf_range(0.0, TAU), material_cache)
+				for k in 2:
+					var cx: float = float(side) * randf_range(4.2, 7.2)
+					var cz: float = randf_range(-1.6, 1.6)
+					_batch_forest_cover(main_batches, false, Vector3(cx, -0.02, cz), randf_range(0.95, 1.32), randf_range(0.0, TAU), material_cache)
+				_batch_forest_shrub(main_batches, false, Vector3(float(side) * randf_range(4.8, 7.4), -0.03, randf_range(-1.3, 1.3)), randf_range(0.95, 1.28), randf_range(0.0, TAU), material_cache)
 			var skulls := preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SkullPile.glb").instantiate() as Node3D
 			skulls.position = Vector3(float(side) * 3.9, 0.0, 0.9)
 			skulls.rotation.y = randf_range(0.0, TAU)
 			skulls.scale = Vector3.ONE * 1.18
 			add_child(skulls)
 			PsxMaterial.apply(skulls, material_cache, 0.0, 0.0, 0.08, 1.38, 1.40, 0.30)
+		if encounter_kind == "boss_room_exit":
+			var de := _get_forest_deadend_meshes(is_mushroom)
+			_append_mesh_to_batch(main_batches, de["floor"], Transform3D.IDENTITY, material_cache, 0.0, 0.06, 1.18, 1.18, 0.0, trail_tex)
+			_append_mesh_to_batch(main_batches, de["rock"], Transform3D.IDENTITY, material_cache, 0.35, 0.03, 1.18, 1.0, 1.0)
+			for sx in [-5.2, -2.6, 0.0, 2.6, 5.2]:
+				_batch_forest_tree(main_batches, is_mushroom, absf(sx) > 2.5, Vector3(sx, -0.08, randf_range(-5.8, -2.4)), randf_range(0.98, 1.30), randf_range(0.0, TAU), material_cache)
+			for sx in [-6.8, -3.4, 0.0, 3.4, 6.8]:
+				_batch_forest_tree(main_batches, is_mushroom, true, Vector3(sx, -0.08, randf_range(-9.5, -5.8)), randf_range(1.06, 1.36), randf_range(0.0, TAU), material_cache)
 		_commit_batch_mesh(self, main_batches, "MergedStatic")
 		return
 

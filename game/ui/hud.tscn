@@ -1043,7 +1043,7 @@ text = "Forest"
 [node name="Shroom" parent="Pause/DevPanel/Row1" instance=ExtResource("action_button")]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Shroom"
+text = "Gloom"
 
 [node name="Row2" type="HBoxContainer" parent="Pause/DevPanel"]
 layout_mode = 1

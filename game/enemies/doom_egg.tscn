@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Doom Egg.jpg" id="art"]
+[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Doom Lotus2.jpg" id="art_lotus"]
+[ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
+[ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
+
+[sub_resource type="ShaderMaterial" id="EnemyInk"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("ink")
+shader_parameter/illustration = ExtResource("art")
+shader_parameter/heavy_rim = 0.0
+shader_parameter/retreat_fade = 0.0
+shader_parameter/hit_flash = 0.0
+shader_parameter/outline_width = 4.0
+
+[node name="DoomEgg" instance=ExtResource("base")]
+enemy_type = "beast"
+impact_material = "slime"
+voice_set = "slime"
+voice_pitch = 0.88
+base_health = 5
+minimum_health = 5
+dregs_reward = 6
+heavy_chance = 0.3
+light_windup = 1.05
+heavy_windup = 1.25
+first_attack_delay = 1.35
+recovery_range = Vector2(0.95, 1.35)
+transform_timer = 5.0
+transform_sprite = ExtResource("art_lotus")
+transform_notice = "THE DOOM EGG BLOOMS!"
+transform_hp = 8
+transform_scale = 1.32
+transform_y = 1.24
+transform_heavy_chance = 0.65
+transform_timing_scale = 0.76
+transform_fast_unblockable_chance = 0.26
+transform_dregs_reward = 10
+transform_voice_set = "dragon"
+transform_voice_pitch = 1.08
+can_talk = false
+
+[node name="Illustration" parent="." index="0"]
+transform = Transform3D(0.98, 0, 0, 0, 0.98, 0, 0, 0, 1, 0, 0.98, 0)
+material_override = SubResource("EnemyInk")

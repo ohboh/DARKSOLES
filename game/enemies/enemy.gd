@@ -69,6 +69,35 @@ func is_undead() -> bool:
 @export_range(0.0, 1.0, 0.01) var phase3_combo_chance := 0.50
 @export var phase3_notice := "IT ASCENDS"
 
+@export_group("Transformation")
+@export_range(0.0, 20.0, 0.1) var transform_timer := 0.0
+@export var transform_sprite: Texture2D
+@export var transform_notice := "IT BLOOMS!"
+@export_range(1, 30) var transform_hp := 8
+@export_range(0.5, 2.5, 0.02) var transform_scale := 1.32
+@export_range(0.5, 2.5, 0.02) var transform_y := 1.24
+@export_range(0.0, 1.0, 0.01) var transform_heavy_chance := 0.65
+@export_range(0.5, 1.5, 0.01) var transform_timing_scale := 0.76
+@export_range(0.0, 1.0, 0.01) var transform_fast_unblockable_chance := 0.26
+@export_range(0, 50) var transform_dregs_reward := 10
+@export_enum("none", "slime", "spider", "ghost", "orc", "behemoth", "bat", "dragon", "hornet") var transform_voice_set := "none"
+@export_range(0.5, 1.5, 0.02) var transform_voice_pitch := 1.0
+
+@export_group("Boss Summon")
+@export_range(0.0, 30.0, 0.2) var summon_interval := 0.0
+@export_range(0.5, 15.0, 0.1) var summon_first_delay := 4.2
+@export var summon_sprite: Texture2D
+@export var summon_name := "STRANGLER VINE"
+@export var summon_notice := "STRANGLER VINES ERUPT!"
+@export var summon_defeat_notice := "VINES SEVERED"
+@export_range(1, 20) var summon_hp := 5
+@export_range(0.5, 2.5, 0.02) var summon_scale := 1.24
+@export_range(0.5, 2.5, 0.02) var summon_y := 1.18
+@export_range(0.1, 1.5, 0.05) var summon_z_offset := 0.65
+@export_range(0.5, 1.5, 0.01) var summon_timing_scale := 0.86
+@export_enum("none", "slime", "spider", "ghost", "orc", "behemoth", "bat", "dragon", "hornet") var summon_voice_set := "slime"
+@export_range(0.5, 1.5, 0.02) var summon_voice_pitch := 0.92
+
 @export_group("Conversation")
 ## Plead, Reason, Threaten: chance to peacefully end this encounter.
 @export var talk_chances := Vector3(0.15, 0.0, 0.35)
@@ -120,6 +149,19 @@ var _swarm_alive: Array[bool] = []
 var _swarm_fade: Array[float] = []
 var _swarm_active: int = -1
 var _swarm_surge: Array[float] = []
+var _transform_remaining := 0.0
+var transformed := false
+var transform_just_triggered := false
+var summon_active := false
+var summon_current_hp := 0
+var _summon_cooldown := 0.0
+var _summon_node: MeshInstance3D = null
+var _summon_base_pose := Transform3D.IDENTITY
+var _summon_hit := 0.0
+var _summon_emerge := 0.0
+var _summon_fade := 0.0
+var summon_just_triggered := false
+var summon_just_defeated := false
 var mode := "idle"
 var timer := 0.
 var heavy := false
@@ -140,12 +182,72 @@ var glow_fade := 1.0
 @onready var _base_glow_pixel_size: float = glow.pixel_size
 @onready var _base_voice_set: String = voice_set
 @onready var _base_voice_pitch: float = voice_pitch
+@onready var _base_texture: Texture2D = (sprite.material_override as ShaderMaterial).get_shader_parameter("illustration") if (sprite != null and sprite.material_override is ShaderMaterial) else null
+@onready var _base_heavy_chance: float = heavy_chance
+@onready var _base_timing_scale: float = attack_timing_scale
+@onready var _base_fast_unblockable_chance: float = fast_unblockable_chance
+@onready var _base_dregs_reward: int = dregs_reward
 
 func display_boss_name() -> String:
+	if is_boss and summon_active and summon_current_hp > 0:
+		return "%s  —  %s (%d/%d)" % [boss_name, summon_name, summon_current_hp, summon_hp]
 	if is_boss and phase == 2 and phase2_swarm_count > 0 and swarm_remaining > 0:
 		var label: String = phase2_swarm_name if not phase2_swarm_name.is_empty() else boss_name
 		return "%s  (%d LEFT)" % [label, swarm_remaining]
 	return boss_name
+
+func _clear_summon_sprite():
+	if _summon_node != null and is_instance_valid(_summon_node):
+		_summon_node.queue_free()
+	_summon_node = null
+	summon_active = false
+	summon_current_hp = 0
+	_summon_hit = 0.0
+	_summon_emerge = 0.0
+	_summon_fade = 0.0
+	if sprite != null and sprite.material_override is ShaderMaterial:
+		(sprite.material_override as ShaderMaterial).set_shader_parameter("brightness", 1.0)
+
+func _spawn_summon_sprite():
+	if summon_sprite == null or sprite == null:
+		return
+	if _summon_node == null or not is_instance_valid(_summon_node):
+		_summon_node = MeshInstance3D.new()
+		_summon_node.name = "SummonSprite"
+		_summon_node.mesh = sprite.mesh
+		if sprite.material_override is ShaderMaterial:
+			var mat := (sprite.material_override as ShaderMaterial).duplicate() as ShaderMaterial
+			mat.set_shader_parameter("illustration", summon_sprite)
+			mat.set_shader_parameter("heavy_rim", 0.0)
+			mat.set_shader_parameter("retreat_fade", 0.0)
+			mat.set_shader_parameter("hit_flash", 0.0)
+			mat.set_shader_parameter("brightness", 1.0)
+			_summon_node.material_override = mat
+		add_child(_summon_node)
+	else:
+		if _summon_node.material_override is ShaderMaterial:
+			var mat := _summon_node.material_override as ShaderMaterial
+			mat.set_shader_parameter("illustration", summon_sprite)
+			mat.set_shader_parameter("heavy_rim", 0.0)
+			mat.set_shader_parameter("retreat_fade", 0.0)
+			mat.set_shader_parameter("hit_flash", 0.0)
+			mat.set_shader_parameter("brightness", 1.0)
+	var sx: float = randf_range(-0.18, 0.18)
+	_summon_base_pose = Transform3D(Basis.from_scale(Vector3(summon_scale, summon_scale, 1.0)), Vector3(sx, summon_y, summon_z_offset))
+	_summon_node.transform = _summon_base_pose
+	_summon_node.visible = true
+	summon_active = true
+	summon_current_hp = summon_hp
+	_summon_hit = 0.0
+	_summon_emerge = 0.0
+	_summon_fade = 0.0
+	summon_just_triggered = true
+	if glow != null:
+		glow.position = Vector3(sx, summon_y, summon_z_offset - 0.18)
+		glow.pixel_size = 0.056
+	if not summon_voice_set.is_empty() and summon_voice_set != "none":
+		voice_set = summon_voice_set
+		voice_pitch = summon_voice_pitch
 
 func _clear_swarm_sprites():
 	for node in _swarm_sprites:
@@ -225,6 +327,19 @@ func start_encounter(depth: float):
 	swarm_remaining = 0
 	swarm_just_advanced = false
 	_clear_swarm_sprites()
+	_clear_summon_sprite()
+	_transform_remaining = transform_timer
+	transformed = false
+	transform_just_triggered = false
+	_summon_cooldown = summon_first_delay
+	summon_just_triggered = false
+	summon_just_defeated = false
+	heavy_chance = _base_heavy_chance
+	attack_timing_scale = _base_timing_scale
+	fast_unblockable_chance = _base_fast_unblockable_chance
+	dregs_reward = _base_dregs_reward
+	if _base_texture != null and sprite != null and sprite.material_override is ShaderMaterial:
+		(sprite.material_override as ShaderMaterial).set_shader_parameter("illustration", _base_texture)
 	rest_pose = _base_rest_pose
 	sprite.transform = rest_pose
 	glow.position = _base_glow_pos
@@ -249,6 +364,32 @@ func start_encounter(depth: float):
 	timer = first_attack_delay * attack_timing_scale
 
 func take_hit(amount: int, stun: float):
+	if summon_active:
+		if amount > 0 or stun > 0:
+			was_attacked = true
+		_summon_hit = 0.15
+		summon_current_hp -= amount * (stun_damage_multiplier if mode == "stun" else 1)
+		if summon_current_hp <= 0:
+			summon_active = false
+			summon_current_hp = 0
+			summon_just_defeated = true
+			_summon_fade = 0.01
+			_summon_cooldown = summon_interval * (0.80 if phase >= 2 else 1.0)
+			if glow != null:
+				glow.position = _base_glow_pos
+				glow.pixel_size = _base_glow_pixel_size
+			voice_set = _base_voice_set
+			voice_pitch = _base_voice_pitch
+			mode = "idle"
+			timer = 0.72
+			fast_unblockable = false
+			feint_armed = false
+			feint_remaining = 0.0
+			combo_queued = false
+		elif stun > 0:
+			mode = "stun"
+			timer = stun
+		return
 	if amount > 0 or stun > 0:
 		was_attacked = true
 	hit = .15
@@ -321,6 +462,43 @@ func take_hit(amount: int, stun: float):
 
 # Return true once, on the frame an attack lands. The player resolves guard and parry.
 func advance_attack(dt: float, depth: float) -> bool:
+	if transform_timer > 0.0 and not transformed and hp > 0:
+		_transform_remaining -= dt
+		if _transform_remaining <= 0.0:
+			transformed = true
+			transform_just_triggered = true
+			if transform_sprite != null and sprite != null and sprite.material_override is ShaderMaterial:
+				(sprite.material_override as ShaderMaterial).set_shader_parameter("illustration", transform_sprite)
+			if sprite != null:
+				rest_pose = Transform3D(Basis.from_scale(Vector3(transform_scale, transform_scale, 1.0)), Vector3(0.0, transform_y, 0.0))
+				sprite.transform = rest_pose
+			hp = maxi(hp + 3, transform_hp)
+			max_hp = maxi(max_hp, hp)
+			heavy_chance = transform_heavy_chance
+			attack_timing_scale = transform_timing_scale
+			fast_unblockable_chance = transform_fast_unblockable_chance
+			dregs_reward = transform_dregs_reward
+			if not transform_voice_set.is_empty() and transform_voice_set != "none":
+				voice_set = transform_voice_set
+				voice_pitch = transform_voice_pitch
+			mode = "idle"
+			timer = 0.55
+			fast_unblockable = false
+			feint_armed = false
+			feint_remaining = 0.0
+			combo_queued = false
+			return false
+	if summon_interval > 0.0 and not summon_active and hp > 0:
+		_summon_cooldown -= dt
+		if _summon_cooldown <= 0.0 and mode != "wind":
+			_spawn_summon_sprite()
+			mode = "idle"
+			timer = 0.65
+			fast_unblockable = false
+			feint_armed = false
+			feint_remaining = 0.0
+			combo_queued = false
+			return false
 	if mode == "wind":
 		if feint_remaining > 0.0:
 			feint_remaining = maxf(0.0, feint_remaining - dt)
@@ -335,7 +513,7 @@ func advance_attack(dt: float, depth: float) -> bool:
 	else:
 		timer -= dt
 	if timer>0: return false
-	var p_scale: float = phase3_timing_scale if (is_boss and phase == 3) else (phase2_timing_scale if (is_boss and phase == 2) else 1.0)
+	var p_scale: float = summon_timing_scale if summon_active else (phase3_timing_scale if (is_boss and phase == 3) else (phase2_timing_scale if (is_boss and phase == 2) else 1.0))
 	var t_scale: float = attack_timing_scale * p_scale
 	match mode:
 		"idle":
@@ -385,6 +563,7 @@ func advance_attack(dt: float, depth: float) -> bool:
 
 func animate(dt: float, clock: float):
 	hit=maxf(0.,hit-dt)
+	_summon_hit = maxf(0.0, _summon_hit - dt)
 	glow_fade = move_toward(glow_fade, 0.0 if talking else 1.0, dt * (3.5 if talking else 5.0))
 	var show_glow := mode == "wind" and not heavy and glow_fade > 0.01
 	glow.visible = show_glow
@@ -397,6 +576,48 @@ func animate(dt: float, clock: float):
 		var wind_p: float = clampf(1.0 - timer / dur, 0.0, 1.0)
 		var peak_rim: float = 0.95 if fast_unblockable else (0.78 if is_boss else 0.55)
 		rim = maxf(rim, lerpf(0.26, peak_rim, wind_p) * glow_fade)
+	if _summon_node != null and is_instance_valid(_summon_node):
+		if summon_active:
+			_summon_emerge = minf(1.0, _summon_emerge + dt / 0.28)
+			var rise: float = (1.0 - smoothstep(0.0, 1.0, _summon_emerge)) * 0.65
+			var s_pose: Transform3D = _summon_base_pose
+			s_pose.origin.y -= rise
+			s_pose.origin.y += 0.025 * sin(clock * 2.4)
+			_summon_node.transform = s_pose
+			var s_angle: float = 0.075 * (1.0 - timer / dur) if mode == "wind" else 0.02 * sin(clock * 2.6)
+			_summon_node.rotate_z(s_angle)
+			_summon_node.rotate_x(-_summon_hit)
+			if mode == "stun":
+				_summon_node.position.x += sin(clock * 40.0) * 0.055
+			if glow != null:
+				glow.position = Vector3(_summon_node.position.x, _summon_node.position.y, _summon_node.position.z - 0.18)
+			var s_mat := _summon_node.material_override as ShaderMaterial
+			if s_mat != null:
+				s_mat.set_shader_parameter("heavy_rim", rim)
+				s_mat.set_shader_parameter("hit_flash", _summon_hit / 0.15)
+				s_mat.set_shader_parameter("retreat_fade", 0.0)
+			if sprite != null and sprite.material_override is ShaderMaterial:
+				var boss_mat := sprite.material_override as ShaderMaterial
+				boss_mat.set_shader_parameter("heavy_rim", 0.0)
+				boss_mat.set_shader_parameter("hit_flash", 0.0)
+				boss_mat.set_shader_parameter("brightness", 0.65)
+			sprite.transform = rest_pose
+			sprite.rotate_z(0.012 * sin(clock * 1.15))
+			sprite.position.y += 0.018 * sin(clock * 1.15)
+			return
+		else:
+			if sprite != null and sprite.material_override is ShaderMaterial:
+				(sprite.material_override as ShaderMaterial).set_shader_parameter("brightness", 1.0)
+			if _summon_fade > 0.0:
+				_summon_fade = minf(1.0, _summon_fade + dt / 0.34)
+				var f_mat := _summon_node.material_override as ShaderMaterial
+				if f_mat != null:
+					f_mat.set_shader_parameter("retreat_fade", _summon_fade)
+					f_mat.set_shader_parameter("heavy_rim", 0.0)
+					f_mat.set_shader_parameter("hit_flash", 0.0)
+				_summon_node.visible = _summon_fade < 0.99
+				if _summon_fade >= 0.99:
+					_summon_fade = 0.0
 	if not _swarm_sprites.is_empty():
 		for i in range(_swarm_sprites.size()):
 			var mi: MeshInstance3D = _swarm_sprites[i]
@@ -452,3 +673,11 @@ func animate(dt: float, clock: float):
 		sprite.position.x += sin(clock * 55.0) * 0.016
 	sprite.rotate_x(-hit)
 	if mode=="stun": sprite.position.x+=sin(clock*40)*.055
+	if transform_timer > 0.0 and not transformed and _transform_remaining < transform_timer:
+		var u: float = clampf(1.0 - _transform_remaining / transform_timer, 0.0, 1.0)
+		sprite.position.x += sin(clock * (22.0 + 38.0 * u)) * (0.012 + 0.045 * u * u)
+		var pulse: float = 1.0 + 0.06 * u * sin(clock * 14.0)
+		sprite.scale.x *= pulse
+		sprite.scale.y *= pulse
+		if u > 0.55:
+			sprite.material_override.set_shader_parameter("heavy_rim", maxf(rim, u * 0.65))

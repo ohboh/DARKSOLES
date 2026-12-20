@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://baheletqjc0ty" path="res://game/encounters/merchant.gd" id="1_script"]
+[ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Forest Keeper.jpg" id="3_art"]
+[ext_resource type="PackedScene" path="res://game/world/modules/candle.tscn" id="4_candle"]
+[ext_resource type="PackedScene" path="res://game/enemies/forest_merchant_enemy.tscn" id="5_hostile"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_undergloom_merchant"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_shader")
+shader_parameter/illustration = ExtResource("3_art")
+shader_parameter/heavy_rim = 0.0
+shader_parameter/retreat_fade = 0.0
+shader_parameter/hit_flash = 0.0
+shader_parameter/outline_width = 4.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_undergloom_merchant"]
+size = Vector2(2.4, 2.4)
+
+[node name="UndergloomMerchant" type="Node3D"]
+script = ExtResource("1_script")
+merchant_name = "The Spore-Keeper"
+layer_index = 3
+hostile_scene = ExtResource("5_hostile")
+greetings = PackedStringArray("You survived the fall.", "Quiet beneath the roots.", "The spores remember your coin.")
+talk_lines = PackedStringArray("He traded with you once, up in the cells.", "Now he spins the end of your thread.", "Crack the doom eggs before they bloom.", "The looms never stop humming down here.")
+buy_lines = PackedStringArray("Take it quickly.", "Spent before the end.", "Yours, traveler.")
+broke_lines = PackedStringArray("Nothing down here is free.", "Empty hands.", "Walk on, then.")
+leave_bought_lines = PackedStringArray("Hold your flame close.", "Do not breathe the dust.", "Tell the weaver I paid.")
+leave_empty_lines = PackedStringArray("Then tread softly.", "The mushrooms watch.", "One thread left.")
+full_hp_line = "No wound to bind."
+intact_arm_line = "Both hands still yours."
+threaten_line = "Then feed the mycelium."
+
+[node name="Illustration" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.06, 0, 0, 0, 1.06, 0, 0, 0, 1, 0, 1.16, 0)
+material_override = SubResource("ShaderMaterial_undergloom_merchant")
+mesh = SubResource("QuadMesh_undergloom_merchant")
+
+[node name="LeftCandle" parent="." instance=ExtResource("4_candle")]
+transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, -1.05, 0.45, 0.35)
+
+[node name="RightCandle" parent="." instance=ExtResource("4_candle")]
+transform = Transform3D(0.38, 0, 0, 0, 0.38, 0, 0, 0, 0.38, 1.05, 0.4, 0.3)
+
+[node name="LightSource" type="Marker3D" parent="." groups=["torch_sources"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -0.95)

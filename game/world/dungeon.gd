@@ -19,30 +19,38 @@ const ENEMY_PATHS := {
 	"shrieker": "res://game/enemies/shrieker.tscn",
 	"jewel_beast": "res://game/enemies/jewel_beast.tscn",
 	"sump_crocodile": "res://game/enemies/sump_crocodile.tscn",
-	"treant": "res://game/enemies/treant.tscn",
-	"strangler_vine": "res://game/enemies/strangler_vine.tscn",
-	"mandragora": "res://game/enemies/mandragora.tscn",
-	"wood_golem": "res://game/enemies/wood_golem.tscn",
-	"grove_hag": "res://game/enemies/grove_hag.tscn",
-	"dire_wolf": "res://game/enemies/dire_wolf.tscn",
-	"scarecrow": "res://game/enemies/scarecrow.tscn",
-	"fungus_folk": "res://game/enemies/fungus_folk.tscn",
+	"hect_eye": "res://game/enemies/hect_eye.tscn",
+	"foot_stealer": "res://game/enemies/foot_stealer.tscn",
+	"crawler": "res://game/enemies/crawler.tscn",
+	"hippopotamus": "res://game/enemies/hippopotamus.tscn",
+	"abyss_worm_green": "res://game/enemies/abyss_worm_green.tscn",
+	"basilisk": "res://game/enemies/basilisk.tscn",
+	"black_goat": "res://game/enemies/black_goat.tscn",
+	"blue_flicker_green": "res://game/enemies/blue_flicker_green.tscn",
+	"chimera": "res://game/enemies/chimera.tscn",
+	"constrictor": "res://game/enemies/constrictor.tscn",
+	"elder_tree": "res://game/enemies/elder_tree.tscn",
+	"giant_hornet": "res://game/enemies/giant_hornet.tscn",
+	"hydra": "res://game/enemies/hydra.tscn",
+	"fungi": "res://game/enemies/fungi.tscn",
+	"abyss_worm_purple": "res://game/enemies/abyss_worm_purple.tscn",
+	"blue_flicker": "res://game/enemies/blue_flicker.tscn",
+	"blue_salamander": "res://game/enemies/blue_salamander.tscn",
+	"doom_egg": "res://game/enemies/doom_egg.tscn",
+	"gas_cloud": "res://game/enemies/gas_cloud.tscn",
 	"spore_roper": "res://game/enemies/spore_roper.tscn",
-	"poison_giant": "res://game/enemies/poison_giant.tscn",
-	"giant_maggot": "res://game/enemies/giant_maggot.tscn",
-	"black_death": "res://game/enemies/black_death.tscn",
-	"frayed_one": "res://game/enemies/frayed_one.tscn",
-	"rot_millipede": "res://game/enemies/rot_millipede.tscn",
 }
 const MERCHANT_PATHS: Array[String] = [
 	"res://game/encounters/prophet_merchant.tscn",
 	"res://game/encounters/sump_merchant.tscn",
 	"res://game/encounters/forest_merchant.tscn",
+	"res://game/encounters/undergloom_merchant.tscn",
 ]
 const BOSS_PATHS: Array[String] = [
 	"res://game/enemies/bone_golem.tscn",
 	"res://game/enemies/plague_mass.tscn",
-	"res://game/enemies/arch_demon.tscn",
+	"res://game/enemies/yggdrasil.tscn",
+	"res://game/enemies/fate_spinner.tscn",
 ]
 @export_group("Pickups")
 @export var treasure_scene: PackedScene = preload("res://game/encounters/treasure_chest.tscn")
@@ -73,23 +81,26 @@ const BOSS_PATHS: Array[String] = [
 @export_range(0,100,1) var jewel_beast_weight := 7
 @export_range(0,100,1) var gaol_jewel_beast_weight := 4
 @export_range(0,100,1) var sump_crocodile_weight := 16
-@export_range(0,100,1) var treant_weight := 18
-@export_range(0,100,1) var strangler_vine_weight := 20
-@export_range(0,100,1) var mandragora_weight := 18
-@export_range(0,100,1) var wood_golem_weight := 16
-@export_range(0,100,1) var grove_hag_weight := 14
-@export_range(0,100,1) var dire_wolf_weight := 18
-@export_range(0,100,1) var scarecrow_weight := 16
-@export_range(0,100,1) var forest_jewel_beast_weight := 6
-@export_range(0,100,1) var fungus_folk_weight := 22
-@export_range(0,100,1) var spore_roper_weight := 20
-@export_range(0,100,1) var poison_giant_weight := 16
-@export_range(0,100,1) var giant_maggot_weight := 18
-@export_range(0,100,1) var black_death_weight := 16
-@export_range(0,100,1) var frayed_one_weight := 14
-@export_range(0,100,1) var rot_millipede_weight := 18
-@export_range(0,100,1) var mushroom_foaming_mold_weight := 12
-@export_range(0,100,1) var mushroom_jewel_beast_weight := 6
+@export_range(0,100,1) var hect_eye_weight := 16
+@export_range(0,100,1) var foot_stealer_weight := 16
+@export_range(0,100,1) var crawler_weight := 16
+@export_range(0,100,1) var hippopotamus_weight := 12
+@export_range(0,100,1) var abyss_worm_green_weight := 18
+@export_range(0,100,1) var basilisk_weight := 16
+@export_range(0,100,1) var black_goat_weight := 16
+@export_range(0,100,1) var blue_flicker_green_weight := 16
+@export_range(0,100,1) var chimera_weight := 14
+@export_range(0,100,1) var constrictor_weight := 18
+@export_range(0,100,1) var elder_tree_weight := 10
+@export_range(0,100,1) var giant_hornet_weight := 16
+@export_range(0,100,1) var hydra_weight := 10
+@export_range(0,100,1) var fungi_weight := 34
+@export_range(0,100,1) var abyss_worm_purple_weight := 16
+@export_range(0,100,1) var blue_flicker_weight := 15
+@export_range(0,100,1) var blue_salamander_weight := 15
+@export_range(0,100,1) var doom_egg_weight := 14
+@export_range(0,100,1) var gas_cloud_weight := 14
+@export_range(0,100,1) var spore_roper_weight := 16
 @export_group("Dungeon")
 @export var corridor_scene: PackedScene = preload("res://game/world/corridor.tscn")
 @export_range(0,1,.01) var roaming_enemy_chance := .17
@@ -147,10 +158,12 @@ func _load_scene(path: String) -> PackedScene:
 	return loaded
 
 func _layer_enemy_keys(layer_idx: int) -> Array[String]:
-	if layer_idx >= 2:
-		return ["treant", "strangler_vine", "mandragora", "wood_golem", "grove_hag", "dire_wolf", "scarecrow", "fungus_folk", "spore_roper", "poison_giant", "giant_maggot", "black_death", "frayed_one", "rot_millipede", "foaming_mold", "jewel_beast"]
+	if layer_idx >= 3:
+		return ["fungi", "abyss_worm_purple", "blue_flicker", "blue_salamander", "doom_egg", "gas_cloud", "spore_roper"]
+	if layer_idx == 2:
+		return ["abyss_worm_green", "basilisk", "black_goat", "blue_flicker_green", "chimera", "constrictor", "elder_tree", "giant_hornet", "hydra"]
 	if layer_idx >= 1:
-		return ["sewer_roach", "sump_ghoul", "lizardman", "sump_crawler", "foaming_mold", "atlantis", "mire_toad", "sewer_crab", "shrieker", "jewel_beast", "sump_crocodile"]
+		return ["sewer_roach", "sump_ghoul", "lizardman", "sump_crawler", "foaming_mold", "atlantis", "mire_toad", "sewer_crab", "shrieker", "jewel_beast", "sump_crocodile", "hect_eye", "foot_stealer", "crawler", "hippopotamus"]
 	return ["skeleton", "bloody_bone", "slime", "wraith", "bandit", "spider", "undead", "jewel_beast"]
 
 func _warm_layer(layer_idx: int) -> void:
@@ -205,11 +218,11 @@ func walking_path_yaw(distance: float) -> float:
 	var dx_du: float = _eval_hermite_deriv(u, float(tile.get("trail_in_x", 0.0)), float(tile.get("trail_out_x", 0.0)), float(tile.get("trail_in_slope", 0.0)), float(tile.get("trail_out_slope", 0.0)))
 	return -atan2(dx_du, 4.0)
 
-func layer_span(layer_idx: int) -> int:
-	return forest_tile_span if layer_idx >= 2 else layer_tile_span
+func layer_span(_layer_idx: int) -> int:
+	return layer_tile_span
 
-func is_mushroom_tile(tile_idx: int, layer_idx: int) -> bool:
-	return layer_idx >= 2 and (force_mushroom_half or (tile_idx - layer_start_tile) >= int(forest_tile_span / 2))
+func is_mushroom_tile(_tile_idx: int, layer_idx: int) -> bool:
+	return layer_idx >= 3
 
 func _exit_tree():
 	psx_material_cache.clear()
@@ -241,16 +254,18 @@ func reset():
 	_roll_trail_stretch(0)
 	_warm_layer(0)
 
+func enter_layer_after_pit(target_layer: int):
+	reset_to_layer(target_layer, "start")
+
 func reset_to_layer(layer_idx: int, mode: String = "start"):
 	for tile in tiles.values(): tile.node.queue_free()
 	tiles.clear()
 	tail = 0
 	last_foe = -9
 	boss_exit_tile = -1
-	var is_mushroom_mode: bool = (mode == "mushroom")
-	gen_layer = 2 if is_mushroom_mode else maxi(0, layer_idx)
+	gen_layer = 3 if mode == "mushroom" else maxi(0, layer_idx)
 	layer_start_tile = 0
-	force_mushroom_half = is_mushroom_mode
+	force_mushroom_half = false
 	pending_layer_stairs = 0
 	pending_layer_stairs_total = layer_transition_stairs
 	pending_river_tiles = 0
@@ -265,7 +280,6 @@ func reset_to_layer(layer_idx: int, mode: String = "start"):
 	var merch_center: int = int(span * 0.43)
 	match mode:
 		"boss":
-			force_mushroom_half = (gen_layer >= 2)
 			next_j = 999
 			initial_transition = 999
 			next_merchant_tile = 999
@@ -277,12 +291,6 @@ func reset_to_layer(layer_idx: int, mode: String = "start"):
 			safe_until_tile = 8
 			next_merchant_tile = 5
 			next_boss_tile = randi_range(span - 4, span + 4)
-		"mushroom":
-			next_j = maxi(first_junction, 9)
-			initial_transition = randi_range(8, 12)
-			safe_until_tile = 6
-			next_merchant_tile = 999
-			next_boss_tile = randi_range(int(forest_tile_span / 2) - 4, int(forest_tile_span / 2) + 4)
 		_:
 			next_j = maxi(first_junction, 9)
 			initial_transition = randi_range(7, 10)
@@ -332,18 +340,18 @@ func reward(kind):
 	if kind == "empty" or str(kind).is_empty():
 		return ["", "", ""]
 	return ["","","foe"] if kind=="foe" else ["",kind]
-func pick_enemy(layer_idx: int = 0, sub_biome: int = 0) -> PackedScene:
+func pick_enemy(layer_idx: int = 0, _sub_biome: int = 0) -> PackedScene:
 	var keys: Array
 	var weights: PackedFloat32Array
-	if layer_idx >= 2 and sub_biome >= 1:
-		keys = ["fungus_folk", "spore_roper", "poison_giant", "giant_maggot", "black_death", "frayed_one", "rot_millipede", "foaming_mold", "jewel_beast"]
-		weights = PackedFloat32Array([fungus_folk_weight, spore_roper_weight, poison_giant_weight, giant_maggot_weight, black_death_weight, frayed_one_weight, rot_millipede_weight, mushroom_foaming_mold_weight, mushroom_jewel_beast_weight])
-	elif layer_idx >= 2:
-		keys = ["treant", "strangler_vine", "mandragora", "wood_golem", "grove_hag", "dire_wolf", "scarecrow", "jewel_beast"]
-		weights = PackedFloat32Array([treant_weight, strangler_vine_weight, mandragora_weight, wood_golem_weight, grove_hag_weight, dire_wolf_weight, scarecrow_weight, forest_jewel_beast_weight])
+	if layer_idx >= 3:
+		keys = ["fungi", "abyss_worm_purple", "blue_flicker", "blue_salamander", "doom_egg", "gas_cloud", "spore_roper"]
+		weights = PackedFloat32Array([fungi_weight, abyss_worm_purple_weight, blue_flicker_weight, blue_salamander_weight, doom_egg_weight, gas_cloud_weight, spore_roper_weight])
+	elif layer_idx == 2:
+		keys = ["abyss_worm_green", "basilisk", "black_goat", "blue_flicker_green", "chimera", "constrictor", "elder_tree", "giant_hornet", "hydra"]
+		weights = PackedFloat32Array([abyss_worm_green_weight, basilisk_weight, black_goat_weight, blue_flicker_green_weight, chimera_weight, constrictor_weight, elder_tree_weight, giant_hornet_weight, hydra_weight])
 	elif layer_idx >= 1:
-		keys = ["sewer_roach", "sump_ghoul", "lizardman", "sump_crawler", "foaming_mold", "mire_toad", "sewer_crab", "shrieker", "jewel_beast", "sump_crocodile"]
-		weights = PackedFloat32Array([sewer_roach_weight, sump_ghoul_weight, lizardman_weight, sump_crawler_weight, foaming_mold_weight, mire_toad_weight, sewer_crab_weight, shrieker_weight, jewel_beast_weight, sump_crocodile_weight])
+		keys = ["sewer_roach", "sump_ghoul", "lizardman", "sump_crawler", "foaming_mold", "mire_toad", "sewer_crab", "shrieker", "jewel_beast", "sump_crocodile", "hect_eye", "foot_stealer", "crawler", "hippopotamus"]
+		weights = PackedFloat32Array([sewer_roach_weight, sump_ghoul_weight, lizardman_weight, sump_crawler_weight, foaming_mold_weight, mire_toad_weight, sewer_crab_weight, shrieker_weight, jewel_beast_weight, sump_crocodile_weight, hect_eye_weight, foot_stealer_weight, crawler_weight, hippopotamus_weight])
 	else:
 		keys = ["skeleton", "slime", "wraith", "bandit", "spider", "undead", "jewel_beast"]
 		weights = PackedFloat32Array([skeleton_weight, slime_weight, wraith_weight, bandit_weight, spider_weight, undead_weight, gaol_jewel_beast_weight])
@@ -381,9 +389,11 @@ func pick_boss(layer_idx: int) -> PackedScene:
 		return null
 	return _load_scene(BOSS_PATHS[layer_idx % BOSS_PATHS.size()])
 
-func pick_chest_ambush(layer_idx: int = 0, sub_biome: int = 0) -> PackedScene:
-	if layer_idx >= 2:
-		return _load_scene(str(ENEMY_PATHS["spore_roper" if sub_biome >= 1 else "strangler_vine"]))
+func pick_chest_ambush(layer_idx: int = 0, _sub_biome: int = 0) -> PackedScene:
+	if layer_idx >= 3:
+		return _load_scene(str(ENEMY_PATHS["spore_roper"]))
+	if layer_idx == 2:
+		return _load_scene(str(ENEMY_PATHS["constrictor"]))
 	if layer_idx >= 1:
 		return _load_scene(str(ENEMY_PATHS["atlantis"]))
 	return _load_scene(str(ENEMY_PATHS["bloody_bone"]))
@@ -480,8 +490,14 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			boss_exit_tile = -1
 			transition_from_layer = gen_layer
 			force_mushroom_half = false
-			var next_layer: int = gen_layer + 1
-			if gen_layer == 1:
+			if gen_layer == 2:
+				# Yggdrasil opens a sinkhole pit on the boss tile instead of stairs/river.
+				safe_until_tile = maxi(safe_until_tile, n + 6)
+				last_foe = maxi(last_foe, n + 6)
+				next_j = maxi(next_j, n + 10)
+				t.next_transition = maxi(due, n + 12)
+			elif gen_layer == 1:
+				var next_layer: int = gen_layer + 1
 				pending_layer_stairs = 3
 				pending_layer_stairs_total = 3
 				pending_river_tiles = 4
@@ -491,7 +507,8 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 				last_foe = maxi(last_foe, n + 11)
 				next_j = maxi(next_j, n + 12)
 				t.next_transition = maxi(due, n + 14)
-			else:
+			elif gen_layer == 0:
+				var next_layer: int = gen_layer + 1
 				pending_layer_stairs = layer_transition_stairs
 				pending_layer_stairs_total = layer_transition_stairs
 				pending_river_tiles = 0
@@ -500,6 +517,11 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 				last_foe = maxi(last_foe, n + layer_transition_stairs + 4)
 				next_j = maxi(next_j, n + layer_transition_stairs + 5)
 				t.next_transition = maxi(due, n + layer_transition_stairs + 7)
+			else:
+				safe_until_tile = maxi(safe_until_tile, n + 10)
+				last_foe = maxi(last_foe, n + 10)
+				next_j = maxi(next_j, n + 12)
+				t.next_transition = maxi(due, n + 14)
 		elif boss_zone and n < next_boss_tile - 1:
 			plan.clear()
 			t.boss_leadup = true
@@ -516,6 +538,10 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			t.kind = "foe"
 			t.is_boss = true
 			t.boss_room = "boss"
+			if gen_layer == 2:
+				t.has_boss_pit = true
+				t.pit_open = false
+				t.pit_target_layer = 3
 			boss_exit_tile = n + 1
 			safe_until_tile = n + 4
 			last_foe = maxi(last_foe, n + 4)

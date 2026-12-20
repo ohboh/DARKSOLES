@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dm5v3clhgf1ok"
-path="res://.godot/imported/Abyss Worm Purple.jpg-e4bffa4dc8d4080383332ad274e7ce79.ctex"
+path.s3tc="res://.godot/imported/Abyss Worm Purple.jpg-e4bffa4dc8d4080383332ad274e7ce79.s3tc.ctex"
+path.etc2="res://.godot/imported/Abyss Worm Purple.jpg-e4bffa4dc8d4080383332ad274e7ce79.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Abyss Worm Purple.jpg"
-dest_files=["res://.godot/imported/Abyss Worm Purple.jpg-e4bffa4dc8d4080383332ad274e7ce79.ctex"]
+dest_files=["res://.godot/imported/Abyss Worm Purple.jpg-e4bffa4dc8d4080383332ad274e7ce79.s3tc.ctex", "res://.godot/imported/Abyss Worm Purple.jpg-e4bffa4dc8d4080383332ad274e7ce79.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=512
 detect_3d/compress_to=1

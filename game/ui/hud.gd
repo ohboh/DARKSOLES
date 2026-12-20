@@ -21,9 +21,11 @@ var _swipe_index: int = -1
 @export var gaol_title_font: Font
 @export var sump_title_font: Font
 @export var underwood_title_font: Font
+@export var undergloom_title_font: Font
 var _gaol_resolved_font: Font
 var _sump_resolved_font: Font
 var _underwood_resolved_font: Font
+var _undergloom_resolved_font: Font
 var _play_slots: Array[Button] = []
 var _play_captions: Array[Label] = []
 var _play_icons: Array[Node] = []
@@ -55,6 +57,10 @@ func _resolve_optional_font(explicit: Font, paths: PackedStringArray) -> Font:
 	return null
 
 func _layer_title_font(layer_idx: int) -> Font:
+	if layer_idx >= 3:
+		if _undergloom_resolved_font == null:
+			_undergloom_resolved_font = _resolve_optional_font(undergloom_title_font, PackedStringArray(["res://art/fonts/undergloom_title.ttf", "res://art/fonts/undergloom_title.otf"]))
+		return _undergloom_resolved_font
 	if layer_idx >= 2:
 		if _underwood_resolved_font == null:
 			_underwood_resolved_font = _resolve_optional_font(underwood_title_font, PackedStringArray(["res://art/fonts/underwood_title.ttf", "res://art/fonts/underwood_title.otf"]))
@@ -86,7 +92,7 @@ func bind(controller):
 	$Pause/DevPanel/Row1/Gaol.pressed.connect(run.dev_warp_layer.bind(0))
 	$Pause/DevPanel/Row1/Sump.pressed.connect(run.dev_warp_layer.bind(1))
 	$Pause/DevPanel/Row1/Forest.pressed.connect(run.dev_warp_layer.bind(2))
-	$Pause/DevPanel/Row1/Shroom.pressed.connect(run.dev_warp_mushroom)
+	$Pause/DevPanel/Row1/Shroom.pressed.connect(run.dev_warp_layer.bind(3))
 	$Pause/DevPanel/Row2/Boss.pressed.connect(run.dev_warp_boss)
 	$Pause/DevPanel/Row2/Merchant.pressed.connect(run.dev_warp_merchant)
 	$Pause/DevPanel/Row2/Reward.pressed.connect(run.dev_open_boss_reward)
@@ -198,7 +204,7 @@ func refresh():
 	var wp := _weapon_preview() as CanvasItem
 	if wp:
 		wp.visible = $Relic.visible
-	$PauseButton.visible=not showing_title_card and run.state not in ["title","dead"] and not run.paused
+	$PauseButton.visible=not showing_title_card and run.state not in ["title","dead","pit_jump"] and not run.paused
 	$Pause.visible=run.paused
 	if $Pause.visible:
 		var pause_labels: Array[String] = ["Resume", "PSX Filter: ON" if run.visual_mode == run.VisualMode.PSX else "PSX Filter: OFF", "Restart"]

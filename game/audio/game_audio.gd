@@ -357,7 +357,7 @@ func play(event: String, override_sound: AudioStream = null):
 	last_played_event = event
 	last_played_stream = chosen
 	var variation := door_pitch_variation if event.begins_with("door") else pitch_variation
-	var base_pitch: float = 0.86 if (event == "step" and active_layer >= 2) else (0.93 if (event == "step" and active_layer >= 1) else 1.0)
+	var base_pitch: float = 0.82 if (event == "step" and active_layer >= 3) else (0.86 if (event == "step" and active_layer >= 2) else (0.93 if (event == "step" and active_layer >= 1) else 1.0))
 	_play_on_voice(voice, chosen, float(event_levels.get(event, DEFAULT_EVENT_LEVELS.get(event, -12.0))), variation, base_pitch)
 
 func set_playback_speed(speed: float):

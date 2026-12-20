@@ -44,15 +44,21 @@ var merchant_line_age := 0.0
 var merchant_bought_anything := false
 var merchant_farewell_wait := 0.0
 var pending_merchant_item := -1
-const LAYER_TITLES: Array[String] = ["THE GAOL", "THE SUMP", "THE UNDERWOOD"]
+const LAYER_TITLES: Array[String] = ["THE GAOL", "THE SUMP", "THE UNDERWOOD", "THE UNDERGLOOM"]
 var active_layer: int = 0
-var _announced_mushroom_half: bool = false
+var step_distance_offset: float = 0.0
 var layer_mood: float = 0.0
 var layer_card_layer: int = 0
 var layer_card_timer: float = 0.0
 var layer_card_duration: float = 3.0
 var last_boss_name: String = ""
+var last_boss_tile: int = -1
 var pending_boss_reward: bool = false
+var pit_jump_t: float = 0.0
+var pit_jump_start := Vector3.ZERO
+var pit_jump_yaw: float = 0.0
+var pit_target_layer: int = 3
+var pit_landed: bool = false
 var equipped := ["sword", "shield"]
 var slot_hands := [0, 1, 0]
 var offered_weapon := "sword"
@@ -146,7 +152,7 @@ func set_visual_mode(mode: int):
 		ui.refresh()
 
 func toggle_pause():
-	if transitioning or state in ["title", "dead"]:
+	if transitioning or state in ["title", "dead", "pit_jump"]:
 		return
 	paused = not paused
 	weapons.set_playback_speed(0.0 if paused else movement_scale * attack_speed_multiplier())
@@ -272,7 +278,7 @@ func reset_run(with_music: bool = true):
 	paused=false; _last_light_p=-999.0; _last_light_yaw=-999.0; _last_parry=-1.0; last_boss_leadup_tile=-1
 	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0; charm=0; luck=0; speed=0
 	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; merchant_bought_anything=false; merchant_farewell_wait=0.0; pending_merchant_item=-1
-	active_layer=0; _announced_mushroom_half=false; layer_mood=0.0; layer_card_layer=0; layer_card_timer=0.0; last_boss_name=""; pending_boss_reward=false
+	active_layer=0; step_distance_offset=0.0; layer_mood=0.0; layer_card_layer=0; layer_card_timer=0.0; last_boss_name=""; last_boss_tile=-1; pending_boss_reward=false; pit_jump_t=0.0; pit_landed=false
 	RenderingServer.global_shader_parameter_set("layer_mood", 0.0)
 	if audio:
 		audio.set_layer_audio(0)
@@ -306,7 +312,7 @@ func cooldown_speed_multiplier() -> float:
 func stats_summary() -> String:
 	return "HP %d/%d · ATK +%d · SPD %d · CHM %d · LCK %d" % [hp, maximum, bonus_damage, speed, charm, luck]
 func steps_taken() -> int:
-	return int(p * float(weapons.steps_per_tile))
+	return int((p + step_distance_offset) * float(weapons.steps_per_tile))
 func _roll_luck_bonus() -> int:
 	return 1 if luck > 0 and randf() < minf(0.40, float(luck) * 0.10) else 0
 func _roll_luck_dreg() -> int:
@@ -367,6 +373,13 @@ func hit(idx,amount,stun=0.):
 		say(t.obj.phase3_notice)
 		audio.play("break")
 		audio.play_enemy(t.obj, "emerge")
+	if t.obj.hp > 0 and t.obj.summon_just_defeated:
+		t.obj.summon_just_defeated = false
+		shake = maxf(shake, 0.36)
+		flash = maxf(flash, 0.16)
+		say(t.obj.summon_defeat_notice)
+		if not audio.play_enemy(t.obj, "death"):
+			audio.play("enemy_defeated")
 	if t.obj.hp > 0 and t.obj.swarm_just_advanced:
 		t.obj.swarm_just_advanced = false
 		shake = maxf(shake, 0.36)
@@ -387,6 +400,12 @@ func hit(idx,amount,stun=0.):
 			shake = maxf(shake, 0.55)
 			flash = maxf(flash, 0.25)
 			last_boss_name = str(t.obj.boss_name)
+			last_boss_tile = idx
+			if t.get("has_boss_pit", false) and not t.get("pit_open", false):
+				t.pit_open = true
+				if is_instance_valid(t.node) and t.node.has_method("reveal_boss_pit"):
+					t.node.reveal_boss_pit()
+				shake = maxf(shake, 0.65)
 		var farewell: String = t.obj.pick_defeat_farewell()
 		if farewell.is_empty():
 			t.dead = true; t.obj.hide()
@@ -516,7 +535,22 @@ func try_duck(dir: int = 0) -> bool:
 	return true
 
 func combat(enemy,dt):
-	if not enemy.advance_attack(dt,p): return
+	var did_attack: bool = enemy.advance_attack(dt,p)
+	if enemy.transform_just_triggered:
+		enemy.transform_just_triggered = false
+		shake = maxf(shake, 0.45)
+		flash = maxf(flash, 0.22)
+		say(enemy.transform_notice)
+		audio.play("break")
+		audio.play_enemy(enemy, "emerge")
+	if enemy.summon_just_triggered:
+		enemy.summon_just_triggered = false
+		shake = maxf(shake, 0.38)
+		flash = maxf(flash, 0.14)
+		say(enemy.summon_notice)
+		audio.play("ambush")
+		audio.play_enemy(enemy, "emerge")
+	if not did_attack: return
 	if parry>0:
 		enemy.mode="stun"
 		enemy.timer=cam.parry_stun
@@ -857,14 +891,14 @@ func _dev_warp(layer_idx: int, mode: String, show_card: bool):
 	fight = -1; near = -1; projectile = -1; jt = -1; pending = 9
 	duck = 0.0; duck_anim = 0.0; duck_cd = 0.0; duck_dir = 0; duck_success = 0.0
 	treasure_index = -1; merchant_index = -1; active_merchant = null; pending_merchant_item = -1
-	last_boss_leadup_tile = -1; pending_boss_reward = false
+	last_boss_leadup_tile = -1; last_boss_tile = -1; pending_boss_reward = false; pit_jump_t = 0.0; pit_landed = false
+	step_distance_offset = 0.0
 	p = 0.0; origin = Vector3.ZERO; heading = 0.0; path_yaw_offset = 0.0; anchor = 0.0; light_dirty = true
 	_last_light_p = -999.0; _last_light_yaw = -999.0
 	world.reset_to_layer(layer_idx, mode)
 	generate(12)
-	active_layer = 2 if mode == "mushroom" else layer_idx
-	_announced_mushroom_half = (mode == "mushroom")
-	layer_mood = 3.0 if mode == "mushroom" else float(active_layer)
+	active_layer = 3 if mode == "mushroom" else layer_idx
+	layer_mood = float(active_layer)
 	RenderingServer.global_shader_parameter_set("layer_mood", layer_mood)
 	if audio:
 		audio.set_layer_audio(active_layer)
@@ -878,7 +912,7 @@ func dev_warp_layer(layer_idx: int):
 	_dev_warp(layer_idx, "start", true)
 
 func dev_warp_mushroom():
-	_dev_warp(2, "mushroom", true)
+	dev_warp_layer(3)
 
 func dev_warp_boss():
 	if transitioning or state in ["title", "dead"]:
@@ -1026,8 +1060,7 @@ func advance(dt):
 	if tiles.has(cur_tile_idx):
 		var cur_t = tiles[cur_tile_idx]
 		var tile_layer: int = int(cur_t.get("layer", active_layer))
-		var tile_sub: int = int(cur_t.get("sub_biome", 0))
-		var target_mood: float = 3.0 if (tile_layer >= 2 and tile_sub >= 1) else float(tile_layer)
+		var target_mood: float = float(tile_layer)
 		if cur_t.get("layer_transition", false):
 			var prog: float = float(cur_t.get("transition_progress", 0.0))
 			var from_l: float = float(int(cur_t.get("transition_from", maxi(0, tile_layer - 1))))
@@ -1038,13 +1071,21 @@ func advance(dt):
 		var arrived: int = int(cur_t.get("layer_arrival", -1))
 		if arrived >= 0 and fight < 0:
 			cur_t.layer_arrival = -1
-			var arr_mood: float = 3.0 if (arrived >= 2 and tile_sub >= 1) else float(arrived)
-			layer_mood = arr_mood
+			layer_mood = float(arrived)
 			RenderingServer.global_shader_parameter_set("layer_mood", layer_mood)
 			show_layer_card(arrived)
-		if active_layer >= 2 and tile_sub >= 1 and not _announced_mushroom_half and fight < 0:
-			_announced_mushroom_half = true
-			say("The air thickens with spores...")
+	if state == "run" and fight < 0:
+		for pit_candidate in [int(round(p)), int(p) + 1]:
+			if tiles.has(pit_candidate) and bool(tiles[pit_candidate].get("pit_open", false)) and p >= float(pit_candidate) - 0.16:
+				state = "pit_jump"
+				pit_jump_t = 0.0
+				pit_jump_start = cam.position
+				pit_jump_yaw = heading + path_yaw_offset
+				pit_target_layer = int(tiles[pit_candidate].get("pit_target_layer", 3))
+				pit_landed = false
+				audio.play("dodge")
+				say("Into the dark...")
+				return
 	if fight < 0 and cur_tile_idx != last_boss_leadup_tile and tiles.has(cur_tile_idx):
 		var cur_tile = tiles[cur_tile_idx]
 		if cur_tile.get("boss_leadup", false):
@@ -1052,24 +1093,37 @@ func advance(dt):
 			var lead_step: int = int(cur_tile.get("boss_leadup_step", -1))
 			var lead_layer: int = int(cur_tile.get("layer", 0))
 			var in_sump: bool = lead_layer == 1
-			var in_forest: bool = lead_layer >= 2
+			var in_underwood: bool = lead_layer == 2
+			var in_undergloom: bool = lead_layer >= 3
 			if lead_step == 0:
-				say("Green fire flickers between the mushrooms..." if in_forest else ("A sickening stench rises ahead..." if in_sump else "The bones rattle ahead..."))
-				shake = maxf(shake, 0.24)
-				if in_forest:
-					audio.play_monster_sound("dragon", "emerge", 0.72)
+				if in_undergloom:
+					say("A familiar voice hums in the spores... 'Still breathing.'")
+					audio.play_monster_sound("ghost", "emerge", 0.76)
+				elif in_underwood:
+					say("Massive roots choke the trail ahead...")
+					audio.play_monster_sound("behemoth", "step", 0.62)
 				else:
+					say("A sickening stench rises ahead..." if in_sump else "The bones rattle ahead...")
 					audio.play_monster_sound("behemoth", "step", 0.66 if in_sump else 0.78)
+				shake = maxf(shake, 0.24)
 			elif lead_step == 2:
-				say("A horned presence waits in the clearing..." if in_forest else ("Something wet and swollen shifts..." if in_sump else "Something massive waits..."))
-				shake = maxf(shake, 0.28)
-				if in_forest:
-					audio.play_monster_sound("behemoth", "step", 0.60)
+				if in_undergloom:
+					say("Wax drips from the threads ahead... 'Dregs?'")
+					audio.play_monster_sound("ghost", "emerge", 0.72)
+				elif in_underwood:
+					say("The earth groans beneath ancient bark...")
+					audio.play_monster_sound("behemoth", "step", 0.58)
 				else:
+					say("Something wet and swollen shifts..." if in_sump else "Something massive waits...")
 					audio.play_monster_sound("behemoth", "step", 0.62 if in_sump else 0.74)
+				shake = maxf(shake, 0.28)
 			elif lead_step == 4:
+				if in_undergloom:
+					say("The weaver of the Gaol waits at the loom...")
+					audio.play_monster_sound("ghost", "emerge", 0.68)
+				else:
+					audio.play_monster_sound("behemoth", "step", 0.56 if in_underwood else (0.58 if in_sump else 0.70))
 				shake = maxf(shake, 0.34)
-				audio.play_monster_sound("behemoth", "step", 0.56 if in_forest else (0.58 if in_sump else 0.70))
 	var foe_range: float = enemy_encounter_range
 	if near >= 0:
 		var near_foe = tiles[near].obj
@@ -1217,6 +1271,51 @@ func _process(delta):
 					say("Burned!" if fcrit > 0 else "Burned")
 					audio.play("fire_hit")
 		if state=="run": advance(frame_dt)
+		elif state=="pit_jump":
+			pit_jump_t += frame_dt
+			var forward_dir := Vector3(0.0, 0.0, -1.0).rotated(Vector3.UP, pit_jump_yaw)
+			if pit_jump_t < 0.32:
+				var u: float = clampf(pit_jump_t / 0.32, 0.0, 1.0)
+				cam.position = pit_jump_start + forward_dir * (2.2 * u) + Vector3(0.0, 0.55 * sin(u * PI), 0.0)
+				cam.rotation.x = lerp_angle(level_pitch, deg_to_rad(-68.0), smoothstep(0.0, 1.0, u))
+				cam.rotation.y = pit_jump_yaw
+				cam.rotation.z = 0.0
+			elif pit_jump_t < 1.15:
+				var fall_t: float = pit_jump_t - 0.32
+				cam.position = pit_jump_start + forward_dir * 2.2 + Vector3(0.0, -14.0 * fall_t * fall_t, 0.0)
+				cam.rotation.x = lerp_angle(deg_to_rad(-68.0), deg_to_rad(-78.0), clampf(fall_t / 0.65, 0.0, 1.0))
+				cam.rotation.y = pit_jump_yaw
+				cam.rotation.z = 0.0
+				transition_overlay.color.a = clampf((pit_jump_t - 0.50) / 0.55, 0.0, 1.0)
+			if pit_jump_t >= 1.15 and not pit_landed:
+				pit_landed = true
+				transition_overlay.color.a = 1.0
+				step_distance_offset += p
+				clear_outgoing_corridor()
+				fight = -1; near = -1; projectile = -1; jt = -1; pending = 9
+				treasure_index = -1; merchant_index = -1; active_merchant = null; pending_merchant_item = -1
+				last_boss_leadup_tile = -1; last_boss_tile = -1; pending_boss_reward = false
+				world.enter_layer_after_pit(pit_target_layer)
+				p = 0.0; origin = Vector3.ZERO; heading = 0.0; path_yaw_offset = 0.0; anchor = 0.0; light_dirty = true
+				_last_light_p = -999.0; _last_light_yaw = -999.0
+				generate(12)
+				active_layer = pit_target_layer
+				layer_mood = float(pit_target_layer)
+				RenderingServer.global_shader_parameter_set("layer_mood", layer_mood)
+				if audio:
+					audio.set_layer_audio(pit_target_layer)
+					audio.play("break")
+				shake = 0.45
+				cam.rotation.x = level_pitch
+				cam.rotation.y = 0.0
+				cam.rotation.z = 0.0
+				state = "run"
+				var fade_in := create_tween()
+				fade_in.tween_property(transition_overlay, "color:a", 0.0, 0.45)
+				show_layer_card(pit_target_layer)
+			hurt_vignette.update_health(hp,maximum,flash,dt)
+			ui.refresh()
+			return
 		elif state=="turn":
 			generate(2)
 			turn_t+=dt/.7

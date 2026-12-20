@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfjf0ohfs0sl1"
 path.s3tc="res://.godot/imported/Elder Tree.png-03ba1c9473eda1d18afd8315af32e87b.s3tc.ctex"
+path.etc2="res://.godot/imported/Elder Tree.png-03ba1c9473eda1d18afd8315af32e87b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Elder Tree.png"
-dest_files=["res://.godot/imported/Elder Tree.png-03ba1c9473eda1d18afd8315af32e87b.s3tc.ctex"]
+dest_files=["res://.godot/imported/Elder Tree.png-03ba1c9473eda1d18afd8315af32e87b.s3tc.ctex", "res://.godot/imported/Elder Tree.png-03ba1c9473eda1d18afd8315af32e87b.etc2.ctex"]
 
 [params]
 

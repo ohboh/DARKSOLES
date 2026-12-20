@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c208gfhvgu0px"
 path.s3tc="res://.godot/imported/Fungus.jpg-18b7c4182413c660eeeb670c36663808.s3tc.ctex"
+path.etc2="res://.godot/imported/Fungus.jpg-18b7c4182413c660eeeb670c36663808.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Fungus.jpg"
-dest_files=["res://.godot/imported/Fungus.jpg-18b7c4182413c660eeeb670c36663808.s3tc.ctex"]
+dest_files=["res://.godot/imported/Fungus.jpg-18b7c4182413c660eeeb670c36663808.s3tc.ctex", "res://.godot/imported/Fungus.jpg-18b7c4182413c660eeeb670c36663808.etc2.ctex"]
 
 [params]
 

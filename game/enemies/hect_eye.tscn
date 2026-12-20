@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Hect Eye.jpg" id="art"]
+[ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
+[ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
+
+[sub_resource type="ShaderMaterial" id="EnemyInk"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("ink")
+shader_parameter/illustration = ExtResource("art")
+shader_parameter/heavy_rim = 0.0
+shader_parameter/retreat_fade = 0.0
+shader_parameter/hit_flash = 0.0
+shader_parameter/outline_width = 4.0
+
+[node name="HectEye" instance=ExtResource("base")]
+enemy_type = "demon"
+impact_material = "slime"
+voice_set = "ghost"
+voice_pitch = 1.18
+base_health = 4
+minimum_health = 4
+dregs_reward = 5
+heavy_chance = 0.5
+light_windup = 0.72
+heavy_windup = 0.92
+recovery_range = Vector2(0.64, 0.98)
+fast_unblockable_chance = 0.14
+fast_unblockable_windup = 0.58
+can_talk = false
+
+[node name="Illustration" parent="." index="0"]
+transform = Transform3D(1.08, 0, 0, 0, 1.08, 0, 0, 0, 1, 0, 1.16, 0)
+material_override = SubResource("EnemyInk")

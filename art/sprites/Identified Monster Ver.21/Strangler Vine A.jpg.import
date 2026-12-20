@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cp474jwyxkama"
 path.s3tc="res://.godot/imported/Strangler Vine A.jpg-73c228fa74daf4ba954f6cd50b3382c9.s3tc.ctex"
+path.etc2="res://.godot/imported/Strangler Vine A.jpg-73c228fa74daf4ba954f6cd50b3382c9.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Strangler Vine A.jpg"
-dest_files=["res://.godot/imported/Strangler Vine A.jpg-73c228fa74daf4ba954f6cd50b3382c9.s3tc.ctex"]
+dest_files=["res://.godot/imported/Strangler Vine A.jpg-73c228fa74daf4ba954f6cd50b3382c9.s3tc.ctex", "res://.godot/imported/Strangler Vine A.jpg-73c228fa74daf4ba954f6cd50b3382c9.etc2.ctex"]
 
 [params]
 

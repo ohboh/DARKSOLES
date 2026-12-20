@@ -4,7 +4,6 @@
 [ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="2_shader"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Little Belle.png" id="3_art"]
 [ext_resource type="PackedScene" path="res://game/world/modules/candle.tscn" id="4_candle"]
-[ext_resource type="PackedScene" path="res://game/enemies/undergloom_merchant_enemy.tscn" id="5_hostile"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_undergloom_merchant"]
 resource_local_to_scene = true
@@ -23,7 +22,7 @@ size = Vector2(2.4, 2.4)
 script = ExtResource("1_script")
 merchant_name = "Little Belle"
 layer_index = 3
-hostile_scene = ExtResource("5_hostile")
+flees_when_threatened = true
 greetings = PackedStringArray("Ring, ring... you fell a long way.", "Still breathing? He said you would be.", "Got Dregs for little Belle?")
 talk_lines = PackedStringArray("He traded with you once, up in the cells.", "Now he spins the end of your thread.", "Crack the doom eggs before they bloom.", "Do you hear the loom? Ding, ding...")
 buy_lines = PackedStringArray("Pretty coin, pretty prize.", "All yours, little traveler.", "Hehe... good trade.")
@@ -32,7 +31,7 @@ leave_bought_lines = PackedStringArray("Hold your flame close.", "Mind the drift
 leave_empty_lines = PackedStringArray("Then tread softly.", "The mushrooms watch.", "One thread left.")
 full_hp_line = "No scratch on you."
 intact_arm_line = "Still got both hands."
-threaten_line = "Naughty... time to sleep."
+threaten_line = "Eek—! Don't hurt Belle!"
 
 [node name="Illustration" type="MeshInstance3D" parent="."]
 transform = Transform3D(1.04, 0, 0, 0, 1.04, 0, 0, 0, 1, 0, 1.12, 0)

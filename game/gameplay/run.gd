@@ -770,6 +770,13 @@ func threaten_merchant():
 		return
 	var tile = tiles[merchant_index]
 	var threat_say: String = active_merchant.threaten_line if active_merchant else "Wrong choice."
+	if active_merchant != null and active_merchant.flees_when_threatened:
+		set_merchant_line(threat_say)
+		merchant_farewell_wait = clampf(merchant_line.length() / 30.0 + 0.75, 1.0, 1.6)
+		audio.play("dodge")
+		say("%s fled!" % active_merchant.merchant_name)
+		state = "merchant_farewell"
+		return
 	var hostile_res: PackedScene = active_merchant.hostile_scene if (active_merchant != null and active_merchant.hostile_scene != null) else PROPHET_ENEMY_SCENE
 	var prev_x: float = tile.obj.position.x if is_instance_valid(tile.obj) else 0.0
 	if is_instance_valid(tile.obj):

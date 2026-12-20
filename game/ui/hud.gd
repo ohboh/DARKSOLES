@@ -108,6 +108,7 @@ func bind(controller):
 		_play_cooldowns.append(ps.get_node("Cooldown") as ColorRect)
 		get_node("Relic/BottomRow/Slot%d"%(i+1)).pressed.connect(pickup_button.bind(i))
 		ps.pressed.connect(run.act.bind(i))
+		ps.button_up.connect(run.release_slot.bind(i))
 		get_node("Merchant/BottomRow/Item%d"%(i+1)).pressed.connect(run.merchant_option.bind(i))
 		get_node("BossReward/BottomRow/Choice%d"%(i+1)).pressed.connect(run.boss_reward_option.bind(i))
 	refresh()
@@ -190,7 +191,15 @@ func refresh():
 			if cover.visible:
 				var total_cd: float = maxf(0.01, run.slot_cooldown(i))
 				cover.anchor_top = 1.0 - run.cd[i] / total_cd
-			slot.modulate = Color(.4, .4, .4) if not run.arm and run.slot_hands[i] == 1 else Color.WHITE
+			var is_held: bool = bool(run.shield_held and run.shield_slot == i)
+			if is_held:
+				slot.modulate = Color(0.82, 0.94, 1.05)
+				var hold_cap: String = "Holding" + (" · R" if run.slot_hands[i] == 0 else " · L")
+				if _last_slot_captions[i] != hold_cap:
+					_last_slot_captions[i] = hold_cap
+					caption.text = hold_cap
+			else:
+				slot.modulate = Color(.4, .4, .4) if not run.arm and run.slot_hands[i] == 1 else Color.WHITE
 	elif $Relic.visible:
 		refresh_pickup()
 	elif $Merchant.visible:
@@ -379,7 +388,16 @@ func _activate_pause():
 			run.restart_from_pause()
 
 func _handle_key_input(event: InputEventKey):
-	if not event.pressed or event.echo: return
+	if event.echo: return
+	if not event.pressed:
+		match event.keycode:
+			KEY_1, KEY_Z, KEY_J:
+				run.release_slot(0)
+			KEY_2, KEY_X, KEY_K:
+				run.release_slot(1)
+			KEY_3, KEY_C, KEY_L:
+				run.release_slot(2)
+		return
 	if event.keycode == KEY_ESCAPE:
 		var opening_pause: bool = not run.paused
 		run.toggle_pause()
@@ -480,7 +498,15 @@ func _handle_key_input(event: InputEventKey):
 				get_viewport().set_input_as_handled()
 
 func _handle_joy_button(event: InputEventJoypadButton):
-	if not event.pressed: return
+	if not event.pressed:
+		match event.button_index:
+			JOY_BUTTON_X, JOY_BUTTON_LEFT_SHOULDER:
+				run.release_slot(0)
+			JOY_BUTTON_A:
+				run.release_slot(1)
+			JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER:
+				run.release_slot(2)
+		return
 	if event.button_index == JOY_BUTTON_START:
 		if run.state in ["title", "dead"]:
 			run.request_run()
@@ -583,7 +609,9 @@ func _handle_joy_motion(event: InputEventJoypadMotion):
 				get_viewport().set_input_as_handled()
 		JOY_AXIS_TRIGGER_LEFT:
 			if event.axis_value <= TRIGGER_RELEASE:
-				_lt_pressed = false
+				if _lt_pressed:
+					_lt_pressed = false
+					run.release_slot(0)
 			elif not _lt_pressed and event.axis_value >= TRIGGER_PRESS:
 				_lt_pressed = true
 				if not run.paused and run.state not in ["title", "dead"]:
@@ -591,7 +619,9 @@ func _handle_joy_motion(event: InputEventJoypadMotion):
 					get_viewport().set_input_as_handled()
 		JOY_AXIS_TRIGGER_RIGHT:
 			if event.axis_value <= TRIGGER_RELEASE:
-				_rt_pressed = false
+				if _rt_pressed:
+					_rt_pressed = false
+					run.release_slot(2)
 			elif not _rt_pressed and event.axis_value >= TRIGGER_PRESS:
 				_rt_pressed = true
 				if not run.paused and run.state not in ["title", "dead"]:

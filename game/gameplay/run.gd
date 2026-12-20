@@ -16,10 +16,10 @@ var movement_scale := 1.0
 @onready var hurt_vignette=$Interface/HurtVignette
 @onready var composite_copy: BackBufferCopy = $Interface/Composite
 enum VisualMode { DARK_FANTASY = 0, INK_1BIT = 1, RAW = 2, PSX = 3, TRUE_PSX = 4 }
-@export_enum("Dark Fantasy (OFF):0", "Ink 1-Bit (Editor):1", "Raw (Editor):2", "PSX:3", "True PSX:4") var visual_mode: int = VisualMode.PSX
+@export_enum("Dark Fantasy (OFF):0", "Ink 1-Bit (Editor):1", "Raw (Editor):2", "PSX:3", "True PSX:4") var visual_mode: int = VisualMode.TRUE_PSX
 @export_range(1.0, 4.0, 1.0) var psx_pixel_scale := 2.0
 @export_range(0.25, 1.0, 0.05) var true_psx_scale := 0.65
-@export var bilinear_filtering := false
+@export var bilinear_filtering := true
 @onready var dither_rect: ColorRect = $Interface/Dither
 @onready var palette_rect: ColorRect = $Interface/Palette
 @onready var post=$Interface/Dither.material
@@ -78,6 +78,8 @@ var slots=["Slash","Shield","Sword Parry"]
 var cd=[0.,0.,0.]
 var arm=true
 var guard=0.
+var shield_held := false
+var shield_slot := -1
 var parry=0.
 var duck: float = 0.0
 var duck_anim: float = 0.0
@@ -200,6 +202,8 @@ func toggle_pause():
 	if transitioning or state in ["title", "dead", "pit_jump"]:
 		return
 	paused = not paused
+	if paused and shield_held:
+		release_shield(false)
 	weapons.set_playback_speed(0.0 if paused else movement_scale * attack_speed_multiplier())
 	if audio:
 		audio.play("ui_hover" if paused else "ui_cancel")
@@ -325,7 +329,7 @@ func reset_run(with_music: bool = true):
 	clear_outgoing_corridor()
 	treasure_index=-1
 	world.reset()
-	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; duck=0.0; duck_anim=0.0; duck_cd=0.0; duck_dir=0; duck_success=0.0; regen_ticks=0; regen_timer=0.0; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
+	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; shield_held=false; shield_slot=-1; parry=0.; duck=0.0; duck_anim=0.0; duck_cd=0.0; duck_dir=0; duck_success=0.0; regen_ticks=0; regen_timer=0.0; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
 	paused=false; _last_light_p=-999.0; _last_light_yaw=-999.0; _last_parry=-1.0; last_boss_leadup_tile=-1
 	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0; charm=0; luck=0; speed=0
 	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; merchant_bought_anything=false; merchant_farewell_wait=0.0; pending_merchant_item=-1
@@ -379,6 +383,7 @@ func damage(n):
 	hp-=n; flash=.45; shake=.35
 	if hp<=0:
 		state="dead"
+		release_shield(false)
 		duck=0.0; duck_anim=0.0; duck_cd=0.0; duck_dir=0; duck_success=0.0
 		regen_ticks=0
 		regen_timer=0.0
@@ -393,6 +398,8 @@ func damage(n):
 	if hp>0 and arm and hp<=cam.arm_loss_health:
 		arm=false
 		prosthetic_arm=false
+		if shield_held and guard_hand == 1:
+			release_shield(false)
 		if guard_hand==1: guard=0.
 		if parry_hand==1: parry=0.
 		flash=.9; shake=.7; say("You lose your arm")
@@ -487,6 +494,8 @@ func begin_talk():
 		state = "run"
 		return
 	if state != "run" or fight < 0 or tiles[fight].obj.talked or not tiles[fight].obj.can_talk: return
+	if shield_held:
+		release_shield(false)
 	audio.play("ui_hover")
 	talk_enemy = fight
 	var enemy = tiles[fight].obj
@@ -509,6 +518,21 @@ func talk_choice(index: int):
 	dialogue_wait = dialogue.length() / 30.0 + 1.5
 	state = "talk_reply"
 
+func release_slot(i: int):
+	if shield_held and shield_slot == i:
+		release_shield(true)
+
+func release_shield(apply_cooldown: bool = true):
+	if not shield_held:
+		return
+	var slot_idx: int = shield_slot
+	shield_held = false
+	shield_slot = -1
+	guard = 0.0
+	if apply_cooldown and slot_idx >= 0 and slot_idx < cd.size():
+		cd[slot_idx] = slot_cooldown(slot_idx)
+	weapons.set_shield_hold(guard_hand, false)
+
 func act(i):
 	if state == "talk":
 		talk_choice(i)
@@ -516,13 +540,23 @@ func act(i):
 	if transitioning or state!="run" or hit_stop_remaining > 0 or cd[i]>0 or weapons.intro_stage > 0: return
 	var id=slots[i]
 	if id.is_empty() or (slot_hands[i] == 1 and not arm): return
+	if id == "Shield":
+		if shield_held and shield_slot == i:
+			return
+		if shield_held:
+			release_shield(true)
+		guard_hand = slot_hands[i]
+		shield_held = true
+		shield_slot = i
+		guard = maxf(guard, 0.2)
+		audio.play("shield_raise")
+		weapons.set_shield_hold(guard_hand, true)
+		return
+	if shield_held and slot_hands[i] == guard_hand:
+		release_shield(true)
 	weapons.active_hand = slot_hands[i]
 	match id:
 		"Slash": pass
-		"Shield":
-			guard_hand = slot_hands[i]
-			guard=cam.guard_window
-			audio.play("shield_raise")
 		"Sword Parry", "Shield Parry":
 			parry_hand=slot_hands[i]
 			parry_kind="shield" if (id == "Shield Parry" or equipped[parry_hand] == "shield") else "sword"
@@ -577,6 +611,8 @@ func try_duck(dir: int = 0) -> bool:
 		return false
 	if duck_cd > 0.0 or duck_anim > 0.0:
 		return false
+	if shield_held:
+		release_shield(true)
 	duck_dir = clampi(dir, -1, 1)
 	duck = cam.duck_window
 	duck_anim = cam.duck_duration
@@ -618,9 +654,11 @@ func combat(enemy,dt):
 		audio.play("dodge_success")
 	elif guard>0:
 		if enemy.fast_unblockable:
+			release_shield(true)
 			guard=0.; say("Unblockable!"); audio.play("break"); damage(enemy.heavy_damage)
 			if hp>0: weapons.cue(&"guard_broken",arm)
 		elif enemy.heavy:
+			release_shield(true)
 			guard=0.; say("Guard broken"); audio.play("break"); damage(1)
 			if hp>0: weapons.cue(&"guard_broken",arm)
 		else:
@@ -767,6 +805,8 @@ func set_merchant_line(text: String):
 	merchant_line_age = 0.0
 
 func open_merchant(tile_idx: int):
+	if shield_held:
+		release_shield(false)
 	merchant_index = tile_idx
 	active_merchant = tiles[tile_idx].obj
 	active_merchant.roll_stock(not arm)
@@ -944,6 +984,8 @@ func _dev_warp(layer_idx: int, mode: String, show_card: bool):
 	if transitioning or state in ["title", "dead"]:
 		return
 	paused = false
+	shield_held = false
+	shield_slot = -1
 	weapons.set_playback_speed(movement_scale * attack_speed_multiplier())
 	clear_outgoing_corridor()
 	fight = -1; near = -1; projectile = -1; jt = -1; pending = 9
@@ -988,6 +1030,8 @@ func dev_open_boss_reward():
 	if transitioning or state in ["title", "dead"]:
 		return
 	paused = false
+	shield_held = false
+	shield_slot = -1
 	weapons.set_playback_speed(movement_scale * attack_speed_multiplier())
 	if last_boss_name.is_empty():
 		last_boss_name = "DEV RESPITE"
@@ -997,6 +1041,8 @@ func dev_boost():
 	if transitioning or state in ["title", "dead"]:
 		return
 	paused = false
+	shield_held = false
+	shield_slot = -1
 	weapons.set_playback_speed(movement_scale * attack_speed_multiplier())
 	arm = true
 	hp = maximum
@@ -1018,6 +1064,8 @@ func show_layer_card(layer_idx: int):
 		ui.refresh()
 
 func open_boss_reward():
+	if shield_held:
+		release_shield(false)
 	audio.play("shrine")
 	state = "boss_reward"
 	if ui:
@@ -1213,6 +1261,8 @@ func advance(dt):
 	if state=="run" and fight<0 and tiles.has(ahead):
 		var chest=tiles[ahead]
 		if chest.kind=="relic" and not chest.dead:
+			if shield_held:
+				release_shield(false)
 			treasure_index=ahead
 			state="treasure"
 		elif chest.kind=="merchant" and not chest.dead:
@@ -1306,6 +1356,11 @@ func _process(delta):
 			layer_card_timer = maxf(0.0, layer_card_timer - dt)
 		for i in 3: cd[i]=maxf(0.,cd[i]-dt)
 		guard=maxf(0.,guard-dt); parry=maxf(0.,parry-dt); flash=maxf(0.,flash-dt); shake=maxf(0.,shake-dt)
+		if shield_held:
+			if state == "run" and (guard_hand == 0 or arm):
+				guard = maxf(guard, 0.2)
+			else:
+				release_shield(false)
 		duck=maxf(0.0,duck-dt); duck_anim=maxf(0.0,duck_anim-dt); duck_cd=maxf(0.0,duck_cd-dt); duck_success=maxf(0.0,duck_success-dt)
 		slash=maxf(0.,slash-dt); success=maxf(0.,success-dt); bash=maxf(0.,bash-dt); notice_t=maxf(0.,notice_t-dt); dregs_popup_t=maxf(0.,dregs_popup_t-dt)
 		if regen_ticks > 0:
@@ -1347,6 +1402,8 @@ func _process(delta):
 				transition_overlay.color.a = clampf((pit_jump_t - 0.50) / 0.55, 0.0, 1.0)
 			if pit_jump_t >= 1.15 and not pit_landed:
 				pit_landed = true
+				shield_held = false
+				shield_slot = -1
 				transition_overlay.color.a = 1.0
 				step_distance_offset += p
 				clear_outgoing_corridor()

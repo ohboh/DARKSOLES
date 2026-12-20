@@ -105,7 +105,7 @@ torch_11={
 }
 visual_mode={
 "type": "float",
-"value": 0.0
+"value": 4.0
 }
 layer_mood={
 "type": "float",
@@ -113,5 +113,5 @@ layer_mood={
 }
 bilinear_filter={
 "type": "float",
-"value": 0.0
+"value": 1.0
 }

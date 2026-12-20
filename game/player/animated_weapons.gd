@@ -22,6 +22,10 @@ func configure(kinds: Array):
 		rigs[hand].rest_transform = rigs[hand].transform
 		rigs[hand].reset_playback()
 
+func set_shield_hold(hand: int, holding: bool):
+	if hand >= 0 and hand < rigs.size():
+		rigs[hand].set_shield_hold(holding)
+
 func cue(action: StringName, has_left: bool):
 	if active_hand == 1 and not has_left: return
 	rigs[active_hand].cue(action, true)

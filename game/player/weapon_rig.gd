@@ -16,6 +16,7 @@ var shield_material: ShaderMaterial
 var shield_outline: ShaderMaterial
 var outlined_materials: Array[Dictionary] = []
 var outlines_enabled := false
+var shield_holding := false
 @export_group("Impact timing")
 ## Seconds into each slash at which damage lands.
 @export var slash_impact_times := PackedFloat32Array([0.20, 0.20, 0.20])
@@ -169,6 +170,7 @@ func hold_idle(side: int):
 
 func start_run():
 	reset_playback()
+	shield_holding = false
 	intro_stage = 1
 	players[1].play(shield_return, 0.0)
 	players[1].seek(0, true)
@@ -200,6 +202,16 @@ func finish_action(clip: StringName, side: int):
 			hold_idle(2)
 			intro_stage = 0
 		return
+	if intro_stage == 0 and side == 1 and shield_holding:
+		if clip == shield_use:
+			players[1].pause()
+			return
+		elif clip == shield_parry:
+			if players[1].has_animation(shield_use):
+				players[1].play(shield_use, 0.04)
+				players[1].seek(players[1].get_animation(shield_use).length, true)
+				players[1].pause()
+			return
 	var return_clip: StringName = sword_return if side == 0 else (shield_return if side == 1 else cross_return)
 	if clip != return_clip and players[side].has_animation(return_clip):
 		play_clip(side, return_clip)
@@ -211,6 +223,18 @@ func play_clip(side: int, clip: StringName):
 		players[side].play(clip, 0.04)
 		if clip in sword_slashes: get_tree().call_group("game_audio", "play", "swing")
 		elif clip == shield_bash: get_tree().call_group("game_audio", "play", "bash")
+
+func set_shield_hold(holding: bool):
+	if holding:
+		shield_holding = true
+		if intro_stage == 0:
+			play_clip(1, shield_use)
+	else:
+		if not shield_holding:
+			return
+		shield_holding = false
+		if intro_stage == 0:
+			play_clip(1, shield_return)
 
 func cue(action: StringName, has_left: bool):
 	if intro_stage > 0: return
@@ -306,6 +330,7 @@ func set_outlines_enabled(enabled: bool):
 
 func reset_playback():
 	intro_stage = 0
+	shield_holding = false
 	next_slash = 0
 	previous_distance = 0.0
 	walk_strength = 0.0

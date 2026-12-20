@@ -2,6 +2,9 @@ class_name PsxMaterial
 extends RefCounted
 
 const SHADER := preload("res://game/rendering/shaders/psx_dungeon.gdshader")
+const SHADER_LINEAR := preload("res://game/rendering/shaders/psx_dungeon_linear.gdshader")
+const ILLUSTRATION_SHADER := preload("res://game/rendering/shaders/illustration.gdshader")
+const ILLUSTRATION_SHADER_LINEAR := preload("res://game/rendering/shaders/illustration_linear.gdshader")
 const OUTLINE_SHADER := preload("res://game/rendering/shaders/contour.gdshader")
 const OMEN_SHADER := preload("res://game/rendering/shaders/route_omen.gdshader")
 const WICK_SHADER := preload("res://game/rendering/shaders/wick.gdshader")
@@ -10,6 +13,7 @@ const RED_MATERIALS := ["M_BannerCloth", "M_TorchFlame", "M_GlowingEmbers"]
 const EMISSIVE_MATERIALS := ["M_TorchFlame", "M_GlowingEmbers"]
 
 static var outlines_enabled := false
+static var bilinear_enabled := true
 
 static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outline_width: float = 0.0, lift_override: float = 0.04, contrast_override: float = 1.25, light_boost: float = 1.0, rim_strength: float = 0.0, uv_scroll: Vector2 = Vector2.ZERO, cave_stars: float = 0.0, detail_tex: Texture2D = null) -> void:
 	if root == null:
@@ -30,7 +34,7 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 				continue
 			for surface in mi.mesh.get_surface_count():
 				var src := mi.get_active_material(surface)
-				if src is ShaderMaterial and (src as ShaderMaterial).shader == SHADER:
+				if src is ShaderMaterial and ((src as ShaderMaterial).shader == SHADER or (src as ShaderMaterial).shader == SHADER_LINEAR):
 					continue
 				var tex: Texture2D = null
 				var pigment := Color.WHITE
@@ -76,7 +80,7 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 				var mat: ShaderMaterial = cache.get(key)
 				if mat == null:
 					mat = ShaderMaterial.new()
-					mat.shader = SHADER
+					mat.shader = SHADER_LINEAR if bilinear_enabled else SHADER
 					if tex:
 						mat.set_shader_parameter("atlas", tex)
 					if detail_tex != null:
@@ -132,6 +136,31 @@ static func sync_outlines(cache: Dictionary, enabled: bool) -> void:
 			else:
 				val.next_pass = null
 
+static func sync_bilinear(cache: Dictionary, enabled: bool) -> void:
+	bilinear_enabled = enabled
+	var target_shader := SHADER_LINEAR if enabled else SHADER
+	for val in cache.values():
+		if val is ShaderMaterial:
+			var sh := (val as ShaderMaterial).shader
+			if sh == SHADER or sh == SHADER_LINEAR:
+				(val as ShaderMaterial).shader = target_shader
+
+static func sync_illustrations(root: Node, enabled: bool) -> void:
+	if root == null:
+		return
+	var target_shader := ILLUSTRATION_SHADER_LINEAR if enabled else ILLUSTRATION_SHADER
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		for child in node.get_children():
+			stack.append(child)
+		if node is MeshInstance3D:
+			var mi := node as MeshInstance3D
+			if mi.material_override is ShaderMaterial:
+				var mat := mi.material_override as ShaderMaterial
+				if mat.shader == ILLUSTRATION_SHADER or mat.shader == ILLUSTRATION_SHADER_LINEAR:
+					mat.shader = target_shader
+
 static func _has_animation_player(node: Node) -> bool:
 	for child in node.get_children():
 		if child is AnimationPlayer or _has_animation_player(child):
@@ -180,7 +209,7 @@ static func merge_static_meshes(root: Node3D, exclude_roots: Array[Node] = []) -
 			var added_any := false
 			for s in mi.mesh.get_surface_count():
 				var mat := mi.get_active_material(s)
-				if mat is ShaderMaterial and (mat as ShaderMaterial).shader == SHADER:
+				if mat is ShaderMaterial and ((mat as ShaderMaterial).shader == SHADER or (mat as ShaderMaterial).shader == SHADER_LINEAR):
 					if not grouped.has(mat):
 						grouped[mat] = []
 					(grouped[mat] as Array).append({"mesh": mi.mesh, "surface": s, "xform": rel})

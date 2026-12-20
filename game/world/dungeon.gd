@@ -668,12 +668,14 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 				t.obj=scene.instantiate()
 				t.obj.position.x = float(t.trail_mid_x)
 				node.add_child(t.obj)
+				PsxMaterial.sync_illustrations(t.obj, PsxMaterial.bilinear_enabled)
 				t.obj.start_encounter(p)
 			"shrine","relic":
 				var scene=shrine_scene if t.kind=="shrine" else treasure_scene
 				t.obj=scene.instantiate()
 				t.obj.position.x = float(t.trail_mid_x)
 				node.add_child(t.obj)
+				PsxMaterial.sync_illustrations(t.obj, PsxMaterial.bilinear_enabled)
 				if t.kind=="shrine":
 					for marker in t.obj.find_children("*", "Marker3D", true, false):
 						if marker is Marker3D and marker.is_in_group("torch_sources"):
@@ -686,6 +688,7 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 				t.obj=mscene.instantiate()
 				t.obj.position.x = float(t.trail_mid_x)
 				node.add_child(t.obj)
+				PsxMaterial.sync_illustrations(t.obj, PsxMaterial.bilinear_enabled)
 				for marker in t.obj.find_children("*", "Marker3D", true, false):
 					if marker is Marker3D and marker.is_in_group("torch_sources"):
 						node.light_markers.append(marker as Marker3D)

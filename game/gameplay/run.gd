@@ -172,6 +172,11 @@ func set_bilinear_filtering(enabled: bool):
 	RenderingServer.global_shader_parameter_set("bilinear_filter", 1.0 if enabled else 0.0)
 	if world_display != null:
 		world_display.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if enabled else CanvasItem.TEXTURE_FILTER_NEAREST
+	if world != null:
+		PsxMaterial.sync_bilinear(world.psx_material_cache, enabled)
+		PsxMaterial.sync_illustrations(world, enabled)
+	if weapons != null:
+		weapons.set_bilinear_enabled(enabled)
 	if ui:
 		ui.refresh()
 
@@ -687,6 +692,7 @@ func decide_treasure(open:bool):
 		chest.obj = ambush_scene.instantiate()
 		chest.obj.position.x = prev_x
 		chest.node.add_child(chest.obj)
+		PsxMaterial.sync_illustrations(chest.obj, bilinear_filtering)
 		chest.obj.start_encounter(p)
 		chest.kind = "foe"
 		chest.dead = false
@@ -875,6 +881,7 @@ func threaten_merchant():
 	var foe = hostile_res.instantiate()
 	foe.position.x = prev_x
 	tile.node.add_child(foe)
+	PsxMaterial.sync_illustrations(foe, bilinear_filtering)
 	foe.start_encounter(p)
 	foe.talked = true
 	foe.provoke()

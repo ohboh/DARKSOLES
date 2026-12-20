@@ -11,23 +11,6 @@ global uniform vec3 torch_9;
 global uniform vec3 torch_10;
 global uniform vec3 torch_11;
 global uniform float layer_mood;
-global uniform float bilinear_filter;
-
-vec4 sample_filtered(sampler2D tex, vec2 uv) {
-	if (bilinear_filter < 0.5) {
-		return texture(tex, uv);
-	}
-	vec2 ts = vec2(textureSize(tex, 0));
-	vec2 tc = uv * ts - 0.5;
-	vec2 f = fract(tc);
-	vec2 base = (floor(tc) + 0.5) / ts;
-	vec2 step_uv = 1.0 / ts;
-	vec4 c00 = texture(tex, base);
-	vec4 c10 = texture(tex, base + vec2(step_uv.x, 0.0));
-	vec4 c01 = texture(tex, base + vec2(0.0, step_uv.y));
-	vec4 c11 = texture(tex, base + step_uv);
-	return mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);
-}
 
 float pool(vec3 point, vec3 center, float radius) {
 	vec3 offset = point - center;

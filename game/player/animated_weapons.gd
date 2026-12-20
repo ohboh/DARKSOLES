@@ -42,6 +42,9 @@ func set_playback_speed(speed: float):
 func set_outlines_enabled(enabled: bool):
 	for rig in rigs: rig.set_outlines_enabled(enabled)
 
+func set_bilinear_enabled(enabled: bool):
+	for rig in rigs: rig.set_bilinear_enabled(enabled)
+
 func animate(run, dt):
 	for hand in 2:
 		rigs[hand].visible = hand == 0 or run.arm

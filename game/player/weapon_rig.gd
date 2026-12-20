@@ -14,8 +14,11 @@ var rest_transform := Transform3D.IDENTITY
 var current_shield_depth := -1.0
 var shield_material: ShaderMaterial
 var shield_outline: ShaderMaterial
+const WEAPON_SHADER := preload("res://game/rendering/shaders/weapon.gdshader")
+const WEAPON_SHADER_LINEAR := preload("res://game/rendering/shaders/weapon_linear.gdshader")
 var outlined_materials: Array[Dictionary] = []
 var outlines_enabled := false
+var bilinear_enabled := true
 var shield_holding := false
 @export_group("Impact timing")
 ## Seconds into each slash at which damage lands.
@@ -133,7 +136,7 @@ func _ready():
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var original = mesh.get_active_material(0)
 		var material := ShaderMaterial.new()
-		material.shader = preload("res://game/rendering/shaders/weapon.gdshader")
+		material.shader = WEAPON_SHADER_LINEAR if bilinear_enabled else WEAPON_SHADER
 		if original is BaseMaterial3D and original.albedo_texture:
 			material.set_shader_parameter("atlas", original.albedo_texture)
 		elif book_armature and book_armature.is_ancestor_of(mesh):
@@ -327,6 +330,14 @@ func set_outlines_enabled(enabled: bool):
 		var outline := entry["outline"] as ShaderMaterial
 		if mat:
 			mat.next_pass = outline if enabled else null
+
+func set_bilinear_enabled(enabled: bool):
+	bilinear_enabled = enabled
+	var target_shader := WEAPON_SHADER_LINEAR if enabled else WEAPON_SHADER
+	for entry in outlined_materials:
+		var mat := entry["mat"] as ShaderMaterial
+		if mat:
+			mat.shader = target_shader
 
 func reset_playback():
 	intro_stage = 0

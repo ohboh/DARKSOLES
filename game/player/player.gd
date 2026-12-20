@@ -7,6 +7,9 @@ extends Camera3D
 @export_range(1,50) var starting_health := 5
 @export var guard_window := .7
 @export var parry_window := .22
+@export var duck_window := .14
+@export var duck_duration := .30
+@export var duck_cooldown := .90
 @export_range(1,20) var sword_damage := 1
 @export_range(0,20) var bash_max_damage := 1
 @export_range(.05,5,.05) var bash_stun := 1.3

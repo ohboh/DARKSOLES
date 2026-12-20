@@ -13,6 +13,8 @@ extends Node
 	"parry": -4,
 	"shield_parry": -5,
 	"parry_swing": -17,
+	"dodge": -11,
+	"dodge_success": -8,
 	"bash": -11,
 	"hurt": -11,
 	"death": -12,
@@ -44,6 +46,8 @@ const DEFAULT_EVENT_LEVELS := {
 	"ui_cancel": -20.0,
 	"ui_hover": -23.0,
 	"layer_card": -9.0,
+	"dodge": -11.0,
+	"dodge_success": -8.0,
 }
 const SOUNDS = {
 	"step": preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_1.wav"),
@@ -73,6 +77,8 @@ const SOUNDS = {
 		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Shield Deflection 04_GNOMO_WLDP.wav"),
 	],
 	"parry_swing": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Dodge Woosh_GNOMO_WLDP.wav"),
+	"dodge": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Dodge Woosh_GNOMO_WLDP.wav"),
+	"dodge_success": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Dodge Woosh_GNOMO_WLDP.wav"),
 	"bash": [
 		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Axe Woosh 01_GNOMO_WLDP.wav"),
 		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Axe Woosh 02_GNOMO_WLDP.wav"),

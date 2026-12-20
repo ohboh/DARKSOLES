@@ -67,6 +67,11 @@ var cd=[0.,0.,0.]
 var arm=true
 var guard=0.
 var parry=0.
+var duck: float = 0.0
+var duck_anim: float = 0.0
+var duck_cd: float = 0.0
+var duck_dir: int = 0
+var duck_success: float = 0.0
 var regen_ticks: int = 0
 var regen_timer: float = 0.0
 var flash=0.
@@ -261,7 +266,7 @@ func reset_run(with_music: bool = true):
 	clear_outgoing_corridor()
 	treasure_index=-1
 	world.reset()
-	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; regen_ticks=0; regen_timer=0.0; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
+	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; parry=0.; duck=0.0; duck_anim=0.0; duck_cd=0.0; duck_dir=0; duck_success=0.0; regen_ticks=0; regen_timer=0.0; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
 	paused=false; _last_light_p=-999.0; _last_light_yaw=-999.0; _last_parry=-1.0; last_boss_leadup_tile=-1
 	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0; charm=0; luck=0; speed=0
 	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; merchant_bought_anything=false; merchant_farewell_wait=0.0; pending_merchant_item=-1
@@ -315,6 +320,7 @@ func damage(n):
 	hp-=n; flash=.45; shake=.35
 	if hp<=0:
 		state="dead"
+		duck=0.0; duck_anim=0.0; duck_cd=0.0; duck_dir=0; duck_success=0.0
 		regen_ticks=0
 		regen_timer=0.0
 		audio.play("death")
@@ -487,6 +493,19 @@ func resolve_weapon_strike(action: StringName, hand: int):
 			bash = .2
 			hit(fight, randi_range(0, cam.bash_max_damage), cam.bash_stun)
 
+func try_duck(dir: int = 0) -> bool:
+	if transitioning or paused or state != "run" or fight < 0 or hit_stop_remaining > 0 or weapons.intro_stage > 0:
+		return false
+	if duck_cd > 0.0 or duck_anim > 0.0:
+		return false
+	duck_dir = clampi(dir, -1, 1)
+	duck = cam.duck_window
+	duck_anim = cam.duck_duration
+	duck_cd = cam.duck_cooldown / cooldown_speed_multiplier()
+	guard = 0.0
+	audio.play("dodge")
+	return true
+
 func combat(enemy,dt):
 	if not enemy.advance_attack(dt,p): return
 	if parry>0:
@@ -497,6 +516,12 @@ func combat(enemy,dt):
 		say("PARRY")
 		audio.play("shield_parry" if parry_kind == "shield" else "parry")
 		weapons.cue(&"parry_success",arm)
+	elif duck > 0.0:
+		duck = 0.0
+		duck_success = 0.26
+		shake = maxf(shake, 0.08)
+		say("DUCKED" if duck_dir == 0 else "EVADED")
+		audio.play("dodge_success")
 	elif guard>0:
 		if enemy.fast_unblockable:
 			guard=0.; say("Unblockable!"); audio.play("break"); damage(enemy.heavy_damage)
@@ -817,6 +842,7 @@ func _dev_warp(layer_idx: int, mode: String, show_card: bool):
 	weapons.set_playback_speed(movement_scale * attack_speed_multiplier())
 	clear_outgoing_corridor()
 	fight = -1; near = -1; projectile = -1; jt = -1; pending = 9
+	duck = 0.0; duck_anim = 0.0; duck_cd = 0.0; duck_dir = 0; duck_success = 0.0
 	treasure_index = -1; merchant_index = -1; active_merchant = null; pending_merchant_item = -1
 	last_boss_leadup_tile = -1; pending_boss_reward = false
 	p = 0.0; origin = Vector3.ZERO; heading = 0.0; anchor = 0.0; light_dirty = true
@@ -1136,6 +1162,7 @@ func _process(delta):
 			layer_card_timer = maxf(0.0, layer_card_timer - dt)
 		for i in 3: cd[i]=maxf(0.,cd[i]-dt)
 		guard=maxf(0.,guard-dt); parry=maxf(0.,parry-dt); flash=maxf(0.,flash-dt); shake=maxf(0.,shake-dt)
+		duck=maxf(0.0,duck-dt); duck_anim=maxf(0.0,duck_anim-dt); duck_cd=maxf(0.0,duck_cd-dt); duck_success=maxf(0.0,duck_success-dt)
 		slash=maxf(0.,slash-dt); success=maxf(0.,success-dt); bash=maxf(0.,bash-dt); notice_t=maxf(0.,notice_t-dt); dregs_popup_t=maxf(0.,dregs_popup_t-dt)
 		if regen_ticks > 0:
 			regen_timer -= dt
@@ -1182,10 +1209,24 @@ func _process(delta):
 		var boss_dist: float = float(near) - p
 		if boss_dist < 2.6:
 			pitch_target += deg_to_rad(8.5) * smoothstep(2.6, 1.3, boss_dist)
+	var duck_w: float = 0.0
+	if duck_anim > 0.0:
+		var duck_p: float = 1.0 - duck_anim / maxf(0.01, cam.duck_duration)
+		duck_w = smoothstep(0.0, 0.30, duck_p) if duck_p < 0.30 else (1.0 - smoothstep(0.30, 1.0, duck_p))
+	var duck_offset := Vector3.ZERO
+	var duck_roll: float = 0.0
+	if duck_w > 0.001:
+		if duck_dir == 0:
+			duck_offset = Vector3(0.0, -0.44 * duck_w, 0.0)
+			pitch_target -= deg_to_rad(5.5) * duck_w
+		else:
+			duck_offset = Vector3(float(duck_dir) * 0.36 * duck_w, -0.24 * duck_w, 0.0).rotated(Vector3.UP, yaw)
+			duck_roll = -float(duck_dir) * deg_to_rad(8.5) * duck_w
 	cam.rotation.x=lerp_angle(cam.rotation.x,pitch_target,1.-exp(-7.*dt))
 	cam.rotation.y=yaw
+	cam.rotation.z=duck_roll
 	var shake_offset := Vector3(sin(time * 97.0) * shake * 0.06, cos(time * 83.0) * shake * 0.04, 0.0).rotated(Vector3.UP, yaw)
-	cam.position = loc + Vector3(0.0, eye_height + 0.018 * sin(p * TAU), 0.0) + shake_offset
+	cam.position = loc + Vector3(0.0, eye_height + 0.018 * sin(p * TAU), 0.0) + shake_offset + duck_offset
 	weapons.animate(self,dt)
 	audio.update_steps(p, state=="run" and fight<0 and weapons.intro_stage==0, weapons.steps_per_tile)
 	bolt.visible=projectile>=0 and tiles.has(projectile)

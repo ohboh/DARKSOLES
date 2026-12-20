@@ -11,6 +11,11 @@ var _pause_cursor: bool = false
 var _stick_latch: Vector2i = Vector2i.ZERO
 var _lt_pressed: bool = false
 var _rt_pressed: bool = false
+const SWIPE_MIN_RATIO := 0.075
+var _swipe_active: bool = false
+var _swipe_triggered: bool = false
+var _swipe_start: Vector2 = Vector2.ZERO
+var _swipe_index: int = -1
 @export var descriptions={"Shield Bash":"Staggers a foe.","Fireball":"Burns the nearest foe.","Mend":"Restores one life.","Banish":"Oneshot undead. Does nothing to other foes.","Prayer":"Gradually restores 3 life over time."}
 @export_group("Layer Title Fonts")
 @export var gaol_title_font: Font
@@ -154,7 +159,11 @@ func refresh():
 	else:
 		_pause_cursor = false
 		_pause_index = 0
-	var need_overlay_draw: bool = run.success > 0.0 or run.fight >= 0
+	if run.paused or run.state != "run" or run.fight < 0:
+		_swipe_active = false
+		_swipe_triggered = false
+		_swipe_index = -1
+	var need_overlay_draw: bool = run.success > 0.0 or run.duck_success > 0.0 or run.fight >= 0
 	if need_overlay_draw or _had_overlay_draw:
 		_had_overlay_draw = need_overlay_draw
 		queue_redraw()
@@ -163,6 +172,16 @@ func _draw():
 	if not run or not $Play.visible or run.state in ["talk", "talk_reply", "defeat_farewell"]: return
 	draw_set_transform(Vector2.ZERO,0,size/Vector2(540,1170))
 	if run.success>0: draw_arc(Vector2(270,491),6+(0.3-run.success)*648,0,TAU,72,Color.WHITE,2)
+	if run.duck_success > 0.0:
+		var t_ev: float = 1.0 - clampf(run.duck_success / 0.26, 0.0, 1.0)
+		var ev_col := Color(0.88, 0.96, 1.0, (1.0 - t_ev) * 0.85)
+		if run.duck_dir == 0:
+			var y_off: float = 590.0 + t_ev * 48.0
+			draw_polyline(PackedVector2Array([Vector2(215, y_off - 24), Vector2(270, y_off), Vector2(325, y_off - 24)]), ev_col, 3.0)
+		else:
+			var side: float = float(run.duck_dir)
+			var x_off: float = 270.0 + side * (110.0 + t_ev * 55.0)
+			draw_polyline(PackedVector2Array([Vector2(x_off - side * 24.0, 445), Vector2(x_off, 491), Vector2(x_off - side * 24.0, 537)]), ev_col, 3.0)
 	if run.fight<0: return
 	var enemy=run.tiles[run.fight].obj
 	var center=run.cam.unproject_position(enemy.glow.global_position)*Vector2(540,1170)/size
@@ -180,10 +199,35 @@ func _draw():
 func _gui_input(event):
 	if not run or run.paused: return
 	if event is InputEventScreenTouch or event is InputEventMouseButton:
-		if not event.pressed: return
-		if event is InputEventMouseButton and event.button_index!=MOUSE_BUTTON_LEFT: return
-		if event.position.y < $Play/BottomRow.position.y:
-			run.choose(clampi(int(event.position.x/size.x*3.),0,2)-1)
+		if event is InputEventMouseButton and event.button_index != MOUSE_BUTTON_LEFT: return
+		if event.pressed:
+			if event.position.y < $Play/BottomRow.position.y:
+				if run.state == "run" and run.fight >= 0:
+					_swipe_active = true
+					_swipe_triggered = false
+					_swipe_start = event.position
+					_swipe_index = event.index if event is InputEventScreenTouch else -1
+				else:
+					run.choose(clampi(int(event.position.x/size.x*3.),0,2)-1)
+		else:
+			if _swipe_active and (not (event is InputEventScreenTouch) or event.index == _swipe_index):
+				_swipe_active = false
+				_swipe_triggered = false
+				_swipe_index = -1
+	elif event is InputEventScreenDrag or (event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0):
+		if _swipe_active and not _swipe_triggered and run.state == "run" and run.fight >= 0:
+			if event is InputEventScreenDrag and event.index != _swipe_index: return
+			var delta: Vector2 = event.position - _swipe_start
+			var threshold: float = maxf(28.0, minf(size.x, size.y) * SWIPE_MIN_RATIO)
+			if delta.length() >= threshold:
+				if absf(delta.x) > absf(delta.y):
+					_swipe_triggered = true
+					run.try_duck(-1 if delta.x < 0.0 else 1)
+					refresh()
+				elif delta.y > 0.0:
+					_swipe_triggered = true
+					run.try_duck(0)
+					refresh()
 
 func _is_two_choice_menu() -> bool:
 	if run.state in ["treasure", "wraps_offer", "weapon_offer", "weapon_hand", "merchant", "merchant_talk", "boss_stat_guile"]:
@@ -319,11 +363,28 @@ func _handle_key_input(event: InputEventKey):
 		KEY_3, KEY_C, KEY_L:
 			_press_slot(2)
 			get_viewport().set_input_as_handled()
+		KEY_Q:
+			if run.state == "run" and run.fight >= 0:
+				run.try_duck(-1)
+				refresh()
+				get_viewport().set_input_as_handled()
+		KEY_E:
+			if run.state == "run" and run.fight >= 0:
+				run.try_duck(1)
+				refresh()
+				get_viewport().set_input_as_handled()
 		KEY_LEFT, KEY_A:
 			_press_direction(-1)
 			get_viewport().set_input_as_handled()
-		KEY_UP, KEY_DOWN, KEY_W, KEY_S:
+		KEY_UP, KEY_W:
 			_press_direction(0)
+			get_viewport().set_input_as_handled()
+		KEY_DOWN, KEY_S:
+			if run.state == "run" and run.fight >= 0:
+				run.try_duck(0)
+				refresh()
+			else:
+				_press_direction(0)
 			get_viewport().set_input_as_handled()
 		KEY_RIGHT, KEY_D:
 			_press_direction(1)
@@ -401,13 +462,28 @@ func _handle_joy_button(event: InputEventJoypadButton):
 			_press_space()
 			get_viewport().set_input_as_handled()
 		JOY_BUTTON_DPAD_LEFT:
-			_press_direction(-1)
+			if run.state == "run" and run.fight >= 0:
+				run.try_duck(-1)
+				refresh()
+			else:
+				_press_direction(-1)
 			get_viewport().set_input_as_handled()
-		JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN:
+		JOY_BUTTON_DPAD_UP:
 			_press_direction(0)
 			get_viewport().set_input_as_handled()
+		JOY_BUTTON_DPAD_DOWN:
+			if run.state == "run" and run.fight >= 0:
+				run.try_duck(0)
+				refresh()
+			else:
+				_press_direction(0)
+			get_viewport().set_input_as_handled()
 		JOY_BUTTON_DPAD_RIGHT:
-			_press_direction(1)
+			if run.state == "run" and run.fight >= 0:
+				run.try_duck(1)
+				refresh()
+			else:
+				_press_direction(1)
 			get_viewport().set_input_as_handled()
 
 func _handle_joy_motion(event: InputEventJoypadMotion):
@@ -428,7 +504,17 @@ func _handle_joy_motion(event: InputEventJoypadMotion):
 					_move_pause(dir.y)
 					get_viewport().set_input_as_handled()
 			elif run.state not in ["title", "dead"]:
-				_press_direction(dir.x if dir.x != 0 else 0)
+				if run.state == "run" and run.fight >= 0:
+					if dir.x != 0:
+						run.try_duck(dir.x)
+						refresh()
+					elif dir.y > 0:
+						run.try_duck(0)
+						refresh()
+					else:
+						_press_direction(0)
+				else:
+					_press_direction(dir.x if dir.x != 0 else 0)
 				get_viewport().set_input_as_handled()
 		JOY_AXIS_TRIGGER_LEFT:
 			if event.axis_value <= TRIGGER_RELEASE:

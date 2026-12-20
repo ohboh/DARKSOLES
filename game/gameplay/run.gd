@@ -147,16 +147,15 @@ func _sync_3d_resolution_scale():
 	if vp != null:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 		vp.scaling_3d_scale = 1.0
-	var base_size: Vector2 = vp.get_visible_rect().size if vp != null else Vector2(540.0, 1170.0)
-	if base_size.x < 1.0 or base_size.y < 1.0:
-		base_size = Vector2(540.0, 1170.0)
+	var phys_size: Vector2 = Vector2(vp.size) if vp != null else Vector2(540.0, 1170.0)
+	if phys_size.x < 1.0 or phys_size.y < 1.0:
+		phys_size = Vector2(540.0, 1170.0)
+	var base_cell: float = maxf(1.0, floor(phys_size.x / 540.0 + 0.5))
+	var base_size: Vector2 = phys_size / base_cell
 	if world_viewport != null:
 		if visual_mode == VisualMode.TRUE_PSX:
 			var s: float = clampf(true_psx_scale, 0.25, 1.0)
-			var target_size := Vector2i(maxi(64, roundi(base_size.x * s)), maxi(64, roundi(base_size.y * s)))
-			world_viewport.size = target_size
-			if post:
-				post.set_shader_parameter("true_psx_res", Vector2(target_size))
+			world_viewport.size = Vector2i(maxi(64, roundi(base_size.x * s)), maxi(64, roundi(base_size.y * s)))
 		else:
 			world_viewport.size = Vector2i(maxi(64, roundi(base_size.x)), maxi(64, roundi(base_size.y)))
 	if post:

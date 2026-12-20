@@ -1027,10 +1027,44 @@ func _spawn_forest_tree(is_mushroom: bool, is_far: bool, pos: Vector3, scale_val
 	if is_mushroom:
 		if not is_far and randf() < 0.16 and not forest_trees_near.is_empty():
 			return _spawn_forest_prop(forest_trees_near[1], pos, scale_val * 0.78, rot_y, material_cache, parent_node, 1.25)
-		var m_pool: Array[PackedScene] = mushroom_giants_far if is_far else mushroom_giants_near
-		if m_pool.is_empty():
+		var near_pool: Array[PackedScene] = mushroom_giants_near if not mushroom_giants_near.is_empty() else mushroom_giants_far
+		var far_pool: Array[PackedScene] = mushroom_giants_far if not mushroom_giants_far.is_empty() else mushroom_giants_near
+		if near_pool.is_empty():
 			return null
-		return _spawn_forest_prop(m_pool.pick_random(), pos, scale_val * 1.18, rot_y, material_cache, parent_node, 1.38)
+		var tier: float = randf()
+		var chosen_pool: Array[PackedScene] = near_pool
+		var tier_scale: float = 1.0
+		var spawn_pos: Vector3 = pos
+		var side_sign: float = 1.0 if pos.x >= 0.0 else -1.0
+		if not is_far:
+			if tier < 0.28:
+				tier_scale = randf_range(0.62, 1.05)
+				chosen_pool = near_pool
+			elif tier < 0.72:
+				tier_scale = randf_range(1.20, 1.95)
+				chosen_pool = near_pool
+			elif tier < 0.90:
+				tier_scale = randf_range(2.05, 2.75)
+				chosen_pool = near_pool
+				spawn_pos.x += side_sign * 0.55
+			else:
+				tier_scale = randf_range(2.65, 3.35)
+				chosen_pool = far_pool
+				spawn_pos.x += side_sign * 1.10
+		else:
+			if tier < 0.20:
+				tier_scale = randf_range(1.05, 1.65)
+				chosen_pool = near_pool
+			elif tier < 0.62:
+				tier_scale = randf_range(1.75, 2.55)
+				chosen_pool = far_pool
+			else:
+				tier_scale = randf_range(2.15, 2.75) if absf(pos.x) >= 10.5 else randf_range(2.65, 3.50)
+				chosen_pool = far_pool
+		var final_scale: float = tier_scale * clampf(scale_val, 0.88, 1.15)
+		if final_scale >= 2.3:
+			spawn_pos.y -= 0.14
+		return _spawn_forest_prop(chosen_pool.pick_random(), spawn_pos, final_scale, rot_y, material_cache, parent_node, 1.38)
 	# Dark Forest mixes verified StarkCrafts trees with PSX_Trees GLBs for rich silhouette variety.
 	if randf() < 0.42:
 		var sc_keys: Array = ["PSX_Tree3", "PSX_Tree4", "PSX_Tree2"] if is_far else ["PSX_Tree1", "PSX_Tree2", "PSX_Tree4"]
@@ -1136,7 +1170,10 @@ func _build_forest_tile(index: int, exits: Dictionary, encounter_kind: String, s
 		for side in [-1, 1]:
 			var bx_z: float = 0.6 if encounter_kind == "boss" else 0.0
 			_spawn_brazier_at(Vector3(float(side) * 3.1, 0.0, bx_z), 0.96, material_cache)
-			_spawn_forest_tree(true, true, Vector3(float(side) * randf_range(5.2, 6.4), -0.06, -0.8), randf_range(1.12, 1.42), randf_range(0.0, TAU), material_cache)
+			if not mushroom_giants_far.is_empty():
+				_spawn_forest_prop(mushroom_giants_far.pick_random(), Vector3(float(side) * randf_range(5.8, 6.6), -0.18, -0.8), randf_range(2.50, 3.20), randf_range(0.0, TAU), material_cache, null, 1.38)
+			else:
+				_spawn_forest_tree(true, true, Vector3(float(side) * randf_range(5.8, 6.6), -0.06, -0.8), randf_range(1.12, 1.15), randf_range(0.0, TAU), material_cache)
 			_spawn_forest_tree(false, true, Vector3(float(side) * randf_range(7.8, 9.6), -0.08, 0.9), randf_range(0.95, 1.24), randf_range(0.0, TAU), material_cache)
 			for k in 3:
 				var cx: float = float(side) * randf_range(4.3, 7.2)
@@ -1185,7 +1222,8 @@ func _build_forest_tile(index: int, exits: Dictionary, encounter_kind: String, s
 			var ucx: float = _trail_x_at_z(uz, trail_data)
 			var ux: float = ucx + s_f * randf_range(1.55, 2.75)
 			if absf(ux) <= 11.8:
-				_spawn_forest_cover(is_mushroom, Vector3(ux, -0.02, uz), randf_range(0.88, 1.28), randf_range(0.0, TAU), material_cache)
+				var cover_sc: float = randf_range(0.65, 1.55) if is_mushroom else randf_range(0.88, 1.28)
+				_spawn_forest_cover(is_mushroom, Vector3(ux, -0.02, uz), cover_sc, randf_range(0.0, TAU), material_cache)
 		# Mid-height shrubs, brambles, logs, stumps & mossy rocks filling between trunks.
 		var shrub_n: int = 3 if randf() < 0.60 else 2
 		for si in shrub_n:

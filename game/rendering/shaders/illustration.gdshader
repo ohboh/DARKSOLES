@@ -80,7 +80,7 @@ void fragment() {
 		vec3 df_light = dark_fantasy_light(point, CAMERA_POSITION_WORLD, TIME) * 1.15 + vec3(0.14, 0.13, 0.15);
 		vec3 sprite_col = mix(display_ink, sqrt(max(display_ink, vec3(0.0))), 0.16) * df_light;
 		vec3 lit = mix(sprite_col, vec3(1.0), hit_flash);
-		ALBEDO = clamp(dark_fantasy_fog(lit, point, CAMERA_POSITION_WORLD), vec3(0.0), vec3(1.2));
+		ALBEDO = clamp(dark_fantasy_fog(lit, point, CAMERA_POSITION_WORLD, TIME), vec3(0.0), vec3(1.2));
 	} else if (visual_mode > 1.5) {
 		float light = illumination(point, CAMERA_POSITION_WORLD, TIME);
 		ALBEDO = mix(display_ink, vec3(1.0), hit_flash) * clamp(light * 1.15 + 0.38, 0.38, 1.25);

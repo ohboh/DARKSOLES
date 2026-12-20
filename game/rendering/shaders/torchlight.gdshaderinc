@@ -55,11 +55,23 @@ vec3 dark_fantasy_light(vec3 point, vec3 eye, float time) {
 	return fire_col * torch * 1.55 + glow_col * near_lantern * 0.98 + amb_col;
 }
 
-vec3 dark_fantasy_fog(vec3 color, vec3 point, vec3 eye) {
+vec3 dark_fantasy_fog(vec3 color, vec3 point, vec3 eye, float time) {
 	float m1 = clamp(layer_mood, 0.0, 1.0);
 	float m2 = clamp(layer_mood - 1.0, 0.0, 1.0);
 	float m3 = clamp(layer_mood - 2.0, 0.0, 1.0);
 	float dist = length(point - eye);
+	if (m3 > 0.01) {
+		float height_above_floor = (point.y - eye.y) + 1.7;
+		float h_mask = 1.0 - smoothstep(-0.05, 1.38, height_above_floor);
+		h_mask *= (0.45 + 0.55 * h_mask);
+		float w1 = sin(point.x * 0.42 + time * 0.48 + cos(point.z * 0.31 - time * 0.27));
+		float w2 = cos(point.z * 0.58 - time * 0.36 + sin(point.x * 0.29 + time * 0.21));
+		float wisp = clamp(0.55 + 0.25 * w1 + 0.20 * w2, 0.15, 1.0);
+		float dist_mask = smoothstep(1.3, 6.8, dist);
+		float floor_fog = clamp(h_mask * dist_mask * (0.58 + 0.42 * wisp) * m3 * 0.78, 0.0, 0.80);
+		vec3 mist_col = mix(vec3(0.075, 0.06, 0.14), vec3(0.16, 0.13, 0.28), wisp);
+		color = mix(color, mist_col, floor_fog);
+	}
 	float fog_start = mix(mix(mix(6.0, 5.0, m1), 7.5, m2), 7.0, m3);
 	float fog_end = mix(mix(mix(22.0, 19.5, m1), 27.0, m2), 25.5, m3);
 	float fog = smoothstep(fog_start, fog_end, dist);

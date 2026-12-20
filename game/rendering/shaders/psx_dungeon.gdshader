@@ -111,7 +111,7 @@ void fragment() {
 			if (emissive > 0.25) {
 				lit += tex * 0.62;
 			}
-			vec3 out_col = dark_fantasy_fog(lit, world_point, CAMERA_POSITION_WORLD);
+			vec3 out_col = dark_fantasy_fog(lit, world_point, CAMERA_POSITION_WORLD, TIME);
 			if (cave_stars > 0.5) {
 				float dist_c = length(world_point - CAMERA_POSITION_WORLD);
 				float star_fog = smoothstep(8.0, 30.0, dist_c);

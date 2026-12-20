@@ -25,7 +25,7 @@ if(stone>.5){
 if (visual_mode < 0.5 || visual_mode > 2.5) {
 	vec3 df_light = dark_fantasy_light(local_point, CAMERA_POSITION_WORLD, TIME);
 	vec3 base = tex * pigment.rgb * (.57 + .43 * max(0., dot(normalize(NORMAL), normalize(vec3(-.4, .7, .45)))));
-	ALBEDO = clamp(dark_fantasy_fog(base * df_light, local_point, CAMERA_POSITION_WORLD), vec3(0.0), vec3(1.2));
+	ALBEDO = clamp(dark_fantasy_fog(base * df_light, local_point, CAMERA_POSITION_WORLD, TIME), vec3(0.0), vec3(1.2));
 } else if (visual_mode > 1.5) {
 	ALBEDO = tex * pigment.rgb * clamp(light + 0.25, 0.25, 1.25);
 } else {

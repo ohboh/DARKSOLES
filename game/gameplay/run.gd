@@ -15,6 +15,7 @@ var movement_scale := 1.0
 @onready var composite_copy: BackBufferCopy = $Interface/Composite
 enum VisualMode { DARK_FANTASY = 0, INK_1BIT = 1, RAW = 2, PSX = 3 }
 @export_enum("Dark Fantasy:0", "Ink 1-Bit (Editor):1", "Raw (Editor):2", "PSX:3") var visual_mode: int = VisualMode.PSX
+@export_range(1.0, 4.0, 1.0) var psx_pixel_scale := 2.0
 @onready var dither_rect: ColorRect = $Interface/Dither
 @onready var palette_rect: ColorRect = $Interface/Palette
 @onready var post=$Interface/Dither.material
@@ -125,6 +126,7 @@ func _ready():
 	weapons.strike.connect(resolve_weapon_strike)
 	world.geometry_changed.connect(func(): light_dirty=true)
 	ui.bind(self)
+	get_viewport().size_changed.connect(_sync_3d_resolution_scale)
 	set_visual_mode(visual_mode)
 	var save=ConfigFile.new()
 	if save.load("user://descent.cfg")==OK: best=save.get_value("run","best",0)
@@ -134,9 +136,23 @@ func _ready():
 	audio.reset()
 	fade_title_in()
 
+func _sync_3d_resolution_scale():
+	var vp := get_viewport()
+	if vp == null:
+		return
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	if visual_mode == VisualMode.PSX:
+		var vp_w: float = maxf(1.0, float(vp.size.x))
+		var base_cell: float = maxf(1.0, floor(vp_w / 540.0 + 0.5))
+		vp.scaling_3d_scale = clampf(1.0 / (base_cell * maxf(1.0, psx_pixel_scale)), 0.25, 1.0)
+	else:
+		vp.scaling_3d_scale = 1.0
+
 func set_visual_mode(mode: int):
 	visual_mode = posmod(mode, 4)
 	var ink_mode: bool = (visual_mode == VisualMode.INK_1BIT)
+	if post:
+		post.set_shader_parameter("psx_pixel_scale", psx_pixel_scale)
 	if dither_rect:
 		dither_rect.visible = visual_mode != VisualMode.RAW
 	if palette_rect:
@@ -147,6 +163,7 @@ func set_visual_mode(mode: int):
 		PsxMaterial.sync_outlines(world.psx_material_cache, ink_mode)
 	if weapons:
 		weapons.set_outlines_enabled(ink_mode)
+	_sync_3d_resolution_scale()
 	RenderingServer.global_shader_parameter_set("visual_mode", float(visual_mode))
 	if ui:
 		ui.refresh()

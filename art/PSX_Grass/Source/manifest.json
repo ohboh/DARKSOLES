@@ -1,0 +1,830 @@
+{
+  "grass_short_tuft": {
+    "category": "Grasses",
+    "mount": "ground",
+    "tris": 24,
+    "verts": 27,
+    "size": [
+      0.38,
+      0.42,
+      0.28
+    ],
+    "materials": [
+      "M_PSX_grass_short"
+    ],
+    "note": "Compact short lawn/field grass tuft"
+  },
+  "grass_short_patch": {
+    "category": "Grasses",
+    "mount": "ground",
+    "tris": 96,
+    "verts": 108,
+    "size": [
+      1.0,
+      1.01,
+      0.3
+    ],
+    "materials": [
+      "M_PSX_grass_short"
+    ],
+    "note": "Wide low meadow grass cluster for terrain dressing"
+  },
+  "grass_medium_clump": {
+    "category": "Grasses",
+    "mount": "ground",
+    "tris": 24,
+    "verts": 27,
+    "size": [
+      0.5,
+      0.48,
+      0.46
+    ],
+    "materials": [
+      "M_PSX_grass_meadow"
+    ],
+    "note": "Lush mid-height wild meadow grass clump"
+  },
+  "grass_medium_dense": {
+    "category": "Grasses",
+    "mount": "ground",
+    "tris": 96,
+    "verts": 108,
+    "size": [
+      1.22,
+      1.27,
+      0.54
+    ],
+    "materials": [
+      "M_PSX_grass_meadow"
+    ],
+    "note": "Dense multi-tuft meadow grass patch"
+  },
+  "grass_tall_wild": {
+    "category": "Grasses",
+    "mount": "ground",
+    "tris": 36,
+    "verts": 36,
+    "size": [
+      0.77,
+      0.73,
+      0.94
+    ],
+    "materials": [
+      "M_PSX_grass_tall_plume"
+    ],
+    "note": "Tall swaying wild field grass with seed plumes"
+  },
+  "grass_tall_cluster": {
+    "category": "Grasses",
+    "mount": "ground",
+    "tris": 80,
+    "verts": 90,
+    "size": [
+      1.37,
+      1.72,
+      1.12
+    ],
+    "materials": [
+      "M_PSX_grass_tall_plume"
+    ],
+    "note": "Dense tall wild grass thicket"
+  },
+  "grass_windswept": {
+    "category": "Grasses",
+    "mount": "ground",
+    "tris": 64,
+    "verts": 72,
+    "size": [
+      1.18,
+      0.99,
+      0.64
+    ],
+    "materials": [
+      "M_PSX_grass_windswept"
+    ],
+    "note": "Wind-bent leaning hillside grass clump"
+  },
+  "grass_crabgrass": {
+    "category": "Grasses",
+    "mount": "ground",
+    "tris": 32,
+    "verts": 36,
+    "size": [
+      0.6,
+      0.59,
+      0.31
+    ],
+    "materials": [
+      "M_PSX_grass_crab"
+    ],
+    "note": "Broad-bladed radiating roadside crabgrass"
+  },
+  "grass_pampas": {
+    "category": "Grasses",
+    "mount": "ground",
+    "tris": 48,
+    "verts": 48,
+    "size": [
+      0.96,
+      0.95,
+      1.49
+    ],
+    "materials": [
+      "M_PSX_grass_pampas"
+    ],
+    "note": "Tall feathery pampas plume grass clump"
+  },
+  "grass_dry_tuft": {
+    "category": "Grasses",
+    "mount": "ground",
+    "tris": 24,
+    "verts": 27,
+    "size": [
+      0.48,
+      0.5,
+      0.43
+    ],
+    "materials": [
+      "M_PSX_grass_dry"
+    ],
+    "note": "Sun-bleached golden straw dry grass tuft"
+  },
+  "grass_dry_tall": {
+    "category": "Grasses",
+    "mount": "ground",
+    "tris": 80,
+    "verts": 90,
+    "size": [
+      1.27,
+      1.07,
+      0.85
+    ],
+    "materials": [
+      "M_PSX_grass_dry"
+    ],
+    "note": "Tall withered autumn/horror straw grass clump"
+  },
+  "grass_dead_patch": {
+    "category": "Grasses",
+    "mount": "ground",
+    "tris": 96,
+    "verts": 108,
+    "size": [
+      1.41,
+      1.28,
+      0.41
+    ],
+    "materials": [
+      "M_PSX_grass_dead"
+    ],
+    "note": "Matted dark-brown dead wasteland grass patch"
+  },
+  "grass_wheat_clump": {
+    "category": "Grasses",
+    "mount": "ground",
+    "tris": 80,
+    "verts": 90,
+    "size": [
+      1.17,
+      1.24,
+      1.03
+    ],
+    "materials": [
+      "M_PSX_grass_wheat"
+    ],
+    "note": "Golden field wheat & wild oats with grain ears"
+  },
+  "grass_sidewalk_crack": {
+    "category": "Grasses",
+    "mount": "ground",
+    "tris": 36,
+    "verts": 54,
+    "size": [
+      1.22,
+      0.37,
+      0.36
+    ],
+    "materials": [
+      "M_PSX_grass_crack"
+    ],
+    "note": "Linear concrete-crack & wall-edge weed strip"
+  },
+  "fern_woodland": {
+    "category": "Ferns & Understory",
+    "mount": "ground",
+    "tris": 132,
+    "verts": 132,
+    "size": [
+      1.09,
+      1.17,
+      0.28
+    ],
+    "materials": [
+      "M_PSX_fern_frond"
+    ],
+    "note": "Radiating arched woodland sword fern rosette"
+  },
+  "fern_woodland_large": {
+    "category": "Ferns & Understory",
+    "mount": "ground",
+    "tris": 264,
+    "verts": 264,
+    "size": [
+      1.85,
+      1.91,
+      0.5
+    ],
+    "materials": [
+      "M_PSX_fern_frond"
+    ],
+    "note": "Large multi-tier lush forest fern"
+  },
+  "fern_bracken": {
+    "category": "Ferns & Understory",
+    "mount": "ground",
+    "tris": 120,
+    "verts": 120,
+    "size": [
+      1.44,
+      1.58,
+      0.57
+    ],
+    "materials": [
+      "M_PSX_fern_bracken"
+    ],
+    "note": "Tall branching hillside bracken fern"
+  },
+  "fern_dry": {
+    "category": "Ferns & Understory",
+    "mount": "ground",
+    "tris": 132,
+    "verts": 132,
+    "size": [
+      1.13,
+      1.09,
+      0.25
+    ],
+    "materials": [
+      "M_PSX_fern_dry"
+    ],
+    "note": "Curled rusty-brown dead autumn fern"
+  },
+  "plant_hosta": {
+    "category": "Ferns & Understory",
+    "mount": "ground",
+    "tris": 144,
+    "verts": 144,
+    "size": [
+      0.96,
+      1.01,
+      0.26
+    ],
+    "materials": [
+      "M_PSX_leaf_hosta"
+    ],
+    "note": "Broad veined shade-loving hosta rosette"
+  },
+  "plant_burdock": {
+    "category": "Ferns & Understory",
+    "mount": "ground",
+    "tris": 120,
+    "verts": 120,
+    "size": [
+      1.38,
+      1.33,
+      0.32
+    ],
+    "materials": [
+      "M_PSX_leaf_burdock"
+    ],
+    "note": "Coarse wide-leafed roadside burdock weed"
+  },
+  "plant_nettle": {
+    "category": "Ferns & Understory",
+    "mount": "ground",
+    "tris": 64,
+    "verts": 72,
+    "size": [
+      0.93,
+      0.81,
+      0.78
+    ],
+    "materials": [
+      "M_PSX_plant_nettle"
+    ],
+    "note": "Upright stinging nettle patch"
+  },
+  "plant_dock_weed": {
+    "category": "Ferns & Understory",
+    "mount": "ground",
+    "tris": 32,
+    "verts": 36,
+    "size": [
+      0.61,
+      0.58,
+      0.54
+    ],
+    "materials": [
+      "M_PSX_plant_dock"
+    ],
+    "note": "Tall broad-leaf wild dock & sorrel clump"
+  },
+  "flower_dandelion": {
+    "category": "Wildflowers",
+    "mount": "ground",
+    "tris": 64,
+    "verts": 72,
+    "size": [
+      0.85,
+      0.81,
+      0.41
+    ],
+    "materials": [
+      "M_PSX_flower_dandelion"
+    ],
+    "note": "Dandelion patch with yellow blooms & seed puffs"
+  },
+  "flower_daisy_patch": {
+    "category": "Wildflowers",
+    "mount": "ground",
+    "tris": 80,
+    "verts": 90,
+    "size": [
+      0.95,
+      1.06,
+      0.48
+    ],
+    "materials": [
+      "M_PSX_flower_daisy"
+    ],
+    "note": "Meadow oxeye daisy clump"
+  },
+  "flower_wild_mixed": {
+    "category": "Wildflowers",
+    "mount": "ground",
+    "tris": 80,
+    "verts": 90,
+    "size": [
+      1.3,
+      1.27,
+      0.67
+    ],
+    "materials": [
+      "M_PSX_flower_mixed"
+    ],
+    "note": "Mixed cottage/meadow colourful wildflowers"
+  },
+  "flower_lavender": {
+    "category": "Wildflowers",
+    "mount": "ground",
+    "tris": 32,
+    "verts": 36,
+    "size": [
+      0.62,
+      0.62,
+      0.68
+    ],
+    "materials": [
+      "M_PSX_flower_lavender"
+    ],
+    "note": "Fragrant purple wild lavender clump"
+  },
+  "flower_poppy": {
+    "category": "Wildflowers",
+    "mount": "ground",
+    "tris": 64,
+    "verts": 72,
+    "size": [
+      1.01,
+      0.99,
+      0.69
+    ],
+    "materials": [
+      "M_PSX_flower_poppy"
+    ],
+    "note": "Crimson red field poppies on slender stems"
+  },
+  "flower_buttercup": {
+    "category": "Wildflowers",
+    "mount": "ground",
+    "tris": 80,
+    "verts": 90,
+    "size": [
+      1.07,
+      1.06,
+      0.35
+    ],
+    "materials": [
+      "M_PSX_flower_buttercup"
+    ],
+    "note": "Low golden-yellow buttercup patch"
+  },
+  "flower_foxglove": {
+    "category": "Wildflowers",
+    "mount": "ground",
+    "tris": 36,
+    "verts": 36,
+    "size": [
+      0.56,
+      0.6,
+      1.14
+    ],
+    "materials": [
+      "M_PSX_flower_foxglove"
+    ],
+    "note": "Tall woodland purple foxglove spire"
+  },
+  "flower_thistle": {
+    "category": "Wildflowers",
+    "mount": "ground",
+    "tris": 24,
+    "verts": 27,
+    "size": [
+      0.6,
+      0.56,
+      0.76
+    ],
+    "materials": [
+      "M_PSX_flower_thistle"
+    ],
+    "note": "Spiky silver-green purple-topped thistle"
+  },
+  "flower_bluebell": {
+    "category": "Wildflowers",
+    "mount": "ground",
+    "tris": 80,
+    "verts": 90,
+    "size": [
+      0.81,
+      1.04,
+      0.48
+    ],
+    "materials": [
+      "M_PSX_flower_bluebell"
+    ],
+    "note": "Nodding indigo woodland bluebell cluster"
+  },
+  "flower_dead_stalks": {
+    "category": "Wildflowers",
+    "mount": "ground",
+    "tris": 64,
+    "verts": 72,
+    "size": [
+      0.87,
+      1.05,
+      0.84
+    ],
+    "materials": [
+      "M_PSX_flower_dead_stalks"
+    ],
+    "note": "Dried withered winter stalks & seed pods"
+  },
+  "reed_cattail": {
+    "category": "Wetland & Water",
+    "mount": "ground",
+    "tris": 36,
+    "verts": 36,
+    "size": [
+      0.83,
+      0.8,
+      1.48
+    ],
+    "materials": [
+      "M_PSX_reed_cattail"
+    ],
+    "note": "Pond-edge bulrushes / cattails with brown heads"
+  },
+  "reed_cluster": {
+    "category": "Wetland & Water",
+    "mount": "ground",
+    "tris": 80,
+    "verts": 90,
+    "size": [
+      1.31,
+      1.44,
+      1.49
+    ],
+    "materials": [
+      "M_PSX_reed_marsh"
+    ],
+    "note": "Dense tall marsh reeds & wetland grass bank"
+  },
+  "sedge_tussock": {
+    "category": "Wetland & Water",
+    "mount": "ground",
+    "tris": 88,
+    "verts": 70,
+    "size": [
+      0.79,
+      0.88,
+      0.65
+    ],
+    "materials": [
+      "M_PSX_sedge_tussock",
+      "M_PSX_surf_soil"
+    ],
+    "note": "Weeping bog sedge mound on damp earth"
+  },
+  "water_lily_pads": {
+    "category": "Wetland & Water",
+    "mount": "ground",
+    "tris": 40,
+    "verts": 45,
+    "size": [
+      1.08,
+      0.98,
+      0.03
+    ],
+    "materials": [
+      "M_PSX_lily_pad"
+    ],
+    "note": "Cluster of floating notched pond lily pads"
+  },
+  "water_lily_bloom": {
+    "category": "Wetland & Water",
+    "mount": "ground",
+    "tris": 210,
+    "verts": 222,
+    "size": [
+      1.0,
+      0.8,
+      0.12
+    ],
+    "materials": [
+      "M_PSX_grass_wheat",
+      "M_PSX_lily_pad",
+      "M_PSX_surf_lotus_petal"
+    ],
+    "note": "Floating lily pads with 3D water-lily blossom"
+  },
+  "duckweed_patch": {
+    "category": "Wetland & Water",
+    "mount": "ground",
+    "tris": 16,
+    "verts": 18,
+    "size": [
+      1.3,
+      1.24,
+      0.0
+    ],
+    "materials": [
+      "M_PSX_duckweed"
+    ],
+    "note": "Flat floating pond duckweed & algae mat"
+  },
+  "bush_low_wild": {
+    "category": "Bushes & Shrubs",
+    "mount": "ground",
+    "tris": 170,
+    "verts": 150,
+    "size": [
+      1.02,
+      1.14,
+      0.78
+    ],
+    "materials": [
+      "M_PSX_bush_woodland",
+      "M_PSX_surf_bark"
+    ],
+    "note": "Compact wild leafy woodland shrub"
+  },
+  "bush_dense_hedge": {
+    "category": "Bushes & Shrubs",
+    "mount": "ground",
+    "tris": 204,
+    "verts": 180,
+    "size": [
+      1.56,
+      1.64,
+      1.11
+    ],
+    "materials": [
+      "M_PSX_bush_hedge",
+      "M_PSX_surf_bark"
+    ],
+    "note": "Thick dark-green boxwood/privet bush"
+  },
+  "bush_berry": {
+    "category": "Bushes & Shrubs",
+    "mount": "ground",
+    "tris": 170,
+    "verts": 150,
+    "size": [
+      1.18,
+      1.28,
+      0.97
+    ],
+    "materials": [
+      "M_PSX_bush_berry",
+      "M_PSX_surf_bark"
+    ],
+    "note": "Wild woodland shrub dotted with red/dark berries"
+  },
+  "bush_bramble": {
+    "category": "Bushes & Shrubs",
+    "mount": "ground",
+    "tris": 214,
+    "verts": 183,
+    "size": [
+      1.44,
+      1.52,
+      0.83
+    ],
+    "materials": [
+      "M_PSX_bush_bramble",
+      "M_PSX_surf_bark"
+    ],
+    "note": "Tangled thorny blackberry bramble thicket"
+  },
+  "bush_dead_twigs": {
+    "category": "Bushes & Shrubs",
+    "mount": "ground",
+    "tris": 208,
+    "verts": 168,
+    "size": [
+      1.15,
+      1.18,
+      0.94
+    ],
+    "materials": [
+      "M_PSX_bush_dead",
+      "M_PSX_surf_bark"
+    ],
+    "note": "Bare gnarled dead winter/horror scrub bush"
+  },
+  "bush_autumn": {
+    "category": "Bushes & Shrubs",
+    "mount": "ground",
+    "tris": 170,
+    "verts": 150,
+    "size": [
+      1.28,
+      1.24,
+      1.0
+    ],
+    "materials": [
+      "M_PSX_bush_autumn",
+      "M_PSX_surf_bark"
+    ],
+    "note": "Rusty orange & ochre autumn woodland shrub"
+  },
+  "ground_clover": {
+    "category": "Ground Cover & Vines",
+    "mount": "ground",
+    "tris": 42,
+    "verts": 43,
+    "size": [
+      1.04,
+      1.0,
+      0.18
+    ],
+    "materials": [
+      "M_PSX_grass_short",
+      "M_PSX_ground_clover"
+    ],
+    "note": "Low spreading three-leaf clover mat with white blooms"
+  },
+  "ground_ivy_mat": {
+    "category": "Ground Cover & Vines",
+    "mount": "ground",
+    "tris": 26,
+    "verts": 25,
+    "size": [
+      1.24,
+      1.26,
+      0.06
+    ],
+    "materials": [
+      "M_PSX_ivy_vine"
+    ],
+    "note": "Creeping dark English ivy forest floor cover"
+  },
+  "vine_ivy_wall": {
+    "category": "Ground Cover & Vines",
+    "mount": "wall",
+    "tris": 24,
+    "verts": 24,
+    "size": [
+      1.15,
+      0.09,
+      1.47
+    ],
+    "materials": [
+      "M_PSX_ivy_vine"
+    ],
+    "note": "Climbing wall ivy curtain (back at Y=0)"
+  },
+  "vine_ivy_hang": {
+    "category": "Ground Cover & Vines",
+    "mount": "wall",
+    "tris": 24,
+    "verts": 24,
+    "size": [
+      1.1,
+      0.11,
+      1.23
+    ],
+    "materials": [
+      "M_PSX_ivy_hang"
+    ],
+    "note": "Trailing ledge/window hanging ivy drape (origin at top)"
+  },
+  "moss_cushion": {
+    "category": "Ground Cover & Vines",
+    "mount": "ground",
+    "tris": 226,
+    "verts": 136,
+    "size": [
+      0.84,
+      0.7,
+      0.28
+    ],
+    "materials": [
+      "M_PSX_grass_short",
+      "M_PSX_surf_moss",
+      "M_PSX_surf_soil"
+    ],
+    "note": "Velvety 3D bumpy forest moss cushion"
+  },
+  "mushroom_cluster": {
+    "category": "Ground Cover & Vines",
+    "mount": "ground",
+    "tris": 578,
+    "verts": 345,
+    "size": [
+      0.55,
+      0.5,
+      0.28
+    ],
+    "materials": [
+      "M_PSX_grass_short",
+      "M_PSX_surf_moss",
+      "M_PSX_surf_mush_brown",
+      "M_PSX_surf_mush_red",
+      "M_PSX_surf_mush_stem",
+      "M_PSX_surf_soil"
+    ],
+    "note": "Sculpted low-poly red & brown forest mushroom cluster"
+  },
+  "plant_agave": {
+    "category": "Arid & Tropical",
+    "mount": "ground",
+    "tris": 252,
+    "verts": 252,
+    "size": [
+      1.31,
+      1.27,
+      0.45
+    ],
+    "materials": [
+      "M_PSX_leaf_agave"
+    ],
+    "note": "Thick blue-green spiny desert agave rosette"
+  },
+  "plant_yucca": {
+    "category": "Arid & Tropical",
+    "mount": "ground",
+    "tris": 32,
+    "verts": 36,
+    "size": [
+      0.78,
+      0.92,
+      0.96
+    ],
+    "materials": [
+      "M_PSX_leaf_yucca"
+    ],
+    "note": "Spiky radiating desert yucca / scrub tuft"
+  },
+  "plant_tropical_fern": {
+    "category": "Arid & Tropical",
+    "mount": "ground",
+    "tris": 120,
+    "verts": 120,
+    "size": [
+      1.73,
+      1.76,
+      0.52
+    ],
+    "materials": [
+      "M_PSX_leaf_monstera"
+    ],
+    "note": "Broad split-leaf tropical monstera understory plant"
+  },
+  "plant_bamboo_shoots": {
+    "category": "Arid & Tropical",
+    "mount": "ground",
+    "tris": 504,
+    "verts": 336,
+    "size": [
+      1.41,
+      1.35,
+      1.97
+    ],
+    "materials": [
+      "M_PSX_bamboo_leaf",
+      "M_PSX_surf_bamboo"
+    ],
+    "note": "Jointed 3D green bamboo culms with leafy sprays"
+  }
+}

@@ -140,19 +140,23 @@ func _sync_3d_resolution_scale():
 	var vp := get_viewport()
 	if vp == null:
 		return
-	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	if visual_mode == VisualMode.PSX:
 		var vp_w: float = maxf(1.0, float(vp.size.x))
 		var base_cell: float = maxf(1.0, floor(vp_w / 540.0 + 0.5))
-		vp.scaling_3d_scale = clampf(1.0 / (base_cell * maxf(1.0, psx_pixel_scale)), 0.25, 1.0)
+		var eff_scale: float = clampf(1.0 / (base_cell * maxf(1.0, psx_pixel_scale)), 0.25, 1.0)
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_NEAREST
+		vp.scaling_3d_scale = eff_scale
+		if post:
+			post.set_shader_parameter("psx_pixel_scale", maxf(1.0, floor(1.0 / eff_scale + 0.5)))
 	else:
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 		vp.scaling_3d_scale = 1.0
+		if post:
+			post.set_shader_parameter("psx_pixel_scale", psx_pixel_scale)
 
 func set_visual_mode(mode: int):
 	visual_mode = posmod(mode, 4)
 	var ink_mode: bool = (visual_mode == VisualMode.INK_1BIT)
-	if post:
-		post.set_shader_parameter("psx_pixel_scale", psx_pixel_scale)
 	if dither_rect:
 		dither_rect.visible = visual_mode != VisualMode.RAW
 	if palette_rect:

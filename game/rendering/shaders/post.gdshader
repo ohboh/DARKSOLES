@@ -2,7 +2,7 @@ shader_type canvas_item;
 #include "res://game/rendering/shaders/dither_grid.gdshaderinc"
 uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_nearest;
 uniform float parry = 0.0;
-uniform float psx_pixel_scale : hint_range(1.0, 6.0, 1.0) = 2.0;
+uniform float psx_pixel_scale : hint_range(1.0, 8.0, 1.0) = 2.0;
 global uniform float visual_mode;
 global uniform float layer_mood;
 const float b[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
@@ -34,11 +34,10 @@ void fragment(){
 		vec3 psx = floor(clamp(graded + vec3(dither_bias), vec3(0.0), vec3(1.0)) * 24.0 + 0.5) / 24.0;
 		COLOR = vec4(psx, 1.0);
 	} else if (visual_mode > 2.5) {
-		// True PS1 mode: lowered virtual resolution + grid-aligned Bayer dithering + 15-bit quantization.
-		float cell = base_cell * psx_pixel_scale;
+		// True PS1 mode: native nearest-scaled 3D buffer + grid-aligned Bayer dithering + 15-bit quantization.
+		float cell = max(1.0, psx_pixel_scale);
 		vec2 cell_coord = floor(FRAGCOORD.xy / cell);
-		vec2 snap_uv = (cell_coord + 0.5) * cell * SCREEN_PIXEL_SIZE;
-		vec3 sc = texture(screen, snap_uv).rgb;
+		vec3 sc = texture(screen, SCREEN_UV).rgb;
 		vec3 graded = grade_dark_fantasy(sc, radius, parry);
 		float ord = (b[int(mod(cell_coord.y, 4.0)) * 4 + int(mod(cell_coord.x, 4.0))] + 0.5) / 16.0;
 		float dither_bias = (ord - 0.5) / 15.0;

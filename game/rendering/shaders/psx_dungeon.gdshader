@@ -13,6 +13,7 @@ uniform float ceiling_fade : hint_range(0.0, 1.0) = 1.0;
 uniform float preserve_red : hint_range(0.0, 1.0) = 0.0;
 uniform float light_boost : hint_range(0.5, 2.5) = 1.0;
 uniform float rim_strength : hint_range(0.0, 1.0) = 0.0;
+uniform vec2 uv_scroll = vec2(0.0);
 global uniform float visual_mode;
 
 varying vec3 world_point;
@@ -30,7 +31,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 tex = texture(atlas, UV).rgb * pigment.rgb;
+	vec3 tex = texture(atlas, UV + uv_scroll * TIME).rgb * pigment.rgb;
 	float ao = mix(1.0, clamp(dot(v_color, vec3(0.30, 0.59, 0.11)), 0.25, 1.15), vertex_ao);
 	float luma = dot(tex, vec3(0.30, 0.59, 0.11));
 	bool is_red = preserve_red > 0.5 && (tex.r - max(tex.g, tex.b)) > 0.14;

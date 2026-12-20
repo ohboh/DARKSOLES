@@ -364,7 +364,8 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 		if t.terrain=="stairs": t.exit_height-=stair_drop
 		var cfg_kind: String = str(t.boss_room) if not str(t.boss_room).is_empty() else ("boss_leadup" if t.boss_leadup else t.kind)
 		var tile_layer: int = int(t.layer)
-		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,cfg_kind,tile_layer)
+		var force_sewer_channel: bool = tile_layer >= 1 and str(previous.get("terrain", "")) == "stairs"
+		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,cfg_kind,tile_layer,force_sewer_channel)
 		match t.kind:
 			"foe":
 				var scene: PackedScene

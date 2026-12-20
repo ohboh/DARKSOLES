@@ -110,7 +110,7 @@ var door_sound := "door"
 var light_markers: Array[Marker3D] = []
 static var _stair_mesh_cache: Dictionary = {}
 
-func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: float = 1.05, material_cache: Dictionary = {}, encounter_kind: String = "", layer_idx: int = 0):
+func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: float = 1.05, material_cache: Dictionary = {}, encounter_kind: String = "", layer_idx: int = 0, force_sewer_channel: bool = false):
 	var is_sewer: bool = layer_idx >= 1
 	var wall_flat := {-1: false, 1: false}
 	var sconce_sides := {-1: false, 1: false}
@@ -182,7 +182,7 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		if is_sewer:
 			if exits.is_empty():
 				var froll := randf()
-				var sewer_floor: PackedScene = sewer_channel_scene if froll < 0.72 else (sewer_grate_scene if froll < 0.88 else sewer_moss_floor_scene)
+				var sewer_floor: PackedScene = sewer_channel_scene if (force_sewer_channel or froll < 0.72) else (sewer_grate_scene if froll < 0.88 else sewer_moss_floor_scene)
 				if sewer_floor:
 					_replace_child_scene($Deck/Flagstones, sewer_floor)
 			else:
@@ -270,14 +270,18 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 		discard("Deck/Flagstones")
 		var flight := stairs_scene.instantiate()
 		add_child(flight)
-		var clean_stairs: MeshInstance3D = _build_clean_stairs(flight, drop)
 		flight.get_node("LowerLandingLight").position.y = 1.85 - drop
 		for side in [-1, 1]:
 			var wall_node := get_node_or_null("Wall" + ("Left" if side < 0 else "Right")) as Node3D
 			if wall_node:
 				wall_node.position.y = -drop
 				wall_node.scale.y = (3.0 + drop) / 3.0
-		PsxMaterial.apply(clean_stairs, material_cache, 0.0, 0.0, 0.04, 1.28)
+		if is_sewer:
+			_randomize_sconce(flight.get_node_or_null("LowerLandingLight"), "lantern")
+			_build_slanted_sewage(flight, drop, material_cache)
+		else:
+			var clean_stairs: MeshInstance3D = _build_clean_stairs(flight, drop)
+			PsxMaterial.apply(clean_stairs, material_cache, 0.0, 0.0, 0.04, 1.28)
 	else:
 		_populate_props(index, exits, terrain, encounter_kind, wall_flat, sconce_sides, has_arch, material_cache, layer_idx)
 
@@ -465,6 +469,180 @@ func _build_clean_stairs(flight: Node3D, drop: float) -> MeshInstance3D:
 	cap.mesh = cap_mesh
 	flight.add_child(cap)
 	return clean
+
+func _build_slanted_sewage(flight: Node3D, drop: float, material_cache: Dictionary) -> void:
+	var tread_mat: Material = null
+	var riser_mat: Material = null
+	var raw_stairs: Node3D = flight.get_node_or_null("Stairs") as Node3D
+	if raw_stairs:
+		for child in raw_stairs.find_children("*", "MeshInstance3D", true, false):
+			var mi := child as MeshInstance3D
+			if mi == null or mi.mesh == null:
+				continue
+			for s in mi.mesh.get_surface_count():
+				var mat: Material = mi.get_active_material(s)
+				var mat_name: String = mat.resource_name if mat else ""
+				if mat_name == "M_FlagstoneFloor" and tread_mat == null:
+					tread_mat = mat
+				elif mat_name == "M_DungeonStone" and riser_mat == null:
+					riser_mat = mat
+		raw_stairs.get_parent().remove_child(raw_stairs)
+		raw_stairs.queue_free()
+
+	var key := "sewer_%.3f" % drop
+	var cached = _stair_mesh_cache.get(key)
+	var stone_mesh: ArrayMesh
+	var water_mesh: ArrayMesh
+	var cap_mesh: ArrayMesh
+	if cached != null:
+		stone_mesh = cached["stone"]
+		water_mesh = cached["water"]
+		cap_mesh = cached["cap"]
+	else:
+		var flag_mat: Material = tread_mat
+		var trim_mat: Material = null
+		var mossy_mat: Material = null
+		var water_mat: Material = null
+		if sewer_channel_scene != null:
+			var temp_ch := sewer_channel_scene.instantiate() as Node3D
+			if temp_ch != null:
+				for child in temp_ch.find_children("*", "MeshInstance3D", true, false):
+					var mi := child as MeshInstance3D
+					if mi == null or mi.mesh == null:
+						continue
+					for s in mi.mesh.get_surface_count():
+						var mat: Material = mi.get_active_material(s)
+						var mat_name: String = mat.resource_name if mat else ""
+						if mat_name == "M_FlagstoneFloor":
+							flag_mat = mat
+						elif mat_name == "M_CarvedTrim":
+							trim_mat = mat
+						elif mat_name == "M_MossyStone":
+							mossy_mat = mat
+						elif mat_name == "M_SewerWater":
+							water_mat = mat
+				temp_ch.free()
+		if trim_mat == null:
+			trim_mat = flag_mat
+		if mossy_mat == null:
+			mossy_mat = riser_mat
+		if water_mat == null:
+			water_mat = mossy_mat
+
+		stone_mesh = ArrayMesh.new()
+		var segs: int = 4
+		var slope_nrm := Vector3(0.0, 4.0, drop).normalized()
+
+		# Left and right slanted walkways (x in [-1.76, -0.90] and [0.90, 1.76]).
+		var st_walk := SurfaceTool.new()
+		st_walk.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in segs:
+			var t0: float = float(i) / float(segs)
+			var t1: float = float(i + 1) / float(segs)
+			var z0: float = 2.0 - 4.0 * t0
+			var z1: float = 2.0 - 4.0 * t1
+			var y0: float = -drop * t0
+			var y1: float = -drop * t1
+			_add_quad(st_walk, Vector3(-1.76, y0, z0), Vector3(-0.90, y0, z0), Vector3(-0.90, y1, z1), Vector3(-1.76, y1, z1), slope_nrm, Vector2(0.0, t0), Vector2(0.45, t0), Vector2(0.45, t1), Vector2(0.0, t1))
+			_add_quad(st_walk, Vector3(0.90, y0, z0), Vector3(1.76, y0, z0), Vector3(1.76, y1, z1), Vector3(0.90, y1, z1), slope_nrm, Vector2(0.55, t0), Vector2(1.0, t0), Vector2(1.0, t1), Vector2(0.55, t1))
+		if flag_mat:
+			st_walk.set_material(flag_mat)
+		st_walk.commit(stone_mesh)
+
+		# Raised slanted curbs along channel edges.
+		var st_curb := SurfaceTool.new()
+		st_curb.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var curb_h: float = 0.06
+		for i in segs:
+			var t0: float = float(i) / float(segs)
+			var t1: float = float(i + 1) / float(segs)
+			var z0: float = 2.0 - 4.0 * t0
+			var z1: float = 2.0 - 4.0 * t1
+			var y0: float = -drop * t0
+			var y1: float = -drop * t1
+			# Left curb top and outer side.
+			_add_quad(st_curb, Vector3(-1.02, y0 + curb_h, z0), Vector3(-0.90, y0 + curb_h, z0), Vector3(-0.90, y1 + curb_h, z1), Vector3(-1.02, y1 + curb_h, z1), slope_nrm, Vector2(0.0, t0), Vector2(0.12, t0), Vector2(0.12, t1), Vector2(0.0, t1))
+			_add_quad(st_curb, Vector3(-1.02, y0, z0), Vector3(-1.02, y0 + curb_h, z0), Vector3(-1.02, y1 + curb_h, z1), Vector3(-1.02, y1, z1), Vector3(-1.0, 0.0, 0.0), Vector2(0.0, t0), Vector2(0.1, t0), Vector2(0.1, t1), Vector2(0.0, t1))
+			# Right curb top and outer side.
+			_add_quad(st_curb, Vector3(0.90, y0 + curb_h, z0), Vector3(1.02, y0 + curb_h, z0), Vector3(1.02, y1 + curb_h, z1), Vector3(0.90, y1 + curb_h, z1), slope_nrm, Vector2(0.0, t0), Vector2(0.12, t0), Vector2(0.12, t1), Vector2(0.0, t1))
+			_add_quad(st_curb, Vector3(1.02, y0 + curb_h, z0), Vector3(1.02, y0, z0), Vector3(1.02, y1, z1), Vector3(1.02, y1 + curb_h, z1), Vector3(1.0, 0.0, 0.0), Vector2(0.0, t0), Vector2(0.1, t0), Vector2(0.1, t1), Vector2(0.0, t1))
+		if trim_mat:
+			st_curb.set_material(trim_mat)
+		st_curb.commit(stone_mesh)
+
+		# Wet inner trough walls flanking the recessed sewage stream.
+		var st_inner := SurfaceTool.new()
+		st_inner.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in segs:
+			var t0: float = float(i) / float(segs)
+			var t1: float = float(i + 1) / float(segs)
+			var z0: float = 2.0 - 4.0 * t0
+			var z1: float = 2.0 - 4.0 * t1
+			var y0: float = -drop * t0
+			var y1: float = -drop * t1
+			_add_quad(st_inner, Vector3(-0.90, y0 - 0.34, z0), Vector3(-0.90, y0 + curb_h, z0), Vector3(-0.90, y1 + curb_h, z1), Vector3(-0.90, y1 - 0.34, z1), Vector3(1.0, 0.0, 0.0), Vector2(t0, 0.3), Vector2(t0, 0.0), Vector2(t1, 0.0), Vector2(t1, 0.3))
+			_add_quad(st_inner, Vector3(0.90, y0 + curb_h, z0), Vector3(0.90, y0 - 0.34, z0), Vector3(0.90, y1 - 0.34, z1), Vector3(0.90, y1 + curb_h, z1), Vector3(-1.0, 0.0, 0.0), Vector2(t0, 0.0), Vector2(t0, 0.3), Vector2(t1, 0.3), Vector2(t1, 0.0))
+		if mossy_mat:
+			st_inner.set_material(mossy_mat)
+		st_inner.commit(stone_mesh)
+
+		# Recessed slanted flowing sewage surface (v goes 0 -> 2 downhill so uv_scroll.y = -0.45 flows down).
+		water_mesh = ArrayMesh.new()
+		var st_water := SurfaceTool.new()
+		st_water.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in segs:
+			var t0: float = float(i) / float(segs)
+			var t1: float = float(i + 1) / float(segs)
+			var z0: float = 2.0 - 4.0 * t0
+			var z1: float = 2.0 - 4.0 * t1
+			var y0: float = -drop * t0 - 0.30
+			var y1: float = -drop * t1 - 0.30
+			_add_quad(st_water, Vector3(-0.90, y0, z0), Vector3(0.90, y0, z0), Vector3(0.90, y1, z1), Vector3(-0.90, y1, z1), slope_nrm, Vector2(0.0, t0 * 2.0), Vector2(1.0, t0 * 2.0), Vector2(1.0, t1 * 2.0), Vector2(0.0, t1 * 2.0))
+		if water_mat:
+			st_water.set_material(water_mat)
+		st_water.commit(water_mesh)
+
+		cap_mesh = ArrayMesh.new()
+		var st_cap := SurfaceTool.new()
+		st_cap.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var cap_w: float = 1.98
+		var cap_y0: float = 3.0 - drop
+		var cap_y1: float = 4.45
+		var cap_v: float = (cap_y1 - cap_y0) / 3.0
+		_add_quad(
+			st_cap,
+			Vector3(-cap_w, cap_y0, -1.99),
+			Vector3(cap_w, cap_y0, -1.99),
+			Vector3(cap_w, cap_y1, -1.99),
+			Vector3(-cap_w, cap_y1, -1.99),
+			Vector3(0.0, 0.0, 1.0),
+			Vector2(0.0, cap_v),
+			Vector2(1.0, cap_v),
+			Vector2(1.0, 0.0),
+			Vector2(0.0, 0.0)
+		)
+		if mossy_mat:
+			st_cap.set_material(mossy_mat)
+		st_cap.commit(cap_mesh)
+		_stair_mesh_cache[key] = {"stone": stone_mesh, "water": water_mesh, "cap": cap_mesh}
+
+	var stone_mi := MeshInstance3D.new()
+	stone_mi.name = "SlantedSewageStone"
+	stone_mi.mesh = stone_mesh
+	flight.add_child(stone_mi)
+
+	var water_mi := MeshInstance3D.new()
+	water_mi.name = "SlantedSewageWater"
+	water_mi.mesh = water_mesh
+	flight.add_child(water_mi)
+
+	var cap := MeshInstance3D.new()
+	cap.name = "CeilingStepCap"
+	cap.mesh = cap_mesh
+	flight.add_child(cap)
+
+	PsxMaterial.apply(stone_mi, material_cache, 0.0, 0.0, 0.04, 1.28)
+	PsxMaterial.apply(water_mi, material_cache, 0.0, 0.0, 0.05, 1.20, 1.08, 0.0, Vector2(0.0, -0.45))
 
 func _apply_sewer_junction_floor(exits: Dictionary):
 	var has_l: bool = exits.has(-1)

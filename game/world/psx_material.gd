@@ -11,7 +11,7 @@ const EMISSIVE_MATERIALS := ["M_TorchFlame", "M_GlowingEmbers"]
 
 static var outlines_enabled := false
 
-static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outline_width: float = 0.0, lift_override: float = 0.04, contrast_override: float = 1.25, light_boost: float = 1.0, rim_strength: float = 0.0) -> void:
+static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outline_width: float = 0.0, lift_override: float = 0.04, contrast_override: float = 1.25, light_boost: float = 1.0, rim_strength: float = 0.0, uv_scroll: Vector2 = Vector2.ZERO) -> void:
 	if root == null:
 		return
 	var stack: Array[Node] = [root]
@@ -44,7 +44,7 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 				var is_red := mat_name in RED_MATERIALS
 				var effective_fade := 0.0 if is_emissive else ceiling_fade
 				var id_part := mat_name if (not mat_name.is_empty() and tex != null) else (tex.resource_path if tex else "")
-				var key := "%s|%s|%d|%d|%.2f|%.1f|%.2f|%.2f|%.2f|%.2f" % [
+				var key := "%s|%s|%d|%d|%.2f|%.1f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f" % [
 					id_part,
 					pigment.to_html(false),
 					int(is_emissive),
@@ -55,6 +55,8 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 					contrast_override,
 					light_boost,
 					rim_strength,
+					uv_scroll.x,
+					uv_scroll.y,
 				]
 				var mat: ShaderMaterial = cache.get(key)
 				if mat == null:
@@ -70,6 +72,7 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 					mat.set_shader_parameter("contrast", contrast_override)
 					mat.set_shader_parameter("light_boost", light_boost)
 					mat.set_shader_parameter("rim_strength", rim_strength)
+					mat.set_shader_parameter("uv_scroll", uv_scroll)
 					if outline_width > 0.0:
 						mat.set_meta("outline_width", outline_width)
 						if outlines_enabled:

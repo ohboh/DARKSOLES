@@ -41,7 +41,10 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 					var base := src as BaseMaterial3D
 					tex = base.albedo_texture
 					pigment = base.albedo_color
-					is_emissive = is_emissive or base.emission_enabled
+					var has_real_emission: bool = base.emission_enabled and base.emission_energy_multiplier > 0.01 and (
+						base.emission_texture != null or (base.emission.r + base.emission.g + base.emission.b) > 0.05
+					)
+					is_emissive = is_emissive or has_real_emission
 					is_cutout = base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
 				if not is_cutout:
 					var lower_name := mat_name.to_lower()

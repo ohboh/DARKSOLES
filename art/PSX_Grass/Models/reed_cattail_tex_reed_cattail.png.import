@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://jg2bgsqe3yyd"
 path.s3tc="res://.godot/imported/reed_cattail_tex_reed_cattail.png-b854b773d476b265af3184fc2a61a2c3.s3tc.ctex"
+path.etc2="res://.godot/imported/reed_cattail_tex_reed_cattail.png-b854b773d476b265af3184fc2a61a2c3.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/reed_cattail_tex_reed_cattail.png"
-dest_files=["res://.godot/imported/reed_cattail_tex_reed_cattail.png-b854b773d476b265af3184fc2a61a2c3.s3tc.ctex"]
+dest_files=["res://.godot/imported/reed_cattail_tex_reed_cattail.png-b854b773d476b265af3184fc2a61a2c3.s3tc.ctex", "res://.godot/imported/reed_cattail_tex_reed_cattail.png-b854b773d476b265af3184fc2a61a2c3.etc2.ctex"]
 
 [params]
 

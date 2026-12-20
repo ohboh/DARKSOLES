@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7pntxujifeu5"
 path.s3tc="res://.godot/imported/plant_burdock_tex_leaf_burdock.png-e630242f872eb4f7ff9b7849be36521e.s3tc.ctex"
+path.etc2="res://.godot/imported/plant_burdock_tex_leaf_burdock.png-e630242f872eb4f7ff9b7849be36521e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/plant_burdock_tex_leaf_burdock.png"
-dest_files=["res://.godot/imported/plant_burdock_tex_leaf_burdock.png-e630242f872eb4f7ff9b7849be36521e.s3tc.ctex"]
+dest_files=["res://.godot/imported/plant_burdock_tex_leaf_burdock.png-e630242f872eb4f7ff9b7849be36521e.s3tc.ctex", "res://.godot/imported/plant_burdock_tex_leaf_burdock.png-e630242f872eb4f7ff9b7849be36521e.etc2.ctex"]
 
 [params]
 

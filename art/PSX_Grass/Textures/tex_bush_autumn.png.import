@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://biaurgvcvp7ob"
 path.s3tc="res://.godot/imported/tex_bush_autumn.png-b2ab95b508032013bd76bb6031d746fe.s3tc.ctex"
+path.etc2="res://.godot/imported/tex_bush_autumn.png-b2ab95b508032013bd76bb6031d746fe.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/PSX_Grass/Textures/tex_bush_autumn.png"
-dest_files=["res://.godot/imported/tex_bush_autumn.png-b2ab95b508032013bd76bb6031d746fe.s3tc.ctex"]
+dest_files=["res://.godot/imported/tex_bush_autumn.png-b2ab95b508032013bd76bb6031d746fe.s3tc.ctex", "res://.godot/imported/tex_bush_autumn.png-b2ab95b508032013bd76bb6031d746fe.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://vat73e2fl36q"
 path.s3tc="res://.godot/imported/psx_billboard_oak_psx_leaf_billboard_oak.png-2ae48b6c47d312371d0b4aed9d25463c.s3tc.ctex"
+path.etc2="res://.godot/imported/psx_billboard_oak_psx_leaf_billboard_oak.png-2ae48b6c47d312371d0b4aed9d25463c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Trees/Models/psx_billboard_oak_psx_leaf_billboard_oak.png"
-dest_files=["res://.godot/imported/psx_billboard_oak_psx_leaf_billboard_oak.png-2ae48b6c47d312371d0b4aed9d25463c.s3tc.ctex"]
+dest_files=["res://.godot/imported/psx_billboard_oak_psx_leaf_billboard_oak.png-2ae48b6c47d312371d0b4aed9d25463c.s3tc.ctex", "res://.godot/imported/psx_billboard_oak_psx_leaf_billboard_oak.png-2ae48b6c47d312371d0b4aed9d25463c.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://sqnm0xoc07rm"
 path.s3tc="res://.godot/imported/Frayed One.jpg-c83fefdcd25691a4ac88790d893b1058.s3tc.ctex"
+path.etc2="res://.godot/imported/Frayed One.jpg-c83fefdcd25691a4ac88790d893b1058.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Frayed One.jpg"
-dest_files=["res://.godot/imported/Frayed One.jpg-c83fefdcd25691a4ac88790d893b1058.s3tc.ctex"]
+dest_files=["res://.godot/imported/Frayed One.jpg-c83fefdcd25691a4ac88790d893b1058.s3tc.ctex", "res://.godot/imported/Frayed One.jpg-c83fefdcd25691a4ac88790d893b1058.etc2.ctex"]
 
 [params]
 

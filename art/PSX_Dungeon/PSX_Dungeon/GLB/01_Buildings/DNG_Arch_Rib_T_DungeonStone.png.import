@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://84lsateet4bx"
 path.s3tc="res://.godot/imported/DNG_Arch_Rib_T_DungeonStone.png-b3f1ed30dd28953fdc29be3f3c55e633.s3tc.ctex"
+path.etc2="res://.godot/imported/DNG_Arch_Rib_T_DungeonStone.png-b3f1ed30dd28953fdc29be3f3c55e633.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Arch_Rib_T_DungeonStone.png"
-dest_files=["res://.godot/imported/DNG_Arch_Rib_T_DungeonStone.png-b3f1ed30dd28953fdc29be3f3c55e633.s3tc.ctex"]
+dest_files=["res://.godot/imported/DNG_Arch_Rib_T_DungeonStone.png-b3f1ed30dd28953fdc29be3f3c55e633.s3tc.ctex", "res://.godot/imported/DNG_Arch_Rib_T_DungeonStone.png-b3f1ed30dd28953fdc29be3f3c55e633.etc2.ctex"]
 
 [params]
 

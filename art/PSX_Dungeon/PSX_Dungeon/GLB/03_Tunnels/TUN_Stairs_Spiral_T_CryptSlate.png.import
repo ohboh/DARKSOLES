@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cub7lc2513tay"
 path.s3tc="res://.godot/imported/TUN_Stairs_Spiral_T_CryptSlate.png-dc81a09c57468d256721ac4bd25c2fed.s3tc.ctex"
+path.etc2="res://.godot/imported/TUN_Stairs_Spiral_T_CryptSlate.png-dc81a09c57468d256721ac4bd25c2fed.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Stairs_Spiral_T_CryptSlate.png"
-dest_files=["res://.godot/imported/TUN_Stairs_Spiral_T_CryptSlate.png-dc81a09c57468d256721ac4bd25c2fed.s3tc.ctex"]
+dest_files=["res://.godot/imported/TUN_Stairs_Spiral_T_CryptSlate.png-dc81a09c57468d256721ac4bd25c2fed.s3tc.ctex", "res://.godot/imported/TUN_Stairs_Spiral_T_CryptSlate.png-dc81a09c57468d256721ac4bd25c2fed.etc2.ctex"]
 
 [params]
 

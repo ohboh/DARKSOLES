@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b642w3e63nwe"
 path.s3tc="res://.godot/imported/Wraith.jpg-3c45651a20c5eea37658371f3d399168.s3tc.ctex"
+path.etc2="res://.godot/imported/Wraith.jpg-3c45651a20c5eea37658371f3d399168.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Wraith.jpg"
-dest_files=["res://.godot/imported/Wraith.jpg-3c45651a20c5eea37658371f3d399168.s3tc.ctex"]
+dest_files=["res://.godot/imported/Wraith.jpg-3c45651a20c5eea37658371f3d399168.s3tc.ctex", "res://.godot/imported/Wraith.jpg-3c45651a20c5eea37658371f3d399168.etc2.ctex"]
 
 [params]
 

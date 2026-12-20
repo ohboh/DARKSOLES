@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bkin02styx320"
 path.s3tc="res://.godot/imported/psx_pine_snow_psx_bark_pine.png-debe0d0de38644137c56fd70bce1d699.s3tc.ctex"
+path.etc2="res://.godot/imported/psx_pine_snow_psx_bark_pine.png-debe0d0de38644137c56fd70bce1d699.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Trees/Models/psx_pine_snow_psx_bark_pine.png"
-dest_files=["res://.godot/imported/psx_pine_snow_psx_bark_pine.png-debe0d0de38644137c56fd70bce1d699.s3tc.ctex"]
+dest_files=["res://.godot/imported/psx_pine_snow_psx_bark_pine.png-debe0d0de38644137c56fd70bce1d699.s3tc.ctex", "res://.godot/imported/psx_pine_snow_psx_bark_pine.png-debe0d0de38644137c56fd70bce1d699.etc2.ctex"]
 
 [params]
 

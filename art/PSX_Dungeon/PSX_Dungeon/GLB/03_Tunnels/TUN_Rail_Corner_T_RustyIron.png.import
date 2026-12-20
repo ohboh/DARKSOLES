@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bam3jscsn5a7u"
 path.s3tc="res://.godot/imported/TUN_Rail_Corner_T_RustyIron.png-e7e41f3e7af839adf27c261193cf1744.s3tc.ctex"
+path.etc2="res://.godot/imported/TUN_Rail_Corner_T_RustyIron.png-e7e41f3e7af839adf27c261193cf1744.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Rail_Corner_T_RustyIron.png"
-dest_files=["res://.godot/imported/TUN_Rail_Corner_T_RustyIron.png-e7e41f3e7af839adf27c261193cf1744.s3tc.ctex"]
+dest_files=["res://.godot/imported/TUN_Rail_Corner_T_RustyIron.png-e7e41f3e7af839adf27c261193cf1744.s3tc.ctex", "res://.godot/imported/TUN_Rail_Corner_T_RustyIron.png-e7e41f3e7af839adf27c261193cf1744.etc2.ctex"]
 
 [params]
 

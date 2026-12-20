@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4yf4p8weuhuh"
 path.s3tc="res://.godot/imported/tex_surf_moss.png-5ce2d5bc69e343663eb0637b21faeecc.s3tc.ctex"
+path.etc2="res://.godot/imported/tex_surf_moss.png-5ce2d5bc69e343663eb0637b21faeecc.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/PSX_Grass/Textures/tex_surf_moss.png"
-dest_files=["res://.godot/imported/tex_surf_moss.png-5ce2d5bc69e343663eb0637b21faeecc.s3tc.ctex"]
+dest_files=["res://.godot/imported/tex_surf_moss.png-5ce2d5bc69e343663eb0637b21faeecc.s3tc.ctex", "res://.godot/imported/tex_surf_moss.png-5ce2d5bc69e343663eb0637b21faeecc.etc2.ctex"]
 
 [params]
 

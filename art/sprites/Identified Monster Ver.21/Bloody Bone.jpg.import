@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckqhjk2p6nm7"
 path.s3tc="res://.godot/imported/Bloody Bone.jpg-c8f86d10b558c77e0ad67c850499fa8f.s3tc.ctex"
+path.etc2="res://.godot/imported/Bloody Bone.jpg-c8f86d10b558c77e0ad67c850499fa8f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Bloody Bone.jpg"
-dest_files=["res://.godot/imported/Bloody Bone.jpg-c8f86d10b558c77e0ad67c850499fa8f.s3tc.ctex"]
+dest_files=["res://.godot/imported/Bloody Bone.jpg-c8f86d10b558c77e0ad67c850499fa8f.s3tc.ctex", "res://.godot/imported/Bloody Bone.jpg-c8f86d10b558c77e0ad67c850499fa8f.etc2.ctex"]
 
 [params]
 

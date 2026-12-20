@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://drq57cyqfxl02"
 path.s3tc="res://.godot/imported/Tarantula.jpg-cffaf58441430b94d39245734d723c69.s3tc.ctex"
+path.etc2="res://.godot/imported/Tarantula.jpg-cffaf58441430b94d39245734d723c69.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Tarantula.jpg"
-dest_files=["res://.godot/imported/Tarantula.jpg-cffaf58441430b94d39245734d723c69.s3tc.ctex"]
+dest_files=["res://.godot/imported/Tarantula.jpg-cffaf58441430b94d39245734d723c69.s3tc.ctex", "res://.godot/imported/Tarantula.jpg-cffaf58441430b94d39245734d723c69.etc2.ctex"]
 
 [params]
 

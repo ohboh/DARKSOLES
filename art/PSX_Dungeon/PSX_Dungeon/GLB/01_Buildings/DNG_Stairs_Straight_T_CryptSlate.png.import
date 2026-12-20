@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ca3gytonf148p"
 path.s3tc="res://.godot/imported/DNG_Stairs_Straight_T_CryptSlate.png-b78c530db041f35b3708789c6b4f234c.s3tc.ctex"
+path.etc2="res://.godot/imported/DNG_Stairs_Straight_T_CryptSlate.png-b78c530db041f35b3708789c6b4f234c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Stairs_Straight_T_CryptSlate.png"
-dest_files=["res://.godot/imported/DNG_Stairs_Straight_T_CryptSlate.png-b78c530db041f35b3708789c6b4f234c.s3tc.ctex"]
+dest_files=["res://.godot/imported/DNG_Stairs_Straight_T_CryptSlate.png-b78c530db041f35b3708789c6b4f234c.s3tc.ctex", "res://.godot/imported/DNG_Stairs_Straight_T_CryptSlate.png-b78c530db041f35b3708789c6b4f234c.etc2.ctex"]
 
 [params]
 

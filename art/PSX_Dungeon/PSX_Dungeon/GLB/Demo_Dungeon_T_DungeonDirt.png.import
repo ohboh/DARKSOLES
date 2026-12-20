@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://chcg6q5ep2ae1"
 path.s3tc="res://.godot/imported/Demo_Dungeon_T_DungeonDirt.png-563743c2c9048b41c19729088238c6af.s3tc.ctex"
+path.etc2="res://.godot/imported/Demo_Dungeon_T_DungeonDirt.png-563743c2c9048b41c19729088238c6af.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/Demo_Dungeon_T_DungeonDirt.png"
-dest_files=["res://.godot/imported/Demo_Dungeon_T_DungeonDirt.png-563743c2c9048b41c19729088238c6af.s3tc.ctex"]
+dest_files=["res://.godot/imported/Demo_Dungeon_T_DungeonDirt.png-563743c2c9048b41c19729088238c6af.s3tc.ctex", "res://.godot/imported/Demo_Dungeon_T_DungeonDirt.png-563743c2c9048b41c19729088238c6af.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://5i544vpob0ix"
 path.s3tc="res://.godot/imported/PROP_StandingBrazier_T_RustyIron.png-48d59b6a041ac3f1246b771c2cfdc0bc.s3tc.ctex"
+path.etc2="res://.godot/imported/PROP_StandingBrazier_T_RustyIron.png-48d59b6a041ac3f1246b771c2cfdc0bc.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_StandingBrazier_T_RustyIron.png"
-dest_files=["res://.godot/imported/PROP_StandingBrazier_T_RustyIron.png-48d59b6a041ac3f1246b771c2cfdc0bc.s3tc.ctex"]
+dest_files=["res://.godot/imported/PROP_StandingBrazier_T_RustyIron.png-48d59b6a041ac3f1246b771c2cfdc0bc.s3tc.ctex", "res://.godot/imported/PROP_StandingBrazier_T_RustyIron.png-48d59b6a041ac3f1246b771c2cfdc0bc.etc2.ctex"]
 
 [params]
 

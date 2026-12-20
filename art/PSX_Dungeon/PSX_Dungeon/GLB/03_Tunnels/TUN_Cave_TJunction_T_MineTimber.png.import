@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://kcfdvptynbmw"
 path.s3tc="res://.godot/imported/TUN_Cave_TJunction_T_MineTimber.png-4e20f6fa29da2443aeaa1a7c42a3295d.s3tc.ctex"
+path.etc2="res://.godot/imported/TUN_Cave_TJunction_T_MineTimber.png-4e20f6fa29da2443aeaa1a7c42a3295d.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Cave_TJunction_T_MineTimber.png"
-dest_files=["res://.godot/imported/TUN_Cave_TJunction_T_MineTimber.png-4e20f6fa29da2443aeaa1a7c42a3295d.s3tc.ctex"]
+dest_files=["res://.godot/imported/TUN_Cave_TJunction_T_MineTimber.png-4e20f6fa29da2443aeaa1a7c42a3295d.s3tc.ctex", "res://.godot/imported/TUN_Cave_TJunction_T_MineTimber.png-4e20f6fa29da2443aeaa1a7c42a3295d.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dviscgwvyng7d"
 path.s3tc="res://.godot/imported/GMushroom_EmissionColor.png-f0005ca28eb207248bd54f4354aedfd6.s3tc.ctex"
+path.etc2="res://.godot/imported/GMushroom_EmissionColor.png-f0005ca28eb207248bd54f4354aedfd6.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/mushrooms/Textures/GMushroom_EmissionColor.png"
-dest_files=["res://.godot/imported/GMushroom_EmissionColor.png-f0005ca28eb207248bd54f4354aedfd6.s3tc.ctex"]
+dest_files=["res://.godot/imported/GMushroom_EmissionColor.png-f0005ca28eb207248bd54f4354aedfd6.s3tc.ctex", "res://.godot/imported/GMushroom_EmissionColor.png-f0005ca28eb207248bd54f4354aedfd6.etc2.ctex"]
 
 [params]
 

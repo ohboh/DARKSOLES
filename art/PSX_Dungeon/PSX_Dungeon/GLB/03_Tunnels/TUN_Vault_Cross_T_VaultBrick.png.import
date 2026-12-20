@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://e3nrn1x7ogpb"
 path.s3tc="res://.godot/imported/TUN_Vault_Cross_T_VaultBrick.png-faf5221cad11c1d92be4c1df2ae72821.s3tc.ctex"
+path.etc2="res://.godot/imported/TUN_Vault_Cross_T_VaultBrick.png-faf5221cad11c1d92be4c1df2ae72821.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Vault_Cross_T_VaultBrick.png"
-dest_files=["res://.godot/imported/TUN_Vault_Cross_T_VaultBrick.png-faf5221cad11c1d92be4c1df2ae72821.s3tc.ctex"]
+dest_files=["res://.godot/imported/TUN_Vault_Cross_T_VaultBrick.png-faf5221cad11c1d92be4c1df2ae72821.s3tc.ctex", "res://.godot/imported/TUN_Vault_Cross_T_VaultBrick.png-faf5221cad11c1d92be4c1df2ae72821.etc2.ctex"]
 
 [params]
 

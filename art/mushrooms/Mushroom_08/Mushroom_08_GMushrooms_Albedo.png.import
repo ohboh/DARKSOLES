@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cco04hbhto2yh"
 path.s3tc="res://.godot/imported/Mushroom_08_GMushrooms_Albedo.png-517d97147ef9c03d946760c2bb032691.s3tc.ctex"
+path.etc2="res://.godot/imported/Mushroom_08_GMushrooms_Albedo.png-517d97147ef9c03d946760c2bb032691.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/mushrooms/Mushroom_08/Mushroom_08_GMushrooms_Albedo.png"
-dest_files=["res://.godot/imported/Mushroom_08_GMushrooms_Albedo.png-517d97147ef9c03d946760c2bb032691.s3tc.ctex"]
+dest_files=["res://.godot/imported/Mushroom_08_GMushrooms_Albedo.png-517d97147ef9c03d946760c2bb032691.s3tc.ctex", "res://.godot/imported/Mushroom_08_GMushrooms_Albedo.png-517d97147ef9c03d946760c2bb032691.etc2.ctex"]
 
 [params]
 

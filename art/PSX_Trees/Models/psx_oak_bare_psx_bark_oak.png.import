@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://4ty44tvrh8ui"
 path.s3tc="res://.godot/imported/psx_oak_bare_psx_bark_oak.png-dde8cf9508d9903e2ff123a000f29423.s3tc.ctex"
+path.etc2="res://.godot/imported/psx_oak_bare_psx_bark_oak.png-dde8cf9508d9903e2ff123a000f29423.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Trees/Models/psx_oak_bare_psx_bark_oak.png"
-dest_files=["res://.godot/imported/psx_oak_bare_psx_bark_oak.png-dde8cf9508d9903e2ff123a000f29423.s3tc.ctex"]
+dest_files=["res://.godot/imported/psx_oak_bare_psx_bark_oak.png-dde8cf9508d9903e2ff123a000f29423.s3tc.ctex", "res://.godot/imported/psx_oak_bare_psx_bark_oak.png-dde8cf9508d9903e2ff123a000f29423.etc2.ctex"]
 
 [params]
 

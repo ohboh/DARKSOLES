@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://djmnm3c76xxdw"
 path.s3tc="res://.godot/imported/tex_grass_pampas.png-c2a9b48846e489f88393df3bb38be20d.s3tc.ctex"
+path.etc2="res://.godot/imported/tex_grass_pampas.png-c2a9b48846e489f88393df3bb38be20d.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/PSX_Grass/Textures/tex_grass_pampas.png"
-dest_files=["res://.godot/imported/tex_grass_pampas.png-c2a9b48846e489f88393df3bb38be20d.s3tc.ctex"]
+dest_files=["res://.godot/imported/tex_grass_pampas.png-c2a9b48846e489f88393df3bb38be20d.s3tc.ctex", "res://.godot/imported/tex_grass_pampas.png-c2a9b48846e489f88393df3bb38be20d.etc2.ctex"]
 
 [params]
 

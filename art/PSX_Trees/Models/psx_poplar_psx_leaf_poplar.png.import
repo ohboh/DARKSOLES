@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cb4xt87cmphhs"
 path.s3tc="res://.godot/imported/psx_poplar_psx_leaf_poplar.png-10fa1549bc4cbb6c8bc98943f1a128e7.s3tc.ctex"
+path.etc2="res://.godot/imported/psx_poplar_psx_leaf_poplar.png-10fa1549bc4cbb6c8bc98943f1a128e7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Trees/Models/psx_poplar_psx_leaf_poplar.png"
-dest_files=["res://.godot/imported/psx_poplar_psx_leaf_poplar.png-10fa1549bc4cbb6c8bc98943f1a128e7.s3tc.ctex"]
+dest_files=["res://.godot/imported/psx_poplar_psx_leaf_poplar.png-10fa1549bc4cbb6c8bc98943f1a128e7.s3tc.ctex", "res://.godot/imported/psx_poplar_psx_leaf_poplar.png-10fa1549bc4cbb6c8bc98943f1a128e7.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgyms5rjjwf1x"
 path.s3tc="res://.godot/imported/plant_dock_weed_tex_plant_dock.png-5326a3257120479df1fdd5f997283038.s3tc.ctex"
+path.etc2="res://.godot/imported/plant_dock_weed_tex_plant_dock.png-5326a3257120479df1fdd5f997283038.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/plant_dock_weed_tex_plant_dock.png"
-dest_files=["res://.godot/imported/plant_dock_weed_tex_plant_dock.png-5326a3257120479df1fdd5f997283038.s3tc.ctex"]
+dest_files=["res://.godot/imported/plant_dock_weed_tex_plant_dock.png-5326a3257120479df1fdd5f997283038.s3tc.ctex", "res://.godot/imported/plant_dock_weed_tex_plant_dock.png-5326a3257120479df1fdd5f997283038.etc2.ctex"]
 
 [params]
 

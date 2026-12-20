@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dumujegtx5eor"
 path.s3tc="res://.godot/imported/DNG_Ceiling_Vault_T_VaultBrick.png-19ea1a6ba598fad1e79f6667098d0db2.s3tc.ctex"
+path.etc2="res://.godot/imported/DNG_Ceiling_Vault_T_VaultBrick.png-19ea1a6ba598fad1e79f6667098d0db2.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Ceiling_Vault_T_VaultBrick.png"
-dest_files=["res://.godot/imported/DNG_Ceiling_Vault_T_VaultBrick.png-19ea1a6ba598fad1e79f6667098d0db2.s3tc.ctex"]
+dest_files=["res://.godot/imported/DNG_Ceiling_Vault_T_VaultBrick.png-19ea1a6ba598fad1e79f6667098d0db2.s3tc.ctex", "res://.godot/imported/DNG_Ceiling_Vault_T_VaultBrick.png-19ea1a6ba598fad1e79f6667098d0db2.etc2.ctex"]
 
 [params]
 

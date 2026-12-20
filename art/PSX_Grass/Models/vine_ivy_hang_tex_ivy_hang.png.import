@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://do8cgrfg6cc2"
 path.s3tc="res://.godot/imported/vine_ivy_hang_tex_ivy_hang.png-9b50aa36b919d006b45cd7491ff7722b.s3tc.ctex"
+path.etc2="res://.godot/imported/vine_ivy_hang_tex_ivy_hang.png-9b50aa36b919d006b45cd7491ff7722b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/vine_ivy_hang_tex_ivy_hang.png"
-dest_files=["res://.godot/imported/vine_ivy_hang_tex_ivy_hang.png-9b50aa36b919d006b45cd7491ff7722b.s3tc.ctex"]
+dest_files=["res://.godot/imported/vine_ivy_hang_tex_ivy_hang.png-9b50aa36b919d006b45cd7491ff7722b.s3tc.ctex", "res://.godot/imported/vine_ivy_hang_tex_ivy_hang.png-9b50aa36b919d006b45cd7491ff7722b.etc2.ctex"]
 
 [params]
 

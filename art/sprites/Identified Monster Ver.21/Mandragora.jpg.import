@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhuh3lj7tl24n"
 path.s3tc="res://.godot/imported/Mandragora.jpg-3caf81f3dddba4176e5a2d24c6e740a0.s3tc.ctex"
+path.etc2="res://.godot/imported/Mandragora.jpg-3caf81f3dddba4176e5a2d24c6e740a0.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Mandragora.jpg"
-dest_files=["res://.godot/imported/Mandragora.jpg-3caf81f3dddba4176e5a2d24c6e740a0.s3tc.ctex"]
+dest_files=["res://.godot/imported/Mandragora.jpg-3caf81f3dddba4176e5a2d24c6e740a0.s3tc.ctex", "res://.godot/imported/Mandragora.jpg-3caf81f3dddba4176e5a2d24c6e740a0.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://i6x8wxexq3c8"
 path.s3tc="res://.godot/imported/flower_thistle_tex_flower_thistle.png-d4d382a14b2d3f21047faf4311608ff7.s3tc.ctex"
+path.etc2="res://.godot/imported/flower_thistle_tex_flower_thistle.png-d4d382a14b2d3f21047faf4311608ff7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/flower_thistle_tex_flower_thistle.png"
-dest_files=["res://.godot/imported/flower_thistle_tex_flower_thistle.png-d4d382a14b2d3f21047faf4311608ff7.s3tc.ctex"]
+dest_files=["res://.godot/imported/flower_thistle_tex_flower_thistle.png-d4d382a14b2d3f21047faf4311608ff7.s3tc.ctex", "res://.godot/imported/flower_thistle_tex_flower_thistle.png-d4d382a14b2d3f21047faf4311608ff7.etc2.ctex"]
 
 [params]
 

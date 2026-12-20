@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://v543kqchrgtw"
 path.s3tc="res://.godot/imported/TUN_Stone_TJunction_T_CarvedTrim.png-7afb2779425b7e9705dcd3a94a516d9c.s3tc.ctex"
+path.etc2="res://.godot/imported/TUN_Stone_TJunction_T_CarvedTrim.png-7afb2779425b7e9705dcd3a94a516d9c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Stone_TJunction_T_CarvedTrim.png"
-dest_files=["res://.godot/imported/TUN_Stone_TJunction_T_CarvedTrim.png-7afb2779425b7e9705dcd3a94a516d9c.s3tc.ctex"]
+dest_files=["res://.godot/imported/TUN_Stone_TJunction_T_CarvedTrim.png-7afb2779425b7e9705dcd3a94a516d9c.s3tc.ctex", "res://.godot/imported/TUN_Stone_TJunction_T_CarvedTrim.png-7afb2779425b7e9705dcd3a94a516d9c.etc2.ctex"]
 
 [params]
 

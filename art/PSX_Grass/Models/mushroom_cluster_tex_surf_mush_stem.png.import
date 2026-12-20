@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5dvdfgskof2m"
 path.s3tc="res://.godot/imported/mushroom_cluster_tex_surf_mush_stem.png-fae4b3de6e2195d2a88afd28247c1a77.s3tc.ctex"
+path.etc2="res://.godot/imported/mushroom_cluster_tex_surf_mush_stem.png-fae4b3de6e2195d2a88afd28247c1a77.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/mushroom_cluster_tex_surf_mush_stem.png"
-dest_files=["res://.godot/imported/mushroom_cluster_tex_surf_mush_stem.png-fae4b3de6e2195d2a88afd28247c1a77.s3tc.ctex"]
+dest_files=["res://.godot/imported/mushroom_cluster_tex_surf_mush_stem.png-fae4b3de6e2195d2a88afd28247c1a77.s3tc.ctex", "res://.godot/imported/mushroom_cluster_tex_surf_mush_stem.png-fae4b3de6e2195d2a88afd28247c1a77.etc2.ctex"]
 
 [params]
 

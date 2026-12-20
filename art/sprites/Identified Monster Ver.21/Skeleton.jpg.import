@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccxtkwv26gxr5"
 path.s3tc="res://.godot/imported/Skeleton.jpg-ba07edcd7c1eef85b694ab520994d6a8.s3tc.ctex"
+path.etc2="res://.godot/imported/Skeleton.jpg-ba07edcd7c1eef85b694ab520994d6a8.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Skeleton.jpg"
-dest_files=["res://.godot/imported/Skeleton.jpg-ba07edcd7c1eef85b694ab520994d6a8.s3tc.ctex"]
+dest_files=["res://.godot/imported/Skeleton.jpg-ba07edcd7c1eef85b694ab520994d6a8.s3tc.ctex", "res://.godot/imported/Skeleton.jpg-ba07edcd7c1eef85b694ab520994d6a8.etc2.ctex"]
 
 [params]
 

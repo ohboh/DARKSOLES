@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cafmhopuabbx7"
 path.s3tc="res://.godot/imported/Soul.jpg-f74a25ef5c8f9e4484245c71d0a9076d.s3tc.ctex"
+path.etc2="res://.godot/imported/Soul.jpg-f74a25ef5c8f9e4484245c71d0a9076d.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Soul.jpg"
-dest_files=["res://.godot/imported/Soul.jpg-f74a25ef5c8f9e4484245c71d0a9076d.s3tc.ctex"]
+dest_files=["res://.godot/imported/Soul.jpg-f74a25ef5c8f9e4484245c71d0a9076d.s3tc.ctex", "res://.godot/imported/Soul.jpg-f74a25ef5c8f9e4484245c71d0a9076d.etc2.ctex"]
 
 [params]
 

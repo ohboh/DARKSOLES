@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://1r7ulobqetuo"
 path.s3tc="res://.godot/imported/Tide Bringer.jpg-2d703068d197099933d5e5a34ed0e48e.s3tc.ctex"
+path.etc2="res://.godot/imported/Tide Bringer.jpg-2d703068d197099933d5e5a34ed0e48e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Tide Bringer.jpg"
-dest_files=["res://.godot/imported/Tide Bringer.jpg-2d703068d197099933d5e5a34ed0e48e.s3tc.ctex"]
+dest_files=["res://.godot/imported/Tide Bringer.jpg-2d703068d197099933d5e5a34ed0e48e.s3tc.ctex", "res://.godot/imported/Tide Bringer.jpg-2d703068d197099933d5e5a34ed0e48e.etc2.ctex"]
 
 [params]
 

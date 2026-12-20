@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dycqodj7ba3yj"
 path.s3tc="res://.godot/imported/Depraved Priest.jpg-5e301c7adf794e555cc30458ec9b7ba1.s3tc.ctex"
+path.etc2="res://.godot/imported/Depraved Priest.jpg-5e301c7adf794e555cc30458ec9b7ba1.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Depraved Priest.jpg"
-dest_files=["res://.godot/imported/Depraved Priest.jpg-5e301c7adf794e555cc30458ec9b7ba1.s3tc.ctex"]
+dest_files=["res://.godot/imported/Depraved Priest.jpg-5e301c7adf794e555cc30458ec9b7ba1.s3tc.ctex", "res://.godot/imported/Depraved Priest.jpg-5e301c7adf794e555cc30458ec9b7ba1.etc2.ctex"]
 
 [params]
 

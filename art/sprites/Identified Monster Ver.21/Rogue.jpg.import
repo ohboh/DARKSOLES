@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ceyspud5gmrem"
 path.s3tc="res://.godot/imported/Rogue.jpg-4d04c710da1930c6327e1c815ad2c014.s3tc.ctex"
+path.etc2="res://.godot/imported/Rogue.jpg-4d04c710da1930c6327e1c815ad2c014.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Rogue.jpg"
-dest_files=["res://.godot/imported/Rogue.jpg-4d04c710da1930c6327e1c815ad2c014.s3tc.ctex"]
+dest_files=["res://.godot/imported/Rogue.jpg-4d04c710da1930c6327e1c815ad2c014.s3tc.ctex", "res://.godot/imported/Rogue.jpg-4d04c710da1930c6327e1c815ad2c014.etc2.ctex"]
 
 [params]
 

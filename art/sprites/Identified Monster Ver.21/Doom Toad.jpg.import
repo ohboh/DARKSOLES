@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dveap6u4il4vt"
 path.s3tc="res://.godot/imported/Doom Toad.jpg-2aff09e0d6bce6bc8a8c09ad8c027bc9.s3tc.ctex"
+path.etc2="res://.godot/imported/Doom Toad.jpg-2aff09e0d6bce6bc8a8c09ad8c027bc9.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Doom Toad.jpg"
-dest_files=["res://.godot/imported/Doom Toad.jpg-2aff09e0d6bce6bc8a8c09ad8c027bc9.s3tc.ctex"]
+dest_files=["res://.godot/imported/Doom Toad.jpg-2aff09e0d6bce6bc8a8c09ad8c027bc9.s3tc.ctex", "res://.godot/imported/Doom Toad.jpg-2aff09e0d6bce6bc8a8c09ad8c027bc9.etc2.ctex"]
 
 [params]
 

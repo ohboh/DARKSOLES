@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://gw8v557lkrvi"
 path.s3tc="res://.godot/imported/PROP_StoneAltar_T_DungeonStone.png-3982da5e432233432a82f1667f52029e.s3tc.ctex"
+path.etc2="res://.godot/imported/PROP_StoneAltar_T_DungeonStone.png-3982da5e432233432a82f1667f52029e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_StoneAltar_T_DungeonStone.png"
-dest_files=["res://.godot/imported/PROP_StoneAltar_T_DungeonStone.png-3982da5e432233432a82f1667f52029e.s3tc.ctex"]
+dest_files=["res://.godot/imported/PROP_StoneAltar_T_DungeonStone.png-3982da5e432233432a82f1667f52029e.s3tc.ctex", "res://.godot/imported/PROP_StoneAltar_T_DungeonStone.png-3982da5e432233432a82f1667f52029e.etc2.ctex"]
 
 [params]
 

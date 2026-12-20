@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cth1y1nwikxtj"
 path.s3tc="res://.godot/imported/grass_crabgrass_0.png-963955a3117dbbe9becf981a70538ff8.s3tc.ctex"
+path.etc2="res://.godot/imported/grass_crabgrass_0.png-963955a3117dbbe9becf981a70538ff8.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/FBX/grass_crabgrass_0.png"
-dest_files=["res://.godot/imported/grass_crabgrass_0.png-963955a3117dbbe9becf981a70538ff8.s3tc.ctex"]
+dest_files=["res://.godot/imported/grass_crabgrass_0.png-963955a3117dbbe9becf981a70538ff8.s3tc.ctex", "res://.godot/imported/grass_crabgrass_0.png-963955a3117dbbe9becf981a70538ff8.etc2.ctex"]
 
 [params]
 

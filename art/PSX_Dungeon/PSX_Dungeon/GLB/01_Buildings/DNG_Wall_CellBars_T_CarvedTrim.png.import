@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2yb5uwkdkl10"
 path.s3tc="res://.godot/imported/DNG_Wall_CellBars_T_CarvedTrim.png-f8acf9b79d4d16b863d222b55344c14c.s3tc.ctex"
+path.etc2="res://.godot/imported/DNG_Wall_CellBars_T_CarvedTrim.png-f8acf9b79d4d16b863d222b55344c14c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_CellBars_T_CarvedTrim.png"
-dest_files=["res://.godot/imported/DNG_Wall_CellBars_T_CarvedTrim.png-f8acf9b79d4d16b863d222b55344c14c.s3tc.ctex"]
+dest_files=["res://.godot/imported/DNG_Wall_CellBars_T_CarvedTrim.png-f8acf9b79d4d16b863d222b55344c14c.s3tc.ctex", "res://.godot/imported/DNG_Wall_CellBars_T_CarvedTrim.png-f8acf9b79d4d16b863d222b55344c14c.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvu3rhjh7k2du"
 path.s3tc="res://.godot/imported/PROP_WallSconce_Torch_T_RustyIron.png-c7e4ce36e1077ea6cb96228905ae62ed.s3tc.ctex"
+path.etc2="res://.godot/imported/PROP_WallSconce_Torch_T_RustyIron.png-c7e4ce36e1077ea6cb96228905ae62ed.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WallSconce_Torch_T_RustyIron.png"
-dest_files=["res://.godot/imported/PROP_WallSconce_Torch_T_RustyIron.png-c7e4ce36e1077ea6cb96228905ae62ed.s3tc.ctex"]
+dest_files=["res://.godot/imported/PROP_WallSconce_Torch_T_RustyIron.png-c7e4ce36e1077ea6cb96228905ae62ed.s3tc.ctex", "res://.godot/imported/PROP_WallSconce_Torch_T_RustyIron.png-c7e4ce36e1077ea6cb96228905ae62ed.etc2.ctex"]
 
 [params]
 

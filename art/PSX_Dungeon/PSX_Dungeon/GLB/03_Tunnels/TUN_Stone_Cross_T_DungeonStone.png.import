@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dn686jp84q41b"
 path.s3tc="res://.godot/imported/TUN_Stone_Cross_T_DungeonStone.png-c3e01c34496163fb4b703b0b57b76c7a.s3tc.ctex"
+path.etc2="res://.godot/imported/TUN_Stone_Cross_T_DungeonStone.png-c3e01c34496163fb4b703b0b57b76c7a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Stone_Cross_T_DungeonStone.png"
-dest_files=["res://.godot/imported/TUN_Stone_Cross_T_DungeonStone.png-c3e01c34496163fb4b703b0b57b76c7a.s3tc.ctex"]
+dest_files=["res://.godot/imported/TUN_Stone_Cross_T_DungeonStone.png-c3e01c34496163fb4b703b0b57b76c7a.s3tc.ctex", "res://.godot/imported/TUN_Stone_Cross_T_DungeonStone.png-c3e01c34496163fb4b703b0b57b76c7a.etc2.ctex"]
 
 [params]
 

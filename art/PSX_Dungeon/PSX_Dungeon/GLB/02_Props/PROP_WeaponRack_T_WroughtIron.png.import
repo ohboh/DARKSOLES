@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bv78cb84aq6cv"
 path.s3tc="res://.godot/imported/PROP_WeaponRack_T_WroughtIron.png-6ee0d8360b7eb390f8a6761fa76a1bef.s3tc.ctex"
+path.etc2="res://.godot/imported/PROP_WeaponRack_T_WroughtIron.png-6ee0d8360b7eb390f8a6761fa76a1bef.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WeaponRack_T_WroughtIron.png"
-dest_files=["res://.godot/imported/PROP_WeaponRack_T_WroughtIron.png-6ee0d8360b7eb390f8a6761fa76a1bef.s3tc.ctex"]
+dest_files=["res://.godot/imported/PROP_WeaponRack_T_WroughtIron.png-6ee0d8360b7eb390f8a6761fa76a1bef.s3tc.ctex", "res://.godot/imported/PROP_WeaponRack_T_WroughtIron.png-6ee0d8360b7eb390f8a6761fa76a1bef.etc2.ctex"]
 
 [params]
 

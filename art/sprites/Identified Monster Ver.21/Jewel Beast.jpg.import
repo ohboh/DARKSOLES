@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckld2odxkdjmw"
 path.s3tc="res://.godot/imported/Jewel Beast.jpg-165b24f7de4a5b7ac67821419051ba56.s3tc.ctex"
+path.etc2="res://.godot/imported/Jewel Beast.jpg-165b24f7de4a5b7ac67821419051ba56.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Jewel Beast.jpg"
-dest_files=["res://.godot/imported/Jewel Beast.jpg-165b24f7de4a5b7ac67821419051ba56.s3tc.ctex"]
+dest_files=["res://.godot/imported/Jewel Beast.jpg-165b24f7de4a5b7ac67821419051ba56.s3tc.ctex", "res://.godot/imported/Jewel Beast.jpg-165b24f7de4a5b7ac67821419051ba56.etc2.ctex"]
 
 [params]
 

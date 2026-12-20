@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ctwks52q2e2lq"
 path.s3tc="res://.godot/imported/Treasure Box.jpg-47725bcc0c7a0609c6c3350042d8cbe9.s3tc.ctex"
+path.etc2="res://.godot/imported/Treasure Box.jpg-47725bcc0c7a0609c6c3350042d8cbe9.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Treasure Box.jpg"
-dest_files=["res://.godot/imported/Treasure Box.jpg-47725bcc0c7a0609c6c3350042d8cbe9.s3tc.ctex"]
+dest_files=["res://.godot/imported/Treasure Box.jpg-47725bcc0c7a0609c6c3350042d8cbe9.s3tc.ctex", "res://.godot/imported/Treasure Box.jpg-47725bcc0c7a0609c6c3350042d8cbe9.etc2.ctex"]
 
 [params]
 

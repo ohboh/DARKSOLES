@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxd1a4vffgdta"
 path.s3tc="res://.godot/imported/psx_bush_low_psx_leaf_bush.png-05495eebb976b965eb63afdc2503d0de.s3tc.ctex"
+path.etc2="res://.godot/imported/psx_bush_low_psx_leaf_bush.png-05495eebb976b965eb63afdc2503d0de.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Trees/Models/psx_bush_low_psx_leaf_bush.png"
-dest_files=["res://.godot/imported/psx_bush_low_psx_leaf_bush.png-05495eebb976b965eb63afdc2503d0de.s3tc.ctex"]
+dest_files=["res://.godot/imported/psx_bush_low_psx_leaf_bush.png-05495eebb976b965eb63afdc2503d0de.s3tc.ctex", "res://.godot/imported/psx_bush_low_psx_leaf_bush.png-05495eebb976b965eb63afdc2503d0de.etc2.ctex"]
 
 [params]
 

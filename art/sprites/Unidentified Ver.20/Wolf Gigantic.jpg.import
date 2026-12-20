@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ske1gewsbwsw"
 path.s3tc="res://.godot/imported/Wolf Gigantic.jpg-632ec193103b3c6307b70190dd39e0d7.s3tc.ctex"
+path.etc2="res://.godot/imported/Wolf Gigantic.jpg-632ec193103b3c6307b70190dd39e0d7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Unidentified Ver.20/Wolf Gigantic.jpg"
-dest_files=["res://.godot/imported/Wolf Gigantic.jpg-632ec193103b3c6307b70190dd39e0d7.s3tc.ctex"]
+dest_files=["res://.godot/imported/Wolf Gigantic.jpg-632ec193103b3c6307b70190dd39e0d7.s3tc.ctex", "res://.godot/imported/Wolf Gigantic.jpg-632ec193103b3c6307b70190dd39e0d7.etc2.ctex"]
 
 [params]
 

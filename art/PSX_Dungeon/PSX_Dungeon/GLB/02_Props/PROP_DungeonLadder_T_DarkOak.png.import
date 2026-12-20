@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cdqtvcmglp4ul"
 path.s3tc="res://.godot/imported/PROP_DungeonLadder_T_DarkOak.png-94e3556af344cd076ead5f2b8ee1a4c8.s3tc.ctex"
+path.etc2="res://.godot/imported/PROP_DungeonLadder_T_DarkOak.png-94e3556af344cd076ead5f2b8ee1a4c8.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_DungeonLadder_T_DarkOak.png"
-dest_files=["res://.godot/imported/PROP_DungeonLadder_T_DarkOak.png-94e3556af344cd076ead5f2b8ee1a4c8.s3tc.ctex"]
+dest_files=["res://.godot/imported/PROP_DungeonLadder_T_DarkOak.png-94e3556af344cd076ead5f2b8ee1a4c8.s3tc.ctex", "res://.godot/imported/PROP_DungeonLadder_T_DarkOak.png-94e3556af344cd076ead5f2b8ee1a4c8.etc2.ctex"]
 
 [params]
 

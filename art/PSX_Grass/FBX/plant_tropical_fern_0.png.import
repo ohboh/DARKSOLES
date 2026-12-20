@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfehmqbb7d8p4"
 path.s3tc="res://.godot/imported/plant_tropical_fern_0.png-10bcd5c0e7c8206ed5c6a60875b52c42.s3tc.ctex"
+path.etc2="res://.godot/imported/plant_tropical_fern_0.png-10bcd5c0e7c8206ed5c6a60875b52c42.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/FBX/plant_tropical_fern_0.png"
-dest_files=["res://.godot/imported/plant_tropical_fern_0.png-10bcd5c0e7c8206ed5c6a60875b52c42.s3tc.ctex"]
+dest_files=["res://.godot/imported/plant_tropical_fern_0.png-10bcd5c0e7c8206ed5c6a60875b52c42.s3tc.ctex", "res://.godot/imported/plant_tropical_fern_0.png-10bcd5c0e7c8206ed5c6a60875b52c42.etc2.ctex"]
 
 [params]
 

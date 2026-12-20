@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1i1qj2otvums"
 path.s3tc="res://.godot/imported/Scarecrow.jpg-0d32dac74108e7b69e36bda01b64663f.s3tc.ctex"
+path.etc2="res://.godot/imported/Scarecrow.jpg-0d32dac74108e7b69e36bda01b64663f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Scarecrow.jpg"
-dest_files=["res://.godot/imported/Scarecrow.jpg-0d32dac74108e7b69e36bda01b64663f.s3tc.ctex"]
+dest_files=["res://.godot/imported/Scarecrow.jpg-0d32dac74108e7b69e36bda01b64663f.s3tc.ctex", "res://.godot/imported/Scarecrow.jpg-0d32dac74108e7b69e36bda01b64663f.etc2.ctex"]
 
 [params]
 

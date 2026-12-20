@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgbbd6hemhcim"
 path.s3tc="res://.godot/imported/psx_willow_psx_leaf_willow.png-3e4dd417d2dddef65ff2f99d90b7a32b.s3tc.ctex"
+path.etc2="res://.godot/imported/psx_willow_psx_leaf_willow.png-3e4dd417d2dddef65ff2f99d90b7a32b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Trees/Models/psx_willow_psx_leaf_willow.png"
-dest_files=["res://.godot/imported/psx_willow_psx_leaf_willow.png-3e4dd417d2dddef65ff2f99d90b7a32b.s3tc.ctex"]
+dest_files=["res://.godot/imported/psx_willow_psx_leaf_willow.png-3e4dd417d2dddef65ff2f99d90b7a32b.s3tc.ctex", "res://.godot/imported/psx_willow_psx_leaf_willow.png-3e4dd417d2dddef65ff2f99d90b7a32b.etc2.ctex"]
 
 [params]
 

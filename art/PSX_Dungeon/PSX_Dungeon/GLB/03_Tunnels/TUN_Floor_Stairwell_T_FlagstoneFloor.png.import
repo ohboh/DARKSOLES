@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bofhymk0o2mr0"
 path.s3tc="res://.godot/imported/TUN_Floor_Stairwell_T_FlagstoneFloor.png-09767e7cf3513bcbe22f0c100e68918b.s3tc.ctex"
+path.etc2="res://.godot/imported/TUN_Floor_Stairwell_T_FlagstoneFloor.png-09767e7cf3513bcbe22f0c100e68918b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Floor_Stairwell_T_FlagstoneFloor.png"
-dest_files=["res://.godot/imported/TUN_Floor_Stairwell_T_FlagstoneFloor.png-09767e7cf3513bcbe22f0c100e68918b.s3tc.ctex"]
+dest_files=["res://.godot/imported/TUN_Floor_Stairwell_T_FlagstoneFloor.png-09767e7cf3513bcbe22f0c100e68918b.s3tc.ctex", "res://.godot/imported/TUN_Floor_Stairwell_T_FlagstoneFloor.png-09767e7cf3513bcbe22f0c100e68918b.etc2.ctex"]
 
 [params]
 

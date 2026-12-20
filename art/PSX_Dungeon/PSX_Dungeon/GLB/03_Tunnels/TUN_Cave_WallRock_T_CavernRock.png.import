@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://na6077t1kgcm"
 path.s3tc="res://.godot/imported/TUN_Cave_WallRock_T_CavernRock.png-09fd272bf36b54ebd4305ec9f23b7cf6.s3tc.ctex"
+path.etc2="res://.godot/imported/TUN_Cave_WallRock_T_CavernRock.png-09fd272bf36b54ebd4305ec9f23b7cf6.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Cave_WallRock_T_CavernRock.png"
-dest_files=["res://.godot/imported/TUN_Cave_WallRock_T_CavernRock.png-09fd272bf36b54ebd4305ec9f23b7cf6.s3tc.ctex"]
+dest_files=["res://.godot/imported/TUN_Cave_WallRock_T_CavernRock.png-09fd272bf36b54ebd4305ec9f23b7cf6.s3tc.ctex", "res://.godot/imported/TUN_Cave_WallRock_T_CavernRock.png-09fd272bf36b54ebd4305ec9f23b7cf6.etc2.ctex"]
 
 [params]
 

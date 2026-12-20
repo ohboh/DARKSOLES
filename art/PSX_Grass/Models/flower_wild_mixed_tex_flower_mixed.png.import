@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://vd4860wjek1f"
 path.s3tc="res://.godot/imported/flower_wild_mixed_tex_flower_mixed.png-e7e480744cfed7e7b30351aedb434d66.s3tc.ctex"
+path.etc2="res://.godot/imported/flower_wild_mixed_tex_flower_mixed.png-e7e480744cfed7e7b30351aedb434d66.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/flower_wild_mixed_tex_flower_mixed.png"
-dest_files=["res://.godot/imported/flower_wild_mixed_tex_flower_mixed.png-e7e480744cfed7e7b30351aedb434d66.s3tc.ctex"]
+dest_files=["res://.godot/imported/flower_wild_mixed_tex_flower_mixed.png-e7e480744cfed7e7b30351aedb434d66.s3tc.ctex", "res://.godot/imported/flower_wild_mixed_tex_flower_mixed.png-e7e480744cfed7e7b30351aedb434d66.etc2.ctex"]
 
 [params]
 

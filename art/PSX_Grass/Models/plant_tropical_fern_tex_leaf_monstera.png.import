@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://5kakp06la06i"
 path.s3tc="res://.godot/imported/plant_tropical_fern_tex_leaf_monstera.png-e1e546e13625e995de96a10cc4dc17fe.s3tc.ctex"
+path.etc2="res://.godot/imported/plant_tropical_fern_tex_leaf_monstera.png-e1e546e13625e995de96a10cc4dc17fe.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/plant_tropical_fern_tex_leaf_monstera.png"
-dest_files=["res://.godot/imported/plant_tropical_fern_tex_leaf_monstera.png-e1e546e13625e995de96a10cc4dc17fe.s3tc.ctex"]
+dest_files=["res://.godot/imported/plant_tropical_fern_tex_leaf_monstera.png-e1e546e13625e995de96a10cc4dc17fe.s3tc.ctex", "res://.godot/imported/plant_tropical_fern_tex_leaf_monstera.png-e1e546e13625e995de96a10cc4dc17fe.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwolcfm8ry710"
 path.s3tc="res://.godot/imported/tex_grass_short.png-dd4a1f2b97ff5346f603f32e706dd238.s3tc.ctex"
+path.etc2="res://.godot/imported/tex_grass_short.png-dd4a1f2b97ff5346f603f32e706dd238.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/PSX_Grass/Textures/tex_grass_short.png"
-dest_files=["res://.godot/imported/tex_grass_short.png-dd4a1f2b97ff5346f603f32e706dd238.s3tc.ctex"]
+dest_files=["res://.godot/imported/tex_grass_short.png-dd4a1f2b97ff5346f603f32e706dd238.s3tc.ctex", "res://.godot/imported/tex_grass_short.png-dd4a1f2b97ff5346f603f32e706dd238.etc2.ctex"]
 
 [params]
 

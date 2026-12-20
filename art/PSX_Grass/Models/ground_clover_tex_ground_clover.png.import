@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dcllqr56ujhso"
 path.s3tc="res://.godot/imported/ground_clover_tex_ground_clover.png-1d27ba49ba8129c7eea1906a3772cf33.s3tc.ctex"
+path.etc2="res://.godot/imported/ground_clover_tex_ground_clover.png-1d27ba49ba8129c7eea1906a3772cf33.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/ground_clover_tex_ground_clover.png"
-dest_files=["res://.godot/imported/ground_clover_tex_ground_clover.png-1d27ba49ba8129c7eea1906a3772cf33.s3tc.ctex"]
+dest_files=["res://.godot/imported/ground_clover_tex_ground_clover.png-1d27ba49ba8129c7eea1906a3772cf33.s3tc.ctex", "res://.godot/imported/ground_clover_tex_ground_clover.png-1d27ba49ba8129c7eea1906a3772cf33.etc2.ctex"]
 
 [params]
 

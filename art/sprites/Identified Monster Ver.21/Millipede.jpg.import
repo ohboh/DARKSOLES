@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1a2i3o70ux6q"
 path.s3tc="res://.godot/imported/Millipede.jpg-0283d15911d40096a3bc229bd37cc1cd.s3tc.ctex"
+path.etc2="res://.godot/imported/Millipede.jpg-0283d15911d40096a3bc229bd37cc1cd.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Millipede.jpg"
-dest_files=["res://.godot/imported/Millipede.jpg-0283d15911d40096a3bc229bd37cc1cd.s3tc.ctex"]
+dest_files=["res://.godot/imported/Millipede.jpg-0283d15911d40096a3bc229bd37cc1cd.s3tc.ctex", "res://.godot/imported/Millipede.jpg-0283d15911d40096a3bc229bd37cc1cd.etc2.ctex"]
 
 [params]
 

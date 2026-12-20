@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bew2th43ob3c4"
 path.s3tc="res://.godot/imported/DNG_Wall_Portcullis_T_CryptSlate.png-5e06b00aa3af25b13d0641ef30334b69.s3tc.ctex"
+path.etc2="res://.godot/imported/DNG_Wall_Portcullis_T_CryptSlate.png-5e06b00aa3af25b13d0641ef30334b69.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Portcullis_T_CryptSlate.png"
-dest_files=["res://.godot/imported/DNG_Wall_Portcullis_T_CryptSlate.png-5e06b00aa3af25b13d0641ef30334b69.s3tc.ctex"]
+dest_files=["res://.godot/imported/DNG_Wall_Portcullis_T_CryptSlate.png-5e06b00aa3af25b13d0641ef30334b69.s3tc.ctex", "res://.godot/imported/DNG_Wall_Portcullis_T_CryptSlate.png-5e06b00aa3af25b13d0641ef30334b69.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://xrgihd8wbxvg"
 path.s3tc="res://.godot/imported/TUN_Stone_Cross_T_CarvedTrim.png-6c34d2938171299f24c191f5c8305d29.s3tc.ctex"
+path.etc2="res://.godot/imported/TUN_Stone_Cross_T_CarvedTrim.png-6c34d2938171299f24c191f5c8305d29.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Stone_Cross_T_CarvedTrim.png"
-dest_files=["res://.godot/imported/TUN_Stone_Cross_T_CarvedTrim.png-6c34d2938171299f24c191f5c8305d29.s3tc.ctex"]
+dest_files=["res://.godot/imported/TUN_Stone_Cross_T_CarvedTrim.png-6c34d2938171299f24c191f5c8305d29.s3tc.ctex", "res://.godot/imported/TUN_Stone_Cross_T_CarvedTrim.png-6c34d2938171299f24c191f5c8305d29.etc2.ctex"]
 
 [params]
 

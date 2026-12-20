@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccafrayvixcer"
 path.s3tc="res://.godot/imported/tex_fern_bracken.png-c69a2a1c12d075296ec9aa8482c8da6f.s3tc.ctex"
+path.etc2="res://.godot/imported/tex_fern_bracken.png-c69a2a1c12d075296ec9aa8482c8da6f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/PSX_Grass/Textures/tex_fern_bracken.png"
-dest_files=["res://.godot/imported/tex_fern_bracken.png-c69a2a1c12d075296ec9aa8482c8da6f.s3tc.ctex"]
+dest_files=["res://.godot/imported/tex_fern_bracken.png-c69a2a1c12d075296ec9aa8482c8da6f.s3tc.ctex", "res://.godot/imported/tex_fern_bracken.png-c69a2a1c12d075296ec9aa8482c8da6f.etc2.ctex"]
 
 [params]
 

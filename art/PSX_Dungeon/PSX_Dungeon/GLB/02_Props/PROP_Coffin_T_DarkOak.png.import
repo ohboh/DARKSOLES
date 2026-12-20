@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvk38sfooe16i"
 path.s3tc="res://.godot/imported/PROP_Coffin_T_DarkOak.png-80d8f3d47ee04f5fdc3e2733ce6cf4a3.s3tc.ctex"
+path.etc2="res://.godot/imported/PROP_Coffin_T_DarkOak.png-80d8f3d47ee04f5fdc3e2733ce6cf4a3.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_Coffin_T_DarkOak.png"
-dest_files=["res://.godot/imported/PROP_Coffin_T_DarkOak.png-80d8f3d47ee04f5fdc3e2733ce6cf4a3.s3tc.ctex"]
+dest_files=["res://.godot/imported/PROP_Coffin_T_DarkOak.png-80d8f3d47ee04f5fdc3e2733ce6cf4a3.s3tc.ctex", "res://.godot/imported/PROP_Coffin_T_DarkOak.png-80d8f3d47ee04f5fdc3e2733ce6cf4a3.etc2.ctex"]
 
 [params]
 

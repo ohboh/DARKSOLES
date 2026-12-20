@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7ep5qqeeg75w"
 path.s3tc="res://.godot/imported/bush_dense_hedge_0.png-75b21b867e0a080e9adb9665acee89cb.s3tc.ctex"
+path.etc2="res://.godot/imported/bush_dense_hedge_0.png-75b21b867e0a080e9adb9665acee89cb.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/FBX/bush_dense_hedge_0.png"
-dest_files=["res://.godot/imported/bush_dense_hedge_0.png-75b21b867e0a080e9adb9665acee89cb.s3tc.ctex"]
+dest_files=["res://.godot/imported/bush_dense_hedge_0.png-75b21b867e0a080e9adb9665acee89cb.s3tc.ctex", "res://.godot/imported/bush_dense_hedge_0.png-75b21b867e0a080e9adb9665acee89cb.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvpxsf0wc8vmm"
 path.s3tc="res://.godot/imported/DNG_Wall_GrateDrain_T_SewerWater.png-42e3a0d918967cc142dcc04fed8a2d86.s3tc.ctex"
+path.etc2="res://.godot/imported/DNG_Wall_GrateDrain_T_SewerWater.png-42e3a0d918967cc142dcc04fed8a2d86.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_GrateDrain_T_SewerWater.png"
-dest_files=["res://.godot/imported/DNG_Wall_GrateDrain_T_SewerWater.png-42e3a0d918967cc142dcc04fed8a2d86.s3tc.ctex"]
+dest_files=["res://.godot/imported/DNG_Wall_GrateDrain_T_SewerWater.png-42e3a0d918967cc142dcc04fed8a2d86.s3tc.ctex", "res://.godot/imported/DNG_Wall_GrateDrain_T_SewerWater.png-42e3a0d918967cc142dcc04fed8a2d86.etc2.ctex"]
 
 [params]
 

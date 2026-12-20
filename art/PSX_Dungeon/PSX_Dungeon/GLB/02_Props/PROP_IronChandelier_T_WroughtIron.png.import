@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c10bloyuiuf8"
 path.s3tc="res://.godot/imported/PROP_IronChandelier_T_WroughtIron.png-f7a961ddf73f5ae4c1792a2be58c301a.s3tc.ctex"
+path.etc2="res://.godot/imported/PROP_IronChandelier_T_WroughtIron.png-f7a961ddf73f5ae4c1792a2be58c301a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_IronChandelier_T_WroughtIron.png"
-dest_files=["res://.godot/imported/PROP_IronChandelier_T_WroughtIron.png-f7a961ddf73f5ae4c1792a2be58c301a.s3tc.ctex"]
+dest_files=["res://.godot/imported/PROP_IronChandelier_T_WroughtIron.png-f7a961ddf73f5ae4c1792a2be58c301a.s3tc.ctex", "res://.godot/imported/PROP_IronChandelier_T_WroughtIron.png-f7a961ddf73f5ae4c1792a2be58c301a.etc2.ctex"]
 
 [params]
 

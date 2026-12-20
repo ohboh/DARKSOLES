@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cd86uibet02tl"
 path.s3tc="res://.godot/imported/TUN_Rail_Straight_Half_T_RustyIron.png-29a231e9c1257c597461685e083bba69.s3tc.ctex"
+path.etc2="res://.godot/imported/TUN_Rail_Straight_Half_T_RustyIron.png-29a231e9c1257c597461685e083bba69.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Rail_Straight_Half_T_RustyIron.png"
-dest_files=["res://.godot/imported/TUN_Rail_Straight_Half_T_RustyIron.png-29a231e9c1257c597461685e083bba69.s3tc.ctex"]
+dest_files=["res://.godot/imported/TUN_Rail_Straight_Half_T_RustyIron.png-29a231e9c1257c597461685e083bba69.s3tc.ctex", "res://.godot/imported/TUN_Rail_Straight_Half_T_RustyIron.png-29a231e9c1257c597461685e083bba69.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwf16jvba8qqc"
 path.s3tc="res://.godot/imported/tex_flower_dandelion.png-9b6d689506121add6ffafd98853d7eb6.s3tc.ctex"
+path.etc2="res://.godot/imported/tex_flower_dandelion.png-9b6d689506121add6ffafd98853d7eb6.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/PSX_Grass/Textures/tex_flower_dandelion.png"
-dest_files=["res://.godot/imported/tex_flower_dandelion.png-9b6d689506121add6ffafd98853d7eb6.s3tc.ctex"]
+dest_files=["res://.godot/imported/tex_flower_dandelion.png-9b6d689506121add6ffafd98853d7eb6.s3tc.ctex", "res://.godot/imported/tex_flower_dandelion.png-9b6d689506121add6ffafd98853d7eb6.etc2.ctex"]
 
 [params]
 

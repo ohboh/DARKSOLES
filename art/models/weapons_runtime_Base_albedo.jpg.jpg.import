@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4i0o28xlnfis"
 path.s3tc="res://.godot/imported/weapons_runtime_Base_albedo.jpg.jpg-17f16d5daa07a27294aa1d82bba569bb.s3tc.ctex"
+path.etc2="res://.godot/imported/weapons_runtime_Base_albedo.jpg.jpg-17f16d5daa07a27294aa1d82bba569bb.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/models/weapons_runtime_Base_albedo.jpg.jpg"
-dest_files=["res://.godot/imported/weapons_runtime_Base_albedo.jpg.jpg-17f16d5daa07a27294aa1d82bba569bb.s3tc.ctex"]
+dest_files=["res://.godot/imported/weapons_runtime_Base_albedo.jpg.jpg-17f16d5daa07a27294aa1d82bba569bb.s3tc.ctex", "res://.godot/imported/weapons_runtime_Base_albedo.jpg.jpg-17f16d5daa07a27294aa1d82bba569bb.etc2.ctex"]
 
 [params]
 

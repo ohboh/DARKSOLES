@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dr0ujvoysv8po"
 path.s3tc="res://.godot/imported/TUN_Stone_Slope_T_DungeonStone.png-98c5a66960d55c8793794775a682b294.s3tc.ctex"
+path.etc2="res://.godot/imported/TUN_Stone_Slope_T_DungeonStone.png-98c5a66960d55c8793794775a682b294.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Stone_Slope_T_DungeonStone.png"
-dest_files=["res://.godot/imported/TUN_Stone_Slope_T_DungeonStone.png-98c5a66960d55c8793794775a682b294.s3tc.ctex"]
+dest_files=["res://.godot/imported/TUN_Stone_Slope_T_DungeonStone.png-98c5a66960d55c8793794775a682b294.s3tc.ctex", "res://.godot/imported/TUN_Stone_Slope_T_DungeonStone.png-98c5a66960d55c8793794775a682b294.etc2.ctex"]
 
 [params]
 

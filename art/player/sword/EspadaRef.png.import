@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://m3cyruohqcdl"
 path.s3tc="res://.godot/imported/EspadaRef.png-482699aa029ff470a0b31955a94df942.s3tc.ctex"
+path.etc2="res://.godot/imported/EspadaRef.png-482699aa029ff470a0b31955a94df942.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/player/sword/EspadaRef.png"
-dest_files=["res://.godot/imported/EspadaRef.png-482699aa029ff470a0b31955a94df942.s3tc.ctex"]
+dest_files=["res://.godot/imported/EspadaRef.png-482699aa029ff470a0b31955a94df942.s3tc.ctex", "res://.godot/imported/EspadaRef.png-482699aa029ff470a0b31955a94df942.etc2.ctex"]
 
 [params]
 

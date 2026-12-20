@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddh2yr2v6b2da"
 path.s3tc="res://.godot/imported/Barrel_Lid_Barell_Lid_Mat_AlbedoTransparency.png-742a9d5ec8039f246fe192ba0b6938a0.s3tc.ctex"
+path.etc2="res://.godot/imported/Barrel_Lid_Barell_Lid_Mat_AlbedoTransparency.png-742a9d5ec8039f246fe192ba0b6938a0.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/models/textures/Barrel_Lid_Barell_Lid_Mat_AlbedoTransparency.png"
-dest_files=["res://.godot/imported/Barrel_Lid_Barell_Lid_Mat_AlbedoTransparency.png-742a9d5ec8039f246fe192ba0b6938a0.s3tc.ctex"]
+dest_files=["res://.godot/imported/Barrel_Lid_Barell_Lid_Mat_AlbedoTransparency.png-742a9d5ec8039f246fe192ba0b6938a0.s3tc.ctex", "res://.godot/imported/Barrel_Lid_Barell_Lid_Mat_AlbedoTransparency.png-742a9d5ec8039f246fe192ba0b6938a0.etc2.ctex"]
 
 [params]
 

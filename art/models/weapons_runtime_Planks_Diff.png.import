@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://j4bh5b7x0a1k"
 path.s3tc="res://.godot/imported/weapons_runtime_Planks_Diff.png-d65d507c68e8499d47ed2259d163f353.s3tc.ctex"
+path.etc2="res://.godot/imported/weapons_runtime_Planks_Diff.png-d65d507c68e8499d47ed2259d163f353.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/models/weapons_runtime_Planks_Diff.png"
-dest_files=["res://.godot/imported/weapons_runtime_Planks_Diff.png-d65d507c68e8499d47ed2259d163f353.s3tc.ctex"]
+dest_files=["res://.godot/imported/weapons_runtime_Planks_Diff.png-d65d507c68e8499d47ed2259d163f353.s3tc.ctex", "res://.godot/imported/weapons_runtime_Planks_Diff.png-d65d507c68e8499d47ed2259d163f353.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhhgabip7eqss"
 path.s3tc="res://.godot/imported/PROP_WallSconce_CageLantern_T_WroughtIron.png-d3a8e2c48c3c63b1595a48c88dd7b6b9.s3tc.ctex"
+path.etc2="res://.godot/imported/PROP_WallSconce_CageLantern_T_WroughtIron.png-d3a8e2c48c3c63b1595a48c88dd7b6b9.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WallSconce_CageLantern_T_WroughtIron.png"
-dest_files=["res://.godot/imported/PROP_WallSconce_CageLantern_T_WroughtIron.png-d3a8e2c48c3c63b1595a48c88dd7b6b9.s3tc.ctex"]
+dest_files=["res://.godot/imported/PROP_WallSconce_CageLantern_T_WroughtIron.png-d3a8e2c48c3c63b1595a48c88dd7b6b9.s3tc.ctex", "res://.godot/imported/PROP_WallSconce_CageLantern_T_WroughtIron.png-d3a8e2c48c3c63b1595a48c88dd7b6b9.etc2.ctex"]
 
 [params]
 

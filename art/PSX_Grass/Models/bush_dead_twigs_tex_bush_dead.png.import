@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dl628ganfbpyq"
 path.s3tc="res://.godot/imported/bush_dead_twigs_tex_bush_dead.png-d9c7cb0c1017aac6f499b6f3d45cb3ac.s3tc.ctex"
+path.etc2="res://.godot/imported/bush_dead_twigs_tex_bush_dead.png-d9c7cb0c1017aac6f499b6f3d45cb3ac.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/bush_dead_twigs_tex_bush_dead.png"
-dest_files=["res://.godot/imported/bush_dead_twigs_tex_bush_dead.png-d9c7cb0c1017aac6f499b6f3d45cb3ac.s3tc.ctex"]
+dest_files=["res://.godot/imported/bush_dead_twigs_tex_bush_dead.png-d9c7cb0c1017aac6f499b6f3d45cb3ac.s3tc.ctex", "res://.godot/imported/bush_dead_twigs_tex_bush_dead.png-d9c7cb0c1017aac6f499b6f3d45cb3ac.etc2.ctex"]
 
 [params]
 

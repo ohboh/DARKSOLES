@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cric0xvkj0n6p"
 path.s3tc="res://.godot/imported/weapons_Swords.png.png-2a7ef1711ed5df442b21d9bf17495639.s3tc.ctex"
+path.etc2="res://.godot/imported/weapons_Swords.png.png-2a7ef1711ed5df442b21d9bf17495639.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/models/weapons_Swords.png.png"
-dest_files=["res://.godot/imported/weapons_Swords.png.png-2a7ef1711ed5df442b21d9bf17495639.s3tc.ctex"]
+dest_files=["res://.godot/imported/weapons_Swords.png.png-2a7ef1711ed5df442b21d9bf17495639.s3tc.ctex", "res://.godot/imported/weapons_Swords.png.png-2a7ef1711ed5df442b21d9bf17495639.etc2.ctex"]
 
 [params]
 

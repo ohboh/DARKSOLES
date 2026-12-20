@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b28j7e8g8dkxw"
 path.s3tc="res://.godot/imported/DNG_Wall_GrateDrain_T_VaultBrick.png-dc25838167f56e15daf3644f58bb3ecf.s3tc.ctex"
+path.etc2="res://.godot/imported/DNG_Wall_GrateDrain_T_VaultBrick.png-dc25838167f56e15daf3644f58bb3ecf.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_GrateDrain_T_VaultBrick.png"
-dest_files=["res://.godot/imported/DNG_Wall_GrateDrain_T_VaultBrick.png-dc25838167f56e15daf3644f58bb3ecf.s3tc.ctex"]
+dest_files=["res://.godot/imported/DNG_Wall_GrateDrain_T_VaultBrick.png-dc25838167f56e15daf3644f58bb3ecf.s3tc.ctex", "res://.godot/imported/DNG_Wall_GrateDrain_T_VaultBrick.png-dc25838167f56e15daf3644f58bb3ecf.etc2.ctex"]
 
 [params]
 

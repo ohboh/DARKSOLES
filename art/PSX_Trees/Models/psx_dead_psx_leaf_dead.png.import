@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgtf172j4v3hi"
 path.s3tc="res://.godot/imported/psx_dead_psx_leaf_dead.png-017ab369025aabdba0c8b8485b6b32fa.s3tc.ctex"
+path.etc2="res://.godot/imported/psx_dead_psx_leaf_dead.png-017ab369025aabdba0c8b8485b6b32fa.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Trees/Models/psx_dead_psx_leaf_dead.png"
-dest_files=["res://.godot/imported/psx_dead_psx_leaf_dead.png-017ab369025aabdba0c8b8485b6b32fa.s3tc.ctex"]
+dest_files=["res://.godot/imported/psx_dead_psx_leaf_dead.png-017ab369025aabdba0c8b8485b6b32fa.s3tc.ctex", "res://.godot/imported/psx_dead_psx_leaf_dead.png-017ab369025aabdba0c8b8485b6b32fa.etc2.ctex"]
 
 [params]
 

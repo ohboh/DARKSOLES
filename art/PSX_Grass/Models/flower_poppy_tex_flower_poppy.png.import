@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d4damynydi22r"
 path.s3tc="res://.godot/imported/flower_poppy_tex_flower_poppy.png-638313f2a7bdc8cfd442f0318f510804.s3tc.ctex"
+path.etc2="res://.godot/imported/flower_poppy_tex_flower_poppy.png-638313f2a7bdc8cfd442f0318f510804.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/flower_poppy_tex_flower_poppy.png"
-dest_files=["res://.godot/imported/flower_poppy_tex_flower_poppy.png-638313f2a7bdc8cfd442f0318f510804.s3tc.ctex"]
+dest_files=["res://.godot/imported/flower_poppy_tex_flower_poppy.png-638313f2a7bdc8cfd442f0318f510804.s3tc.ctex", "res://.godot/imported/flower_poppy_tex_flower_poppy.png-638313f2a7bdc8cfd442f0318f510804.etc2.ctex"]
 
 [params]
 

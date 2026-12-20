@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://djcsbr5xs8gck"
 path.s3tc="res://.godot/imported/water_lily_bloom_tex_surf_lotus_petal.png-590f6a0383d0b59b2bde67ffebdac2ef.s3tc.ctex"
+path.etc2="res://.godot/imported/water_lily_bloom_tex_surf_lotus_petal.png-590f6a0383d0b59b2bde67ffebdac2ef.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/water_lily_bloom_tex_surf_lotus_petal.png"
-dest_files=["res://.godot/imported/water_lily_bloom_tex_surf_lotus_petal.png-590f6a0383d0b59b2bde67ffebdac2ef.s3tc.ctex"]
+dest_files=["res://.godot/imported/water_lily_bloom_tex_surf_lotus_petal.png-590f6a0383d0b59b2bde67ffebdac2ef.s3tc.ctex", "res://.godot/imported/water_lily_bloom_tex_surf_lotus_petal.png-590f6a0383d0b59b2bde67ffebdac2ef.etc2.ctex"]
 
 [params]
 

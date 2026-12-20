@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://biau82ik4s0it"
 path.s3tc="res://.godot/imported/grass_windswept_tex_grass_windswept.png-a7d97d4b872218b7f77f385c55ef5a4e.s3tc.ctex"
+path.etc2="res://.godot/imported/grass_windswept_tex_grass_windswept.png-a7d97d4b872218b7f77f385c55ef5a4e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/grass_windswept_tex_grass_windswept.png"
-dest_files=["res://.godot/imported/grass_windswept_tex_grass_windswept.png-a7d97d4b872218b7f77f385c55ef5a4e.s3tc.ctex"]
+dest_files=["res://.godot/imported/grass_windswept_tex_grass_windswept.png-a7d97d4b872218b7f77f385c55ef5a4e.s3tc.ctex", "res://.godot/imported/grass_windswept_tex_grass_windswept.png-a7d97d4b872218b7f77f385c55ef5a4e.etc2.ctex"]
 
 [params]
 

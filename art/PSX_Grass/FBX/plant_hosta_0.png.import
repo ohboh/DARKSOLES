@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://uh778rh2a0m6"
 path.s3tc="res://.godot/imported/plant_hosta_0.png-9bc0b6d615d9a989793c716cc8f3e49b.s3tc.ctex"
+path.etc2="res://.godot/imported/plant_hosta_0.png-9bc0b6d615d9a989793c716cc8f3e49b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/FBX/plant_hosta_0.png"
-dest_files=["res://.godot/imported/plant_hosta_0.png-9bc0b6d615d9a989793c716cc8f3e49b.s3tc.ctex"]
+dest_files=["res://.godot/imported/plant_hosta_0.png-9bc0b6d615d9a989793c716cc8f3e49b.s3tc.ctex", "res://.godot/imported/plant_hosta_0.png-9bc0b6d615d9a989793c716cc8f3e49b.etc2.ctex"]
 
 [params]
 

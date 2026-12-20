@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnwifspowd5lq"
 path.s3tc="res://.godot/imported/DNG_Floor_Mossy_T_MossyStone.png-e287f74c6ecce9881ca7944213f7de7e.s3tc.ctex"
+path.etc2="res://.godot/imported/DNG_Floor_Mossy_T_MossyStone.png-e287f74c6ecce9881ca7944213f7de7e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Floor_Mossy_T_MossyStone.png"
-dest_files=["res://.godot/imported/DNG_Floor_Mossy_T_MossyStone.png-e287f74c6ecce9881ca7944213f7de7e.s3tc.ctex"]
+dest_files=["res://.godot/imported/DNG_Floor_Mossy_T_MossyStone.png-e287f74c6ecce9881ca7944213f7de7e.s3tc.ctex", "res://.godot/imported/DNG_Floor_Mossy_T_MossyStone.png-e287f74c6ecce9881ca7944213f7de7e.etc2.ctex"]
 
 [params]
 

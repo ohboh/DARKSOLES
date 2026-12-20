@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b16uoisl3n5ou"
 path.s3tc="res://.godot/imported/Hag.jpg-483becfcf1887da04f1031198b1d0ac1.s3tc.ctex"
+path.etc2="res://.godot/imported/Hag.jpg-483becfcf1887da04f1031198b1d0ac1.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Hag.jpg"
-dest_files=["res://.godot/imported/Hag.jpg-483becfcf1887da04f1031198b1d0ac1.s3tc.ctex"]
+dest_files=["res://.godot/imported/Hag.jpg-483becfcf1887da04f1031198b1d0ac1.s3tc.ctex", "res://.godot/imported/Hag.jpg-483becfcf1887da04f1031198b1d0ac1.etc2.ctex"]
 
 [params]
 

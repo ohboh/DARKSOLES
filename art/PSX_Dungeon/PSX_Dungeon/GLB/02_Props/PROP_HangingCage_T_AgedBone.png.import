@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ba5ipl3y6k3fs"
 path.s3tc="res://.godot/imported/PROP_HangingCage_T_AgedBone.png-78e3c0e7001d6adf401e372d4ac5996e.s3tc.ctex"
+path.etc2="res://.godot/imported/PROP_HangingCage_T_AgedBone.png-78e3c0e7001d6adf401e372d4ac5996e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_HangingCage_T_AgedBone.png"
-dest_files=["res://.godot/imported/PROP_HangingCage_T_AgedBone.png-78e3c0e7001d6adf401e372d4ac5996e.s3tc.ctex"]
+dest_files=["res://.godot/imported/PROP_HangingCage_T_AgedBone.png-78e3c0e7001d6adf401e372d4ac5996e.s3tc.ctex", "res://.godot/imported/PROP_HangingCage_T_AgedBone.png-78e3c0e7001d6adf401e372d4ac5996e.etc2.ctex"]
 
 [params]
 

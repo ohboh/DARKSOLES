@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://5tgstb3rkn3d"
 path.s3tc="res://.godot/imported/plant_bamboo_shoots_tex_bamboo_leaf.png-61b4e4f1cd9a114ca09dde73f0938ffb.s3tc.ctex"
+path.etc2="res://.godot/imported/plant_bamboo_shoots_tex_bamboo_leaf.png-61b4e4f1cd9a114ca09dde73f0938ffb.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/plant_bamboo_shoots_tex_bamboo_leaf.png"
-dest_files=["res://.godot/imported/plant_bamboo_shoots_tex_bamboo_leaf.png-61b4e4f1cd9a114ca09dde73f0938ffb.s3tc.ctex"]
+dest_files=["res://.godot/imported/plant_bamboo_shoots_tex_bamboo_leaf.png-61b4e4f1cd9a114ca09dde73f0938ffb.s3tc.ctex", "res://.godot/imported/plant_bamboo_shoots_tex_bamboo_leaf.png-61b4e4f1cd9a114ca09dde73f0938ffb.etc2.ctex"]
 
 [params]
 

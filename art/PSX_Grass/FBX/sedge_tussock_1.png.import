@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bd80a76c056y5"
 path.s3tc="res://.godot/imported/sedge_tussock_1.png-a9e3eaa55a2b4f9584e7d99acc1435ed.s3tc.ctex"
+path.etc2="res://.godot/imported/sedge_tussock_1.png-a9e3eaa55a2b4f9584e7d99acc1435ed.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/FBX/sedge_tussock_1.png"
-dest_files=["res://.godot/imported/sedge_tussock_1.png-a9e3eaa55a2b4f9584e7d99acc1435ed.s3tc.ctex"]
+dest_files=["res://.godot/imported/sedge_tussock_1.png-a9e3eaa55a2b4f9584e7d99acc1435ed.s3tc.ctex", "res://.godot/imported/sedge_tussock_1.png-a9e3eaa55a2b4f9584e7d99acc1435ed.etc2.ctex"]
 
 [params]
 

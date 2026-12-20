@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cb1qj8e76lwyh"
 path.s3tc="res://.godot/imported/tex_bamboo_leaf.png-3aea5f821983f49d041c906738960699.s3tc.ctex"
+path.etc2="res://.godot/imported/tex_bamboo_leaf.png-3aea5f821983f49d041c906738960699.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/PSX_Grass/Textures/tex_bamboo_leaf.png"
-dest_files=["res://.godot/imported/tex_bamboo_leaf.png-3aea5f821983f49d041c906738960699.s3tc.ctex"]
+dest_files=["res://.godot/imported/tex_bamboo_leaf.png-3aea5f821983f49d041c906738960699.s3tc.ctex", "res://.godot/imported/tex_bamboo_leaf.png-3aea5f821983f49d041c906738960699.etc2.ctex"]
 
 [params]
 

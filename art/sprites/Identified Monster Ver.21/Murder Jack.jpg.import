@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bh57vma2dos03"
 path.s3tc="res://.godot/imported/Murder Jack.jpg-aaeb9d61bcb9395d624c85c37189f4ad.s3tc.ctex"
+path.etc2="res://.godot/imported/Murder Jack.jpg-aaeb9d61bcb9395d624c85c37189f4ad.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Murder Jack.jpg"
-dest_files=["res://.godot/imported/Murder Jack.jpg-aaeb9d61bcb9395d624c85c37189f4ad.s3tc.ctex"]
+dest_files=["res://.godot/imported/Murder Jack.jpg-aaeb9d61bcb9395d624c85c37189f4ad.s3tc.ctex", "res://.godot/imported/Murder Jack.jpg-aaeb9d61bcb9395d624c85c37189f4ad.etc2.ctex"]
 
 [params]
 

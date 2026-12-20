@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8v064u33tsau"
 path.s3tc="res://.godot/imported/PROP_StoneSarcophagus_T_CarvedTrim.png-97856b8ad064b987f5881d998d8c38ee.s3tc.ctex"
+path.etc2="res://.godot/imported/PROP_StoneSarcophagus_T_CarvedTrim.png-97856b8ad064b987f5881d998d8c38ee.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_StoneSarcophagus_T_CarvedTrim.png"
-dest_files=["res://.godot/imported/PROP_StoneSarcophagus_T_CarvedTrim.png-97856b8ad064b987f5881d998d8c38ee.s3tc.ctex"]
+dest_files=["res://.godot/imported/PROP_StoneSarcophagus_T_CarvedTrim.png-97856b8ad064b987f5881d998d8c38ee.s3tc.ctex", "res://.godot/imported/PROP_StoneSarcophagus_T_CarvedTrim.png-97856b8ad064b987f5881d998d8c38ee.etc2.ctex"]
 
 [params]
 

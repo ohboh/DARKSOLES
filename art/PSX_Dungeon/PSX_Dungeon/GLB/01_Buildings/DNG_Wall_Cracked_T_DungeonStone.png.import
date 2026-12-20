@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c73u30v6seck6"
 path.s3tc="res://.godot/imported/DNG_Wall_Cracked_T_DungeonStone.png-4d391994b8ffa3ad20b39b91b680adb1.s3tc.ctex"
+path.etc2="res://.godot/imported/DNG_Wall_Cracked_T_DungeonStone.png-4d391994b8ffa3ad20b39b91b680adb1.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Wall_Cracked_T_DungeonStone.png"
-dest_files=["res://.godot/imported/DNG_Wall_Cracked_T_DungeonStone.png-4d391994b8ffa3ad20b39b91b680adb1.s3tc.ctex"]
+dest_files=["res://.godot/imported/DNG_Wall_Cracked_T_DungeonStone.png-4d391994b8ffa3ad20b39b91b680adb1.s3tc.ctex", "res://.godot/imported/DNG_Wall_Cracked_T_DungeonStone.png-4d391994b8ffa3ad20b39b91b680adb1.etc2.ctex"]
 
 [params]
 

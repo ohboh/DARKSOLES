@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cdjpkjvpdw4n5"
 path.s3tc="res://.godot/imported/bush_berry_tex_surf_bark.png-2f5926888eb94b862cd8975a01a6c2ca.s3tc.ctex"
+path.etc2="res://.godot/imported/bush_berry_tex_surf_bark.png-2f5926888eb94b862cd8975a01a6c2ca.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/bush_berry_tex_surf_bark.png"
-dest_files=["res://.godot/imported/bush_berry_tex_surf_bark.png-2f5926888eb94b862cd8975a01a6c2ca.s3tc.ctex"]
+dest_files=["res://.godot/imported/bush_berry_tex_surf_bark.png-2f5926888eb94b862cd8975a01a6c2ca.s3tc.ctex", "res://.godot/imported/bush_berry_tex_surf_bark.png-2f5926888eb94b862cd8975a01a6c2ca.etc2.ctex"]
 
 [params]
 

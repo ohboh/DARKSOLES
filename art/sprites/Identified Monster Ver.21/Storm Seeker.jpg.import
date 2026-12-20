@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://uj5xqbfjfly5"
 path.s3tc="res://.godot/imported/Storm Seeker.jpg-843397d3533882ad3dbd7059825e17d0.s3tc.ctex"
+path.etc2="res://.godot/imported/Storm Seeker.jpg-843397d3533882ad3dbd7059825e17d0.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Storm Seeker.jpg"
-dest_files=["res://.godot/imported/Storm Seeker.jpg-843397d3533882ad3dbd7059825e17d0.s3tc.ctex"]
+dest_files=["res://.godot/imported/Storm Seeker.jpg-843397d3533882ad3dbd7059825e17d0.s3tc.ctex", "res://.godot/imported/Storm Seeker.jpg-843397d3533882ad3dbd7059825e17d0.etc2.ctex"]
 
 [params]
 

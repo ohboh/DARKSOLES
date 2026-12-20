@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdnd8t461lfg0"
 path.s3tc="res://.godot/imported/bush_low_wild_tex_bush_woodland.png-877b160721b8582f229cbf582df58fbd.s3tc.ctex"
+path.etc2="res://.godot/imported/bush_low_wild_tex_bush_woodland.png-877b160721b8582f229cbf582df58fbd.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/bush_low_wild_tex_bush_woodland.png"
-dest_files=["res://.godot/imported/bush_low_wild_tex_bush_woodland.png-877b160721b8582f229cbf582df58fbd.s3tc.ctex"]
+dest_files=["res://.godot/imported/bush_low_wild_tex_bush_woodland.png-877b160721b8582f229cbf582df58fbd.s3tc.ctex", "res://.godot/imported/bush_low_wild_tex_bush_woodland.png-877b160721b8582f229cbf582df58fbd.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2g4ul06kx2b2"
 path.s3tc="res://.godot/imported/sedge_tussock_tex_surf_soil.png-8d75a22c986b917da9837595e51fe835.s3tc.ctex"
+path.etc2="res://.godot/imported/sedge_tussock_tex_surf_soil.png-8d75a22c986b917da9837595e51fe835.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/Models/sedge_tussock_tex_surf_soil.png"
-dest_files=["res://.godot/imported/sedge_tussock_tex_surf_soil.png-8d75a22c986b917da9837595e51fe835.s3tc.ctex"]
+dest_files=["res://.godot/imported/sedge_tussock_tex_surf_soil.png-8d75a22c986b917da9837595e51fe835.s3tc.ctex", "res://.godot/imported/sedge_tussock_tex_surf_soil.png-8d75a22c986b917da9837595e51fe835.etc2.ctex"]
 
 [params]
 

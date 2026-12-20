@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cta6yh8kvt8np"
 path.s3tc="res://.godot/imported/TUN_Sewer_DeadEnd_T_MossyStone.png-7ed6058a08b8856f7c4ef707c2b252a0.s3tc.ctex"
+path.etc2="res://.godot/imported/TUN_Sewer_DeadEnd_T_MossyStone.png-7ed6058a08b8856f7c4ef707c2b252a0.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Sewer_DeadEnd_T_MossyStone.png"
-dest_files=["res://.godot/imported/TUN_Sewer_DeadEnd_T_MossyStone.png-7ed6058a08b8856f7c4ef707c2b252a0.s3tc.ctex"]
+dest_files=["res://.godot/imported/TUN_Sewer_DeadEnd_T_MossyStone.png-7ed6058a08b8856f7c4ef707c2b252a0.s3tc.ctex", "res://.godot/imported/TUN_Sewer_DeadEnd_T_MossyStone.png-7ed6058a08b8856f7c4ef707c2b252a0.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://i1agjids4vus"
 path.s3tc="res://.godot/imported/moss_cushion_1.png-f3f99bc331d0fe562af57ede5bfd78be.s3tc.ctex"
+path.etc2="res://.godot/imported/moss_cushion_1.png-f3f99bc331d0fe562af57ede5bfd78be.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/FBX/moss_cushion_1.png"
-dest_files=["res://.godot/imported/moss_cushion_1.png-f3f99bc331d0fe562af57ede5bfd78be.s3tc.ctex"]
+dest_files=["res://.godot/imported/moss_cushion_1.png-f3f99bc331d0fe562af57ede5bfd78be.s3tc.ctex", "res://.godot/imported/moss_cushion_1.png-f3f99bc331d0fe562af57ede5bfd78be.etc2.ctex"]
 
 [params]
 

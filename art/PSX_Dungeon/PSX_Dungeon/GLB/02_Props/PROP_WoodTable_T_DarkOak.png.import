@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dlv5mm0s3rc1l"
 path.s3tc="res://.godot/imported/PROP_WoodTable_T_DarkOak.png-c647865e53ae7c08d6b3ba9cc959ba9a.s3tc.ctex"
+path.etc2="res://.godot/imported/PROP_WoodTable_T_DarkOak.png-c647865e53ae7c08d6b3ba9cc959ba9a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WoodTable_T_DarkOak.png"
-dest_files=["res://.godot/imported/PROP_WoodTable_T_DarkOak.png-c647865e53ae7c08d6b3ba9cc959ba9a.s3tc.ctex"]
+dest_files=["res://.godot/imported/PROP_WoodTable_T_DarkOak.png-c647865e53ae7c08d6b3ba9cc959ba9a.s3tc.ctex", "res://.godot/imported/PROP_WoodTable_T_DarkOak.png-c647865e53ae7c08d6b3ba9cc959ba9a.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dmabxxo13gp4y"
 path.s3tc="res://.godot/imported/TUN_Sewer_TJunction_T_FlagstoneFloor.png-6aa5b682225c769730139f311a41f01a.s3tc.ctex"
+path.etc2="res://.godot/imported/TUN_Sewer_TJunction_T_FlagstoneFloor.png-6aa5b682225c769730139f311a41f01a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Sewer_TJunction_T_FlagstoneFloor.png"
-dest_files=["res://.godot/imported/TUN_Sewer_TJunction_T_FlagstoneFloor.png-6aa5b682225c769730139f311a41f01a.s3tc.ctex"]
+dest_files=["res://.godot/imported/TUN_Sewer_TJunction_T_FlagstoneFloor.png-6aa5b682225c769730139f311a41f01a.s3tc.ctex", "res://.godot/imported/TUN_Sewer_TJunction_T_FlagstoneFloor.png-6aa5b682225c769730139f311a41f01a.etc2.ctex"]
 
 [params]
 

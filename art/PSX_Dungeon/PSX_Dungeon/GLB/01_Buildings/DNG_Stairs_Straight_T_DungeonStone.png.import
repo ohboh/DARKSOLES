@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkox2sjmt6m1b"
 path.s3tc="res://.godot/imported/DNG_Stairs_Straight_T_DungeonStone.png-c8c78b9ff4ff1862b540b2d26f8a7054.s3tc.ctex"
+path.etc2="res://.godot/imported/DNG_Stairs_Straight_T_DungeonStone.png-c8c78b9ff4ff1862b540b2d26f8a7054.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Stairs_Straight_T_DungeonStone.png"
-dest_files=["res://.godot/imported/DNG_Stairs_Straight_T_DungeonStone.png-c8c78b9ff4ff1862b540b2d26f8a7054.s3tc.ctex"]
+dest_files=["res://.godot/imported/DNG_Stairs_Straight_T_DungeonStone.png-c8c78b9ff4ff1862b540b2d26f8a7054.s3tc.ctex", "res://.godot/imported/DNG_Stairs_Straight_T_DungeonStone.png-c8c78b9ff4ff1862b540b2d26f8a7054.etc2.ctex"]
 
 [params]
 

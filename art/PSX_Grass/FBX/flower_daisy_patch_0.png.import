@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0uck46q2wyy2"
 path.s3tc="res://.godot/imported/flower_daisy_patch_0.png-0584443fb1b432fe3986912fe9e11ddd.s3tc.ctex"
+path.etc2="res://.godot/imported/flower_daisy_patch_0.png-0584443fb1b432fe3986912fe9e11ddd.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Grass/FBX/flower_daisy_patch_0.png"
-dest_files=["res://.godot/imported/flower_daisy_patch_0.png-0584443fb1b432fe3986912fe9e11ddd.s3tc.ctex"]
+dest_files=["res://.godot/imported/flower_daisy_patch_0.png-0584443fb1b432fe3986912fe9e11ddd.s3tc.ctex", "res://.godot/imported/flower_daisy_patch_0.png-0584443fb1b432fe3986912fe9e11ddd.etc2.ctex"]
 
 [params]
 

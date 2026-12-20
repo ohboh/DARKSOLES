@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://byhy2ksa2yeuy"
 path.s3tc="res://.godot/imported/Demo_Dungeon_T_FlagstoneFloor.png-3213124a4a8d0ec0410dc244d0ea6930.s3tc.ctex"
+path.etc2="res://.godot/imported/Demo_Dungeon_T_FlagstoneFloor.png-3213124a4a8d0ec0410dc244d0ea6930.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/Demo_Dungeon_T_FlagstoneFloor.png"
-dest_files=["res://.godot/imported/Demo_Dungeon_T_FlagstoneFloor.png-3213124a4a8d0ec0410dc244d0ea6930.s3tc.ctex"]
+dest_files=["res://.godot/imported/Demo_Dungeon_T_FlagstoneFloor.png-3213124a4a8d0ec0410dc244d0ea6930.s3tc.ctex", "res://.godot/imported/Demo_Dungeon_T_FlagstoneFloor.png-3213124a4a8d0ec0410dc244d0ea6930.etc2.ctex"]
 
 [params]
 

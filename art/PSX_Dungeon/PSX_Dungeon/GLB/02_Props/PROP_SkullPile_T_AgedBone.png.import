@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxrxbnpokfojt"
 path.s3tc="res://.godot/imported/PROP_SkullPile_T_AgedBone.png-3f0fbda9a1307864397ee3eecae3182c.s3tc.ctex"
+path.etc2="res://.godot/imported/PROP_SkullPile_T_AgedBone.png-3f0fbda9a1307864397ee3eecae3182c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SkullPile_T_AgedBone.png"
-dest_files=["res://.godot/imported/PROP_SkullPile_T_AgedBone.png-3f0fbda9a1307864397ee3eecae3182c.s3tc.ctex"]
+dest_files=["res://.godot/imported/PROP_SkullPile_T_AgedBone.png-3f0fbda9a1307864397ee3eecae3182c.s3tc.ctex", "res://.godot/imported/PROP_SkullPile_T_AgedBone.png-3f0fbda9a1307864397ee3eecae3182c.etc2.ctex"]
 
 [params]
 

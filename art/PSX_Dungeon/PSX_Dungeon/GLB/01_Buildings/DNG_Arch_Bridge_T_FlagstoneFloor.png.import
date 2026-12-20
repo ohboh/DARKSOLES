@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ri4jvfxjcssq"
 path.s3tc="res://.godot/imported/DNG_Arch_Bridge_T_FlagstoneFloor.png-56afccf4c643eb897efb881a5128edc8.s3tc.ctex"
+path.etc2="res://.godot/imported/DNG_Arch_Bridge_T_FlagstoneFloor.png-56afccf4c643eb897efb881a5128edc8.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Arch_Bridge_T_FlagstoneFloor.png"
-dest_files=["res://.godot/imported/DNG_Arch_Bridge_T_FlagstoneFloor.png-56afccf4c643eb897efb881a5128edc8.s3tc.ctex"]
+dest_files=["res://.godot/imported/DNG_Arch_Bridge_T_FlagstoneFloor.png-56afccf4c643eb897efb881a5128edc8.s3tc.ctex", "res://.godot/imported/DNG_Arch_Bridge_T_FlagstoneFloor.png-56afccf4c643eb897efb881a5128edc8.etc2.ctex"]
 
 [params]
 

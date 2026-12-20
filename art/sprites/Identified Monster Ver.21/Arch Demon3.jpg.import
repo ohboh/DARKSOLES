@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dng31yibupfg8"
 path.s3tc="res://.godot/imported/Arch Demon3.jpg-1d1da16f63b775118a7e08480c08e91d.s3tc.ctex"
+path.etc2="res://.godot/imported/Arch Demon3.jpg-1d1da16f63b775118a7e08480c08e91d.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Arch Demon3.jpg"
-dest_files=["res://.godot/imported/Arch Demon3.jpg-1d1da16f63b775118a7e08480c08e91d.s3tc.ctex"]
+dest_files=["res://.godot/imported/Arch Demon3.jpg-1d1da16f63b775118a7e08480c08e91d.s3tc.ctex", "res://.godot/imported/Arch Demon3.jpg-1d1da16f63b775118a7e08480c08e91d.etc2.ctex"]
 
 [params]
 

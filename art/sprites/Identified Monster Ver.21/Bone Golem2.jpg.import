@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://tpwu6qceseoj"
 path.s3tc="res://.godot/imported/Bone Golem2.jpg-acc88ea4b5a3749654526728fc1e71a8.s3tc.ctex"
+path.etc2="res://.godot/imported/Bone Golem2.jpg-acc88ea4b5a3749654526728fc1e71a8.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sprites/Identified Monster Ver.21/Bone Golem2.jpg"
-dest_files=["res://.godot/imported/Bone Golem2.jpg-acc88ea4b5a3749654526728fc1e71a8.s3tc.ctex"]
+dest_files=["res://.godot/imported/Bone Golem2.jpg-acc88ea4b5a3749654526728fc1e71a8.s3tc.ctex", "res://.godot/imported/Bone Golem2.jpg-acc88ea4b5a3749654526728fc1e71a8.etc2.ctex"]
 
 [params]
 

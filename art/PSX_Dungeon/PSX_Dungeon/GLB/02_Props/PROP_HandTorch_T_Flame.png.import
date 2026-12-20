@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://di713i2h1xpjf"
 path.s3tc="res://.godot/imported/PROP_HandTorch_T_Flame.png-fa37bdf92fd51695ee28963c8a4cafe9.s3tc.ctex"
+path.etc2="res://.godot/imported/PROP_HandTorch_T_Flame.png-fa37bdf92fd51695ee28963c8a4cafe9.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_HandTorch_T_Flame.png"
-dest_files=["res://.godot/imported/PROP_HandTorch_T_Flame.png-fa37bdf92fd51695ee28963c8a4cafe9.s3tc.ctex"]
+dest_files=["res://.godot/imported/PROP_HandTorch_T_Flame.png-fa37bdf92fd51695ee28963c8a4cafe9.s3tc.ctex", "res://.godot/imported/PROP_HandTorch_T_Flame.png-fa37bdf92fd51695ee28963c8a4cafe9.etc2.ctex"]
 
 [params]
 

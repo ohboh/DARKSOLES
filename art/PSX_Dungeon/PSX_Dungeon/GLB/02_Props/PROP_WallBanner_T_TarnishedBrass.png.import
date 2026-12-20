@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cff15a152wsgw"
 path.s3tc="res://.godot/imported/PROP_WallBanner_T_TarnishedBrass.png-743f4bb63a1068c5a640118b12fcbe4d.s3tc.ctex"
+path.etc2="res://.godot/imported/PROP_WallBanner_T_TarnishedBrass.png-743f4bb63a1068c5a640118b12fcbe4d.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WallBanner_T_TarnishedBrass.png"
-dest_files=["res://.godot/imported/PROP_WallBanner_T_TarnishedBrass.png-743f4bb63a1068c5a640118b12fcbe4d.s3tc.ctex"]
+dest_files=["res://.godot/imported/PROP_WallBanner_T_TarnishedBrass.png-743f4bb63a1068c5a640118b12fcbe4d.s3tc.ctex", "res://.godot/imported/PROP_WallBanner_T_TarnishedBrass.png-743f4bb63a1068c5a640118b12fcbe4d.etc2.ctex"]
 
 [params]
 

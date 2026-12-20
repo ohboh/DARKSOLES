@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://rc67lq7fisrb"
 path.s3tc="res://.godot/imported/tex_surf_lotus_petal.png-a2ba4faa1de1b198025715e2e313dd75.s3tc.ctex"
+path.etc2="res://.godot/imported/tex_surf_lotus_petal.png-a2ba4faa1de1b198025715e2e313dd75.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/PSX_Grass/Textures/tex_surf_lotus_petal.png"
-dest_files=["res://.godot/imported/tex_surf_lotus_petal.png-a2ba4faa1de1b198025715e2e313dd75.s3tc.ctex"]
+dest_files=["res://.godot/imported/tex_surf_lotus_petal.png-a2ba4faa1de1b198025715e2e313dd75.s3tc.ctex", "res://.godot/imported/tex_surf_lotus_petal.png-a2ba4faa1de1b198025715e2e313dd75.etc2.ctex"]
 
 [params]
 

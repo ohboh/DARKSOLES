@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://baheletqjc0ty" path="res://game/encounters/merchant.gd" id="1_script"]
 [ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="2_shader"]
-[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Forest Keeper.jpg" id="3_art"]
+[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Elder Tree.png" id="3_art"]
 [ext_resource type="PackedScene" path="res://game/world/modules/candle.tscn" id="4_candle"]
 [ext_resource type="PackedScene" path="res://game/enemies/forest_merchant_enemy.tscn" id="5_hostile"]
 
@@ -21,21 +21,21 @@ size = Vector2(2.4, 2.4)
 
 [node name="ForestMerchant" type="Node3D"]
 script = ExtResource("1_script")
-merchant_name = "The Grove-Keeper"
+merchant_name = "The Elder Tree"
 layer_index = 2
 hostile_scene = ExtResource("5_hostile")
-greetings = PackedStringArray("A lantern under the canopy.", "Step lightly on the roots.", "The spores carry whispers.")
-talk_lines = PackedStringArray("Beyond these pines, the roots grow thick as towers.", "Yggdrasil guards a chasm beneath its trunk.", "When the World-Root falls, the earth will open.", "No sky down here, only canopy.")
+greetings = PackedStringArray("A small flame beneath my boughs.", "Tread gently upon my roots.", "Coin for sap, wanderer.")
+talk_lines = PackedStringArray("Beyond these pines, my brothers rot and twist.", "Yggdrasil guards a chasm beneath its trunk.", "When the World-Root falls, the earth will open.", "No sky down here, only canopy.")
 buy_lines = PackedStringArray("Take it quickly.", "The woods grant you this.", "Bound and yours.")
 broke_lines = PackedStringArray("The grove takes no promises.", "Empty hands.", "Walk on, then.")
 leave_bought_lines = PackedStringArray("Hold your flame close.", "Do not breathe the dust.", "May the roots spare you.")
-leave_empty_lines = PackedStringArray("Then tread softly.", "The mushrooms watch.", "Deeper still, wanderer.")
+leave_empty_lines = PackedStringArray("Then tread softly.", "The boughs watch.", "Deeper still, wanderer.")
 full_hp_line = "No wound to bind."
 intact_arm_line = "Both branches remain."
 threaten_line = "Then feed the roots."
 
 [node name="Illustration" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.06, 0, 0, 0, 1.06, 0, 0, 0, 1, 0, 1.16, 0)
+transform = Transform3D(1.24, 0, 0, 0, 1.24, 0, 0, 0, 1, 0, 1.32, 0)
 material_override = SubResource("ShaderMaterial_forest_merchant")
 mesh = SubResource("QuadMesh_forest_merchant")
 

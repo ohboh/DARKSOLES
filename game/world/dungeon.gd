@@ -21,7 +21,6 @@ const ENEMY_PATHS := {
 	"sump_crocodile": "res://game/enemies/sump_crocodile.tscn",
 	"hect_eye": "res://game/enemies/hect_eye.tscn",
 	"foot_stealer": "res://game/enemies/foot_stealer.tscn",
-	"crawler": "res://game/enemies/crawler.tscn",
 	"hippopotamus": "res://game/enemies/hippopotamus.tscn",
 	"abyss_worm_green": "res://game/enemies/abyss_worm_green.tscn",
 	"basilisk": "res://game/enemies/basilisk.tscn",
@@ -29,7 +28,7 @@ const ENEMY_PATHS := {
 	"blue_flicker_green": "res://game/enemies/blue_flicker_green.tscn",
 	"chimera": "res://game/enemies/chimera.tscn",
 	"constrictor": "res://game/enemies/constrictor.tscn",
-	"elder_tree": "res://game/enemies/elder_tree.tscn",
+	"treant": "res://game/enemies/treant.tscn",
 	"giant_hornet": "res://game/enemies/giant_hornet.tscn",
 	"hydra": "res://game/enemies/hydra.tscn",
 	"fungi": "res://game/enemies/fungi.tscn",
@@ -83,7 +82,6 @@ const BOSS_PATHS: Array[String] = [
 @export_range(0,100,1) var sump_crocodile_weight := 16
 @export_range(0,100,1) var hect_eye_weight := 16
 @export_range(0,100,1) var foot_stealer_weight := 16
-@export_range(0,100,1) var crawler_weight := 16
 @export_range(0,100,1) var hippopotamus_weight := 12
 @export_range(0,100,1) var abyss_worm_green_weight := 18
 @export_range(0,100,1) var basilisk_weight := 16
@@ -91,7 +89,7 @@ const BOSS_PATHS: Array[String] = [
 @export_range(0,100,1) var blue_flicker_green_weight := 16
 @export_range(0,100,1) var chimera_weight := 14
 @export_range(0,100,1) var constrictor_weight := 18
-@export_range(0,100,1) var elder_tree_weight := 10
+@export_range(0,100,1) var treant_weight := 10
 @export_range(0,100,1) var giant_hornet_weight := 16
 @export_range(0,100,1) var hydra_weight := 10
 @export_range(0,100,1) var fungi_weight := 34
@@ -161,9 +159,9 @@ func _layer_enemy_keys(layer_idx: int) -> Array[String]:
 	if layer_idx >= 3:
 		return ["fungi", "abyss_worm_purple", "blue_flicker", "blue_salamander", "doom_egg", "gas_cloud", "spore_roper"]
 	if layer_idx == 2:
-		return ["abyss_worm_green", "basilisk", "black_goat", "blue_flicker_green", "chimera", "constrictor", "elder_tree", "giant_hornet", "hydra"]
+		return ["abyss_worm_green", "basilisk", "black_goat", "blue_flicker_green", "chimera", "constrictor", "treant", "giant_hornet", "hydra"]
 	if layer_idx >= 1:
-		return ["sewer_roach", "sump_ghoul", "lizardman", "sump_crawler", "foaming_mold", "atlantis", "mire_toad", "sewer_crab", "shrieker", "jewel_beast", "sump_crocodile", "hect_eye", "foot_stealer", "crawler", "hippopotamus"]
+		return ["sewer_roach", "sump_ghoul", "lizardman", "sump_crawler", "foaming_mold", "atlantis", "mire_toad", "sewer_crab", "shrieker", "jewel_beast", "sump_crocodile", "hect_eye", "foot_stealer", "hippopotamus"]
 	return ["skeleton", "bloody_bone", "slime", "wraith", "bandit", "spider", "undead", "jewel_beast"]
 
 func _warm_layer(layer_idx: int) -> void:
@@ -347,11 +345,11 @@ func pick_enemy(layer_idx: int = 0, _sub_biome: int = 0) -> PackedScene:
 		keys = ["fungi", "abyss_worm_purple", "blue_flicker", "blue_salamander", "doom_egg", "gas_cloud", "spore_roper"]
 		weights = PackedFloat32Array([fungi_weight, abyss_worm_purple_weight, blue_flicker_weight, blue_salamander_weight, doom_egg_weight, gas_cloud_weight, spore_roper_weight])
 	elif layer_idx == 2:
-		keys = ["abyss_worm_green", "basilisk", "black_goat", "blue_flicker_green", "chimera", "constrictor", "elder_tree", "giant_hornet", "hydra"]
-		weights = PackedFloat32Array([abyss_worm_green_weight, basilisk_weight, black_goat_weight, blue_flicker_green_weight, chimera_weight, constrictor_weight, elder_tree_weight, giant_hornet_weight, hydra_weight])
+		keys = ["abyss_worm_green", "basilisk", "black_goat", "blue_flicker_green", "chimera", "constrictor", "treant", "giant_hornet", "hydra"]
+		weights = PackedFloat32Array([abyss_worm_green_weight, basilisk_weight, black_goat_weight, blue_flicker_green_weight, chimera_weight, constrictor_weight, treant_weight, giant_hornet_weight, hydra_weight])
 	elif layer_idx >= 1:
-		keys = ["sewer_roach", "sump_ghoul", "lizardman", "sump_crawler", "foaming_mold", "mire_toad", "sewer_crab", "shrieker", "jewel_beast", "sump_crocodile", "hect_eye", "foot_stealer", "crawler", "hippopotamus"]
-		weights = PackedFloat32Array([sewer_roach_weight, sump_ghoul_weight, lizardman_weight, sump_crawler_weight, foaming_mold_weight, mire_toad_weight, sewer_crab_weight, shrieker_weight, jewel_beast_weight, sump_crocodile_weight, hect_eye_weight, foot_stealer_weight, crawler_weight, hippopotamus_weight])
+		keys = ["sewer_roach", "sump_ghoul", "lizardman", "sump_crawler", "foaming_mold", "mire_toad", "sewer_crab", "shrieker", "jewel_beast", "sump_crocodile", "hect_eye", "foot_stealer", "hippopotamus"]
+		weights = PackedFloat32Array([sewer_roach_weight, sump_ghoul_weight, lizardman_weight, sump_crawler_weight, foaming_mold_weight, mire_toad_weight, sewer_crab_weight, shrieker_weight, jewel_beast_weight, sump_crocodile_weight, hect_eye_weight, foot_stealer_weight, hippopotamus_weight])
 	else:
 		keys = ["skeleton", "slime", "wraith", "bandit", "spider", "undead", "jewel_beast"]
 		weights = PackedFloat32Array([skeleton_weight, slime_weight, wraith_weight, bandit_weight, spider_weight, undead_weight, gaol_jewel_beast_weight])

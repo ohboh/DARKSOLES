@@ -674,6 +674,7 @@ func combat(enemy,dt):
 			guard=0.; say("Guard broken"); audio.play("break"); damage(1)
 			if hp>0: weapons.cue(&"guard_broken",arm)
 		else:
+			release_shield(true)
 			shake=.12; say("Blocked"); audio.play("block"); weapons.active_hand=guard_hand; weapons.cue(&"blocked",arm)
 	else:
 		damage(enemy.heavy_damage if enemy.heavy else enemy.light_damage)

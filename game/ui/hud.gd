@@ -363,18 +363,12 @@ func _handle_key_input(event: InputEventKey):
 		KEY_3, KEY_C, KEY_L:
 			_press_slot(2)
 			get_viewport().set_input_as_handled()
-		KEY_Q:
+		KEY_LEFT, KEY_A:
 			if run.state == "run" and run.fight >= 0:
 				run.try_duck(-1)
 				refresh()
-				get_viewport().set_input_as_handled()
-		KEY_E:
-			if run.state == "run" and run.fight >= 0:
-				run.try_duck(1)
-				refresh()
-				get_viewport().set_input_as_handled()
-		KEY_LEFT, KEY_A:
-			_press_direction(-1)
+			else:
+				_press_direction(-1)
 			get_viewport().set_input_as_handled()
 		KEY_UP, KEY_W:
 			_press_direction(0)
@@ -387,7 +381,11 @@ func _handle_key_input(event: InputEventKey):
 				_press_direction(0)
 			get_viewport().set_input_as_handled()
 		KEY_RIGHT, KEY_D:
-			_press_direction(1)
+			if run.state == "run" and run.fight >= 0:
+				run.try_duck(1)
+				refresh()
+			else:
+				_press_direction(1)
 			get_viewport().set_input_as_handled()
 		KEY_F1:
 			if run.dev_hotkeys_enabled:

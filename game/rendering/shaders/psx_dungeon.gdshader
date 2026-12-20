@@ -77,13 +77,13 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 tex_sample = texture(atlas, UV + uv_scroll * TIME);
+	vec4 tex_sample = sample_filtered(atlas, UV + uv_scroll * TIME);
 	if (alpha_cutout > 0.5 && tex_sample.a < 0.42) {
 		discard;
 	}
 	vec3 tex = tex_sample.rgb * pigment.rgb;
 	if (use_detail_blend > 0.5) {
-		vec3 detail_tex = texture(detail_atlas, UV + uv_scroll * TIME).rgb * pigment.rgb;
+		vec3 detail_tex = sample_filtered(detail_atlas, UV + uv_scroll * TIME).rgb * pigment.rgb;
 		tex = mix(tex, detail_tex, clamp(v_blend, 0.0, 1.0));
 	}
 	float ao = mix(1.0, clamp(dot(v_color, vec3(0.30, 0.59, 0.11)), 0.25, 1.15), vertex_ao);

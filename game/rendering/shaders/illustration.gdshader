@@ -14,11 +14,11 @@ varying vec3 point;
 void vertex(){point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment() {
 	vec3 ink = texture(illustration, UV).rgb;
-	vec3 display_ink = ink;
+	vec3 display_ink = sample_filtered(illustration, UV).rgb;
 	if (abs(hue_shift) > 0.001) {
 		const vec3 k = vec3(0.57735027);
 		float cos_a = cos(hue_shift);
-		display_ink = max(ink * cos_a + cross(k, ink) * sin(hue_shift) + k * dot(k, ink) * (1.0 - cos_a), vec3(0.0));
+		display_ink = max(display_ink * cos_a + cross(k, display_ink) * sin(hue_shift) + k * dot(k, display_ink) * (1.0 - cos_a), vec3(0.0));
 	}
 	float value = dot(ink, vec3(0.30, 0.59, 0.11));
 	display_ink = pow(max(display_ink, vec3(0.0)), vec3(sprite_gamma)) * brightness;

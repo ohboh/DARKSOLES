@@ -18,7 +18,7 @@ void vertex() {
 	POSITION = clip;
 }
 void fragment() {
-	vec3 tex = texture(atlas, UV).rgb * pigment.rgb;
+	vec3 tex = sample_filtered(atlas, UV).rgb * pigment.rgb;
 	float value = dot(tex, vec3(.3, .59, .11));
 	float contrast = clamp((value - .12) * 1.65, 0., 1.);
 	float light = illumination(point, CAMERA_POSITION_WORLD, TIME);

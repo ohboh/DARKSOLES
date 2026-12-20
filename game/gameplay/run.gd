@@ -19,6 +19,7 @@ enum VisualMode { DARK_FANTASY = 0, INK_1BIT = 1, RAW = 2, PSX = 3, TRUE_PSX = 4
 @export_enum("Dark Fantasy (OFF):0", "Ink 1-Bit (Editor):1", "Raw (Editor):2", "PSX:3", "True PSX:4") var visual_mode: int = VisualMode.PSX
 @export_range(1.0, 4.0, 1.0) var psx_pixel_scale := 2.0
 @export_range(0.25, 1.0, 0.05) var true_psx_scale := 0.65
+@export var bilinear_filtering := false
 @onready var dither_rect: ColorRect = $Interface/Dither
 @onready var palette_rect: ColorRect = $Interface/Palette
 @onready var post=$Interface/Dither.material
@@ -131,8 +132,9 @@ func _ready():
 	ui.bind(self)
 	if world_display != null and world_viewport != null:
 		world_display.texture = world_viewport.get_texture()
-		world_display.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		world_display.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if bilinear_filtering else CanvasItem.TEXTURE_FILTER_NEAREST
 	get_viewport().size_changed.connect(_sync_3d_resolution_scale)
+	set_bilinear_filtering(bilinear_filtering)
 	set_visual_mode(visual_mode)
 	var save=ConfigFile.new()
 	if save.load("user://descent.cfg")==OK: best=save.get_value("run","best",0)
@@ -158,8 +160,23 @@ func _sync_3d_resolution_scale():
 			world_viewport.size = Vector2i(maxi(64, roundi(base_size.x * s)), maxi(64, roundi(base_size.y * s)))
 		else:
 			world_viewport.size = Vector2i(maxi(64, roundi(base_size.x)), maxi(64, roundi(base_size.y)))
+	if world_display != null:
+		world_display.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if bilinear_filtering else CanvasItem.TEXTURE_FILTER_NEAREST
 	if post:
 		post.set_shader_parameter("psx_pixel_scale", psx_pixel_scale)
+
+func set_bilinear_filtering(enabled: bool):
+	bilinear_filtering = enabled
+	RenderingServer.global_shader_parameter_set("bilinear_filter", 1.0 if enabled else 0.0)
+	if world_display != null:
+		world_display.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if enabled else CanvasItem.TEXTURE_FILTER_NEAREST
+	if ui:
+		ui.refresh()
+
+func toggle_bilinear_filtering():
+	set_bilinear_filtering(not bilinear_filtering)
+	if audio:
+		audio.play("ui_hover")
 
 func set_visual_mode(mode: int):
 	visual_mode = posmod(mode, 5)

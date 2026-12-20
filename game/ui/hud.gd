@@ -88,6 +88,7 @@ func bind(controller):
 	$PauseButton.pressed.connect(run.toggle_pause)
 	$Pause/Resume.pressed.connect(run.toggle_pause)
 	$Pause/PsxToggle.pressed.connect(run.toggle_psx_mode)
+	$Pause/BilinearToggle.pressed.connect(run.toggle_bilinear_filtering)
 	$Pause/Restart.pressed.connect(run.restart_from_pause)
 	$Pause/DevPanel/Row1/Gaol.pressed.connect(run.dev_warp_layer.bind(0))
 	$Pause/DevPanel/Row1/Sump.pressed.connect(run.dev_warp_layer.bind(1))
@@ -208,9 +209,10 @@ func refresh():
 	$Pause.visible=run.paused
 	if $Pause.visible:
 		var psx_label: String = "PSX Filter: TRUE PSX" if run.visual_mode == run.VisualMode.TRUE_PSX else ("PSX Filter: PSX" if run.visual_mode == run.VisualMode.PSX else "PSX Filter: OFF")
-		var pause_labels: Array[String] = ["Resume", psx_label, "Restart"]
-		var pause_buttons: Array[Button] = [$Pause/Resume, $Pause/PsxToggle, $Pause/Restart]
-		for i in 3:
+		var bilinear_label: String = "Bilinear: ON" if run.bilinear_filtering else "Bilinear: OFF"
+		var pause_labels: Array[String] = ["Resume", psx_label, bilinear_label, "Restart"]
+		var pause_buttons: Array[Button] = [$Pause/Resume, $Pause/PsxToggle, $Pause/BilinearToggle, $Pause/Restart]
+		for i in pause_buttons.size():
 			if _pause_cursor:
 				pause_buttons[i].text = ("> " + pause_labels[i] + " <") if i == _pause_index else pause_labels[i]
 				pause_buttons[i].modulate = Color.WHITE if i == _pause_index else Color(0.65, 0.65, 0.65)
@@ -357,7 +359,7 @@ func _press_space():
 	refresh()
 
 func _move_pause(delta: int):
-	_pause_index = posmod(_pause_index + delta, 3)
+	_pause_index = posmod(_pause_index + delta, 4)
 	_pause_cursor = true
 	if run.audio:
 		run.audio.play("ui_hover")
@@ -371,6 +373,9 @@ func _activate_pause():
 			run.toggle_psx_mode()
 			refresh()
 		2:
+			run.toggle_bilinear_filtering()
+			refresh()
+		3:
 			run.restart_from_pause()
 
 func _handle_key_input(event: InputEventKey):

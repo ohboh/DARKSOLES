@@ -111,3 +111,7 @@ layer_mood={
 "type": "float",
 "value": 0.0
 }
+bilinear_filter={
+"type": "float",
+"value": 0.0
+}

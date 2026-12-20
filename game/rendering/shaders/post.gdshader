@@ -5,6 +5,7 @@ uniform float parry = 0.0;
 uniform float psx_pixel_scale : hint_range(1.0, 8.0, 1.0) = 2.0;
 global uniform float visual_mode;
 global uniform float layer_mood;
+global uniform float bilinear_filter;
 const float b[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
 
 vec3 grade_dark_fantasy(vec3 c, float radius, float parry_flash) {
@@ -41,9 +42,19 @@ void fragment(){
 			// TRUE PSX: native 0.65x WorldViewport nearest-upscaled via WorldDisplay, sharing PSX dither grid.
 			sc = texture(screen, SCREEN_UV).rgb;
 		} else {
-			// PSX: untouched full-res render snapped in post.
+			// PSX: full-res render snapped in post (4-tap average when bilinear_filter is ON).
 			vec2 snap_uv = (cell_coord + 0.5) * cell * SCREEN_PIXEL_SIZE;
-			sc = texture(screen, snap_uv).rgb;
+			if (bilinear_filter > 0.5) {
+				vec2 q = cell * 0.25 * SCREEN_PIXEL_SIZE;
+				sc = (
+					texture(screen, snap_uv + vec2(-q.x, -q.y)).rgb +
+					texture(screen, snap_uv + vec2(q.x, -q.y)).rgb +
+					texture(screen, snap_uv + vec2(-q.x, q.y)).rgb +
+					texture(screen, snap_uv + vec2(q.x, q.y)).rgb
+				) * 0.25;
+			} else {
+				sc = texture(screen, snap_uv).rgb;
+			}
 		}
 		vec3 graded = grade_dark_fantasy(sc, radius, parry);
 		float ord = (b[int(mod(cell_coord.y, 4.0)) * 4 + int(mod(cell_coord.x, 4.0))] + 0.5) / 16.0;

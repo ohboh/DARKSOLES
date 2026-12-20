@@ -92,7 +92,7 @@ func refresh():
 		$Play/Talk.text = "Back" if run.state == "talk" else "Talk"
 		$Play/BossBar.visible = fight_enemy != null and fight_enemy.is_boss and not talking and run.state != "defeat_farewell"
 		if $Play/BossBar.visible:
-			$Play/BossBar/Name.text = fight_enemy.boss_name
+			$Play/BossBar/Name.text = fight_enemy.display_boss_name()
 			$Play/BossBar/Track/Fill.anchor_right = clampf(float(fight_enemy.hp) / float(maxi(1, fight_enemy.max_hp)), 0.0, 1.0)
 		$Play/Dialogue.visible = talking or run.state == "defeat_farewell"
 		$Play/Dialogue.text = run.dialogue

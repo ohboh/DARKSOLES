@@ -19,7 +19,8 @@ func is_undead() -> bool:
 @export_range(1, 50) var base_health := 2
 @export_range(1, 50) var minimum_health := 2
 @export_group("Rewards")
-@export_range(0, 20) var dregs_reward := 1
+@export_range(0, 50) var dregs_reward := 1
+@export_range(0, 10) var dregs_per_hit := 0
 @export_group("Attack")
 @export_range(0, 1, .01) var heavy_chance := .45
 @export_range(.1, 5, .01) var light_windup := .9
@@ -50,6 +51,13 @@ func is_undead() -> bool:
 @export_range(0.0, 1.0, 0.01) var phase2_feint_chance := 0.42
 @export_range(0.0, 1.0, 0.01) var phase2_combo_chance := 0.40
 @export var phase2_notice := "IT ENRAGES"
+@export_range(0, 5) var phase2_swarm_count := 0
+@export_range(1, 20) var phase2_swarm_hp := 5
+@export var phase2_swarm_name := ""
+@export_range(0.5, 2.5, 0.02) var phase2_swarm_scale := 1.24
+@export_range(0.5, 2.5, 0.02) var phase2_swarm_y := 1.28
+@export_enum("none", "slime", "spider", "ghost", "orc", "behemoth", "bat", "dragon", "hornet") var phase2_voice_set := "none"
+@export_range(0.5, 1.5, 0.02) var phase2_voice_pitch := 1.0
 
 @export_group("Conversation")
 ## Plead, Reason, Threaten: chance to peacefully end this encounter.
@@ -93,6 +101,8 @@ var hp: int
 var max_hp: int = 2
 var phase: int = 1
 var phase2_just_triggered := false
+var swarm_remaining: int = 0
+var swarm_just_advanced := false
 var mode := "idle"
 var timer := 0.
 var heavy := false
@@ -108,6 +118,18 @@ var glow_fade := 1.0
 @onready var sprite: MeshInstance3D = $Illustration
 @onready var glow: Sprite3D = $AttackGlow
 @onready var rest_pose: Transform3D = sprite.transform
+@onready var _base_rest_pose: Transform3D = sprite.transform
+@onready var _base_glow_pos: Vector3 = glow.position
+@onready var _base_glow_pixel_size: float = glow.pixel_size
+@onready var _base_voice_set: String = voice_set
+@onready var _base_voice_pitch: float = voice_pitch
+
+func display_boss_name() -> String:
+	if is_boss and phase == 2 and phase2_swarm_count > 0 and swarm_remaining > 0:
+		var label: String = phase2_swarm_name if not phase2_swarm_name.is_empty() else boss_name
+		var current_idx: int = phase2_swarm_count - swarm_remaining + 1
+		return "%s  (%d/%d)" % [label, current_idx, phase2_swarm_count]
+	return boss_name
 
 func _ready():
 	start_encounter(0.)
@@ -119,6 +141,14 @@ func start_encounter(depth: float):
 	glow_fade = 1.0
 	phase = 1
 	phase2_just_triggered = false
+	swarm_remaining = 0
+	swarm_just_advanced = false
+	rest_pose = _base_rest_pose
+	sprite.transform = rest_pose
+	glow.position = _base_glow_pos
+	glow.pixel_size = _base_glow_pixel_size
+	voice_set = _base_voice_set
+	voice_pitch = _base_voice_pitch
 	fast_unblockable = false
 	feint_armed = false
 	feint_remaining = 0.0
@@ -141,18 +171,57 @@ func take_hit(amount: int, stun: float):
 		was_attacked = true
 	hit = .15
 	hp -= amount * (stun_damage_multiplier if mode=="stun" else 1)
-	if is_boss and has_phase2 and phase == 1 and hp > 0 and hp <= int(ceil(float(max_hp) * phase2_hp_ratio)):
-		phase = 2
-		phase2_just_triggered = true
-		if phase2_sprite != null and sprite != null and sprite.material_override != null:
-			sprite.material_override.set_shader_parameter("illustration", phase2_sprite)
-		mode = "idle"
-		timer = 0.9
-		fast_unblockable = false
-		feint_armed = false
-		feint_remaining = 0.0
-		combo_queued = false
-		return
+	if is_boss and has_phase2 and phase == 1:
+		if phase2_swarm_count > 0:
+			if hp <= 0:
+				phase = 2
+				phase2_just_triggered = true
+				swarm_remaining = phase2_swarm_count
+				hp = phase2_swarm_hp
+				max_hp = phase2_swarm_hp
+				if phase2_sprite != null and sprite != null and sprite.material_override != null:
+					sprite.material_override.set_shader_parameter("illustration", phase2_sprite)
+				rest_pose = Transform3D(Basis.from_scale(Vector3(phase2_swarm_scale, phase2_swarm_scale, 1.0)), Vector3(0.0, phase2_swarm_y, 0.0))
+				sprite.transform = rest_pose
+				glow.position = Vector3(0.0, phase2_swarm_y, -0.2)
+				glow.pixel_size = 0.056
+				if not phase2_voice_set.is_empty() and phase2_voice_set != "none":
+					voice_set = phase2_voice_set
+					voice_pitch = phase2_voice_pitch
+				mode = "idle"
+				timer = 0.85
+				fast_unblockable = false
+				feint_armed = false
+				feint_remaining = 0.0
+				combo_queued = false
+				return
+		elif hp > 0 and hp <= int(ceil(float(max_hp) * phase2_hp_ratio)):
+			phase = 2
+			phase2_just_triggered = true
+			if phase2_sprite != null and sprite != null and sprite.material_override != null:
+				sprite.material_override.set_shader_parameter("illustration", phase2_sprite)
+			mode = "idle"
+			timer = 0.9
+			fast_unblockable = false
+			feint_armed = false
+			feint_remaining = 0.0
+			combo_queued = false
+			return
+	elif is_boss and phase == 2 and phase2_swarm_count > 0 and hp <= 0:
+		if swarm_remaining > 1:
+			swarm_remaining -= 1
+			swarm_just_advanced = true
+			hp = phase2_swarm_hp
+			max_hp = phase2_swarm_hp
+			mode = "idle"
+			timer = 0.65
+			fast_unblockable = false
+			feint_armed = false
+			feint_remaining = 0.0
+			combo_queued = false
+			return
+		else:
+			swarm_remaining = 0
 	if hp>0 and stun>0:
 		mode="stun"
 		timer=stun

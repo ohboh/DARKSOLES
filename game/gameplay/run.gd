@@ -339,6 +339,8 @@ func hit(idx,amount,stun=0.):
 		audio.play_impact(t.obj)
 		if t.obj.hp > 0 and amount > 0:
 			audio.play_enemy(t.obj, "damage")
+			if int(t.obj.dregs_per_hit) > 0:
+				grant_dregs(int(t.obj.dregs_per_hit))
 		var hit_shake: float = 0.17 if (t.obj.hp <= 0 or amount >= 2 or stun > 0.0) else 0.12
 		shake = maxf(shake, hit_shake)
 		hit_stop_remaining = cam.hit_stop_duration
@@ -350,11 +352,21 @@ func hit(idx,amount,stun=0.):
 		say(t.obj.phase2_notice)
 		audio.play("break")
 		audio.play_enemy(t.obj, "emerge")
+	if t.obj.hp > 0 and t.obj.swarm_just_advanced:
+		t.obj.swarm_just_advanced = false
+		shake = maxf(shake, 0.36)
+		flash = maxf(flash, 0.18)
+		var rem: int = int(t.obj.swarm_remaining)
+		say("1 LARVA REMAINING" if rem == 1 else "%d LARVAE REMAINING" % rem)
+		if not audio.play_enemy(t.obj, "death"):
+			audio.play("enemy_defeated")
+		audio.play_enemy(t.obj, "emerge")
 	if t.obj.hp <= 0:
 		kills += 1
 		if not audio.play_enemy(t.obj, "death"):
 			audio.play("enemy_defeated")
-		grant_dregs(int(t.obj.dregs_reward) + _roll_luck_dreg())
+		var kill_dregs: int = int(t.obj.dregs_reward) + _roll_luck_dreg() + (int(t.obj.dregs_per_hit) if amount > 0 else 0)
+		grant_dregs(kill_dregs)
 		if t.obj.is_boss:
 			audio.play("break")
 			shake = maxf(shake, 0.55)
@@ -508,12 +520,13 @@ func decide_treasure(open:bool):
 		audio.play("ui_cancel")
 		return
 	var ambush_chance: float = maxf(0.02, float(chest.obj.ambush_chance) - float(luck) * 0.04)
-	if world.bloody_bone_scene and randf() < ambush_chance:
+	var ambush_scene: PackedScene = world.pick_chest_ambush(int(chest.get("layer", active_layer)))
+	if ambush_scene != null and randf() < ambush_chance:
 		audio.play("chest_ambush")
 		audio.play("break")
 		audio.play_monster_sound("bat", "heavy_attack", 1.1)
 		chest.obj.queue_free()
-		chest.obj = world.bloody_bone_scene.instantiate()
+		chest.obj = ambush_scene.instantiate()
 		chest.node.add_child(chest.obj)
 		chest.obj.start_encounter(p)
 		chest.kind = "foe"
@@ -989,11 +1002,11 @@ func advance(dt):
 			var lead_step: int = int(cur_tile.get("boss_leadup_step", -1))
 			var in_sump: bool = int(cur_tile.get("layer", 0)) >= 1
 			if lead_step == 0:
-				say("The water trembles ahead..." if in_sump else "The bones rattle ahead...")
+				say("A sickening stench rises ahead..." if in_sump else "The bones rattle ahead...")
 				shake = maxf(shake, 0.24)
 				audio.play_monster_sound("behemoth", "step", 0.66 if in_sump else 0.78)
 			elif lead_step == 2:
-				say("A wet, booming croak echoes..." if in_sump else "Something massive waits...")
+				say("Something wet and swollen shifts..." if in_sump else "Something massive waits...")
 				shake = maxf(shake, 0.28)
 				audio.play_monster_sound("behemoth", "step", 0.62 if in_sump else 0.74)
 			elif lead_step == 4:
@@ -1165,7 +1178,7 @@ func _process(delta):
 	if descent_weight==0. and tiles.has(index+1) and tiles[index+1].terrain=="stairs":
 		descent_weight=smoothstep(.25,1.,p-index)
 	var pitch_target: float = level_pitch - deg_to_rad(cam.stair_look_down) * descent_weight
-	if near >= 0 and tiles.has(near) and not tiles[near].dead and tiles[near].obj.is_boss:
+	if near >= 0 and tiles.has(near) and not tiles[near].dead and tiles[near].obj.is_boss and not (tiles[near].obj.phase == 2 and tiles[near].obj.phase2_swarm_count > 0):
 		var boss_dist: float = float(near) - p
 		if boss_dist < 2.6:
 			pitch_target += deg_to_rad(8.5) * smoothstep(2.6, 1.3, boss_dist)

@@ -21,6 +21,7 @@ uniform float use_detail_blend : hint_range(0.0, 1.0) = 0.0;
 global uniform float visual_mode;
 
 varying vec3 world_point;
+varying float local_y;
 varying vec3 v_color;
 varying float v_blend;
 
@@ -30,8 +31,8 @@ float hash21(vec2 p) {
 	return fract(p.x * p.y);
 }
 
-vec3 cave_moss_stars(vec3 wp, float t) {
-	float high_mask = smoothstep(5.4, 9.2, wp.y);
+vec3 cave_moss_stars(vec3 wp, float ly, float t) {
+	float high_mask = smoothstep(5.4, 9.2, ly);
 	if (high_mask <= 0.001) {
 		return vec3(0.0);
 	}
@@ -64,6 +65,7 @@ vec3 cave_moss_stars(vec3 wp, float t) {
 
 void vertex() {
 	world_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	local_y = VERTEX.y;
 	v_color = COLOR.rgb;
 	v_blend = COLOR.a;
 	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
@@ -113,7 +115,7 @@ void fragment() {
 			if (cave_stars > 0.5) {
 				float dist_c = length(world_point - CAMERA_POSITION_WORLD);
 				float star_fog = smoothstep(8.0, 30.0, dist_c);
-				out_col += cave_moss_stars(world_point, TIME) * (1.0 - star_fog * 0.55);
+				out_col += cave_moss_stars(world_point, local_y, TIME) * (1.0 - star_fog * 0.55);
 			}
 			ALBEDO = clamp(out_col, vec3(0.0), vec3(1.2));
 		}

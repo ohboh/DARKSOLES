@@ -77,8 +77,8 @@ const BOSS_PATHS: Array[String] = [
 @export_range(0,100,1) var mire_toad_weight := 16
 @export_range(0,100,1) var sewer_crab_weight := 18
 @export_range(0,100,1) var shrieker_weight := 15
-@export_range(0,100,1) var jewel_beast_weight := 7
-@export_range(0,100,1) var gaol_jewel_beast_weight := 4
+@export_range(0.0, 0.25, 0.002) var jewel_beast_chance := 0.018
+@export_range(0, 5) var max_jewel_beasts_per_run := 2
 @export_range(0,100,1) var sump_crocodile_weight := 16
 @export_range(0,100,1) var hect_eye_weight := 16
 @export_range(0,100,1) var foot_stealer_weight := 16
@@ -143,6 +143,8 @@ var plan=[]
 var psx_material_cache: Dictionary = {}
 var _scene_cache: Dictionary = {}
 var _cached_layer: int = -1
+var jewel_beasts_spawned: int = 0
+var _last_jewel_beast_tile: int = -999
 
 func _load_scene(path: String) -> PackedScene:
 	if path.is_empty():
@@ -157,9 +159,9 @@ func _load_scene(path: String) -> PackedScene:
 
 func _layer_enemy_keys(layer_idx: int) -> Array[String]:
 	if layer_idx >= 3:
-		return ["fungi", "abyss_worm_purple", "blue_flicker", "blue_salamander", "doom_egg", "gas_cloud", "spore_roper"]
+		return ["fungi", "abyss_worm_purple", "blue_flicker", "blue_salamander", "doom_egg", "gas_cloud", "spore_roper", "jewel_beast"]
 	if layer_idx == 2:
-		return ["abyss_worm_green", "basilisk", "black_goat", "blue_flicker_green", "chimera", "constrictor", "treant", "giant_hornet", "hydra"]
+		return ["abyss_worm_green", "basilisk", "black_goat", "blue_flicker_green", "chimera", "constrictor", "treant", "giant_hornet", "hydra", "jewel_beast"]
 	if layer_idx >= 1:
 		return ["sewer_roach", "sump_ghoul", "lizardman", "sump_crawler", "foaming_mold", "atlantis", "mire_toad", "sewer_crab", "shrieker", "jewel_beast", "sump_crocodile", "hect_eye", "foot_stealer", "hippopotamus"]
 	return ["skeleton", "bloody_bone", "slime", "wraith", "bandit", "spider", "undead", "jewel_beast"]
@@ -248,19 +250,25 @@ func reset():
 	transition_from_layer=0
 	pending_layer_arrival=-1
 	plan=[]
+	jewel_beasts_spawned = 0
+	_last_jewel_beast_tile = -999
 	_trail_phase = randf_range(0.0, TAU)
 	_roll_trail_stretch(0)
 	_warm_layer(0)
 
 func enter_layer_after_pit(target_layer: int):
-	reset_to_layer(target_layer, "start")
+	reset_to_layer(target_layer, "start", true)
+	_last_jewel_beast_tile = -999
 
-func reset_to_layer(layer_idx: int, mode: String = "start"):
+func reset_to_layer(layer_idx: int, mode: String = "start", preserve_run_counters: bool = false):
 	for tile in tiles.values(): tile.node.queue_free()
 	tiles.clear()
 	tail = 0
 	last_foe = -9
 	boss_exit_tile = -1
+	if not preserve_run_counters:
+		jewel_beasts_spawned = 0
+		_last_jewel_beast_tile = -999
 	gen_layer = 3 if mode == "mushroom" else maxi(0, layer_idx)
 	layer_start_tile = 0
 	force_mushroom_half = false
@@ -338,7 +346,12 @@ func reward(kind):
 	if kind == "empty" or str(kind).is_empty():
 		return ["", "", ""]
 	return ["","","foe"] if kind=="foe" else ["",kind]
-func pick_enemy(layer_idx: int = 0, _sub_biome: int = 0) -> PackedScene:
+func pick_enemy(layer_idx: int = 0, _sub_biome: int = 0, tile_index: int = -999) -> PackedScene:
+	if jewel_beast_chance > 0.0 and jewel_beasts_spawned < max_jewel_beasts_per_run and (tile_index < 0 or tile_index - _last_jewel_beast_tile >= 30) and ENEMY_PATHS.has("jewel_beast") and randf() < jewel_beast_chance:
+		jewel_beasts_spawned += 1
+		if tile_index >= 0:
+			_last_jewel_beast_tile = tile_index
+		return _load_scene(str(ENEMY_PATHS["jewel_beast"]))
 	var keys: Array
 	var weights: PackedFloat32Array
 	if layer_idx >= 3:
@@ -348,11 +361,11 @@ func pick_enemy(layer_idx: int = 0, _sub_biome: int = 0) -> PackedScene:
 		keys = ["abyss_worm_green", "basilisk", "black_goat", "blue_flicker_green", "chimera", "constrictor", "treant", "giant_hornet", "hydra"]
 		weights = PackedFloat32Array([abyss_worm_green_weight, basilisk_weight, black_goat_weight, blue_flicker_green_weight, chimera_weight, constrictor_weight, treant_weight, giant_hornet_weight, hydra_weight])
 	elif layer_idx >= 1:
-		keys = ["sewer_roach", "sump_ghoul", "lizardman", "sump_crawler", "foaming_mold", "mire_toad", "sewer_crab", "shrieker", "jewel_beast", "sump_crocodile", "hect_eye", "foot_stealer", "hippopotamus"]
-		weights = PackedFloat32Array([sewer_roach_weight, sump_ghoul_weight, lizardman_weight, sump_crawler_weight, foaming_mold_weight, mire_toad_weight, sewer_crab_weight, shrieker_weight, jewel_beast_weight, sump_crocodile_weight, hect_eye_weight, foot_stealer_weight, hippopotamus_weight])
+		keys = ["sewer_roach", "sump_ghoul", "lizardman", "sump_crawler", "foaming_mold", "mire_toad", "sewer_crab", "shrieker", "sump_crocodile", "hect_eye", "foot_stealer", "hippopotamus"]
+		weights = PackedFloat32Array([sewer_roach_weight, sump_ghoul_weight, lizardman_weight, sump_crawler_weight, foaming_mold_weight, mire_toad_weight, sewer_crab_weight, shrieker_weight, sump_crocodile_weight, hect_eye_weight, foot_stealer_weight, hippopotamus_weight])
 	else:
-		keys = ["skeleton", "slime", "wraith", "bandit", "spider", "undead", "jewel_beast"]
-		weights = PackedFloat32Array([skeleton_weight, slime_weight, wraith_weight, bandit_weight, spider_weight, undead_weight, gaol_jewel_beast_weight])
+		keys = ["skeleton", "slime", "wraith", "bandit", "spider", "undead"]
+		weights = PackedFloat32Array([skeleton_weight, slime_weight, wraith_weight, bandit_weight, spider_weight, undead_weight])
 	var total := 0.0
 	for i in keys.size():
 		if not ENEMY_PATHS.has(str(keys[i])):
@@ -647,7 +660,7 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 					next_merchant_tile = next_layer_start + randi_range(merch_off - 4, merch_off + 4)
 					next_boss_tile = next_layer_start + randi_range(next_span - 4, next_span + 4)
 				else:
-					scene = pick_enemy(tile_layer, sub_biome)
+					scene = pick_enemy(tile_layer, sub_biome, n)
 				if scene == null:
 					t.kind=""
 					continue

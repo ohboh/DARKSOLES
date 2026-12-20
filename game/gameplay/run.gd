@@ -4,20 +4,21 @@ const PROPHET_ENEMY_SCENE: PackedScene = preload("res://game/enemies/prophet_ene
 ## Distance in corridor tiles at which the player stops and combat begins. One tile is 4 world units.
 @export_range(0.25, 3.0, 0.05) var enemy_encounter_range := 1.0
 @export var dev_hotkeys_enabled := true
-@onready var world_view: SubViewportContainer = $Interface/WorldView
-@onready var world_viewport: SubViewport = $Interface/WorldView/WorldViewport
-@onready var cam=$Interface/WorldView/WorldViewport/Player
-@onready var world=$Interface/WorldView/WorldViewport/Dungeon
-@onready var weapons=$Interface/WorldView/WorldViewport/Player/AnimatedWeapons
+@onready var world_viewport: SubViewport = $Interface/WorldViewport
+@onready var world_display: TextureRect = $Interface/WorldDisplay
+@onready var cam=$Interface/WorldViewport/Player
+@onready var world=$Interface/WorldViewport/Dungeon
+@onready var weapons=$Interface/WorldViewport/Player/AnimatedWeapons
 var hit_stop_remaining := 0.0
 var movement_scale := 1.0
-@onready var bolt=$Interface/WorldView/WorldViewport/Fireball
+@onready var bolt=$Interface/WorldViewport/Fireball
 @onready var ui=$Interface/HUD
 @onready var hurt_vignette=$Interface/HurtVignette
 @onready var composite_copy: BackBufferCopy = $Interface/Composite
 enum VisualMode { DARK_FANTASY = 0, INK_1BIT = 1, RAW = 2, PSX = 3, TRUE_PSX = 4 }
 @export_enum("Dark Fantasy (OFF):0", "Ink 1-Bit (Editor):1", "Raw (Editor):2", "PSX:3", "True PSX:4") var visual_mode: int = VisualMode.PSX
 @export_range(1.0, 4.0, 1.0) var psx_pixel_scale := 2.0
+@export_range(0.25, 1.0, 0.05) var true_psx_scale := 0.65
 @onready var dither_rect: ColorRect = $Interface/Dither
 @onready var palette_rect: ColorRect = $Interface/Palette
 @onready var post=$Interface/Dither.material
@@ -128,6 +129,9 @@ func _ready():
 	weapons.strike.connect(resolve_weapon_strike)
 	world.geometry_changed.connect(func(): light_dirty=true)
 	ui.bind(self)
+	if world_display != null and world_viewport != null:
+		world_display.texture = world_viewport.get_texture()
+		world_display.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	get_viewport().size_changed.connect(_sync_3d_resolution_scale)
 	set_visual_mode(visual_mode)
 	var save=ConfigFile.new()
@@ -143,9 +147,18 @@ func _sync_3d_resolution_scale():
 	if vp != null:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 		vp.scaling_3d_scale = 1.0
-	if world_view != null:
-		world_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		world_view.stretch_shrink = maxi(1, int(round(psx_pixel_scale))) if visual_mode == VisualMode.TRUE_PSX else 1
+	var base_size: Vector2 = vp.get_visible_rect().size if vp != null else Vector2(540.0, 1170.0)
+	if base_size.x < 1.0 or base_size.y < 1.0:
+		base_size = Vector2(540.0, 1170.0)
+	if world_viewport != null:
+		if visual_mode == VisualMode.TRUE_PSX:
+			var s: float = clampf(true_psx_scale, 0.25, 1.0)
+			var target_size := Vector2i(maxi(64, roundi(base_size.x * s)), maxi(64, roundi(base_size.y * s)))
+			world_viewport.size = target_size
+			if post:
+				post.set_shader_parameter("true_psx_res", Vector2(target_size))
+		else:
+			world_viewport.size = Vector2i(maxi(64, roundi(base_size.x)), maxi(64, roundi(base_size.y)))
 	if post:
 		post.set_shader_parameter("psx_pixel_scale", psx_pixel_scale)
 

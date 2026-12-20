@@ -50,7 +50,8 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 				var emissive_val: float = 1.0 if is_emissive else (0.55 if is_mushroom_glow else 0.0)
 				var is_red := mat_name in RED_MATERIALS
 				var effective_fade := 0.0 if (is_emissive or is_mushroom_glow) else ceiling_fade
-				var id_part := mat_name if (not mat_name.is_empty() and tex != null) else (tex.resource_path if tex else "")
+				var tex_id := (tex.resource_path if not tex.resource_path.is_empty() else str(tex.get_rid().get_id())) if tex != null else ""
+				var id_part := "%s@%s" % [mat_name, tex_id]
 				var key := "%s|%s|%.2f|%d|%d|%.2f|%.1f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f" % [
 					id_part,
 					pigment.to_html(false),

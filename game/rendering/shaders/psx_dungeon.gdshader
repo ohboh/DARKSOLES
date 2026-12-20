@@ -53,7 +53,7 @@ void fragment() {
 			float fresnel = pow(1.0 - clamp(abs(dot(nrm, normalize(VIEW))), 0.0, 1.0), 2.2);
 			vec3 rim = vec3(rim_strength * fresnel * 0.45) * df_light;
 			float vault_shadow = 1.0 - ceiling_fade * 0.35 * smoothstep(1.1, 2.8, world_point.y - CAMERA_POSITION_WORLD.y);
-			vec3 base_col = pow(max(tex, vec3(0.001)), vec3(0.92));
+			vec3 base_col = pow(max(tex, vec3(0.001)), vec3(0.92)) * mix(vec3(1.0), v_color, 0.60);
 			vec3 lit = (base_col * ao * facing * df_light * boost + rim) * vault_shadow;
 			if (emissive > 0.25) {
 				lit += tex * 0.62;

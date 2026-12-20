@@ -20,8 +20,10 @@ var _swipe_index: int = -1
 @export_group("Layer Title Fonts")
 @export var gaol_title_font: Font
 @export var sump_title_font: Font
+@export var underwood_title_font: Font
 var _gaol_resolved_font: Font
 var _sump_resolved_font: Font
+var _underwood_resolved_font: Font
 
 func _resolve_optional_font(explicit: Font, paths: PackedStringArray) -> Font:
 	if explicit != null:
@@ -34,6 +36,10 @@ func _resolve_optional_font(explicit: Font, paths: PackedStringArray) -> Font:
 	return null
 
 func _layer_title_font(layer_idx: int) -> Font:
+	if layer_idx >= 2:
+		if _underwood_resolved_font == null:
+			_underwood_resolved_font = _resolve_optional_font(underwood_title_font, PackedStringArray(["res://art/fonts/underwood_title.ttf", "res://art/fonts/underwood_title.otf"]))
+		return _underwood_resolved_font
 	if layer_idx >= 1:
 		if _sump_resolved_font == null:
 			_sump_resolved_font = _resolve_optional_font(sump_title_font, PackedStringArray(["res://art/fonts/sump_title.ttf", "res://art/fonts/sump_title.otf"]))
@@ -60,7 +66,9 @@ func bind(controller):
 	$Pause/Restart.pressed.connect(run.restart_from_pause)
 	$Pause/DevPanel/Row1/Gaol.pressed.connect(run.dev_warp_layer.bind(0))
 	$Pause/DevPanel/Row1/Sump.pressed.connect(run.dev_warp_layer.bind(1))
-	$Pause/DevPanel/Row1/Boss.pressed.connect(run.dev_warp_boss)
+	$Pause/DevPanel/Row1/Forest.pressed.connect(run.dev_warp_layer.bind(2))
+	$Pause/DevPanel/Row1/Shroom.pressed.connect(run.dev_warp_mushroom)
+	$Pause/DevPanel/Row2/Boss.pressed.connect(run.dev_warp_boss)
 	$Pause/DevPanel/Row2/Merchant.pressed.connect(run.dev_warp_merchant)
 	$Pause/DevPanel/Row2/Reward.pressed.connect(run.dev_open_boss_reward)
 	$Pause/DevPanel/Row2/Boost.pressed.connect(run.dev_boost)
@@ -387,17 +395,25 @@ func _handle_key_input(event: InputEventKey):
 				get_viewport().set_input_as_handled()
 		KEY_F3:
 			if run.dev_hotkeys_enabled:
-				run.dev_warp_boss()
+				run.dev_warp_layer(2)
 				get_viewport().set_input_as_handled()
 		KEY_F4:
 			if run.dev_hotkeys_enabled:
-				run.dev_warp_merchant()
+				run.dev_warp_mushroom()
 				get_viewport().set_input_as_handled()
 		KEY_F5:
 			if run.dev_hotkeys_enabled:
-				run.dev_open_boss_reward()
+				run.dev_warp_boss()
 				get_viewport().set_input_as_handled()
 		KEY_F6:
+			if run.dev_hotkeys_enabled:
+				run.dev_warp_merchant()
+				get_viewport().set_input_as_handled()
+		KEY_F7:
+			if run.dev_hotkeys_enabled:
+				run.dev_open_boss_reward()
+				get_viewport().set_input_as_handled()
+		KEY_F8:
 			if run.dev_hotkeys_enabled:
 				run.dev_boost()
 				get_viewport().set_input_as_handled()

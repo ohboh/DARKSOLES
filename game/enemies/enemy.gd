@@ -59,6 +59,15 @@ func is_undead() -> bool:
 @export_range(0.5, 2.5, 0.02) var phase2_swarm_spacing := 1.48
 @export_enum("none", "slime", "spider", "ghost", "orc", "behemoth", "bat", "dragon", "hornet") var phase2_voice_set := "none"
 @export_range(0.5, 1.5, 0.02) var phase2_voice_pitch := 1.0
+@export var has_phase3 := false
+@export var phase3_sprite: Texture2D
+@export_range(0.1, 0.7, 0.05) var phase3_hp_ratio := 0.34
+@export_range(0.5, 1.1, 0.02) var phase3_timing_scale := 0.76
+@export_range(0.0, 1.0, 0.01) var phase3_heavy_chance := 0.72
+@export_range(0.0, 1.0, 0.01) var phase3_fast_unblockable_chance := 0.42
+@export_range(0.0, 1.0, 0.01) var phase3_feint_chance := 0.44
+@export_range(0.0, 1.0, 0.01) var phase3_combo_chance := 0.50
+@export var phase3_notice := "IT ASCENDS"
 
 @export_group("Conversation")
 ## Plead, Reason, Threaten: chance to peacefully end this encounter.
@@ -102,6 +111,7 @@ var hp: int
 var max_hp: int = 2
 var phase: int = 1
 var phase2_just_triggered := false
+var phase3_just_triggered := false
 var swarm_remaining: int = 0
 var swarm_just_advanced := false
 var _swarm_sprites: Array[MeshInstance3D] = []
@@ -211,6 +221,7 @@ func start_encounter(depth: float):
 	glow_fade = 1.0
 	phase = 1
 	phase2_just_triggered = false
+	phase3_just_triggered = false
 	swarm_remaining = 0
 	swarm_just_advanced = false
 	_clear_swarm_sprites()
@@ -273,6 +284,18 @@ func take_hit(amount: int, stun: float):
 			feint_remaining = 0.0
 			combo_queued = false
 			return
+	elif is_boss and has_phase3 and phase == 2 and phase2_swarm_count == 0 and hp > 0 and hp <= int(ceil(float(max_hp) * phase3_hp_ratio)):
+		phase = 3
+		phase3_just_triggered = true
+		if phase3_sprite != null and sprite != null and sprite.material_override != null:
+			sprite.material_override.set_shader_parameter("illustration", phase3_sprite)
+		mode = "idle"
+		timer = 0.95
+		fast_unblockable = false
+		feint_armed = false
+		feint_remaining = 0.0
+		combo_queued = false
+		return
 	elif is_boss and phase == 2 and phase2_swarm_count > 0 and hp <= 0:
 		if _swarm_active >= 0 and _swarm_active < _swarm_alive.size():
 			_swarm_alive[_swarm_active] = false
@@ -312,13 +335,14 @@ func advance_attack(dt: float, depth: float) -> bool:
 	else:
 		timer -= dt
 	if timer>0: return false
-	var t_scale: float = attack_timing_scale * (phase2_timing_scale if (is_boss and phase == 2) else 1.0)
+	var p_scale: float = phase3_timing_scale if (is_boss and phase == 3) else (phase2_timing_scale if (is_boss and phase == 2) else 1.0)
+	var t_scale: float = attack_timing_scale * p_scale
 	match mode:
 		"idle":
 			flurry_attack = flurry > 0
-			var h_chance: float = phase2_heavy_chance if (is_boss and phase == 2) else heavy_chance
-			var fu_chance: float = phase2_fast_unblockable_chance if (is_boss and phase == 2) else fast_unblockable_chance
-			var f_chance: float = phase2_feint_chance if (is_boss and phase == 2) else feint_chance
+			var h_chance: float = phase3_heavy_chance if (is_boss and phase == 3) else (phase2_heavy_chance if (is_boss and phase == 2) else heavy_chance)
+			var fu_chance: float = phase3_fast_unblockable_chance if (is_boss and phase == 3) else (phase2_fast_unblockable_chance if (is_boss and phase == 2) else fast_unblockable_chance)
+			var f_chance: float = phase3_feint_chance if (is_boss and phase == 3) else (phase2_feint_chance if (is_boss and phase == 2) else feint_chance)
 			fast_unblockable = (not flurry_attack) and randf() < fu_chance
 			if fast_unblockable:
 				heavy = true
@@ -341,7 +365,10 @@ func advance_attack(dt: float, depth: float) -> bool:
 			fast_unblockable = false
 			feint_armed = false
 			feint_remaining = 0.0
-			if is_boss and phase == 2 and phase2_combo_chance > 0.0 and not combo_queued and randf() < phase2_combo_chance:
+			if is_boss and phase == 3 and phase3_combo_chance > 0.0 and not combo_queued and randf() < phase3_combo_chance:
+				combo_queued = true
+				timer = 0.38
+			elif is_boss and phase == 2 and phase2_combo_chance > 0.0 and not combo_queued and randf() < phase2_combo_chance:
 				combo_queued = true
 				timer = 0.42
 			else:
@@ -365,7 +392,7 @@ func animate(dt: float, clock: float):
 		var tint = Color.WHITE
 		tint.a = (.35 + .6 * (1. - timer / dur)) * glow_fade
 		glow.modulate = tint
-	var rim := 0.22 if (is_boss and phase == 2) else 0.0
+	var rim: float = 0.32 if (is_boss and phase == 3) else (0.22 if (is_boss and phase == 2) else 0.0)
 	if heavy and mode == "wind":
 		var wind_p: float = clampf(1.0 - timer / dur, 0.0, 1.0)
 		var peak_rim: float = 0.95 if fast_unblockable else (0.78 if is_boss else 0.55)

@@ -44,8 +44,9 @@ var merchant_line_age := 0.0
 var merchant_bought_anything := false
 var merchant_farewell_wait := 0.0
 var pending_merchant_item := -1
-const LAYER_TITLES: Array[String] = ["THE GAOL", "THE SUMP"]
+const LAYER_TITLES: Array[String] = ["THE GAOL", "THE SUMP", "THE UNDERWOOD"]
 var active_layer: int = 0
+var _announced_mushroom_half: bool = false
 var layer_mood: float = 0.0
 var layer_card_layer: int = 0
 var layer_card_timer: float = 0.0
@@ -270,7 +271,7 @@ func reset_run(with_music: bool = true):
 	paused=false; _last_light_p=-999.0; _last_light_yaw=-999.0; _last_parry=-1.0; last_boss_leadup_tile=-1
 	dregs=0; dregs_popup=""; dregs_popup_t=0.; offer_from_chest=false; prosthetic_arm=false; bonus_damage=0; charm=0; luck=0; speed=0
 	merchant_index=-1; active_merchant=null; merchant_line=""; merchant_line_age=0.0; merchant_bought_anything=false; merchant_farewell_wait=0.0; pending_merchant_item=-1
-	active_layer=0; layer_mood=0.0; layer_card_layer=0; layer_card_timer=0.0; last_boss_name=""; pending_boss_reward=false
+	active_layer=0; _announced_mushroom_half=false; layer_mood=0.0; layer_card_layer=0; layer_card_timer=0.0; last_boss_name=""; pending_boss_reward=false
 	RenderingServer.global_shader_parameter_set("layer_mood", 0.0)
 	if audio:
 		audio.set_layer_audio(0)
@@ -356,6 +357,13 @@ func hit(idx,amount,stun=0.):
 		shake = maxf(shake, 0.65)
 		flash = maxf(flash, 0.35)
 		say(t.obj.phase2_notice)
+		audio.play("break")
+		audio.play_enemy(t.obj, "emerge")
+	if t.obj.hp > 0 and t.obj.phase3_just_triggered:
+		t.obj.phase3_just_triggered = false
+		shake = maxf(shake, 0.78)
+		flash = maxf(flash, 0.42)
+		say(t.obj.phase3_notice)
 		audio.play("break")
 		audio.play_enemy(t.obj, "emerge")
 	if t.obj.hp > 0 and t.obj.swarm_just_advanced:
@@ -545,7 +553,7 @@ func decide_treasure(open:bool):
 		audio.play("ui_cancel")
 		return
 	var ambush_chance: float = maxf(0.02, float(chest.obj.ambush_chance) - float(luck) * 0.04)
-	var ambush_scene: PackedScene = world.pick_chest_ambush(int(chest.get("layer", active_layer)))
+	var ambush_scene: PackedScene = world.pick_chest_ambush(int(chest.get("layer", active_layer)), int(chest.get("sub_biome", 0)))
 	if ambush_scene != null and randf() < ambush_chance:
 		audio.play("chest_ambush")
 		audio.play("break")
@@ -849,19 +857,23 @@ func _dev_warp(layer_idx: int, mode: String, show_card: bool):
 	_last_light_p = -999.0; _last_light_yaw = -999.0
 	world.reset_to_layer(layer_idx, mode)
 	generate(12)
-	active_layer = layer_idx
-	layer_mood = minf(1.0, float(layer_idx))
+	active_layer = 2 if mode == "mushroom" else layer_idx
+	_announced_mushroom_half = (mode == "mushroom")
+	layer_mood = 3.0 if mode == "mushroom" else float(active_layer)
 	RenderingServer.global_shader_parameter_set("layer_mood", layer_mood)
 	if audio:
-		audio.set_layer_audio(layer_idx)
+		audio.set_layer_audio(active_layer)
 	state = "run"
 	if show_card:
-		show_layer_card(layer_idx)
+		show_layer_card(active_layer)
 	elif ui:
 		ui.refresh()
 
 func dev_warp_layer(layer_idx: int):
 	_dev_warp(layer_idx, "start", true)
+
+func dev_warp_mushroom():
+	_dev_warp(2, "mushroom", true)
 
 func dev_warp_boss():
 	if transitioning or state in ["title", "dead"]:
@@ -1008,36 +1020,51 @@ func advance(dt):
 	var cur_tile_idx: int = int(p)
 	if tiles.has(cur_tile_idx):
 		var cur_t = tiles[cur_tile_idx]
-		var target_mood: float = minf(1.0, float(int(cur_t.get("layer", active_layer))))
+		var tile_layer: int = int(cur_t.get("layer", active_layer))
+		var tile_sub: int = int(cur_t.get("sub_biome", 0))
+		var target_mood: float = 3.0 if (tile_layer >= 2 and tile_sub >= 1) else float(tile_layer)
 		if cur_t.get("layer_transition", false):
 			var prog: float = float(cur_t.get("transition_progress", 0.0))
-			target_mood = clampf(prog, 0.0, 1.0)
+			var from_l: float = float(int(cur_t.get("transition_from", maxi(0, tile_layer - 1))))
+			target_mood = lerpf(from_l, float(tile_layer), clampf(prog, 0.0, 1.0))
 		if absf(layer_mood - target_mood) > 0.002:
-			layer_mood = move_toward(layer_mood, target_mood, dt * 1.4)
+			layer_mood = move_toward(layer_mood, target_mood, dt * 1.1)
 			RenderingServer.global_shader_parameter_set("layer_mood", layer_mood)
 		var arrived: int = int(cur_t.get("layer_arrival", -1))
 		if arrived >= 0 and fight < 0:
 			cur_t.layer_arrival = -1
-			layer_mood = minf(1.0, float(arrived))
+			var arr_mood: float = 3.0 if (arrived >= 2 and tile_sub >= 1) else float(arrived)
+			layer_mood = arr_mood
 			RenderingServer.global_shader_parameter_set("layer_mood", layer_mood)
 			show_layer_card(arrived)
+		if active_layer >= 2 and tile_sub >= 1 and not _announced_mushroom_half and fight < 0:
+			_announced_mushroom_half = true
+			say("The air thickens with spores...")
 	if fight < 0 and cur_tile_idx != last_boss_leadup_tile and tiles.has(cur_tile_idx):
 		var cur_tile = tiles[cur_tile_idx]
 		if cur_tile.get("boss_leadup", false):
 			last_boss_leadup_tile = cur_tile_idx
 			var lead_step: int = int(cur_tile.get("boss_leadup_step", -1))
-			var in_sump: bool = int(cur_tile.get("layer", 0)) >= 1
+			var lead_layer: int = int(cur_tile.get("layer", 0))
+			var in_sump: bool = lead_layer == 1
+			var in_forest: bool = lead_layer >= 2
 			if lead_step == 0:
-				say("A sickening stench rises ahead..." if in_sump else "The bones rattle ahead...")
+				say("Green fire flickers between the mushrooms..." if in_forest else ("A sickening stench rises ahead..." if in_sump else "The bones rattle ahead..."))
 				shake = maxf(shake, 0.24)
-				audio.play_monster_sound("behemoth", "step", 0.66 if in_sump else 0.78)
+				if in_forest:
+					audio.play_monster_sound("dragon", "emerge", 0.72)
+				else:
+					audio.play_monster_sound("behemoth", "step", 0.66 if in_sump else 0.78)
 			elif lead_step == 2:
-				say("Something wet and swollen shifts..." if in_sump else "Something massive waits...")
+				say("A horned presence waits in the clearing..." if in_forest else ("Something wet and swollen shifts..." if in_sump else "Something massive waits..."))
 				shake = maxf(shake, 0.28)
-				audio.play_monster_sound("behemoth", "step", 0.62 if in_sump else 0.74)
+				if in_forest:
+					audio.play_monster_sound("behemoth", "step", 0.60)
+				else:
+					audio.play_monster_sound("behemoth", "step", 0.62 if in_sump else 0.74)
 			elif lead_step == 4:
 				shake = maxf(shake, 0.34)
-				audio.play_monster_sound("behemoth", "step", 0.58 if in_sump else 0.70)
+				audio.play_monster_sound("behemoth", "step", 0.56 if in_forest else (0.58 if in_sump else 0.70))
 	var foe_range: float = enemy_encounter_range
 	if near >= 0:
 		var near_foe = tiles[near].obj

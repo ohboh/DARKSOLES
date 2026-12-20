@@ -41,20 +41,35 @@ float torch_intensity(vec3 point, float time) {
 }
 
 vec3 dark_fantasy_light(vec3 point, vec3 eye, float time) {
-	float m = clamp(layer_mood, 0.0, 1.0);
+	float m1 = clamp(layer_mood, 0.0, 1.0);
+	float m2 = clamp(layer_mood - 1.0, 0.0, 1.0);
+	float m3 = clamp(layer_mood - 2.0, 0.0, 1.0);
 	float torch = torch_intensity(point, time);
-	float near_lantern = pool(point, eye, 14.5);
-	vec3 warm_fire = mix(vec3(1.26, 0.78, 0.40), vec3(1.02, 0.96, 0.78), m) * torch * 1.55;
-	vec3 player_glow = mix(vec3(0.84, 0.76, 0.68), vec3(0.76, 0.80, 0.78), m) * near_lantern * 0.98;
-	vec3 cold_ambient = mix(vec3(0.11, 0.13, 0.17), vec3(0.08, 0.11, 0.11), m);
-	return warm_fire + player_glow + cold_ambient;
+	float lantern_rad = mix(14.5, 16.0, m2);
+	float near_lantern = pool(point, eye, lantern_rad);
+	vec3 fire_col = mix(vec3(1.26, 0.78, 0.40), vec3(1.02, 0.96, 0.78), m1);
+	fire_col = mix(fire_col, vec3(1.10, 0.88, 0.56), m2);
+	fire_col = mix(fire_col, vec3(0.92, 0.82, 1.18), m3);
+	vec3 glow_col = mix(vec3(0.84, 0.76, 0.68), vec3(0.76, 0.80, 0.78), m1);
+	glow_col = mix(glow_col, vec3(0.76, 0.84, 0.78), m2);
+	glow_col = mix(glow_col, vec3(0.74, 0.82, 0.88), m3);
+	vec3 amb_col = mix(vec3(0.11, 0.13, 0.17), vec3(0.08, 0.11, 0.11), m1);
+	amb_col = mix(amb_col, vec3(0.08, 0.11, 0.11), m2);
+	amb_col = mix(amb_col, vec3(0.09, 0.08, 0.14), m3);
+	return fire_col * torch * 1.55 + glow_col * near_lantern * 0.98 + amb_col;
 }
 
 vec3 dark_fantasy_fog(vec3 color, vec3 point, vec3 eye) {
-	float m = clamp(layer_mood, 0.0, 1.0);
+	float m1 = clamp(layer_mood, 0.0, 1.0);
+	float m2 = clamp(layer_mood - 1.0, 0.0, 1.0);
+	float m3 = clamp(layer_mood - 2.0, 0.0, 1.0);
 	float dist = length(point - eye);
-	float fog = smoothstep(mix(6.0, 5.0, m), mix(22.0, 19.5, m), dist);
-	vec3 fog_color = mix(vec3(0.025, 0.030, 0.044), vec3(0.022, 0.030, 0.028), m);
+	float fog_start = mix(mix(mix(6.0, 5.0, m1), 7.5, m2), 7.0, m3);
+	float fog_end = mix(mix(mix(22.0, 19.5, m1), 27.0, m2), 25.5, m3);
+	float fog = smoothstep(fog_start, fog_end, dist);
+	vec3 fog_color = mix(vec3(0.025, 0.030, 0.044), vec3(0.022, 0.030, 0.028), m1);
+	fog_color = mix(fog_color, vec3(0.018, 0.028, 0.028), m2);
+	fog_color = mix(fog_color, vec3(0.028, 0.018, 0.038), m3);
 	return mix(color, fog_color, fog * 0.90);
 }
 

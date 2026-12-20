@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Roper.jpg" id="art"]
+[ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
+[ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
+
+[sub_resource type="ShaderMaterial" id="EnemyInk"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("ink")
+shader_parameter/illustration = ExtResource("art")
+shader_parameter/heavy_rim = 0.0
+shader_parameter/retreat_fade = 0.0
+shader_parameter/hit_flash = 0.0
+shader_parameter/outline_width = 4.0
+
+[node name="SporeRoper" instance=ExtResource("base")]
+enemy_type = "beast"
+impact_material = "slime"
+voice_set = "spider"
+voice_pitch = 0.9
+base_health = 5
+minimum_health = 5
+dregs_reward = 6
+heavy_chance = 0.48
+light_windup = 0.72
+heavy_windup = 0.92
+recovery_range = Vector2(0.62, 0.96)
+fast_unblockable_chance = 0.18
+fast_unblockable_windup = 0.58
+can_talk = false
+
+[node name="Illustration" parent="." index="0"]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 1.06, 0)
+material_override = SubResource("EnemyInk")

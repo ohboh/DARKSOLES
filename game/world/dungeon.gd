@@ -20,6 +20,22 @@ signal geometry_changed
 @export var shrieker_scene: PackedScene = preload("res://game/enemies/shrieker.tscn")
 @export var jewel_beast_scene: PackedScene = preload("res://game/enemies/jewel_beast.tscn")
 @export var sump_crocodile_scene: PackedScene = preload("res://game/enemies/sump_crocodile.tscn")
+@export_group("Forest Encounters")
+@export var treant_scene: PackedScene = preload("res://game/enemies/treant.tscn")
+@export var strangler_vine_scene: PackedScene = preload("res://game/enemies/strangler_vine.tscn")
+@export var mandragora_scene: PackedScene = preload("res://game/enemies/mandragora.tscn")
+@export var wood_golem_scene: PackedScene = preload("res://game/enemies/wood_golem.tscn")
+@export var grove_hag_scene: PackedScene = preload("res://game/enemies/grove_hag.tscn")
+@export var dire_wolf_scene: PackedScene = preload("res://game/enemies/dire_wolf.tscn")
+@export var scarecrow_scene: PackedScene = preload("res://game/enemies/scarecrow.tscn")
+@export_group("Mushroom Encounters")
+@export var fungus_folk_scene: PackedScene = preload("res://game/enemies/fungus_folk.tscn")
+@export var spore_roper_scene: PackedScene = preload("res://game/enemies/spore_roper.tscn")
+@export var poison_giant_scene: PackedScene = preload("res://game/enemies/poison_giant.tscn")
+@export var giant_maggot_scene: PackedScene = preload("res://game/enemies/giant_maggot.tscn")
+@export var black_death_scene: PackedScene = preload("res://game/enemies/black_death.tscn")
+@export var frayed_one_scene: PackedScene = preload("res://game/enemies/frayed_one.tscn")
+@export var rot_millipede_scene: PackedScene = preload("res://game/enemies/rot_millipede.tscn")
 @export_group("Pickups")
 @export var treasure_scene: PackedScene = preload("res://game/encounters/treasure_chest.tscn")
 @export var shrine_scene: PackedScene = preload("res://game/encounters/shrine.tscn")
@@ -27,13 +43,16 @@ signal geometry_changed
 @export var layer_merchants: Array[PackedScene] = [
 	preload("res://game/encounters/prophet_merchant.tscn"),
 	preload("res://game/encounters/sump_merchant.tscn"),
+	preload("res://game/encounters/forest_merchant.tscn"),
 ]
 @export var merchant_tile_range := Vector2i(91, 97)
 @export_range(40, 300) var layer_tile_span := 220
+@export_range(80, 450) var forest_tile_span := 310
 @export_group("Bosses")
 @export var layer_bosses: Array[PackedScene] = [
 	preload("res://game/enemies/bone_golem.tscn"),
 	preload("res://game/enemies/plague_mass.tscn"),
+	preload("res://game/enemies/arch_demon.tscn"),
 ]
 @export var boss_tile_range := Vector2i(216, 222)
 @export_range(2, 10) var boss_leadup_tiles := 5
@@ -56,6 +75,23 @@ signal geometry_changed
 @export_range(0,100,1) var jewel_beast_weight := 7
 @export_range(0,100,1) var gaol_jewel_beast_weight := 4
 @export_range(0,100,1) var sump_crocodile_weight := 16
+@export_range(0,100,1) var treant_weight := 18
+@export_range(0,100,1) var strangler_vine_weight := 20
+@export_range(0,100,1) var mandragora_weight := 18
+@export_range(0,100,1) var wood_golem_weight := 16
+@export_range(0,100,1) var grove_hag_weight := 14
+@export_range(0,100,1) var dire_wolf_weight := 18
+@export_range(0,100,1) var scarecrow_weight := 16
+@export_range(0,100,1) var forest_jewel_beast_weight := 6
+@export_range(0,100,1) var fungus_folk_weight := 22
+@export_range(0,100,1) var spore_roper_weight := 20
+@export_range(0,100,1) var poison_giant_weight := 16
+@export_range(0,100,1) var giant_maggot_weight := 18
+@export_range(0,100,1) var black_death_weight := 16
+@export_range(0,100,1) var frayed_one_weight := 14
+@export_range(0,100,1) var rot_millipede_weight := 18
+@export_range(0,100,1) var mushroom_foaming_mold_weight := 12
+@export_range(0,100,1) var mushroom_jewel_beast_weight := 6
 @export_group("Dungeon")
 @export var corridor_scene: PackedScene = preload("res://game/world/corridor.tscn")
 @export_range(0,1,.01) var roaming_enemy_chance := .17
@@ -88,14 +124,27 @@ var next_boss_tile=219
 var boss_exit_tile=-1
 var safe_until_tile=-1
 var gen_layer: int = 0
+var layer_start_tile: int = 0
+var force_mushroom_half: bool = false
 var pending_layer_stairs: int = 0
 var pending_layer_stairs_total: int = 7
+var pending_river_tiles: int = 0
+var pending_river_total: int = 4
+var transition_from_layer: int = 0
 var pending_layer_arrival: int = -1
 var plan=[]
 var psx_material_cache: Dictionary = {}
 
+func layer_span(layer_idx: int) -> int:
+	return forest_tile_span if layer_idx >= 2 else layer_tile_span
+
+func is_mushroom_tile(tile_idx: int, layer_idx: int) -> bool:
+	return layer_idx >= 2 and (force_mushroom_half or (tile_idx - layer_start_tile) >= int(forest_tile_span / 2))
+
 func _exit_tree():
 	psx_material_cache.clear()
+	preload("res://game/world/corridor.gd").clear_static_caches()
+
 func reset():
 	for tile in tiles.values(): tile.node.queue_free()
 	tiles.clear()
@@ -108,8 +157,13 @@ func reset():
 	boss_exit_tile=-1
 	safe_until_tile=6
 	gen_layer=0
+	layer_start_tile=0
+	force_mushroom_half=false
 	pending_layer_stairs=0
 	pending_layer_stairs_total=layer_transition_stairs
+	pending_river_tiles=0
+	pending_river_total=4
+	transition_from_layer=0
 	pending_layer_arrival=-1
 	plan=[]
 
@@ -119,13 +173,22 @@ func reset_to_layer(layer_idx: int, mode: String = "start"):
 	tail = 0
 	last_foe = -9
 	boss_exit_tile = -1
-	gen_layer = maxi(0, layer_idx)
+	var is_mushroom_mode: bool = (mode == "mushroom")
+	gen_layer = 2 if is_mushroom_mode else maxi(0, layer_idx)
+	layer_start_tile = 0
+	force_mushroom_half = is_mushroom_mode
 	pending_layer_stairs = 0
 	pending_layer_stairs_total = layer_transition_stairs
+	pending_river_tiles = 0
+	pending_river_total = 4
+	transition_from_layer = maxi(0, gen_layer - 1)
 	pending_layer_arrival = -1
 	plan = []
+	var span: int = layer_span(gen_layer)
+	var merch_center: int = int(span * 0.43)
 	match mode:
 		"boss":
+			force_mushroom_half = (gen_layer >= 2)
 			next_j = 999
 			initial_transition = 999
 			next_merchant_tile = 999
@@ -136,13 +199,26 @@ func reset_to_layer(layer_idx: int, mode: String = "start"):
 			initial_transition = 14
 			safe_until_tile = 8
 			next_merchant_tile = 5
-			next_boss_tile = randi_range(boss_tile_range.x, boss_tile_range.y)
+			next_boss_tile = randi_range(span - 4, span + 4)
+		"mushroom":
+			next_j = maxi(first_junction, 9)
+			initial_transition = randi_range(8, 12)
+			safe_until_tile = 6
+			next_merchant_tile = 999
+			next_boss_tile = randi_range(int(forest_tile_span / 2) - 4, int(forest_tile_span / 2) + 4)
 		_:
 			next_j = maxi(first_junction, 9)
 			initial_transition = randi_range(7, 10)
 			safe_until_tile = 6
-			next_merchant_tile = randi_range(merchant_tile_range.x, merchant_tile_range.y)
-			next_boss_tile = randi_range(boss_tile_range.x, boss_tile_range.y)
+			if gen_layer == 2:
+				pending_river_tiles = 3
+				pending_river_total = 3
+				pending_layer_arrival = 2
+				transition_from_layer = 1
+				safe_until_tile = 8
+				next_j = 11
+			next_merchant_tile = randi_range(merch_center - 4, merch_center + 4)
+			next_boss_tile = randi_range(span - 4, span + 4)
 
 func branch(junction:int,kind:String,outgoing:Dictionary):
 	var lost_merchant := -1
@@ -162,6 +238,7 @@ func branch(junction:int,kind:String,outgoing:Dictionary):
 		gen_layer = int(tiles[junction].get("layer", gen_layer))
 	if lost_transition:
 		pending_layer_stairs = 0
+		pending_river_tiles = 0
 		pending_layer_arrival = -1
 	if lost_merchant >= 0:
 		next_merchant_tile = lost_merchant
@@ -177,9 +254,21 @@ func reward(kind):
 	if kind == "empty" or str(kind).is_empty():
 		return ["", "", ""]
 	return ["","","foe"] if kind=="foe" else ["",kind]
-func pick_enemy(layer_idx: int = 0) -> PackedScene:
-	var scenes: Array = [sewer_roach_scene, sump_ghoul_scene, lizardman_scene, sump_crawler_scene, foaming_mold_scene, mire_toad_scene, sewer_crab_scene, shrieker_scene, jewel_beast_scene, sump_crocodile_scene] if layer_idx >= 1 else [skeleton_scene, slime_scene, wraith_scene, bandit_scene, spider_scene, undead_scene, jewel_beast_scene]
-	var weights: PackedFloat32Array = PackedFloat32Array([sewer_roach_weight, sump_ghoul_weight, lizardman_weight, sump_crawler_weight, foaming_mold_weight, mire_toad_weight, sewer_crab_weight, shrieker_weight, jewel_beast_weight, sump_crocodile_weight]) if layer_idx >= 1 else PackedFloat32Array([skeleton_weight, slime_weight, wraith_weight, bandit_weight, spider_weight, undead_weight, gaol_jewel_beast_weight])
+func pick_enemy(layer_idx: int = 0, sub_biome: int = 0) -> PackedScene:
+	var scenes: Array
+	var weights: PackedFloat32Array
+	if layer_idx >= 2 and sub_biome >= 1:
+		scenes = [fungus_folk_scene, spore_roper_scene, poison_giant_scene, giant_maggot_scene, black_death_scene, frayed_one_scene, rot_millipede_scene, foaming_mold_scene, jewel_beast_scene]
+		weights = PackedFloat32Array([fungus_folk_weight, spore_roper_weight, poison_giant_weight, giant_maggot_weight, black_death_weight, frayed_one_weight, rot_millipede_weight, mushroom_foaming_mold_weight, mushroom_jewel_beast_weight])
+	elif layer_idx >= 2:
+		scenes = [treant_scene, strangler_vine_scene, mandragora_scene, wood_golem_scene, grove_hag_scene, dire_wolf_scene, scarecrow_scene, jewel_beast_scene]
+		weights = PackedFloat32Array([treant_weight, strangler_vine_weight, mandragora_weight, wood_golem_weight, grove_hag_weight, dire_wolf_weight, scarecrow_weight, forest_jewel_beast_weight])
+	elif layer_idx >= 1:
+		scenes = [sewer_roach_scene, sump_ghoul_scene, lizardman_scene, sump_crawler_scene, foaming_mold_scene, mire_toad_scene, sewer_crab_scene, shrieker_scene, jewel_beast_scene, sump_crocodile_scene]
+		weights = PackedFloat32Array([sewer_roach_weight, sump_ghoul_weight, lizardman_weight, sump_crawler_weight, foaming_mold_weight, mire_toad_weight, sewer_crab_weight, shrieker_weight, jewel_beast_weight, sump_crocodile_weight])
+	else:
+		scenes = [skeleton_scene, slime_scene, wraith_scene, bandit_scene, spider_scene, undead_scene, jewel_beast_scene]
+		weights = PackedFloat32Array([skeleton_weight, slime_weight, wraith_weight, bandit_weight, spider_weight, undead_weight, gaol_jewel_beast_weight])
 	var total := 0.0
 	for i in scenes.size():
 		if scenes[i] == null:
@@ -214,7 +303,9 @@ func pick_boss(layer_idx: int) -> PackedScene:
 		return null
 	return layer_bosses[layer_idx % layer_bosses.size()]
 
-func pick_chest_ambush(layer_idx: int = 0) -> PackedScene:
+func pick_chest_ambush(layer_idx: int = 0, sub_biome: int = 0) -> PackedScene:
+	if layer_idx >= 2:
+		return spore_roper_scene if (sub_biome >= 1 and spore_roper_scene != null) else strangler_vine_scene
 	if layer_idx >= 1 and atlantis_scene != null:
 		return atlantis_scene
 	return bloody_bone_scene
@@ -250,30 +341,50 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 		var due=previous.get("next_transition",initial_transition)
 		var remaining:int=previous.get("stairs_remaining",0)
 		var stair_due:int=previous.get("stair_due",12)
-		var t={"terrain":"hall","exit_height":node.position.y,"next_transition":due,"stairs_remaining":0,"stair_due":stair_due,"node":node,"paths":{},"done":false,"kind":"","dead":false,"boss_leadup":false,"boss_leadup_step":-1,"is_boss":false,"boss_room":"","layer":gen_layer,"layer_arrival":-1,"layer_transition":false,"transition_progress":0.0}
+		var t={"terrain":"hall","exit_height":node.position.y,"next_transition":due,"stairs_remaining":0,"stair_due":stair_due,"node":node,"paths":{},"done":false,"kind":"","dead":false,"boss_leadup":false,"boss_leadup_step":-1,"is_boss":false,"boss_room":"","layer":gen_layer,"sub_biome":1 if is_mushroom_tile(n, gen_layer) else 0,"layer_arrival":-1,"layer_transition":false,"transition_from":transition_from_layer,"transition_progress":0.0}
 		tiles[n]=t
 		var is_boss_exit: bool = n == boss_exit_tile
 		var boss_leadup_start: int = next_boss_tile - 1 - boss_leadup_tiles
 		var boss_zone: bool = not layer_bosses.is_empty() and n >= boss_leadup_start and n <= next_boss_tile
-		var pre_boss_zone: bool = is_boss_exit or pending_layer_stairs > 0 or pending_layer_arrival >= 0 or (not layer_bosses.is_empty() and n >= boss_leadup_start - 4 and n <= next_boss_tile + 3)
+		var pre_boss_zone: bool = is_boss_exit or pending_layer_stairs > 0 or pending_river_tiles > 0 or pending_layer_arrival >= 0 or (not layer_bosses.is_empty() and n >= boss_leadup_start - 4 and n <= next_boss_tile + 3)
 		if pending_layer_stairs > 0:
 			plan.clear()
 			var step_idx: int = pending_layer_stairs_total - pending_layer_stairs
 			t.terrain = "stairs"
 			t.layer_transition = true
-			t.transition_progress = float(step_idx + 1) / float(maxi(1, pending_layer_stairs_total))
-			t.layer = pending_layer_arrival if step_idx >= int(pending_layer_stairs_total / 2) else gen_layer
+			t.transition_from = gen_layer
+			t.transition_progress = float(step_idx + 1) / float(maxi(1, pending_layer_stairs_total + pending_river_tiles))
+			t.layer = gen_layer if pending_river_tiles > 0 else (pending_layer_arrival if step_idx >= int(pending_layer_stairs_total / 2) else gen_layer)
+			t.sub_biome = 0
 			pending_layer_stairs -= 1
-			if pending_layer_stairs <= 0:
+			if pending_layer_stairs <= 0 and pending_river_tiles <= 0:
 				gen_layer = pending_layer_arrival
 			safe_until_tile = maxi(safe_until_tile, n + 4)
 			last_foe = maxi(last_foe, n + 4)
 			next_j = maxi(next_j, n + 4)
 			t.next_transition = maxi(due, n + 6)
+		elif pending_river_tiles > 0:
+			plan.clear()
+			var r_idx: int = pending_river_total - pending_river_tiles
+			t.terrain = "river_mouth" if r_idx == 0 else "river_bridge"
+			t.layer_transition = true
+			t.transition_from = transition_from_layer
+			t.transition_progress = float(r_idx + 1) / float(maxi(1, pending_river_total))
+			t.layer = pending_layer_arrival
+			t.sub_biome = 0
+			pending_river_tiles -= 1
+			if pending_river_tiles <= 0:
+				gen_layer = pending_layer_arrival
+			safe_until_tile = maxi(safe_until_tile, n + 5)
+			last_foe = maxi(last_foe, n + 5)
+			next_j = maxi(next_j, n + 5)
+			t.next_transition = maxi(due, n + 7)
 		elif pending_layer_arrival >= 0:
 			plan.clear()
 			t.layer = gen_layer
 			t.layer_arrival = gen_layer
+			t.sub_biome = 1 if force_mushroom_half else 0
+			layer_start_tile = n
 			pending_layer_arrival = -1
 			safe_until_tile = maxi(safe_until_tile, n + 6)
 			last_foe = maxi(last_foe, n + 6)
@@ -286,13 +397,28 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			plan.clear()
 			t.boss_room = "boss_room_exit"
 			boss_exit_tile = -1
-			pending_layer_stairs = layer_transition_stairs
-			pending_layer_stairs_total = layer_transition_stairs
-			pending_layer_arrival = gen_layer + 1
-			safe_until_tile = maxi(safe_until_tile, n + layer_transition_stairs + 4)
-			last_foe = maxi(last_foe, n + layer_transition_stairs + 4)
-			next_j = maxi(next_j, n + layer_transition_stairs + 5)
-			t.next_transition = maxi(due, n + layer_transition_stairs + 7)
+			transition_from_layer = gen_layer
+			force_mushroom_half = false
+			var next_layer: int = gen_layer + 1
+			if gen_layer == 1:
+				pending_layer_stairs = 3
+				pending_layer_stairs_total = 3
+				pending_river_tiles = 4
+				pending_river_total = 4
+				pending_layer_arrival = next_layer
+				safe_until_tile = maxi(safe_until_tile, n + 11)
+				last_foe = maxi(last_foe, n + 11)
+				next_j = maxi(next_j, n + 12)
+				t.next_transition = maxi(due, n + 14)
+			else:
+				pending_layer_stairs = layer_transition_stairs
+				pending_layer_stairs_total = layer_transition_stairs
+				pending_river_tiles = 0
+				pending_layer_arrival = next_layer
+				safe_until_tile = maxi(safe_until_tile, n + layer_transition_stairs + 4)
+				last_foe = maxi(last_foe, n + layer_transition_stairs + 4)
+				next_j = maxi(next_j, n + layer_transition_stairs + 5)
+				t.next_transition = maxi(due, n + layer_transition_stairs + 7)
 		elif boss_zone and n < next_boss_tile - 1:
 			plan.clear()
 			t.boss_leadup = true
@@ -321,7 +447,7 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			last_foe=maxi(last_foe,n+3)
 			next_j=maxi(next_j,n+3)
 			t.next_transition=maxi(due,n+3)
-			next_merchant_tile=n+randi_range(layer_tile_span-4, layer_tile_span+4)
+			next_merchant_tile=n+randi_range(layer_span(gen_layer)-4, layer_span(gen_layer)+4)
 		elif n>=next_j and not pre_boss_zone and not _has_recent_door(n):
 			var r=randf()
 			var dirs=[-1,1] if r<.4 else ([-1,0] if r<.58 else ([0,1] if r<.76 else ([-1,0,1] if r<.88 else [[-1,1].pick_random()])))
@@ -353,29 +479,37 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			next_j=n+randi_range(junction_spacing.x,junction_spacing.y)
 		elif n>=due and not pre_boss_zone:
 			var eligible=n>=stair_due
-			var standalone=eligible and randf()<standalone_stairs_chance
-			t.terrain="stairs" if standalone else "door"
-			if standalone or (eligible and randf()<stairs_behind_door_chance):
-				t.stairs_remaining=stair_sections-1 if standalone else stair_sections
-				t.stair_due=n+t.stairs_remaining+1+minimum_stair_spacing
-			t.next_transition=n+t.stairs_remaining+randi_range(maxi(4,transition_spacing.x),maxi(4,maxi(transition_spacing.x,transition_spacing.y)))
-			next_j = maxi(next_j, n + t.stairs_remaining + MIN_HALLS_AFTER_DOOR + 1)
+			var standalone=eligible and (gen_layer >= 2 or randf()<standalone_stairs_chance)
+			if gen_layer >= 2 and not standalone:
+				t.next_transition = n + randi_range(8, 13)
+			else:
+				t.terrain="stairs" if standalone else "door"
+				if standalone or (eligible and randf()<stairs_behind_door_chance):
+					t.stairs_remaining=stair_sections-1 if standalone else stair_sections
+					t.stair_due=n+t.stairs_remaining+1+minimum_stair_spacing
+				t.next_transition=n+t.stairs_remaining+randi_range(maxi(4,transition_spacing.x),maxi(4,maxi(transition_spacing.x,transition_spacing.y)))
+				next_j = maxi(next_j, n + t.stairs_remaining + MIN_HALLS_AFTER_DOOR + 1)
 		elif previous.get("terrain","hall")!="stairs" and not pre_boss_zone and n>3 and n>safe_until_tile and n>last_foe+4 and randf()<roaming_enemy_chance: t.kind="foe"
 		if t.terrain=="stairs": t.exit_height-=stair_drop
 		var cfg_kind: String = str(t.boss_room) if not str(t.boss_room).is_empty() else ("boss_leadup" if t.boss_leadup else t.kind)
 		var tile_layer: int = int(t.layer)
-		var force_sewer_channel: bool = tile_layer >= 1 and str(previous.get("terrain", "")) == "stairs"
-		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,cfg_kind,tile_layer,force_sewer_channel)
+		var sub_biome: int = int(t.get("sub_biome", 0))
+		var force_sewer_channel: bool = tile_layer == 1 and str(previous.get("terrain", "")) == "stairs"
+		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,cfg_kind,tile_layer,force_sewer_channel,sub_biome)
 		match t.kind:
 			"foe":
 				var scene: PackedScene
 				if t.is_boss:
 					scene = pick_boss(tile_layer)
-					var next_layer_start: int = n + 2 + layer_transition_stairs
-					next_merchant_tile = next_layer_start + randi_range(merchant_tile_range.x, merchant_tile_range.y)
-					next_boss_tile = next_layer_start + randi_range(layer_tile_span - 4, layer_tile_span + 4)
+					var next_l: int = tile_layer + 1
+					var trans_len: int = 7 if tile_layer == 1 else layer_transition_stairs
+					var next_layer_start: int = n + 2 + trans_len
+					var next_span: int = layer_span(next_l)
+					var merch_off: int = int(next_span * 0.43)
+					next_merchant_tile = next_layer_start + randi_range(merch_off - 4, merch_off + 4)
+					next_boss_tile = next_layer_start + randi_range(next_span - 4, next_span + 4)
 				else:
-					scene = pick_enemy(tile_layer)
+					scene = pick_enemy(tile_layer, sub_biome)
 				if scene == null:
 					t.kind=""
 					continue

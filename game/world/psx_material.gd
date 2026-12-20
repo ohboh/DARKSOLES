@@ -36,18 +36,26 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 				var pigment := Color.WHITE
 				var mat_name := src.resource_name if src else ""
 				var is_emissive := mat_name in EMISSIVE_MATERIALS
+				var is_cutout := false
 				if src is BaseMaterial3D:
 					var base := src as BaseMaterial3D
 					tex = base.albedo_texture
 					pigment = base.albedo_color
 					is_emissive = is_emissive or base.emission_enabled
+					is_cutout = base.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR or base.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA or base.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
+				if not is_cutout:
+					var lower_name := mat_name.to_lower()
+					is_cutout = lower_name.contains("leaf") or lower_name.contains("fern") or lower_name.contains("grass") or lower_name.contains("bush") or lower_name.contains("reed") or lower_name.contains("vine") or lower_name.contains("clover") or lower_name.contains("flower") or lower_name.contains("lily") or lower_name.contains("duckweed")
+				var is_mushroom_glow := mat_name == "Mushroom_Glow"
+				var emissive_val: float = 1.0 if is_emissive else (0.55 if is_mushroom_glow else 0.0)
 				var is_red := mat_name in RED_MATERIALS
-				var effective_fade := 0.0 if is_emissive else ceiling_fade
+				var effective_fade := 0.0 if (is_emissive or is_mushroom_glow) else ceiling_fade
 				var id_part := mat_name if (not mat_name.is_empty() and tex != null) else (tex.resource_path if tex else "")
-				var key := "%s|%s|%d|%d|%.2f|%.1f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f" % [
+				var key := "%s|%s|%.2f|%d|%d|%.2f|%.1f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f" % [
 					id_part,
 					pigment.to_html(false),
-					int(is_emissive),
+					emissive_val,
+					int(is_cutout),
 					int(is_red),
 					effective_fade,
 					outline_width,
@@ -65,7 +73,8 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 					if tex:
 						mat.set_shader_parameter("atlas", tex)
 					mat.set_shader_parameter("pigment", pigment)
-					mat.set_shader_parameter("emissive", 1.0 if is_emissive else 0.0)
+					mat.set_shader_parameter("emissive", emissive_val)
+					mat.set_shader_parameter("alpha_cutout", 1.0 if is_cutout else 0.0)
 					mat.set_shader_parameter("preserve_red", 1.0 if is_red else 0.0)
 					mat.set_shader_parameter("ceiling_fade", effective_fade)
 					mat.set_shader_parameter("lift", lift_override)

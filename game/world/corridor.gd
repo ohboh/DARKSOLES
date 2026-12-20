@@ -103,14 +103,76 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_HangingCage.glb"),
 	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_IronChandelier.glb"),
 ]
+@export_group("Forest Layer")
+@export var cave_wall_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Cave_WallRock.glb")
+@export var tunnel_mouth_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/03_Tunnels/TUN_Wall_TunnelMouth.glb")
+@export var river_bridge_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Arch_Bridge.glb")
+@export var forest_soil_tex: Texture2D = preload("res://art/PSX_Grass/Textures/tex_surf_soil.png")
+@export var forest_moss_tex: Texture2D = preload("res://art/PSX_Grass/Textures/tex_surf_moss.png")
+@export var river_water_tex: Texture2D = preload("res://art/PSX_Dungeon/PSX_Dungeon/Textures/T_SewerWater.png")
+@export var forest_trees: Array[PackedScene] = [
+	preload("res://art/PSX_Trees/Models/psx_pine.glb"),
+	preload("res://art/PSX_Trees/Models/psx_spruce.glb"),
+	preload("res://art/PSX_Trees/Models/psx_dead.glb"),
+	preload("res://art/PSX_Trees/Models/psx_oak.glb"),
+	preload("res://art/PSX_Trees/Models/psx_oak_bare.glb"),
+	preload("res://art/PSX_Trees/Models/psx_pine_dead.glb"),
+	preload("res://art/PSX_Trees/Models/psx_willow.glb"),
+]
+@export var forest_understory: Array[PackedScene] = [
+	preload("res://art/PSX_Trees/Models/psx_fern.glb"),
+	preload("res://art/PSX_Grass/Models/fern_woodland_large.glb"),
+	preload("res://art/PSX_Grass/Models/bush_bramble.glb"),
+	preload("res://art/PSX_Grass/Models/bush_dead_twigs.glb"),
+	preload("res://art/PSX_Trees/Models/psx_stump.glb"),
+	preload("res://art/PSX_Trees/Models/psx_log.glb"),
+	preload("res://art/PSX_Grass/Models/moss_cushion.glb"),
+	preload("res://art/PSX_Grass/Models/grass_tall_cluster.glb"),
+]
+@export var river_bank_props: Array[PackedScene] = [
+	preload("res://art/PSX_Grass/Models/reed_cattail.glb"),
+	preload("res://art/PSX_Grass/Models/water_lily_pads.glb"),
+	preload("res://art/PSX_Grass/Models/duckweed_patch.glb"),
+]
+@export var mushroom_giants: Array[PackedScene] = [
+	preload("res://art/mushrooms/Mushroom_01/Mushroom_01.glb"),
+	preload("res://art/mushrooms/Mushroom_02/Mushroom_02.glb"),
+	preload("res://art/mushrooms/Mushroom_03/Mushroom_03.glb"),
+	preload("res://art/mushrooms/Mushroom_05/Mushroom_05.glb"),
+	preload("res://art/mushrooms/Mushroom_06/Mushroom_06.glb"),
+	preload("res://art/mushrooms/Mushroom_07/Mushroom_07.glb"),
+	preload("res://art/mushrooms/Mushroom_08/Mushroom_08.glb"),
+	preload("res://art/mushrooms/Mushroom_10/Mushroom_10.glb"),
+	preload("res://art/mushrooms/Mushroom_11/Mushroom_11.glb"),
+]
+@export var mushroom_understory: Array[PackedScene] = [
+	preload("res://art/PSX_Grass/Models/mushroom_cluster.glb"),
+	preload("res://art/PSX_Grass/Models/moss_cushion.glb"),
+	preload("res://art/PSX_Grass/Models/fern_dry.glb"),
+	preload("res://art/PSX_Trees/Models/psx_stump.glb"),
+	preload("res://art/mushrooms/Mushroom_10/Mushroom_10.glb"),
+]
 var hinge: Node3D
 var gate: Node3D
 var door_sounded := false
 var door_sound := "door"
 var light_markers: Array[Marker3D] = []
 static var _stair_mesh_cache: Dictionary = {}
+static var _forest_mesh_cache: Dictionary = {}
 
-func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: float = 1.05, material_cache: Dictionary = {}, encounter_kind: String = "", layer_idx: int = 0, force_sewer_channel: bool = false):
+static func clear_static_caches() -> void:
+	_stair_mesh_cache.clear()
+	_forest_mesh_cache.clear()
+
+func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: float = 1.05, material_cache: Dictionary = {}, encounter_kind: String = "", layer_idx: int = 0, force_sewer_channel: bool = false, sub_biome: int = 0):
+	if terrain == "river_mouth" or terrain == "river_bridge":
+		_build_river_tile(terrain, index, material_cache)
+		_finalize_tile(exits, material_cache)
+		return
+	if layer_idx >= 2:
+		_build_forest_tile(index, exits, terrain, drop, encounter_kind, sub_biome, material_cache)
+		_finalize_tile(exits, material_cache)
+		return
 	var is_sewer: bool = layer_idx >= 1
 	var wall_flat := {-1: false, 1: false}
 	var sconce_sides := {-1: false, 1: false}
@@ -285,6 +347,9 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 	else:
 		_populate_props(index, exits, terrain, encounter_kind, wall_flat, sconce_sides, has_arch, material_cache, layer_idx)
 
+	_finalize_tile(exits, material_cache)
+
+func _finalize_tile(exits: Dictionary, material_cache: Dictionary):
 	# Convert floor surfaces first (ceiling_fade = 0) so full-corridor conversion leaves floors bright.
 	var flagstones := get_node_or_null("Deck/Flagstones")
 	if flagstones:
@@ -317,6 +382,333 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 	for marker in find_children("*", "Marker3D", true, false):
 		if marker is Marker3D and marker.is_in_group("torch_sources"):
 			light_markers.append(marker as Marker3D)
+
+func _make_tex_mat(tex: Texture2D, mat_name: String) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.resource_name = mat_name
+	mat.albedo_texture = tex
+	return mat
+
+func _extract_cavern_mat() -> Material:
+	if cave_wall_scene == null:
+		return _make_tex_mat(forest_soil_tex, "M_CavernRock")
+	var temp := cave_wall_scene.instantiate() as Node3D
+	var found: Material = null
+	if temp != null:
+		for child in temp.find_children("*", "MeshInstance3D", true, false):
+			var mi := child as MeshInstance3D
+			if mi != null and mi.mesh != null and mi.mesh.get_surface_count() > 0:
+				found = mi.get_active_material(0)
+				if found != null:
+					break
+		temp.free()
+	return found if found != null else _make_tex_mat(forest_soil_tex, "M_CavernRock")
+
+func _get_forest_slab_meshes(drop: float, sloped: bool) -> Dictionary:
+	var key := "slab_%.3f_%d" % [drop, 1 if sloped else 0]
+	var cached = _forest_mesh_cache.get(key)
+	if cached != null:
+		return cached
+	var soil_mat := _make_tex_mat(forest_soil_tex, "M_ForestSoil")
+	var moss_mat := _make_tex_mat(forest_moss_tex, "M_ForestMoss")
+	var roof_mat: Material = _extract_cavern_mat()
+	var y_back: float = -drop if sloped else 0.0
+	var slope_nrm := Vector3(0.0, 4.0, drop if sloped else 0.0).normalized()
+
+	var floor_mesh := ArrayMesh.new()
+	var st_soil := SurfaceTool.new()
+	st_soil.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_add_quad(st_soil, Vector3(-2.05, 0.0, 2.0), Vector3(2.05, 0.0, 2.0), Vector3(2.05, y_back, -2.0), Vector3(-2.05, y_back, -2.0), slope_nrm, Vector2(0.0, 0.0), Vector2(1.5, 0.0), Vector2(1.5, 1.5), Vector2(0.0, 1.5))
+	st_soil.set_material(soil_mat)
+	st_soil.commit(floor_mesh)
+
+	var st_moss := SurfaceTool.new()
+	st_moss.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_add_quad(st_moss, Vector3(-11.5, 0.0, 2.0), Vector3(-2.05, 0.0, 2.0), Vector3(-2.05, y_back, -2.0), Vector3(-11.5, y_back, -2.0), slope_nrm, Vector2(0.0, 0.0), Vector2(3.5, 0.0), Vector2(3.5, 1.5), Vector2(0.0, 1.5))
+	_add_quad(st_moss, Vector3(2.05, 0.0, 2.0), Vector3(11.5, 0.0, 2.0), Vector3(11.5, y_back, -2.0), Vector3(2.05, y_back, -2.0), slope_nrm, Vector2(0.0, 0.0), Vector2(3.5, 0.0), Vector2(3.5, 1.5), Vector2(0.0, 1.5))
+	st_moss.set_material(moss_mat)
+	st_moss.commit(floor_mesh)
+
+	var roof_mesh := ArrayMesh.new()
+	var st_roof := SurfaceTool.new()
+	st_roof.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ry: float = 10.2
+	_add_quad(st_roof, Vector3(-11.5, ry, -2.0), Vector3(11.5, ry, -2.0), Vector3(11.5, ry, 2.0), Vector3(-11.5, ry, 2.0), Vector3.DOWN, Vector2(0.0, 0.0), Vector2(5.0, 0.0), Vector2(5.0, 1.5), Vector2(0.0, 1.5))
+	st_roof.set_material(roof_mat)
+	st_roof.commit(roof_mesh)
+
+	var data := {"floor": floor_mesh, "roof": roof_mesh, "roof_mat": roof_mat}
+	_forest_mesh_cache[key] = data
+	return data
+
+func _get_river_meshes() -> Dictionary:
+	var key := "river_meshes"
+	var cached = _forest_mesh_cache.get(key)
+	if cached != null:
+		return cached
+	var water_mat := _make_tex_mat(river_water_tex, "M_RiverWater")
+	var moss_mat := _make_tex_mat(forest_moss_tex, "M_ForestMoss")
+	var roof_mat: Material = _extract_cavern_mat()
+
+	var water_mesh := ArrayMesh.new()
+	var st_w := SurfaceTool.new()
+	st_w.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_add_quad(st_w, Vector3(-11.5, -0.78, 2.0), Vector3(11.5, -0.78, 2.0), Vector3(11.5, -0.78, -2.0), Vector3(-11.5, -0.78, -2.0), Vector3.UP, Vector2(0.0, 0.0), Vector2(6.0, 0.0), Vector2(6.0, 1.5), Vector2(0.0, 1.5))
+	st_w.set_material(water_mat)
+	st_w.commit(water_mesh)
+
+	var bank_mesh := ArrayMesh.new()
+	var st_b := SurfaceTool.new()
+	st_b.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_add_quad(st_b, Vector3(-11.5, -0.35, 2.0), Vector3(-6.2, -0.35, 2.0), Vector3(-6.2, -0.35, -2.0), Vector3(-11.5, -0.35, -2.0), Vector3.UP, Vector2(0.0, 0.0), Vector2(2.0, 0.0), Vector2(2.0, 1.5), Vector2(0.0, 1.5))
+	_add_quad(st_b, Vector3(6.2, -0.35, 2.0), Vector3(11.5, -0.35, 2.0), Vector3(11.5, -0.35, -2.0), Vector3(6.2, -0.35, -2.0), Vector3.UP, Vector2(0.0, 0.0), Vector2(2.0, 0.0), Vector2(2.0, 1.5), Vector2(0.0, 1.5))
+	_add_quad(st_b, Vector3(-6.2, -0.82, 2.0), Vector3(-6.2, -0.35, 2.0), Vector3(-6.2, -0.35, -2.0), Vector3(-6.2, -0.82, -2.0), Vector3.RIGHT, Vector2(0.0, 0.0), Vector2(0.4, 0.0), Vector2(0.4, 1.5), Vector2(0.0, 1.5))
+	_add_quad(st_b, Vector3(6.2, -0.35, 2.0), Vector3(6.2, -0.82, 2.0), Vector3(6.2, -0.82, -2.0), Vector3(6.2, -0.35, -2.0), Vector3.LEFT, Vector2(0.0, 0.0), Vector2(0.4, 0.0), Vector2(0.4, 1.5), Vector2(0.0, 1.5))
+	st_b.set_material(moss_mat)
+	st_b.commit(bank_mesh)
+
+	var roof_mesh := ArrayMesh.new()
+	var st_r := SurfaceTool.new()
+	st_r.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_add_quad(st_r, Vector3(-11.5, 10.2, -2.0), Vector3(11.5, 10.2, -2.0), Vector3(11.5, 10.2, 2.0), Vector3(-11.5, 10.2, 2.0), Vector3.DOWN, Vector2(0.0, 0.0), Vector2(5.0, 0.0), Vector2(5.0, 1.5), Vector2(0.0, 1.5))
+	st_r.set_material(roof_mat)
+	st_r.commit(roof_mesh)
+
+	var data := {"water": water_mesh, "bank": bank_mesh, "roof": roof_mesh}
+	_forest_mesh_cache[key] = data
+	return data
+
+func _spawn_forest_prop(scene: PackedScene, pos: Vector3, scale_val: float, rot_y: float, material_cache: Dictionary, parent_node: Node = null, boost: float = 1.25) -> Node3D:
+	if scene == null:
+		return null
+	var inst := scene.instantiate() as Node3D
+	if inst == null:
+		return null
+	inst.position = pos
+	inst.rotation.y = rot_y
+	inst.scale = Vector3.ONE * scale_val
+	(parent_node if parent_node != null else self).add_child(inst)
+	PsxMaterial.apply(inst, material_cache, 0.0, 0.0, 0.05, 1.22, boost, 0.12)
+	return inst
+
+func _spawn_cave_cliffs(side: int, material_cache: Dictionary):
+	if cave_wall_scene == null:
+		return
+	var cliff := cave_wall_scene.instantiate() as Node3D
+	cliff.position = Vector3(float(side) * 10.4, -0.35, 0.0)
+	cliff.rotation.y = PI * 0.5 if side < 0 else -PI * 0.5
+	cliff.scale = Vector3(1.15, 3.45, 1.25)
+	add_child(cliff)
+	PsxMaterial.apply(cliff, material_cache, 0.35, 0.0, 0.04, 1.20)
+
+func _build_river_tile(terrain: String, index: int, material_cache: Dictionary):
+	for node_name in ["WallLeft", "WallRight", "ExitLeft", "ExitRight", "Passage-1", "Passage1", "EndWall", "Arch", "SconceLeft", "SconceRight", "Deck/Vault", "Deck/Flagstones"]:
+		discard(node_name)
+	var meshes := _get_river_meshes()
+	var water_mi := MeshInstance3D.new()
+	water_mi.name = "RiverWater"
+	water_mi.mesh = meshes["water"]
+	add_child(water_mi)
+	PsxMaterial.apply(water_mi, material_cache, 0.0, 0.0, 0.05, 1.20, 1.12, 0.0, Vector2(0.0, -0.42))
+
+	var bank_mi := MeshInstance3D.new()
+	bank_mi.name = "RiverBanks"
+	bank_mi.mesh = meshes["bank"]
+	add_child(bank_mi)
+	PsxMaterial.apply(bank_mi, material_cache, 0.0, 0.0, 0.04, 1.24)
+
+	var roof_mi := MeshInstance3D.new()
+	roof_mi.name = "CavernRoof"
+	roof_mi.mesh = meshes["roof"]
+	add_child(roof_mi)
+	PsxMaterial.apply(roof_mi, material_cache, 0.65, 0.0, 0.03, 1.18)
+
+	# Central stone causeway bridge across the subterranean river.
+	if river_bridge_scene != null:
+		var bridge := river_bridge_scene.instantiate() as Node3D
+		bridge.position = Vector3(0.0, -0.02, 0.0)
+		bridge.rotation.y = PI * 0.5
+		bridge.scale = Vector3(1.12, 1.0, 1.05)
+		add_child(bridge)
+		PsxMaterial.apply(bridge, material_cache, 0.0, 0.0, 0.04, 1.26)
+
+	for side in [-1, 1]:
+		_spawn_cave_cliffs(side, material_cache)
+		# Lantern posts on alternate river tiles to guide the crossing.
+		if terrain == "river_mouth" or index % 2 == 0:
+			var brazier := junction_brazier_scene.instantiate() as Node3D
+			brazier.position = Vector3(float(side) * 1.85, 0.0, 1.2 if terrain == "river_mouth" else 0.0)
+			brazier.scale = Vector3.ONE * 0.80
+			add_child(brazier)
+			var b_light := Marker3D.new()
+			b_light.position = Vector3(0.0, 1.0, 0.0)
+			b_light.add_to_group("torch_sources")
+			brazier.add_child(b_light)
+			PsxMaterial.apply(brazier, material_cache, 0.0, 0.0, 0.08, 1.38, 1.45, 0.30)
+
+	if terrain == "river_mouth":
+		if tunnel_mouth_scene != null:
+			var mouth := tunnel_mouth_scene.instantiate() as Node3D
+			mouth.position = Vector3(0.0, -0.05, 1.92)
+			mouth.scale = Vector3(1.25, 1.45, 1.15)
+			add_child(mouth)
+			PsxMaterial.apply(mouth, material_cache, 0.15, 0.0, 0.04, 1.24)
+	else:
+		for side in [-1, 1]:
+			if not river_bank_props.is_empty():
+				var rp1: PackedScene = river_bank_props.pick_random()
+				_spawn_forest_prop(rp1, Vector3(float(side) * randf_range(2.6, 5.2), -0.76, randf_range(-1.4, 1.4)), randf_range(0.95, 1.45), randf_range(0.0, TAU), material_cache)
+				var rp2: PackedScene = river_bank_props.pick_random()
+				_spawn_forest_prop(rp2, Vector3(float(side) * randf_range(3.0, 5.6), -0.76, randf_range(-1.4, 1.4)), randf_range(0.9, 1.35), randf_range(0.0, TAU), material_cache)
+			if not forest_trees.is_empty():
+				var bank_tree: PackedScene = forest_trees.pick_random()
+				_spawn_forest_prop(bank_tree, Vector3(float(side) * randf_range(6.8, 8.8), -0.35, randf_range(-1.1, 1.1)), randf_range(0.85, 1.25), randf_range(0.0, TAU), material_cache)
+
+func _build_forest_tile(index: int, exits: Dictionary, terrain: String, drop: float, encounter_kind: String, sub_biome: int, material_cache: Dictionary):
+	var is_mushroom: bool = sub_biome >= 1
+	var is_boss_room: bool = encounter_kind in ["boss_room_entry", "boss", "boss_room_exit"]
+	var sloped: bool = terrain == "stairs"
+	for node_name in ["WallLeft", "WallRight", "ExitLeft", "ExitRight", "EndWall", "Arch", "SconceLeft", "SconceRight", "Deck/Vault", "Deck/Flagstones"]:
+		discard(node_name)
+	for side in [-1, 1]:
+		if not exits.has(side):
+			discard("Passage%d" % side)
+		else:
+			var p_node := get_node_or_null("Passage%d" % side) as Node3D
+			if p_node:
+				p_node.show()
+				for p_child in ["FarWall", "NearWall", "Deck/Vault", "Deck/Flagstones"]:
+					var n := p_node.get_node_or_null(p_child)
+					if n:
+						n.get_parent().remove_child(n)
+						n.queue_free()
+				var open_data := _get_forest_slab_meshes(0.0, false)
+				var p_floor := MeshInstance3D.new()
+				p_floor.name = "ForestPassageFloor"
+				p_floor.mesh = open_data["floor"]
+				p_floor.position = Vector3(float(side) * 4.0, 0.0, 0.0)
+				p_floor.rotation.y = PI * 0.5
+				p_node.add_child(p_floor)
+				PsxMaterial.apply(p_floor, material_cache, 0.0, 0.0, 0.04, 1.24)
+				var p_list: Array[PackedScene] = mushroom_giants if is_mushroom else forest_trees
+				if not p_list.is_empty():
+					for off_z in [-2.6, 2.6]:
+						_spawn_forest_prop(p_list.pick_random(), Vector3(float(side) * 4.4, 0.0, off_z), randf_range(0.85, 1.25) if is_mushroom else randf_range(0.75, 1.05), randf_range(0.0, TAU), material_cache, p_node)
+				var exit_kind: String = str(exits[side])
+				if exit_kind == "relic" or exit_kind == "shrine":
+					var b := junction_brazier_scene.instantiate() as Node3D
+					b.position = Vector3(float(side) * 2.15, 0.0, -1.55)
+					b.scale = Vector3.ONE * 0.78
+					p_node.add_child(b)
+					var bl := Marker3D.new()
+					bl.position = Vector3(0.0, 1.0, 0.0)
+					bl.add_to_group("torch_sources")
+					b.add_child(bl)
+					PsxMaterial.apply(b, material_cache, 0.0, 0.0, 0.08, 1.38, 1.45, 0.30)
+
+	var slab := _get_forest_slab_meshes(drop, sloped)
+	var fl_mi := MeshInstance3D.new()
+	fl_mi.name = "ForestFloor"
+	fl_mi.mesh = slab["floor"]
+	add_child(fl_mi)
+	PsxMaterial.apply(fl_mi, material_cache, 0.0, 0.0, 0.04, 1.24)
+
+	var roof_mi := MeshInstance3D.new()
+	roof_mi.name = "CavernRoof"
+	roof_mi.mesh = slab["roof"]
+	add_child(roof_mi)
+	PsxMaterial.apply(roof_mi, material_cache, 0.65, 0.0, 0.03, 1.18)
+
+	for side in [-1, 1]:
+		if not exits.has(side):
+			_spawn_cave_cliffs(side, material_cache)
+
+	if is_boss_room:
+		for side in [-1, 1]:
+			var bx_z: float = 0.6 if encounter_kind == "boss" else 0.0
+			var brazier := junction_brazier_scene.instantiate() as Node3D
+			brazier.position = Vector3(float(side) * 3.1, 0.0, bx_z)
+			brazier.scale = Vector3.ONE * 0.96
+			add_child(brazier)
+			var bl := Marker3D.new()
+			bl.position = Vector3(0.0, 1.0, 0.0)
+			bl.add_to_group("torch_sources")
+			brazier.add_child(bl)
+			PsxMaterial.apply(brazier, material_cache, 0.0, 0.0, 0.09, 1.40, 1.50, 0.35)
+			if not mushroom_giants.is_empty():
+				_spawn_forest_prop(mushroom_giants.pick_random(), Vector3(float(side) * 5.6, 0.0, -0.8), randf_range(1.45, 1.85), randf_range(0.0, TAU), material_cache, null, 1.35)
+			if not forest_trees.is_empty():
+				_spawn_forest_prop(forest_trees.pick_random(), Vector3(float(side) * 7.8, 0.0, 0.9), randf_range(0.95, 1.25), randf_range(0.0, TAU), material_cache)
+			var skulls := preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SkullPile.glb").instantiate() as Node3D
+			skulls.position = Vector3(float(side) * 3.9, 0.0, 0.9)
+			skulls.rotation.y = randf_range(0.0, TAU)
+			skulls.scale = Vector3.ONE * 1.2
+			add_child(skulls)
+			PsxMaterial.apply(skulls, material_cache, 0.0, 0.0, 0.08, 1.38, 1.40, 0.30)
+		return
+
+	var giant_pool: Array[PackedScene] = mushroom_giants if is_mushroom else forest_trees
+	var under_pool: Array[PackedScene] = mushroom_understory if is_mushroom else forest_understory
+	var y_mid: float = -drop * 0.5 if sloped else 0.0
+
+	for side in [-1, 1]:
+		if exits.has(side):
+			continue
+		if not giant_pool.is_empty():
+			var n_big: int = 2 if randf() < 0.55 else 3
+			for k in n_big:
+				var sc: float = randf_range(0.95, 1.55) if is_mushroom else randf_range(0.75, 1.18)
+				var px: float = float(side) * randf_range(3.3, 7.6)
+				var pz: float = lerpf(-1.6, 1.6, (float(k) + randf_range(0.15, 0.85)) / float(n_big))
+				var py: float = lerpf(0.0, -drop, (2.0 - pz) / 4.0) if sloped else 0.0
+				var chosen: PackedScene = giant_pool.pick_random()
+				if is_mushroom and randf() < 0.22 and not forest_trees.is_empty():
+					chosen = forest_trees[2] # gnarled dead tree accent in mushroom woods
+					sc = randf_range(0.72, 1.02)
+				_spawn_forest_prop(chosen, Vector3(px, py, pz), sc, randf_range(0.0, TAU), material_cache, null, 1.35 if is_mushroom else 1.25)
+		if not under_pool.is_empty() and not sloped:
+			var n_small: int = 2 if (is_mushroom or randf() < 0.65) else 1
+			for k in n_small:
+				var u_pos := Vector3(float(side) * randf_range(2.25, 3.25), 0.0, randf_range(-1.65, 1.65))
+				var u_sc: float = randf_range(0.95, 1.45) if is_mushroom else randf_range(0.85, 1.25)
+				_spawn_forest_prop(under_pool.pick_random(), u_pos, u_sc, randf_range(0.0, TAU), material_cache)
+
+	if not exits.is_empty() and not exits.has(0) and not giant_pool.is_empty():
+		for fx in [-2.6, 0.0, 2.6]:
+			var sc: float = randf_range(1.15, 1.65) if is_mushroom else randf_range(0.88, 1.22)
+			_spawn_forest_prop(giant_pool.pick_random(), Vector3(fx, 0.0, -3.35), sc, randf_range(0.0, TAU), material_cache)
+
+	if exits.is_empty() and not sloped and index % 4 == 0:
+		var l_side: float = 1.0 if index % 8 == 0 else -1.0
+		if is_mushroom:
+			var glow_shroom := _spawn_forest_prop(mushroom_giants[0] if not mushroom_giants.is_empty() else null, Vector3(l_side * 2.55, y_mid, 0.0), 1.32, randf_range(0.0, TAU), material_cache, null, 1.50)
+			if glow_shroom != null:
+				var ml := Marker3D.new()
+				ml.position = Vector3(0.0, 1.65, 0.0)
+				ml.add_to_group("torch_sources")
+				glow_shroom.add_child(ml)
+		else:
+			var brazier := junction_brazier_scene.instantiate() as Node3D
+			brazier.position = Vector3(l_side * 2.1, y_mid, 0.0)
+			brazier.scale = Vector3.ONE * 0.80
+			add_child(brazier)
+			var bl := Marker3D.new()
+			bl.position = Vector3(0.0, 1.0, 0.0)
+			bl.add_to_group("torch_sources")
+			brazier.add_child(bl)
+			PsxMaterial.apply(brazier, material_cache, 0.0, 0.0, 0.08, 1.38, 1.45, 0.30)
+
+	if encounter_kind == "boss_leadup":
+		for side in [-1, 1]:
+			var brazier := junction_brazier_scene.instantiate() as Node3D
+			brazier.position = Vector3(float(side) * 2.15, 0.0, 0.0)
+			brazier.scale = Vector3.ONE * 0.88
+			add_child(brazier)
+			var bl := Marker3D.new()
+			bl.position = Vector3(0.0, 1.0, 0.0)
+			bl.add_to_group("torch_sources")
+			brazier.add_child(bl)
+			PsxMaterial.apply(brazier, material_cache, 0.0, 0.0, 0.09, 1.40, 1.50, 0.32)
 
 func _spawn_foe_threshold_detail(side: float, z_pos: float, material_cache: Dictionary):
 	if junction_foe_props.is_empty() or randf() >= junction_foe_prop_chance:

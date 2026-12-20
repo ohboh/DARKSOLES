@@ -224,6 +224,7 @@ var _monster_cache: Dictionary = {}
 @export var title_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Mistridden_Woods.wav")
 @export var gameplay_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Necrons_Tower.wav")
 @export var sump_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Ruins_In_The_Deep.wav")
+@export var forest_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Voices_From_The_Grove.wav")
 var music_players: Array[AudioStreamPlayer] = []
 var music_tween: Tween
 var music_gameplay := false
@@ -250,7 +251,7 @@ var step_distance := 0.0
 
 func _ready():
 	add_to_group("game_audio")
-	for stream in [title_music, gameplay_music, sump_music]:
+	for stream in [title_music, gameplay_music, sump_music, forest_music]:
 		var player := AudioStreamPlayer.new()
 		player.stream = stream
 		player.volume_db = -80.0
@@ -356,7 +357,7 @@ func play(event: String, override_sound: AudioStream = null):
 	last_played_event = event
 	last_played_stream = chosen
 	var variation := door_pitch_variation if event.begins_with("door") else pitch_variation
-	var base_pitch: float = 0.93 if (event == "step" and active_layer >= 1) else 1.0
+	var base_pitch: float = 0.86 if (event == "step" and active_layer >= 2) else (0.93 if (event == "step" and active_layer >= 1) else 1.0)
 	_play_on_voice(voice, chosen, float(event_levels.get(event, DEFAULT_EVENT_LEVELS.get(event, -12.0))), variation, base_pitch)
 
 func set_playback_speed(speed: float):
@@ -409,9 +410,11 @@ func set_layer_audio(layer_idx: int):
 	active_layer = layer_idx
 	if not music_gameplay:
 		return
-	_crossfade_music_to(2 if layer_idx >= 1 else 1)
+	var target: int = 3 if layer_idx >= 2 else (2 if layer_idx >= 1 else 1)
+	_crossfade_music_to(target)
 
 func start_gameplay_music():
 	if music_gameplay: return
 	music_gameplay = true
-	_crossfade_music_to(2 if active_layer >= 1 else 1)
+	var target: int = 3 if active_layer >= 2 else (2 if active_layer >= 1 else 1)
+	_crossfade_music_to(target)

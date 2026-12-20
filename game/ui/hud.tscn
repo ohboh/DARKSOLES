@@ -1019,47 +1019,57 @@ vertical_alignment = 1
 [node name="Row1" type="HBoxContainer" parent="Pause/DevPanel"]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.08
+anchor_left = 0.06
 anchor_top = 0.76
-anchor_right = 0.92
+anchor_right = 0.94
 anchor_bottom = 0.825
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Gaol" parent="Pause/DevPanel/Row1" instance=ExtResource("action_button")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 text = "Gaol"
 
 [node name="Sump" parent="Pause/DevPanel/Row1" instance=ExtResource("action_button")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 text = "Sump"
 
-[node name="Boss" parent="Pause/DevPanel/Row1" instance=ExtResource("action_button")]
+[node name="Forest" parent="Pause/DevPanel/Row1" instance=ExtResource("action_button")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Boss"
+theme_override_font_sizes/font_size = 16
+text = "Forest"
+
+[node name="Shroom" parent="Pause/DevPanel/Row1" instance=ExtResource("action_button")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Shroom"
 
 [node name="Row2" type="HBoxContainer" parent="Pause/DevPanel"]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.08
+anchor_left = 0.06
 anchor_top = 0.84
-anchor_right = 0.92
+anchor_right = 0.94
 anchor_bottom = 0.905
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
+
+[node name="Boss" parent="Pause/DevPanel/Row2" instance=ExtResource("action_button")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Boss"
 
 [node name="Merchant" parent="Pause/DevPanel/Row2" instance=ExtResource("action_button")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Merchant"
+theme_override_font_sizes/font_size = 16
+text = "Merch"
 
 [node name="Reward" parent="Pause/DevPanel/Row2" instance=ExtResource("action_button")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 text = "Reward"
 
 [node name="Boost" parent="Pause/DevPanel/Row2" instance=ExtResource("action_button")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 text = "Boost"

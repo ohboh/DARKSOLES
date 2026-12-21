@@ -1080,6 +1080,31 @@ func dev_boost():
 	if ui:
 		ui.refresh()
 
+func dev_offer_item(kind: String):
+	if transitioning or state in ["title", "dead", "dev_end", "pit_jump"]:
+		return
+	paused = false
+	if shield_held:
+		release_shield(false)
+	weapons.set_playback_speed(movement_scale * attack_speed_multiplier())
+	offer_from_chest = true
+	pending_merchant_item = -1
+	assigned_pickup_slots.clear()
+	selected_actions.clear()
+	if audio:
+		audio.play("chest")
+	if kind == "wraps":
+		offered_weapon = "wraps"
+		offered_heal_amount = 2
+		offer = "Bloodied Wraps"
+		state = "wraps_offer"
+	else:
+		offered_weapon = kind if WEAPONS.has(kind) else "sword"
+		offer = weapon_name(offered_weapon)
+		state = "weapon_offer"
+	if ui:
+		ui.refresh()
+
 func show_layer_card(layer_idx: int):
 	active_layer = layer_idx
 	layer_card_layer = layer_idx

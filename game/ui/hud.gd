@@ -99,6 +99,11 @@ func bind(controller):
 	$Pause/DevPanel/Row2/Merchant.pressed.connect(run.dev_warp_merchant)
 	$Pause/DevPanel/Row2/Reward.pressed.connect(run.dev_open_boss_reward)
 	$Pause/DevPanel/Row2/Boost.pressed.connect(run.dev_boost)
+	$Pause/DevPanel/Row3/Sword.pressed.connect(run.dev_offer_item.bind("sword"))
+	$Pause/DevPanel/Row3/Shield.pressed.connect(run.dev_offer_item.bind("shield"))
+	$Pause/DevPanel/Row3/Tome.pressed.connect(run.dev_offer_item.bind("tome"))
+	$Pause/DevPanel/Row3/Cross.pressed.connect(run.dev_offer_item.bind("cross"))
+	$Pause/DevPanel/Row3/Wraps.pressed.connect(run.dev_offer_item.bind("wraps"))
 	$Merchant/Leave.pressed.connect(run.merchant_back_or_leave)
 	$BossReward/Back.pressed.connect(run.boss_reward_back)
 	for i in 3:
@@ -500,6 +505,22 @@ func _handle_key_input(event: InputEventKey):
 		KEY_F8:
 			if run.dev_hotkeys_enabled:
 				run.dev_boost()
+				get_viewport().set_input_as_handled()
+		KEY_F9:
+			if run.dev_hotkeys_enabled:
+				run.dev_offer_item("sword")
+				get_viewport().set_input_as_handled()
+		KEY_F10:
+			if run.dev_hotkeys_enabled:
+				run.dev_offer_item("shield")
+				get_viewport().set_input_as_handled()
+		KEY_F11:
+			if run.dev_hotkeys_enabled:
+				run.dev_offer_item("tome")
+				get_viewport().set_input_as_handled()
+		KEY_F12:
+			if run.dev_hotkeys_enabled:
+				run.dev_offer_item("cross")
 				get_viewport().set_input_as_handled()
 
 func _handle_joy_button(event: InputEventJoypadButton):

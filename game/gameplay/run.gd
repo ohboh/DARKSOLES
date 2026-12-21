@@ -1480,10 +1480,20 @@ func _process(delta):
 						impact_pos = (target_obj as Node3D).global_position + Vector3(0.0, 1.1, 0.15)
 					bolt.trigger_impact(impact_pos)
 					var fcrit: int = _roll_luck_bonus()
-					hit(target, cam.fireball_damage + bonus_damage + fcrit)
+					var fire_weak: bool = is_instance_valid(target_obj) and target_obj.has_method("is_beast") and target_obj.is_beast()
+					var fire_mult: int = 2 if fire_weak else 1
+					var fire_dmg: int = (cam.fireball_damage + bonus_damage + fcrit) * fire_mult
+					hit(target, fire_dmg)
+					if fire_weak:
+						shake = maxf(shake, 0.24)
 					if tiles.has(target) and not tiles[target].dead and tiles[target].obj.hp > 0:
-						tiles[target].obj.apply_burn(cam.burn_ticks, cam.burn_interval, cam.burn_tick_damage)
-						say("Critical! Burning!" if fcrit > 0 else "Burning!")
+						tiles[target].obj.apply_burn(cam.burn_ticks, cam.burn_interval, cam.burn_tick_damage * fire_mult)
+						if fire_weak:
+							say("Weak to fire! Critical!" if fcrit > 0 else "Weak to fire! Burning!")
+						else:
+							say("Critical! Burning!" if fcrit > 0 else "Burning!")
+					elif fire_weak:
+						say("Weak to fire!")
 					audio.play("fire_hit")
 		if state=="run": advance(frame_dt)
 		elif state=="pit_jump":

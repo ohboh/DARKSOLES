@@ -15,7 +15,7 @@ shader_parameter/hit_flash = 0.0
 shader_parameter/outline_width = 4.0
 
 [node name="HectEye" instance=ExtResource("base")]
-enemy_type = "demon"
+enemy_type = "ooze"
 impact_material = "slime"
 voice_set = "ghost"
 voice_pitch = 1.18

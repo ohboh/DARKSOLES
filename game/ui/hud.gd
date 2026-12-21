@@ -16,7 +16,7 @@ var _swipe_active: bool = false
 var _swipe_triggered: bool = false
 var _swipe_start: Vector2 = Vector2.ZERO
 var _swipe_index: int = -1
-@export var descriptions={"Shield Bash":"Staggers a foe.","Fireball":"Burns the nearest foe.","Mend":"Restores one life.","Banish":"Oneshot undead. Does nothing to other foes.","Prayer":"Gradually restores 3 life over time."}
+@export var descriptions={"Shield Bash":"Staggers a foe.","Fireball":"Burns the nearest foe. 2x damage to beasts.","Mend":"Restores one life.","Banish":"Oneshot undead. Does nothing to other foes.","Prayer":"Gradually restores 3 life over time."}
 @export_group("Layer Title Fonts")
 @export var gaol_title_font: Font
 @export var sump_title_font: Font

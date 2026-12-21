@@ -606,7 +606,7 @@ func act(i):
 		"Banish":
 			if fight<0: return
 			var foe=tiles[fight].obj
-			if foe.is_undead():
+			if foe.enemy_type == "undead":
 				if foe.is_boss:
 					hit(fight, 4 + bonus_damage, 0.9)
 					say("Shattered!")
@@ -1480,7 +1480,7 @@ func _process(delta):
 						impact_pos = (target_obj as Node3D).global_position + Vector3(0.0, 1.1, 0.15)
 					bolt.trigger_impact(impact_pos)
 					var fcrit: int = _roll_luck_bonus()
-					var fire_weak: bool = is_instance_valid(target_obj) and target_obj.has_method("is_beast") and target_obj.is_beast()
+					var fire_weak: bool = is_instance_valid(target_obj) and str(target_obj.get("enemy_type")) == "beast"
 					var fire_mult: int = 2 if fire_weak else 1
 					var fire_dmg: int = (cam.fireball_damage + bonus_damage + fcrit) * fire_mult
 					hit(target, fire_dmg)

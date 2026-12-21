@@ -6,12 +6,6 @@ extends Node3D
 @export var sprite_variants: Array[Texture2D] = []
 @export var variant_y_offsets: PackedFloat32Array = PackedFloat32Array()
 
-func is_undead() -> bool:
-	return enemy_type == "undead"
-
-func is_beast() -> bool:
-	return enemy_type == "beast"
-
 @export_group("Hit audio")
 @export_enum("flesh", "bone", "slime", "wood", "metal", "shield", "spectral") var impact_material := "flesh"
 ## Optional sound for this enemy, overriding the material preset.

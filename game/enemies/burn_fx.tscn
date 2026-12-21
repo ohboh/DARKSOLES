@@ -1,14 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://art/retro_magic_fx_free/assets/BinbunVFX_Vol2/RetroMagicFX/shader/pillar.gdshader" id="1_pillar"]
-[ext_resource type="Shader" path="res://art/retro_magic_fx_free/assets/BinbunVFX_Vol2/RetroMagicFX/shader/spark.gdshader" id="2_spark"]
+[ext_resource type="Shader" path="res://art/ElementalMagicFXFree/assets/BinbunVFX_Vol2/ElementalMagicFX/shader/area_ground.gdshader" id="1_ground"]
+[ext_resource type="Shader" path="res://art/ElementalMagicFXFree/assets/BinbunVFX_Vol2/ElementalMagicFX/shader/area_glow.gdshader" id="2_glow"]
+[ext_resource type="Shader" path="res://art/ElementalMagicFXFree/assets/BinbunVFX_Vol2/ElementalMagicFX/shader/projectile_particles.gdshader" id="3_particles"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_burn"]
-seed = 7
-frequency = 0.03
+seed = 3
 fractal_type = 2
 fractal_octaves = 1
 fractal_weighted_strength = 1.0
+fractal_ping_pong_strength = 0.75
+cellular_distance_function = 1
+cellular_return_type = 3
 
 [sub_resource type="NoiseTexture2D" id="NoiseTexture2D_burn"]
 width = 64
@@ -16,112 +19,151 @@ height = 64
 generate_mipmaps = false
 noise = SubResource("FastNoiseLite_burn")
 seamless = true
-seamless_blend_skirt = 0.2
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_pillar1"]
+[sub_resource type="Gradient" id="Gradient_ground"]
+offsets = PackedFloat32Array(0, 0.66, 0.73, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ground"]
+gradient = SubResource("Gradient_ground")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
 resource_local_to_scene = true
 render_priority = 0
-shader = ExtResource("1_pillar")
-shader_parameter/primary_color = Color(1, 0.8509804, 0.5254902, 1)
-shader_parameter/secondary_color = Color(0.79607844, 0.30588236, 0, 1)
-shader_parameter/tertiary_color = Color(0.8745098, 0.17254902, 0, 1)
-shader_parameter/emission = 2.0
+shader = ExtResource("1_ground")
+shader_parameter/primary_color = Color(1, 0.8, 0.2, 1)
+shader_parameter/secondary_color = Color(1, 0.4, 0.101960786, 1)
+shader_parameter/tertiary_color = Color(0.6, 0.101960786, 0.050980393, 1)
+shader_parameter/emission = 2.6
+shader_parameter/color_curve = 1.0
 shader_parameter/noise_texture = SubResource("NoiseTexture2D_burn")
-shader_parameter/noise_scale = Vector2(1, 1)
-shader_parameter/noise_scroll = Vector2(0, 0.32)
-shader_parameter/noise_shape = 1.0
-shader_parameter/pixel_scale = 16
-shader_parameter/effect_scale = Vector2(0.8, 0.8)
-shader_parameter/effect_scale_mult = Vector2(1, 1)
-shader_parameter/pixel_mult = 2.0
-shader_parameter/open_amount = 0.0
+shader_parameter/noise_scale = Vector2(2, 1)
+shader_parameter/noise_scroll = Vector2(0.1, 0.3)
+shader_parameter/grow_amount = 0.0
+shader_parameter/edge_hardness = 0.0
+shader_parameter/edge_position = 0.2
+shader_parameter/gradient_texture = SubResource("GradientTexture2D_ground")
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_pillar1"]
-top_radius = 0.52
-bottom_radius = 0.6
-height = 1.65
-radial_segments = 6
-rings = 0
+[sub_resource type="QuadMesh" id="QuadMesh_ground"]
+size = Vector2(2, 2)
+orientation = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_glow")
+shader_parameter/primary_color = Color(1, 0.8, 0.2, 1)
+shader_parameter/secondary_color = Color(1, 0.4, 0.101960786, 1)
+shader_parameter/tertiary_color = Color(0.6, 0.101960786, 0.050980393, 1)
+shader_parameter/emission = 2.6
+shader_parameter/color_curve = 1.0
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_burn")
+shader_parameter/noise_scale = Vector2(2, 1)
+shader_parameter/noise_scroll = Vector2(0.1, 0.3)
+shader_parameter/shape_curve = 1.0
+shader_parameter/grow_amount = 0.0
+shader_parameter/stepped_animation = 0.0
+shader_parameter/animation_steps = 20.0
+shader_parameter/edge_hardness = 0.0
+shader_parameter/edge_position = 0.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_glow1"]
+top_radius = 0.72
+bottom_radius = 0.62
+height = 1.05
+radial_segments = 16
+rings = 6
 cap_top = false
 cap_bottom = false
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_pillar2"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("1_pillar")
-shader_parameter/primary_color = Color(1, 0.8509804, 0.5254902, 1)
-shader_parameter/secondary_color = Color(0.79607844, 0.30588236, 0, 1)
-shader_parameter/tertiary_color = Color(0.8745098, 0.17254902, 0, 1)
-shader_parameter/emission = 2.0
-shader_parameter/noise_texture = SubResource("NoiseTexture2D_burn")
-shader_parameter/noise_scale = Vector2(1, 1)
-shader_parameter/noise_scroll = Vector2(0, 0.45)
-shader_parameter/noise_shape = 1.0
-shader_parameter/pixel_scale = 16
-shader_parameter/effect_scale = Vector2(0.8, 0.8)
-shader_parameter/effect_scale_mult = Vector2(1.6, 0.75)
-shader_parameter/pixel_mult = 2.0
-shader_parameter/open_amount = 0.0
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_pillar2"]
-top_radius = 0.68
-bottom_radius = 0.76
-height = 1.25
-radial_segments = 6
-rings = 0
+[sub_resource type="CylinderMesh" id="CylinderMesh_glow2"]
+flip_faces = true
+top_radius = 0.62
+bottom_radius = 0.62
+height = 1.55
+radial_segments = 16
+rings = 6
 cap_top = false
 cap_bottom = false
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_embers"]
 render_priority = 0
-shader = ExtResource("2_spark")
-shader_parameter/primary_color = Color(1, 0.8509804, 0.5254902, 1)
-shader_parameter/secondary_color = Color(0.79607844, 0.30588236, 0, 1)
-shader_parameter/tertiary_color = Color(0.8745098, 0.17254902, 0, 1)
-shader_parameter/emission = 2.0
-shader_parameter/pixel_scale = 16
-shader_parameter/pixel_mult = 0.35
+shader = ExtResource("3_particles")
+shader_parameter/primary_color = Color(1, 0.8, 0.2, 1)
+shader_parameter/secondary_color = Color(1, 0.4, 0.101960786, 1)
+shader_parameter/tertiary_color = Color(0.6, 0.101960786, 0.050980393, 1)
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_burn")
+shader_parameter/noise_scale = Vector2(2, 1)
+shader_parameter/use_icon = false
 
 [sub_resource type="Curve" id="Curve_ember_alpha"]
-_data = [Vector2(0, 0), 0.0, 3.0, 0, 0, Vector2(0.65, 0.35), 0.0, 0.0, 0, 0, Vector2(1, 1), 1.8, 0.0, 0, 0]
+_data = [Vector2(0, 0), 0.0, 4.0, 0, 0, Vector2(0.28, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.8, 0.0, 0, 0]
 point_count = 3
 
 [sub_resource type="CurveTexture" id="CurveTexture_ember_alpha"]
 curve = SubResource("Curve_ember_alpha")
 
+[sub_resource type="Gradient" id="Gradient_ember_color"]
+offsets = PackedFloat32Array(0.38, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ember_color"]
+gradient = SubResource("Gradient_ember_color")
+
+[sub_resource type="Curve" id="Curve_ember_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.5), -0.8, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_ember_scale"]
+curve = SubResource("Curve_ember_scale")
+
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_embers"]
-emission_shape_scale = Vector3(0.55, 0.35, 0.4)
-emission_shape = 1
-emission_sphere_radius = 0.85
-direction = Vector3(0, 1, 0)
-spread = 35.0
-initial_velocity_min = 0.35
-initial_velocity_max = 0.9
-gravity = Vector3(0, 1.5, 0)
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.12
+emission_ring_radius = 0.65
+emission_ring_inner_radius = 0.45
+emission_ring_cone_angle = 90.0
+gravity = Vector3(0, 1.35, 0)
+scale_min = 0.55
+scale_max = 1.05
+scale_curve = SubResource("CurveTexture_ember_scale")
+color_ramp = SubResource("GradientTexture1D_ember_color")
 alpha_curve = SubResource("CurveTexture_ember_alpha")
 
 [sub_resource type="QuadMesh" id="QuadMesh_ember"]
-size = Vector2(0.22, 0.22)
+size = Vector2(0.18, 0.36)
 
 [node name="BurnFX" type="Node3D"]
 visible = false
 
-[node name="Pillar1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
-material_override = SubResource("ShaderMaterial_pillar1")
-mesh = SubResource("CylinderMesh_pillar1")
+[node name="Ground" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = SubResource("ShaderMaterial_ground")
+mesh = SubResource("QuadMesh_ground")
 
-[node name="Pillar2" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.87758255, 0, 0.47942555, 0, 1, 0, -0.47942555, 0, 0.87758255, 0, 0.62, 0)
-material_override = SubResource("ShaderMaterial_pillar2")
-mesh = SubResource("CylinderMesh_pillar2")
+[node name="Glow1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+sorting_offset = 0.1
+material_override = SubResource("ShaderMaterial_glow")
+mesh = SubResource("CylinderMesh_glow1")
+
+[node name="Glow2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.78, 0)
+material_override = SubResource("ShaderMaterial_glow")
+mesh = SubResource("CylinderMesh_glow2")
 
 [node name="Embers" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 material_override = SubResource("ShaderMaterial_embers")
 emitting = false
-amount = 10
-lifetime = 0.85
-transform_align = 1
+amount = 14
+lifetime = 1.35
+transform_align = 3
 process_material = SubResource("ParticleProcessMaterial_embers")
 draw_pass_1 = SubResource("QuadMesh_ember")

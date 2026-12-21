@@ -620,10 +620,10 @@ func _sync_burn_fx(active_node: MeshInstance3D, burn_active: bool) -> void:
 		target_scale = clampf(active_node.scale.x * 0.92, 0.85, 1.85)
 	_burn_fx.position = target_pos
 	_burn_fx.scale = Vector3.ONE * target_scale
-	for p_name in ["Pillar1", "Pillar2"]:
-		var pillar := _burn_fx.get_node_or_null(p_name) as MeshInstance3D
-		if pillar and pillar.material_override is ShaderMaterial:
-			(pillar.material_override as ShaderMaterial).set_shader_parameter("open_amount", _burn_open)
+	for p_name in ["Ground", "Glow1", "Glow2"]:
+		var layer := _burn_fx.get_node_or_null(p_name) as MeshInstance3D
+		if layer and layer.material_override is ShaderMaterial:
+			(layer.material_override as ShaderMaterial).set_shader_parameter("grow_amount", _burn_open)
 	var embers := _burn_fx.get_node_or_null("Embers") as GPUParticles3D
 	if embers and embers.emitting != burn_active:
 		embers.emitting = burn_active

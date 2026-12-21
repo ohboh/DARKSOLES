@@ -15,7 +15,10 @@ extends Camera3D
 @export_range(.05,5,.05) var bash_stun := 1.3
 @export_range(.05,5,.05) var parry_stun := 1.8
 @export_range(1,20) var fireball_damage := 2
-@export_range(.05,2,.01) var flight_duration := .28
+@export_range(.05,2,.01) var flight_duration := .34
+@export_range(1, 10) var burn_ticks := 3
+@export_range(0.5, 5.0, 0.1) var burn_interval := 1.4
+@export_range(1, 5) var burn_tick_damage := 1
 @export_range(1,20) var flask_healing := 1
 @export_range(1, 10) var prayer_ticks := 3
 @export_range(0.5, 10.0, 0.1) var prayer_interval := 2.5

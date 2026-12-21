@@ -188,13 +188,52 @@ var glow_fade := 1.0
 @onready var _base_fast_unblockable_chance: float = fast_unblockable_chance
 @onready var _base_dregs_reward: int = dregs_reward
 
+const BURN_FX_SCENE: PackedScene = preload("res://game/enemies/burn_fx.tscn")
+var burn_ticks: int = 0
+var burn_timer: float = 0.0
+var burn_interval: float = 1.4
+var burn_damage: int = 1
+var _burn_open: float = 0.0
+var _burn_flash: float = 0.0
+var _burn_fx: Node3D = null
+
+func is_burning() -> bool:
+	return burn_ticks > 0 and hp > 0
+
+func clear_burn() -> void:
+	burn_ticks = 0
+	burn_timer = 0.0
+	_burn_flash = 0.0
+
+func apply_burn(ticks: int, interval: float, dmg: int = 1) -> void:
+	burn_ticks = maxi(burn_ticks, ticks)
+	burn_interval = maxf(0.25, interval)
+	burn_damage = maxi(1, dmg)
+	burn_timer = burn_interval
+	_burn_flash = 0.35
+	if _burn_fx == null or not is_instance_valid(_burn_fx):
+		_burn_fx = BURN_FX_SCENE.instantiate() as Node3D
+		add_child(_burn_fx)
+
+func advance_burn(dt: float) -> int:
+	if burn_ticks <= 0 or hp <= 0 or talking:
+		return 0
+	burn_timer -= dt
+	if burn_timer <= 0.0:
+		burn_ticks -= 1
+		burn_timer = burn_interval if burn_ticks > 0 else 0.0
+		_burn_flash = 0.34
+		return burn_damage
+	return 0
+
 func display_boss_name() -> String:
+	var suffix := "  ·  BURNING" if is_burning() else ""
 	if is_boss and summon_active and summon_current_hp > 0:
-		return "%s  —  %s (%d/%d)" % [boss_name, summon_name, summon_current_hp, summon_hp]
+		return "%s  —  %s (%d/%d)%s" % [boss_name, summon_name, summon_current_hp, summon_hp, suffix]
 	if is_boss and phase == 2 and phase2_swarm_count > 0 and swarm_remaining > 0:
 		var label: String = phase2_swarm_name if not phase2_swarm_name.is_empty() else boss_name
-		return "%s  (%d LEFT)" % [label, swarm_remaining]
-	return boss_name
+		return "%s  (%d LEFT)%s" % [label, swarm_remaining, suffix]
+	return boss_name + suffix
 
 func _clear_summon_sprite():
 	if _summon_node != null and is_instance_valid(_summon_node):
@@ -321,6 +360,13 @@ func start_encounter(depth: float):
 	talked = false
 	talking = false
 	glow_fade = 1.0
+	clear_burn()
+	_burn_open = 0.0
+	if _burn_fx != null and is_instance_valid(_burn_fx):
+		_burn_fx.visible = false
+		var embers := _burn_fx.get_node_or_null("Embers") as GPUParticles3D
+		if embers:
+			embers.emitting = false
 	phase = 1
 	phase2_just_triggered = false
 	phase3_just_triggered = false
@@ -363,12 +409,14 @@ func start_encounter(depth: float):
 	max_hp = hp
 	timer = first_attack_delay * attack_timing_scale
 
-func take_hit(amount: int, stun: float):
+func take_hit(amount: int, stun: float, is_burn: bool = false):
+	var dmg_mult: int = 1 if is_burn else (stun_damage_multiplier if mode == "stun" else 1)
+	var flinch: float = 0.08 if is_burn else 0.15
 	if summon_active:
 		if amount > 0 or stun > 0:
 			was_attacked = true
-		_summon_hit = 0.15
-		summon_current_hp -= amount * (stun_damage_multiplier if mode == "stun" else 1)
+		_summon_hit = flinch
+		summon_current_hp -= amount * dmg_mult
 		if summon_current_hp <= 0:
 			summon_active = false
 			summon_current_hp = 0
@@ -392,8 +440,8 @@ func take_hit(amount: int, stun: float):
 		return
 	if amount > 0 or stun > 0:
 		was_attacked = true
-	hit = .15
-	hp -= amount * (stun_damage_multiplier if mode=="stun" else 1)
+	hit = flinch
+	hp -= amount * dmg_mult
 	if is_boss and has_phase2 and phase == 1:
 		if phase2_swarm_count > 0:
 			if hp <= 0:
@@ -561,9 +609,32 @@ func advance_attack(dt: float, depth: float) -> bool:
 			timer=.6
 	return false
 
+func _sync_burn_fx(active_node: MeshInstance3D, burn_active: bool) -> void:
+	if _burn_fx == null or not is_instance_valid(_burn_fx):
+		return
+	_burn_fx.visible = _burn_open > 0.02
+	var target_pos := Vector3.ZERO
+	var target_scale := 1.0
+	if active_node != null and is_instance_valid(active_node):
+		target_pos = Vector3(active_node.position.x, 0.0, active_node.position.z + 0.08)
+		target_scale = clampf(active_node.scale.x * 0.92, 0.85, 1.85)
+	_burn_fx.position = target_pos
+	_burn_fx.scale = Vector3.ONE * target_scale
+	for p_name in ["Pillar1", "Pillar2"]:
+		var pillar := _burn_fx.get_node_or_null(p_name) as MeshInstance3D
+		if pillar and pillar.material_override is ShaderMaterial:
+			(pillar.material_override as ShaderMaterial).set_shader_parameter("open_amount", _burn_open)
+	var embers := _burn_fx.get_node_or_null("Embers") as GPUParticles3D
+	if embers and embers.emitting != burn_active:
+		embers.emitting = burn_active
+
 func animate(dt: float, clock: float):
 	hit=maxf(0.,hit-dt)
 	_summon_hit = maxf(0.0, _summon_hit - dt)
+	var burn_active: bool = burn_ticks > 0 and hp > 0 and not talking
+	_burn_open = move_toward(_burn_open, 1.0 if burn_active else 0.0, dt * 4.5)
+	_burn_flash = maxf(0.0, _burn_flash - dt)
+	var burn_amt: float = clampf(_burn_open * 0.78 + _burn_flash, 0.0, 1.0)
 	glow_fade = move_toward(glow_fade, 0.0 if talking else 1.0, dt * (3.5 if talking else 5.0))
 	var show_glow := mode == "wind" and not heavy and glow_fade > 0.01
 	glow.visible = show_glow
@@ -595,15 +666,18 @@ func animate(dt: float, clock: float):
 			if s_mat != null:
 				s_mat.set_shader_parameter("heavy_rim", rim)
 				s_mat.set_shader_parameter("hit_flash", _summon_hit / 0.15)
+				s_mat.set_shader_parameter("burn_amount", burn_amt)
 				s_mat.set_shader_parameter("retreat_fade", 0.0)
 			if sprite != null and sprite.material_override is ShaderMaterial:
 				var boss_mat := sprite.material_override as ShaderMaterial
 				boss_mat.set_shader_parameter("heavy_rim", 0.0)
 				boss_mat.set_shader_parameter("hit_flash", 0.0)
+				boss_mat.set_shader_parameter("burn_amount", 0.0)
 				boss_mat.set_shader_parameter("brightness", 0.65)
 			sprite.transform = rest_pose
 			sprite.rotate_z(0.012 * sin(clock * 1.15))
 			sprite.position.y += 0.018 * sin(clock * 1.15)
+			_sync_burn_fx(_summon_node, burn_active)
 			return
 		else:
 			if sprite != null and sprite.material_override is ShaderMaterial:
@@ -652,16 +726,22 @@ func animate(dt: float, clock: float):
 				if mat != null:
 					mat.set_shader_parameter("heavy_rim", rim)
 					mat.set_shader_parameter("hit_flash", hit / 0.15)
+					mat.set_shader_parameter("burn_amount", burn_amt)
 					mat.set_shader_parameter("brightness", 1.0)
 			else:
 				mi.rotate_z(sway)
 				if mat != null:
 					mat.set_shader_parameter("heavy_rim", 0.0)
 					mat.set_shader_parameter("hit_flash", 0.0)
+					mat.set_shader_parameter("burn_amount", 0.0)
 					mat.set_shader_parameter("brightness", 0.78)
+		var active_swarm_node: MeshInstance3D = _swarm_sprites[_swarm_active] if (_swarm_active >= 0 and _swarm_active < _swarm_sprites.size()) else null
+		_sync_burn_fx(active_swarm_node, burn_active)
 		return
 	sprite.material_override.set_shader_parameter("heavy_rim", rim)
 	sprite.material_override.set_shader_parameter("hit_flash",hit/.15)
+	sprite.material_override.set_shader_parameter("burn_amount", burn_amt)
+	_sync_burn_fx(sprite, burn_active)
 	var sway_freq: float = 1.35 if is_boss else 2.0
 	var sway_amp: float = 0.016 if is_boss else 0.009
 	var angle: float = .07 * (1. - timer / dur) if mode == "wind" else sway_amp * sin(clock * sway_freq)

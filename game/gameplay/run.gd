@@ -351,6 +351,7 @@ func reset_run(with_music: bool = true):
 	if audio:
 		audio.set_layer_audio(0)
 	near=-1; fight=-1; projectile=-1; pending=9; jt=-1
+	if bolt: bolt.reset()
 	notice_t=0.
 	origin=Vector3.ZERO; heading=0.; path_yaw_offset=0.0; anchor=0.; state="run"
 	generate(12)
@@ -416,20 +417,24 @@ func damage(n):
 		if guard_hand==1: guard=0.
 		if parry_hand==1: parry=0.
 		flash=.9; shake=.7; say("You lose your arm")
-func hit(idx,amount,stun=0.):
+func hit(idx,amount,stun=0.,is_burn:bool=false):
 	if not tiles.has(idx) or tiles[idx].dead: return
 	var t=tiles[idx]
-	t.obj.take_hit(amount,stun)
+	t.obj.take_hit(amount,stun,is_burn)
 	if amount > 0 or stun > 0:
-		audio.play_impact(t.obj)
+		if is_burn:
+			audio.play("fire_hit")
+			shake = maxf(shake, 0.07)
+		else:
+			audio.play_impact(t.obj)
+			var hit_shake: float = 0.17 if (t.obj.hp <= 0 or amount >= 2 or stun > 0.0) else 0.12
+			shake = maxf(shake, hit_shake)
+			hit_stop_remaining = cam.hit_stop_duration
+			if hit_stop_remaining > 0: weapons.set_playback_speed(0.0)
 		if t.obj.hp > 0 and amount > 0:
 			audio.play_enemy(t.obj, "damage")
 			if int(t.obj.dregs_per_hit) > 0:
 				grant_dregs(int(t.obj.dregs_per_hit))
-		var hit_shake: float = 0.17 if (t.obj.hp <= 0 or amount >= 2 or stun > 0.0) else 0.12
-		shake = maxf(shake, hit_shake)
-		hit_stop_remaining = cam.hit_stop_duration
-		if hit_stop_remaining > 0: weapons.set_playback_speed(0.0)
 	if t.obj.hp > 0 and t.obj.phase2_just_triggered:
 		t.obj.phase2_just_triggered = false
 		shake = maxf(shake, 0.65)
@@ -461,6 +466,7 @@ func hit(idx,amount,stun=0.):
 			audio.play("enemy_defeated")
 		audio.play_enemy(t.obj, "emerge")
 	if t.obj.hp <= 0:
+		t.obj.clear_burn()
 		kills += 1
 		if not audio.play_enemy(t.obj, "death"):
 			audio.play("enemy_defeated")
@@ -1009,6 +1015,7 @@ func _dev_warp(layer_idx: int, mode: String, show_card: bool):
 	weapons.set_playback_speed(movement_scale * attack_speed_multiplier())
 	clear_outgoing_corridor()
 	fight = -1; near = -1; projectile = -1; jt = -1; pending = 9
+	if bolt: bolt.reset()
 	duck = 0.0; duck_anim = 0.0; duck_cd = 0.0; duck_dir = 0; duck_success = 0.0
 	treasure_index = -1; merchant_index = -1; active_merchant = null; pending_merchant_item = -1
 	last_boss_leadup_tile = -1; last_boss_tile = -1; pending_boss_reward = false; pending_dev_end = false; pit_jump_t = 0.0; pit_landed = false
@@ -1423,9 +1430,16 @@ func _process(delta):
 				var target: int = projectile
 				projectile=-1
 				if tiles.has(target) and not tiles[target].dead:
+					var impact_pos: Vector3 = tiles[target].node.position + Vector3.UP
+					var target_obj = tiles[target].get("obj")
+					if is_instance_valid(target_obj) and target_obj is Node3D:
+						impact_pos = (target_obj as Node3D).global_position + Vector3(0.0, 1.1, 0.15)
+					bolt.trigger_impact(impact_pos)
 					var fcrit: int = _roll_luck_bonus()
 					hit(target, cam.fireball_damage + bonus_damage + fcrit)
-					say("Burned!" if fcrit > 0 else "Burned")
+					if tiles.has(target) and not tiles[target].dead and tiles[target].obj.hp > 0:
+						tiles[target].obj.apply_burn(cam.burn_ticks, cam.burn_interval, cam.burn_tick_damage)
+						say("Critical! Burning!" if fcrit > 0 else "Burning!")
 					audio.play("fire_hit")
 		if state=="run": advance(frame_dt)
 		elif state=="pit_jump":
@@ -1452,6 +1466,7 @@ func _process(delta):
 				step_distance_offset += p
 				clear_outgoing_corridor()
 				fight = -1; near = -1; projectile = -1; jt = -1; pending = 9
+				if bolt: bolt.reset()
 				treasure_index = -1; merchant_index = -1; active_merchant = null; pending_merchant_item = -1
 				last_boss_leadup_tile = -1; last_boss_tile = -1; pending_boss_reward = false; pending_dev_end = false
 				world.enter_layer_after_pit(pit_target_layer)
@@ -1542,17 +1557,29 @@ func _process(delta):
 	cam.position = loc + Vector3(0.0, eye_height + 0.018 * sin(p * TAU), 0.0) + shake_offset + duck_offset
 	weapons.animate(self,dt)
 	audio.update_steps(p, state=="run" and fight<0 and weapons.intro_stage==0, weapons.steps_per_tile)
-	bolt.visible=projectile>=0 and tiles.has(projectile)
-	if bolt.visible:
+	var bolt_active: bool = projectile >= 0 and tiles.has(projectile)
+	if bolt_active:
 		var target_pos: Vector3 = tiles[projectile].node.position + Vector3.UP
 		var target_obj = tiles[projectile].get("obj")
 		if is_instance_valid(target_obj) and target_obj is Node3D:
-			target_pos = (target_obj as Node3D).global_position + Vector3.UP
-		bolt.position = cam.position.lerp(target_pos, 1.0 - flight / cam.flight_duration)
+			target_pos = (target_obj as Node3D).global_position + Vector3.UP * 1.1
+		var start_pos: Vector3 = cam.global_position + cam.global_basis * Vector3(0.16, -0.22, -0.45)
+		var progress: float = 1.0 - flight / maxf(0.01, cam.flight_duration)
+		bolt.update_flight(true, start_pos, target_pos, progress)
+	else:
+		bolt.update_flight(false, Vector3.ZERO, Vector3.ZERO, 0.0)
 	for k in tiles.keys():
 		var t = tiles[k]
 		if t.dead: continue
 		if t.kind == "foe":
+			if state == "run" and not paused:
+				var burn_dmg: int = t.obj.advance_burn(dt)
+				if burn_dmg > 0:
+					var had_notice_t: float = notice_t
+					hit(k, burn_dmg, 0.0, true)
+					if not t.dead and t.obj.hp > 0 and notice_t <= had_notice_t:
+						say("Burning -%d" % burn_dmg)
+			if t.dead: continue
 			t.obj.talking = state in ["talk", "talk_reply", "defeat_farewell"] and talk_enemy == k
 			t.obj.animate(dt, time)
 		elif t.kind in ["merchant", "shrine"]:

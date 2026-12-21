@@ -1,6 +1,7 @@
 uniform float heavy_rim = 0.0;
 uniform float retreat_fade = 0.0;
 uniform float hit_flash = 0.0;
+uniform float burn_amount = 0.0;
 uniform float hue_shift = 0.0;
 uniform float brightness : hint_range(0.1, 2.0) = 1.0;
 uniform float sprite_gamma : hint_range(0.5, 2.5) = 1.0;
@@ -39,7 +40,8 @@ void fragment() {
 				}
 			}
 			if (!inner_hit) { discard; }
-			ALBEDO = heavy_rim > 0.0 ? vec3(0.95, 0.12, 0.08) * heavy_rim : vec3(0.015, 0.015, 0.025);
+			vec3 burn_rim = mix(vec3(0.95, 0.24, 0.02), vec3(1.0, 0.72, 0.16), 0.5 + 0.5 * sin(TIME * 16.0 + UV.y * 12.0)) * burn_amount;
+			ALBEDO = heavy_rim > 0.0 ? vec3(0.95, 0.12, 0.08) * heavy_rim : (burn_amount > 0.01 ? burn_rim : vec3(0.015, 0.015, 0.025));
 		} else {
 			// Expand the keyed silhouette outward, preserving the illustrated bones and fingers.
 			bool border=false;
@@ -65,6 +67,8 @@ void fragment() {
 			if (visual_mode > 1.5) {
 				if (heavy_rim > 0.0 && inner_hit) {
 					ALBEDO = vec3(0.95, 0.12, 0.08) * heavy_rim;
+				} else if (burn_amount > 0.01 && inner_hit) {
+					ALBEDO = mix(vec3(0.95, 0.24, 0.02), vec3(1.0, 0.72, 0.16), 0.5 + 0.5 * sin(TIME * 16.0 + UV.y * 12.0)) * burn_amount;
 				} else {
 					discard;
 				}
@@ -76,10 +80,21 @@ void fragment() {
 		vec3 df_light = dark_fantasy_light(point, CAMERA_POSITION_WORLD, TIME) * 1.15 + vec3(0.14, 0.13, 0.15);
 		vec3 sprite_col = mix(display_ink, sqrt(max(display_ink, vec3(0.0))), 0.16) * df_light;
 		vec3 lit = mix(sprite_col, vec3(1.0), hit_flash);
+		if (burn_amount > 0.01) {
+			float burn_flicker = 0.65 + 0.35 * sin(TIME * 14.0 + UV.x * 11.0 - UV.y * 9.0);
+			float burn_grad = smoothstep(0.05, 0.95, UV.y);
+			lit += vec3(1.0, 0.42, 0.06) * burn_amount * burn_flicker * (0.18 + 0.38 * burn_grad);
+		}
 		ALBEDO = clamp(dark_fantasy_fog(lit, point, CAMERA_POSITION_WORLD, TIME), vec3(0.0), vec3(1.2));
 	} else if (visual_mode > 1.5) {
 		float light = illumination(point, CAMERA_POSITION_WORLD, TIME);
-		ALBEDO = mix(display_ink, vec3(1.0), hit_flash) * clamp(light * 1.15 + 0.38, 0.38, 1.25);
+		vec3 lit = mix(display_ink, vec3(1.0), hit_flash) * clamp(light * 1.15 + 0.38, 0.38, 1.25);
+		if (burn_amount > 0.01) {
+			float burn_flicker = 0.65 + 0.35 * sin(TIME * 14.0 + UV.x * 11.0 - UV.y * 9.0);
+			float burn_grad = smoothstep(0.05, 0.95, UV.y);
+			lit += vec3(1.0, 0.42, 0.06) * burn_amount * burn_flicker * (0.18 + 0.38 * burn_grad);
+		}
+		ALBEDO = lit;
 	} else {
 		float light = illumination(point, CAMERA_POSITION_WORLD, TIME);
 		ALBEDO=mix(vec3(pow(ink_value,.75)),vec3(1.),hit_flash)*min(1.,1.45*light);

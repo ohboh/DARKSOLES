@@ -1203,29 +1203,66 @@ anchor_left = 0.06
 anchor_top = 0.886
 anchor_right = 0.94
 anchor_bottom = 0.946
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
-[node name="Sword" parent="Pause/DevPanel/Row3" instance=ExtResource("action_button")]
+[node name="GodMode" parent="Pause/DevPanel/Row3" instance=ExtResource("action_button")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "Sword"
+theme_override_font_sizes/font_size = 16
+text = "God: OFF"
 
-[node name="Shield" parent="Pause/DevPanel/Row3" instance=ExtResource("action_button")]
+[node name="ItemToggle" parent="Pause/DevPanel/Row3" instance=ExtResource("action_button")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+size_flags_stretch_ratio = 1.35
+theme_override_font_sizes/font_size = 16
+text = "Add Item +"
+
+[node name="ItemMenu" type="PanelContainer" parent="Pause/DevPanel"]
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.44
+anchor_top = 0.56
+anchor_right = 0.94
+anchor_bottom = 0.88
+theme_override_styles/panel = SubResource("button")
+
+[node name="Margin" type="MarginContainer" parent="Pause/DevPanel/ItemMenu"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="List" type="VBoxContainer" parent="Pause/DevPanel/ItemMenu/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Sword" parent="Pause/DevPanel/ItemMenu/Margin/List" instance=ExtResource("action_button")]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 16
+text = "Broken Sword"
+
+[node name="Shield" parent="Pause/DevPanel/ItemMenu/Margin/List" instance=ExtResource("action_button")]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 16
 text = "Shield"
 
-[node name="Tome" parent="Pause/DevPanel/Row3" instance=ExtResource("action_button")]
+[node name="Tome" parent="Pause/DevPanel/ItemMenu/Margin/List" instance=ExtResource("action_button")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "Tome"
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 16
+text = "Dusty Tome"
 
-[node name="Cross" parent="Pause/DevPanel/Row3" instance=ExtResource("action_button")]
+[node name="Cross" parent="Pause/DevPanel/ItemMenu/Margin/List" instance=ExtResource("action_button")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "Cross"
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 16
+text = "Stick Cross"
 
-[node name="Wraps" parent="Pause/DevPanel/Row3" instance=ExtResource("action_button")]
+[node name="Wraps" parent="Pause/DevPanel/ItemMenu/Margin/List" instance=ExtResource("action_button")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "Wraps"
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 16
+text = "Bloodied Wraps"

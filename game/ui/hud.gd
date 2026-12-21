@@ -99,11 +99,13 @@ func bind(controller):
 	$Pause/DevPanel/Row2/Merchant.pressed.connect(run.dev_warp_merchant)
 	$Pause/DevPanel/Row2/Reward.pressed.connect(run.dev_open_boss_reward)
 	$Pause/DevPanel/Row2/Boost.pressed.connect(run.dev_boost)
-	$Pause/DevPanel/Row3/Sword.pressed.connect(run.dev_offer_item.bind("sword"))
-	$Pause/DevPanel/Row3/Shield.pressed.connect(run.dev_offer_item.bind("shield"))
-	$Pause/DevPanel/Row3/Tome.pressed.connect(run.dev_offer_item.bind("tome"))
-	$Pause/DevPanel/Row3/Cross.pressed.connect(run.dev_offer_item.bind("cross"))
-	$Pause/DevPanel/Row3/Wraps.pressed.connect(run.dev_offer_item.bind("wraps"))
+	$Pause/DevPanel/Row3/GodMode.pressed.connect(run.dev_toggle_god_mode)
+	$Pause/DevPanel/Row3/ItemToggle.pressed.connect(_toggle_dev_item_menu)
+	$Pause/DevPanel/ItemMenu/Margin/List/Sword.pressed.connect(_pick_dev_item.bind("sword"))
+	$Pause/DevPanel/ItemMenu/Margin/List/Shield.pressed.connect(_pick_dev_item.bind("shield"))
+	$Pause/DevPanel/ItemMenu/Margin/List/Tome.pressed.connect(_pick_dev_item.bind("tome"))
+	$Pause/DevPanel/ItemMenu/Margin/List/Cross.pressed.connect(_pick_dev_item.bind("cross"))
+	$Pause/DevPanel/ItemMenu/Margin/List/Wraps.pressed.connect(_pick_dev_item.bind("wraps"))
 	$Merchant/Leave.pressed.connect(run.merchant_back_or_leave)
 	$BossReward/Back.pressed.connect(run.boss_reward_back)
 	for i in 3:
@@ -118,6 +120,17 @@ func bind(controller):
 		get_node("Merchant/BottomRow/Item%d"%(i+1)).pressed.connect(run.merchant_option.bind(i))
 		get_node("BossReward/BottomRow/Choice%d"%(i+1)).pressed.connect(run.boss_reward_option.bind(i))
 	refresh()
+
+func _toggle_dev_item_menu():
+	var menu: Control = $Pause/DevPanel/ItemMenu
+	menu.visible = not menu.visible
+	if run and run.audio:
+		run.audio.play("ui_hover")
+	refresh()
+
+func _pick_dev_item(kind: String):
+	$Pause/DevPanel/ItemMenu.visible = false
+	run.dev_offer_item(kind)
 
 func refresh():
 	$Title.visible=run.state=="title"
@@ -240,9 +253,14 @@ func refresh():
 				pause_buttons[i].modulate = Color.WHITE
 		$Pause/Stats.text=run.stats_summary()
 		$Pause/DevPanel.visible = run.dev_hotkeys_enabled
+		var god_btn: Button = $Pause/DevPanel/Row3/GodMode
+		god_btn.text = "God: ON" if run.god_mode else "God: OFF"
+		god_btn.modulate = Color(1.0, 0.88, 0.52) if run.god_mode else Color.WHITE
+		$Pause/DevPanel/Row3/ItemToggle.text = "Add Item -" if $Pause/DevPanel/ItemMenu.visible else "Add Item +"
 	else:
 		_pause_cursor = false
 		_pause_index = 0
+		$Pause/DevPanel/ItemMenu.visible = false
 	if run.paused or run.state != "run" or run.fight < 0:
 		_swipe_active = false
 		_swipe_triggered = false
@@ -521,6 +539,10 @@ func _handle_key_input(event: InputEventKey):
 		KEY_F12:
 			if run.dev_hotkeys_enabled:
 				run.dev_offer_item("cross")
+				get_viewport().set_input_as_handled()
+		KEY_G:
+			if run.dev_hotkeys_enabled:
+				run.dev_toggle_god_mode()
 				get_viewport().set_input_as_handled()
 
 func _handle_joy_button(event: InputEventJoypadButton):

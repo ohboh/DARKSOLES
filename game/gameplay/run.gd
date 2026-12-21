@@ -28,6 +28,7 @@ enum VisualMode { DARK_FANTASY = 0, INK_1BIT = 1, RAW = 2, PSX = 3, TRUE_PSX = 4
 @onready var eye_height=cam.position.y
 @onready var level_pitch=cam.rotation.x
 var paused := false
+var god_mode := false
 var state="title"
 var p=0.
 var hp=5
@@ -380,7 +381,8 @@ func attack_speed_multiplier() -> float:
 func cooldown_speed_multiplier() -> float:
 	return 1.0 + minf(0.60, float(speed) * 0.12)
 func stats_summary() -> String:
-	return "HP %d/%d · ATK +%d · SPD %d · CHM %d · LCK %d" % [hp, maximum, bonus_damage, speed, charm, luck]
+	var base := "HP %d/%d · ATK +%d · SPD %d · CHM %d · LCK %d" % [hp, maximum, bonus_damage, speed, charm, luck]
+	return (base + " · GOD") if god_mode else base
 func steps_taken() -> int:
 	return int((p + step_distance_offset) * float(weapons.steps_per_tile))
 func _roll_luck_bonus() -> int:
@@ -394,6 +396,10 @@ func slot_cooldown(slot_index: int) -> float:
 		return base * 1.45
 	return base
 func damage(n):
+	if god_mode:
+		shake = maxf(shake, 0.08)
+		say("GODMODE")
+		return
 	audio.play("hurt")
 	hp-=n; flash=.45; shake=.35
 	if hp<=0:
@@ -1078,6 +1084,18 @@ func dev_boost():
 	if audio:
 		audio.play("heal")
 	say("DEV: Full HP + 20 Dregs")
+	if ui:
+		ui.refresh()
+
+func dev_toggle_god_mode():
+	god_mode = not god_mode
+	if god_mode:
+		arm = true
+		hp = maximum
+		flash = 0.0
+	if audio:
+		audio.play("shrine" if god_mode else "ui_cancel")
+	say("DEV: Godmode ON" if god_mode else "DEV: Godmode OFF")
 	if ui:
 		ui.refresh()
 

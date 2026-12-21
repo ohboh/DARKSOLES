@@ -26,6 +26,14 @@ func set_shield_hold(hand: int, holding: bool):
 	if hand >= 0 and hand < rigs.size():
 		rigs[hand].set_shield_hold(holding)
 
+func cast_origin(hand: int, cam: Camera3D) -> Vector3:
+	if hand >= 0 and hand < rigs.size():
+		var book = rigs[hand].book_armature
+		if book != null and is_instance_valid(book):
+			return (book as Node3D).global_position - cam.global_basis.z * 0.24 + cam.global_basis.y * 0.04
+	var side_x: float = -0.22 if hand == 1 else 0.22
+	return cam.global_position + cam.global_basis * Vector3(side_x, -0.22, -0.45)
+
 func cue(action: StringName, has_left: bool):
 	if active_hand == 1 and not has_left: return
 	rigs[active_hand].cue(action, true)

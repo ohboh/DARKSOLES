@@ -108,6 +108,7 @@ var _last_light_yaw := -999.0
 var _last_parry := -1.0
 var last_boss_leadup_tile := -1
 var projectile=-1
+var projectile_hand := 0
 var flight=0.
 var treasure_index=-1
 var offer=""
@@ -590,7 +591,7 @@ func act(i):
 			pass
 		"Fireball":
 			if near<0 or projectile>=0: return
-			projectile=near; flight=cam.flight_duration
+			projectile=near; projectile_hand=slot_hands[i]; flight=cam.flight_duration
 		"Mend": hp=mini(maximum,hp+cam.flask_healing); say("Mended")
 		"Prayer":
 			regen_ticks = cam.prayer_ticks
@@ -1588,7 +1589,7 @@ func _process(delta):
 		var target_obj = tiles[projectile].get("obj")
 		if is_instance_valid(target_obj) and target_obj is Node3D:
 			target_pos = (target_obj as Node3D).global_position + Vector3.UP * 1.1
-		var start_pos: Vector3 = cam.global_position + cam.global_basis * Vector3(0.16, -0.22, -0.45)
+		var start_pos: Vector3 = weapons.cast_origin(projectile_hand, cam)
 		var progress: float = 1.0 - flight / maxf(0.01, cam.flight_duration)
 		bolt.update_flight(true, start_pos, target_pos, progress)
 	else:

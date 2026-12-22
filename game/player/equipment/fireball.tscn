@@ -6,22 +6,7 @@
 [ext_resource type="Shader" path="res://art/ElementalMagicFXFree/assets/BinbunVFX_Vol2/ElementalMagicFX/shader/projectile_streaks.gdshader" id="4_streaks"]
 [ext_resource type="Shader" path="res://art/ElementalMagicFXFree/assets/BinbunVFX_Vol2/ElementalMagicFX/shader/projectile_particles.gdshader" id="5_particles"]
 [ext_resource type="Shader" path="res://art/ElementalMagicFXFree/assets/BinbunVFX_Vol2/ElementalMagicFX/shader/cast_flare.gdshader" id="6_flare"]
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_fire"]
-seed = 3
-fractal_type = 2
-fractal_octaves = 1
-fractal_weighted_strength = 1.0
-fractal_ping_pong_strength = 0.75
-cellular_distance_function = 1
-cellular_return_type = 3
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_fire"]
-width = 64
-height = 64
-generate_mipmaps = false
-noise = SubResource("FastNoiseLite_fire")
-seamless = true
+[ext_resource type="Texture2D" path="res://game/rendering/vfx_fire_noise.png" id="7_noise"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_core"]
 render_priority = 0
@@ -31,7 +16,7 @@ shader_parameter/secondary_color = Color(1, 0.4, 0.101960786, 1)
 shader_parameter/tertiary_color = Color(0.5058824, 0.078431375, 0.03529412, 1)
 shader_parameter/emission = 2.2
 shader_parameter/color_curve = 4.0
-shader_parameter/noise_texture = SubResource("NoiseTexture2D_fire")
+shader_parameter/noise_texture = ExtResource("7_noise")
 shader_parameter/noise_scale = Vector2(1, 1)
 shader_parameter/noise_scroll = Vector2(0, 1)
 shader_parameter/grow_amount = 1.0
@@ -65,7 +50,7 @@ shader_parameter/primary_color = Color(1, 0.70980394, 0.30588236, 1)
 shader_parameter/secondary_color = Color(1, 0.4, 0.101960786, 1)
 shader_parameter/tertiary_color = Color(0.5058824, 0.078431375, 0.03529412, 1)
 shader_parameter/emission = 2.0
-shader_parameter/noise_texture = SubResource("NoiseTexture2D_fire")
+shader_parameter/noise_texture = ExtResource("7_noise")
 shader_parameter/noise_scale = Vector2(1, 1)
 shader_parameter/noise_scroll = Vector2(0, 1)
 shader_parameter/tail_length = 0.7
@@ -86,7 +71,7 @@ shader_parameter/primary_color = Color(1, 0.70980394, 0.30588236, 1)
 shader_parameter/secondary_color = Color(1, 0.4, 0.101960786, 1)
 shader_parameter/tertiary_color = Color(0.5058824, 0.078431375, 0.03529412, 1)
 shader_parameter/emission = 2.0
-shader_parameter/noise_texture = SubResource("NoiseTexture2D_fire")
+shader_parameter/noise_texture = ExtResource("7_noise")
 shader_parameter/noise_scale = Vector2(1, 1)
 shader_parameter/grow_amount = 1.0
 shader_parameter/streaks_width = 0.1
@@ -109,7 +94,7 @@ shader = ExtResource("5_particles")
 shader_parameter/primary_color = Color(1, 0.70980394, 0.30588236, 1)
 shader_parameter/secondary_color = Color(1, 0.4, 0.101960786, 1)
 shader_parameter/tertiary_color = Color(0.5058824, 0.078431375, 0.03529412, 1)
-shader_parameter/noise_texture = SubResource("NoiseTexture2D_fire")
+shader_parameter/noise_texture = ExtResource("7_noise")
 shader_parameter/noise_scale = Vector2(0.4, 0.4)
 shader_parameter/use_icon = false
 
@@ -159,7 +144,7 @@ shader_parameter/primary_color = Color(1, 0.8, 0.2, 1)
 shader_parameter/secondary_color = Color(1, 0.4, 0.1, 1)
 shader_parameter/emission = 3.5
 shader_parameter/color_curve = 1.0
-shader_parameter/noise_texture = SubResource("NoiseTexture2D_fire")
+shader_parameter/noise_texture = ExtResource("7_noise")
 shader_parameter/noise_scale = Vector2(1, 2)
 shader_parameter/noise_scroll = Vector2(0.1, 0.3)
 shader_parameter/shape_curve = 1.0
@@ -187,7 +172,7 @@ shader_parameter/primary_color = Color(1, 0.8, 0.2, 1)
 shader_parameter/secondary_color = Color(1, 0.4, 0.1, 1)
 shader_parameter/emission = 4.0
 shader_parameter/color_curve = 1.0
-shader_parameter/noise_texture = SubResource("NoiseTexture2D_fire")
+shader_parameter/noise_texture = ExtResource("7_noise")
 shader_parameter/noise_scale = Vector2(1, 2)
 shader_parameter/noise_scroll = Vector2(0.1, 0.3)
 shader_parameter/shape_curve = 1.0

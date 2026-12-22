@@ -3,22 +3,7 @@
 [ext_resource type="Shader" path="res://art/ElementalMagicFXFree/assets/BinbunVFX_Vol2/ElementalMagicFX/shader/area_ground.gdshader" id="1_ground"]
 [ext_resource type="Shader" path="res://art/ElementalMagicFXFree/assets/BinbunVFX_Vol2/ElementalMagicFX/shader/area_glow.gdshader" id="2_glow"]
 [ext_resource type="Shader" path="res://art/ElementalMagicFXFree/assets/BinbunVFX_Vol2/ElementalMagicFX/shader/projectile_particles.gdshader" id="3_particles"]
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_burn"]
-seed = 3
-fractal_type = 2
-fractal_octaves = 1
-fractal_weighted_strength = 1.0
-fractal_ping_pong_strength = 0.75
-cellular_distance_function = 1
-cellular_return_type = 3
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_burn"]
-width = 64
-height = 64
-generate_mipmaps = false
-noise = SubResource("FastNoiseLite_burn")
-seamless = true
+[ext_resource type="Texture2D" path="res://game/rendering/vfx_fire_noise.png" id="4_noise"]
 
 [sub_resource type="Gradient" id="Gradient_ground"]
 offsets = PackedFloat32Array(0, 0.66, 0.73, 1)
@@ -41,7 +26,7 @@ shader_parameter/secondary_color = Color(1, 0.4, 0.101960786, 1)
 shader_parameter/tertiary_color = Color(0.6, 0.101960786, 0.050980393, 1)
 shader_parameter/emission = 2.6
 shader_parameter/color_curve = 1.0
-shader_parameter/noise_texture = SubResource("NoiseTexture2D_burn")
+shader_parameter/noise_texture = ExtResource("4_noise")
 shader_parameter/noise_scale = Vector2(2, 1)
 shader_parameter/noise_scroll = Vector2(0.1, 0.3)
 shader_parameter/grow_amount = 0.0
@@ -62,7 +47,7 @@ shader_parameter/secondary_color = Color(1, 0.4, 0.101960786, 1)
 shader_parameter/tertiary_color = Color(0.6, 0.101960786, 0.050980393, 1)
 shader_parameter/emission = 2.6
 shader_parameter/color_curve = 1.0
-shader_parameter/noise_texture = SubResource("NoiseTexture2D_burn")
+shader_parameter/noise_texture = ExtResource("4_noise")
 shader_parameter/noise_scale = Vector2(2, 1)
 shader_parameter/noise_scroll = Vector2(0.1, 0.3)
 shader_parameter/shape_curve = 1.0
@@ -97,7 +82,7 @@ shader = ExtResource("3_particles")
 shader_parameter/primary_color = Color(1, 0.8, 0.2, 1)
 shader_parameter/secondary_color = Color(1, 0.4, 0.101960786, 1)
 shader_parameter/tertiary_color = Color(0.6, 0.101960786, 0.050980393, 1)
-shader_parameter/noise_texture = SubResource("NoiseTexture2D_burn")
+shader_parameter/noise_texture = ExtResource("4_noise")
 shader_parameter/noise_scale = Vector2(2, 1)
 shader_parameter/use_icon = false
 

@@ -122,6 +122,7 @@ var path_yaw_offset: float = 0.0
 var origin=Vector3.ZERO
 var anchor=0.
 var outgoing_corridor: Dictionary={}
+var _free_queue: Array[Node] = []
 var turn_center=Vector3.ZERO
 var turn_to=Vector3.ZERO
 var turn_entry_heading=0.
@@ -148,7 +149,7 @@ func _ready():
 	state="title"
 	weapons.reset_playback()
 	audio.reset()
-	fade_title_in()
+	_boot_warmup_and_fade()
 
 func _sync_3d_resolution_scale():
 	var vp := get_viewport()
@@ -248,6 +249,38 @@ func visual_mode_label() -> String:
 		VisualMode.TRUE_PSX: return "FX: TRUE PSX"
 		VisualMode.INK_1BIT: return "FX: INK"
 		_: return "FX: RAW"
+func _boot_warmup_and_fade():
+	transitioning = true
+	if transition_overlay:
+		transition_overlay.color.a = 1.0
+	var warmup_pos: Vector3 = cam.global_position - cam.global_basis.z * 2.5
+	if bolt and bolt.has_method("warmup"):
+		bolt.warmup(warmup_pos)
+	var burn_node: Node3D = null
+	var burn_path := "res://game/enemies/burn_fx.tscn"
+	if ResourceLoader.exists(burn_path):
+		var burn_scene := load(burn_path) as PackedScene
+		if burn_scene != null:
+			burn_node = burn_scene.instantiate() as Node3D
+			if burn_node != null:
+				burn_node.position = warmup_pos
+				burn_node.visible = true
+				for layer_name in ["Ground", "Glow1", "Glow2"]:
+					var layer_mesh := burn_node.get_node_or_null(layer_name) as MeshInstance3D
+					if layer_mesh and layer_mesh.material_override is ShaderMaterial:
+						(layer_mesh.material_override as ShaderMaterial).set_shader_parameter("grow_amount", 0.5)
+				var embers := burn_node.get_node_or_null("Embers") as GPUParticles3D
+				if embers:
+					embers.emitting = true
+				world.add_child(burn_node)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if bolt:
+		bolt.reset()
+	if burn_node != null and is_instance_valid(burn_node):
+		burn_node.queue_free()
+	await fade_title_in()
+
 func fade_title_in():
 	transitioning = true
 	var tween := create_tween()
@@ -277,9 +310,20 @@ func request_run():
 	transitioning = false
 	show_layer_card(0)
 
-func clear_outgoing_corridor():
-	for tile in outgoing_corridor.values():
-		tile.node.queue_free()
+func clear_outgoing_corridor(immediate: bool = false):
+	if immediate:
+		for tile in outgoing_corridor.values():
+			if is_instance_valid(tile.node):
+				tile.node.queue_free()
+		for stale in _free_queue:
+			if is_instance_valid(stale):
+				stale.queue_free()
+		_free_queue.clear()
+	else:
+		for tile in outgoing_corridor.values():
+			if is_instance_valid(tile.node):
+				tile.node.visible = false
+				_free_queue.append(tile.node)
 	light_dirty=true
 	outgoing_corridor.clear()
 
@@ -341,7 +385,7 @@ func reset_run(with_music: bool = true):
 	movement_scale = 1.0
 	weapons.set_playback_speed(1.0)
 	weapons.start_run()
-	clear_outgoing_corridor()
+	clear_outgoing_corridor(true)
 	treasure_index=-1
 	world.reset()
 	p=0.; hp=cam.starting_health; maximum=cam.starting_health; kills=0; arm=true; guard=0.; shield_held=false; shield_slot=-1; parry=0.; duck=0.0; duck_anim=0.0; duck_cd=0.0; duck_dir=0; duck_success=0.0; regen_ticks=0; regen_timer=0.0; parry_kind="sword"; slash=0.; flash=0.; shake=0.; success=0.; bash=0.
@@ -1020,7 +1064,7 @@ func _dev_warp(layer_idx: int, mode: String, show_card: bool):
 	shield_held = false
 	shield_slot = -1
 	weapons.set_playback_speed(movement_scale * attack_speed_multiplier())
-	clear_outgoing_corridor()
+	clear_outgoing_corridor(true)
 	fight = -1; near = -1; projectile = -1; jt = -1; pending = 9
 	if bolt: bolt.reset()
 	duck = 0.0; duck_anim = 0.0; duck_cd = 0.0; duck_dir = 0; duck_success = 0.0
@@ -1344,7 +1388,7 @@ func advance(dt):
 			world.branch(jt,t.paths[pending],outgoing_corridor)
 			turn_to=turn_center+Vector3(pending*JUNCTION_HALF_WIDTH,0,0).rotated(Vector3.UP,heading)
 			origin=turn_to; anchor=jt+1.; heading-=pending*PI/2; p=anchor
-			generate(4)
+			generate(1)
 		pending=9; jt=-1
 	var ahead=int(p+.60)
 	if state=="run" and fight<0 and tiles.has(ahead):
@@ -1364,9 +1408,11 @@ func advance(dt):
 			hp=mini(maximum,hp+t.obj.healing)
 			say(t.obj.message)
 			audio.play("heal")
-	generate(2 if world.tail < int(p) + 5 else 1)
+	generate(1)
 	for k in tiles.keys():
-		if k<int(p)-2: tiles[k].node.queue_free(); tiles.erase(k); light_dirty=true
+		if k < int(p) - 2:
+			world.retire_tile(k)
+			light_dirty = true
 func _process(delta):
 	if paused: return
 	if state in ["merchant", "merchant_shop", "merchant_talk", "merchant_farewell"]:
@@ -1437,6 +1483,10 @@ func _process(delta):
 			else:
 				state = "run"
 	if transitioning: return
+	if not _free_queue.is_empty():
+		var stale: Node = _free_queue.pop_back()
+		if is_instance_valid(stale):
+			stale.queue_free()
 	if hit_stop_remaining > 0:
 		hit_stop_remaining = maxf(0.0, hit_stop_remaining - delta)
 		if hit_stop_remaining > 0: return
@@ -1449,6 +1499,7 @@ func _process(delta):
 	if state not in ["title","dead","dev_end"]:
 		if layer_card_timer > 0.0:
 			layer_card_timer = maxf(0.0, layer_card_timer - dt)
+			world.warm_hall_pool_step(active_layer)
 		for i in 3: cd[i]=maxf(0.,cd[i]-dt)
 		guard=maxf(0.,guard-dt); parry=maxf(0.,parry-dt); flash=maxf(0.,flash-dt); shake=maxf(0.,shake-dt)
 		if shield_held:
@@ -1518,7 +1569,7 @@ func _process(delta):
 				shield_slot = -1
 				transition_overlay.color.a = 1.0
 				step_distance_offset += p
-				clear_outgoing_corridor()
+				clear_outgoing_corridor(true)
 				fight = -1; near = -1; projectile = -1; jt = -1; pending = 9
 				if bolt: bolt.reset()
 				treasure_index = -1; merchant_index = -1; active_merchant = null; pending_merchant_item = -1
@@ -1545,7 +1596,7 @@ func _process(delta):
 			ui.refresh()
 			return
 		elif state=="turn":
-			generate(2)
+			generate(1)
 			turn_t+=dt/.7
 			if turn_t>=1:
 				clear_outgoing_corridor()

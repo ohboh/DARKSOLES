@@ -58,6 +58,21 @@ func trigger_impact(world_pos: Vector3):
 	burst_sparks.restart()
 	burst_sparks.emitting = true
 
+func warmup(world_pos: Vector3):
+	global_position = world_pos
+	visual.visible = true
+	sparks.emitting = true
+	cast_flare.global_position = world_pos
+	cast_flare.visible = true
+	if _cast_mat:
+		_cast_mat.set_shader_parameter("grow_amount", 0.5)
+	impact_blast.global_position = world_pos
+	impact_blast.visible = true
+	if _impact_mat:
+		_impact_mat.set_shader_parameter("grow_amount", 0.5)
+	burst_sparks.restart()
+	burst_sparks.emitting = true
+
 func reset():
 	_was_active = false
 	_cast_t = 0.0

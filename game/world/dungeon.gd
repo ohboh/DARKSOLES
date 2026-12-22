@@ -147,6 +147,10 @@ var plan=[]
 var psx_material_cache: Dictionary = {}
 var _scene_cache: Dictionary = {}
 var _cached_layer: int = -1
+var _hall_pool: Array[Node3D] = []
+var _hall_pool_layer: int = -1
+const HALL_POOL_MAX := 8
+const HALL_POOL_WARM_TARGET := 6
 var jewel_beasts_spawned: int = 0
 var _last_jewel_beast_tile: int = -999
 
@@ -170,7 +174,63 @@ func _layer_enemy_keys(layer_idx: int) -> Array[String]:
 		return ["sewer_roach", "sump_ghoul", "lizardman", "sump_crawler", "foaming_mold", "atlantis", "mire_toad", "sewer_crab", "shrieker", "jewel_beast", "sump_crocodile", "hect_eye", "foot_stealer", "hippopotamus"]
 	return ["skeleton", "bloody_bone", "slime", "wraith", "bandit", "spider", "undead", "jewel_beast"]
 
+func _clear_hall_pool() -> void:
+	for node in _hall_pool:
+		if is_instance_valid(node):
+			node.queue_free()
+	_hall_pool.clear()
+	_hall_pool_layer = -1
+
+func warm_hall_pool_step(layer_idx: int) -> bool:
+	if layer_idx != _hall_pool_layer:
+		_clear_hall_pool()
+		_hall_pool_layer = layer_idx
+	if _hall_pool.size() >= HALL_POOL_WARM_TARGET:
+		return false
+	var node := corridor_scene.instantiate() as Node3D
+	add_child(node)
+	var sample_idx: int = randi_range(3, 999)
+	var sub_b: int = 1 if layer_idx >= 3 else 0
+	node.configure(sample_idx, {}, "hall", stair_drop, psx_material_cache, "", layer_idx, false, sub_b, false, {})
+	remove_child(node)
+	node.visible = false
+	_hall_pool.append(node)
+	return true
+
+func retire_tile(k: int) -> void:
+	if not tiles.has(k):
+		return
+	var t = tiles[k]
+	tiles.erase(k)
+	var node = t.get("node")
+	if not is_instance_valid(node):
+		return
+	if bool(t.get("poolable", false)) and int(t.get("layer", -1)) == gen_layer and _hall_pool.size() < HALL_POOL_MAX:
+		var enc = t.get("obj")
+		if enc != null and is_instance_valid(enc):
+			if enc.get_parent() == node:
+				node.remove_child(enc)
+			enc.queue_free()
+		t.obj = null
+		var kept_markers: Array[Marker3D] = []
+		for m in node.light_markers:
+			if is_instance_valid(m) and node.is_ancestor_of(m):
+				kept_markers.append(m)
+		node.light_markers = kept_markers
+		if node.get_parent() == self:
+			remove_child(node)
+		node.visible = false
+		if _hall_pool_layer != gen_layer:
+			_clear_hall_pool()
+			_hall_pool_layer = gen_layer
+		_hall_pool.append(node)
+	else:
+		node.queue_free()
+
 func _warm_layer(layer_idx: int) -> void:
+	if layer_idx != _hall_pool_layer:
+		_clear_hall_pool()
+		_hall_pool_layer = layer_idx
 	if layer_idx == _cached_layer:
 		return
 	_scene_cache.clear()
@@ -229,6 +289,7 @@ func is_mushroom_tile(_tile_idx: int, layer_idx: int) -> bool:
 	return layer_idx >= 3
 
 func _exit_tree():
+	_clear_hall_pool()
 	psx_material_cache.clear()
 	_scene_cache.clear()
 	preload("res://game/world/corridor.gd").clear_static_caches()
@@ -236,6 +297,7 @@ func _exit_tree():
 func reset():
 	for tile in tiles.values(): tile.node.queue_free()
 	tiles.clear()
+	_clear_hall_pool()
 	tail=0
 	last_foe=-9
 	next_j=maxi(first_junction, 9)
@@ -267,6 +329,7 @@ func enter_layer_after_pit(target_layer: int):
 func reset_to_layer(layer_idx: int, mode: String = "start", preserve_run_counters: bool = false):
 	for tile in tiles.values(): tile.node.queue_free()
 	tiles.clear()
+	_clear_hall_pool()
 	tail = 0
 	last_foe = -9
 	boss_exit_tile = -1
@@ -434,17 +497,14 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 		tail+=1
 		built+=1
 		geometry_changed.emit()
-		var node=corridor_scene.instantiate()
-		add_child(node)
-		node.position=position_at.call(n+.5)
-		node.rotation.y=heading
+		var tile_pos: Vector3 = position_at.call(n + .5)
 		var previous=tiles.get(n-1,{})
 		if not previous.is_empty():
-			node.position.y=previous.exit_height
+			tile_pos.y=previous.exit_height
 		var due=previous.get("next_transition",initial_transition)
 		var remaining:int=previous.get("stairs_remaining",0)
 		var stair_due:int=previous.get("stair_due",12)
-		var t={"terrain":"hall","exit_height":node.position.y,"next_transition":due,"stairs_remaining":0,"stair_due":stair_due,"node":node,"paths":{},"done":false,"kind":"","dead":false,"boss_leadup":false,"boss_leadup_step":-1,"is_boss":false,"boss_room":"","layer":gen_layer,"sub_biome":1 if is_mushroom_tile(n, gen_layer) else 0,"layer_arrival":-1,"layer_transition":false,"transition_from":transition_from_layer,"transition_progress":0.0,"trail_in_x":0.0,"trail_out_x":0.0,"trail_in_slope":0.0,"trail_out_slope":0.0,"trail_mid_x":0.0}
+		var t={"terrain":"hall","exit_height":tile_pos.y,"next_transition":due,"stairs_remaining":0,"stair_due":stair_due,"node":null,"paths":{},"done":false,"kind":"","dead":false,"poolable":false,"boss_leadup":false,"boss_leadup_step":-1,"is_boss":false,"boss_room":"","layer":gen_layer,"sub_biome":1 if is_mushroom_tile(n, gen_layer) else 0,"layer_arrival":-1,"layer_transition":false,"transition_from":transition_from_layer,"transition_progress":0.0,"trail_in_x":0.0,"trail_out_x":0.0,"trail_in_slope":0.0,"trail_out_slope":0.0,"trail_mid_x":0.0}
 		tiles[n]=t
 		var is_boss_exit: bool = n == boss_exit_tile
 		var boss_leadup_start: int = next_boss_tile - 1 - boss_leadup_tiles
@@ -650,7 +710,25 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 		t.trail_out_slope = trail_out_slope
 		t.trail_mid_x = _eval_hermite(0.5, trail_in_x, trail_out_x, trail_in_slope, trail_out_slope)
 		var trail_data: Dictionary = {"in_x": trail_in_x, "out_x": trail_out_x, "in_slope": trail_in_slope, "out_slope": trail_out_slope}
-		node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,cfg_kind,tile_layer,force_sewer_channel,sub_biome,is_river_end,trail_data)
+		var straight_forest: bool = (tile_layer < 2) or (absf(trail_in_x) < 0.01 and absf(trail_out_x) < 0.01 and absf(trail_in_slope) < 0.01 and absf(trail_out_slope) < 0.01)
+		var is_poolable_hall: bool = (t.terrain == "hall" and t.paths.is_empty() and not boss_zone and not is_boss_exit and not t.layer_transition and not force_sewer_channel and straight_forest and t.kind in ["", "foe"])
+		t.poolable = is_poolable_hall
+		var node: Node3D
+		if is_poolable_hall and _hall_pool_layer == tile_layer and not _hall_pool.is_empty():
+			var pick: int = randi_range(0, _hall_pool.size() - 1)
+			node = _hall_pool[pick]
+			_hall_pool.remove_at(pick)
+			node.position = tile_pos
+			node.rotation.y = heading
+			node.visible = true
+			add_child(node)
+		else:
+			node = corridor_scene.instantiate() as Node3D
+			add_child(node)
+			node.position = tile_pos
+			node.rotation.y = heading
+			node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,cfg_kind,tile_layer,force_sewer_channel,sub_biome,is_river_end,trail_data)
+		t.node = node
 		match t.kind:
 			"foe":
 				var scene: PackedScene

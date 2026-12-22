@@ -1187,9 +1187,9 @@ color = Color(0, 0, 0, 0.72)
 [node name="Heading" type="Label" parent="Pause" unique_id=543478700]
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.3
+anchor_top = 0.34
 anchor_right = 1.0
-anchor_bottom = 0.39
+anchor_bottom = 0.43
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 46
@@ -1201,9 +1201,9 @@ vertical_alignment = 1
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.04
-anchor_top = 0.39
+anchor_top = 0.43
 anchor_right = 0.96
-anchor_bottom = 0.43
+anchor_bottom = 0.47
 theme_override_colors/font_color = Color(0.82, 0.82, 0.82, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
@@ -1215,36 +1215,36 @@ vertical_alignment = 1
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.22
-anchor_top = 0.435
+anchor_top = 0.48
 anchor_right = 0.78
-anchor_bottom = 0.492
+anchor_bottom = 0.537
 text = "Resume"
 
 [node name="PsxToggle" parent="Pause" unique_id=1908911188 instance=ExtResource("action_button")]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.22
-anchor_top = 0.506
+anchor_top = 0.551
 anchor_right = 0.78
-anchor_bottom = 0.563
+anchor_bottom = 0.608
 text = "PSX Filter: TRUE PSX"
 
 [node name="BilinearToggle" parent="Pause" instance=ExtResource("action_button")]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.22
-anchor_top = 0.577
+anchor_top = 0.622
 anchor_right = 0.78
-anchor_bottom = 0.634
+anchor_bottom = 0.679
 text = "Bilinear: ON"
 
 [node name="Restart" parent="Pause" unique_id=522419950 instance=ExtResource("action_button")]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.22
-anchor_top = 0.648
+anchor_top = 0.693
 anchor_right = 0.78
-anchor_bottom = 0.705
+anchor_bottom = 0.75
 text = "Restart"
 
 [node name="DevPanel" type="Control" parent="Pause"]
@@ -1258,9 +1258,9 @@ mouse_filter = 2
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.08
-anchor_top = 0.715
+anchor_top = 0.045
 anchor_right = 0.92
-anchor_bottom = 0.742
+anchor_bottom = 0.07
 theme_override_colors/font_color = Color(0.68, 0.68, 0.68, 1)
 theme_override_font_sizes/font_size = 14
 text = "DEV"
@@ -1271,9 +1271,9 @@ vertical_alignment = 1
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.06
-anchor_top = 0.746
+anchor_top = 0.074
 anchor_right = 0.94
-anchor_bottom = 0.806
+anchor_bottom = 0.132
 theme_override_constants/separation = 8
 
 [node name="Gaol" parent="Pause/DevPanel/Row1" instance=ExtResource("action_button")]
@@ -1300,9 +1300,9 @@ text = "Gloom"
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.06
-anchor_top = 0.816
+anchor_top = 0.142
 anchor_right = 0.94
-anchor_bottom = 0.876
+anchor_bottom = 0.2
 theme_override_constants/separation = 8
 
 [node name="Boss" parent="Pause/DevPanel/Row2" instance=ExtResource("action_button")]
@@ -1329,9 +1329,9 @@ text = "Boost"
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.06
-anchor_top = 0.886
+anchor_top = 0.21
 anchor_right = 0.94
-anchor_bottom = 0.946
+anchor_bottom = 0.268
 theme_override_constants/separation = 8
 
 [node name="GodMode" parent="Pause/DevPanel/Row3" instance=ExtResource("action_button")]
@@ -1350,9 +1350,9 @@ visible = false
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.44
-anchor_top = 0.56
+anchor_top = 0.274
 anchor_right = 0.94
-anchor_bottom = 0.88
+anchor_bottom = 0.594
 theme_override_styles/panel = SubResource("panel_bg")
 
 [node name="Frame" type="Control" parent="Pause/DevPanel/ItemMenu"]

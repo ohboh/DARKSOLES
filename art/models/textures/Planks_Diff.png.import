@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2gw850ymxgx5"
-path="res://.godot/imported/Planks_Diff.png-8492ab36605ee17a05b8c77cae06472c.ctex"
+path.s3tc="res://.godot/imported/Planks_Diff.png-8492ab36605ee17a05b8c77cae06472c.s3tc.ctex"
+path.etc2="res://.godot/imported/Planks_Diff.png-8492ab36605ee17a05b8c77cae06472c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={}
 
 [deps]
 
 source_file="res://art/models/textures/Planks_Diff.png"
-dest_files=["res://.godot/imported/Planks_Diff.png-8492ab36605ee17a05b8c77cae06472c.ctex"]
+dest_files=["res://.godot/imported/Planks_Diff.png-8492ab36605ee17a05b8c77cae06472c.s3tc.ctex", "res://.godot/imported/Planks_Diff.png-8492ab36605ee17a05b8c77cae06472c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -41,4 +43,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -185,7 +185,8 @@ var glow_fade := 1.0
 @onready var _base_fast_unblockable_chance: float = fast_unblockable_chance
 @onready var _base_dregs_reward: int = dregs_reward
 
-const BURN_FX_SCENE: PackedScene = preload("res://game/enemies/burn_fx.tscn")
+const BURN_FX_PATH := "res://game/enemies/burn_fx.tscn"
+static var _burn_fx_scene: PackedScene = null
 var burn_ticks: int = 0
 var burn_timer: float = 0.0
 var burn_interval: float = 1.4
@@ -209,8 +210,11 @@ func apply_burn(ticks: int, interval: float, dmg: int = 1) -> void:
 	burn_timer = burn_interval
 	_burn_flash = 0.35
 	if _burn_fx == null or not is_instance_valid(_burn_fx):
-		_burn_fx = BURN_FX_SCENE.instantiate() as Node3D
-		add_child(_burn_fx)
+		if _burn_fx_scene == null and ResourceLoader.exists(BURN_FX_PATH):
+			_burn_fx_scene = load(BURN_FX_PATH) as PackedScene
+		if _burn_fx_scene != null:
+			_burn_fx = _burn_fx_scene.instantiate() as Node3D
+			add_child(_burn_fx)
 
 func advance_burn(dt: float) -> int:
 	if burn_ticks <= 0 or hp <= 0 or talking:

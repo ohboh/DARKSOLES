@@ -1,31 +1,46 @@
 extends Control
 
+const ICONS := {
+	"Slash": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Sword-1.png"),
+	"Sword": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Sword-1.png"),
+	"Sword Parry": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Skill_20.png"),
+	"Parry": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Skill_20.png"),
+	"Shield": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Shield.png"),
+	"Shield Bash": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Skill_23.png"),
+	"Shield Parry": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Buckler.png"),
+	"Fireball": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Flame.png"),
+	"Mend": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Skill_16.png"),
+	"Banish": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Skill_25.png"),
+	"Prayer": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Skill_04.png"),
+	"Plead": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Hand.png"),
+	"Reason": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Eye_Open.png"),
+	"Threaten": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Skull.png"),
+}
+
+const FALLBACK_ICON: Texture2D = preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Sparkles.png")
+
 var action := "Sword":
 	set(value):
-		if action!=value:
-			action=value
+		if action != value:
+			action = value
 			queue_redraw()
 
+func _ready():
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
 func _draw():
-	draw_set_transform(size*.5,0,Vector2.ONE)
-	var col=Color.WHITE
-	match action:
-		"Slash","Sword","Sword Parry","Parry":
-			for d in ([-1,1] if action in ["Parry","Sword Parry"] else [1]):
-				draw_line(Vector2(-10*d,13),Vector2(11*d,-16),col,3)
-				draw_line(Vector2(-13*d,2),Vector2(0,11),col,3)
-		"Shield","Shield Bash","Shield Parry":
-			draw_polyline(PackedVector2Array([Vector2(-13,-12),Vector2(13,-12),Vector2(11,4),Vector2(0,16),Vector2(-11,4),Vector2(-13,-12)]),col,3)
-		"Fireball":
-			draw_colored_polygon(PackedVector2Array([Vector2(-9,4),Vector2(4,-17),Vector2(10,3),Vector2(0,12)]),col)
-		"Banish":
-			draw_line(Vector2(0, -15), Vector2(0, 15), col, 3)
-			draw_line(Vector2(-10, -5), Vector2(10, -5), col, 3)
-		"Prayer":
-			draw_line(Vector2(0, -14), Vector2(0, 14), col, 3)
-			draw_line(Vector2(-10, -4), Vector2(10, -4), col, 3)
-			for sx in [-1, 1]:
-				for sy in [-1, 1]:
-					draw_line(Vector2(6 * sx, -4 + 6 * sy), Vector2(10 * sx, -4 + 10 * sy), col, 2)
-		_:
-			draw_polyline(PackedVector2Array([Vector2(0,-15),Vector2(11,0),Vector2(0,15),Vector2(-11,0),Vector2(0,-15)]),col,3)
+	if action.is_empty():
+		return
+	var tex: Texture2D = ICONS.get(action, FALLBACK_ICON)
+	if tex == null:
+		return
+	var ts: Vector2 = tex.get_size()
+	if ts.x <= 0.0 or ts.y <= 0.0:
+		return
+	var avail := Vector2(maxf(1.0, size.x - 8.0), maxf(1.0, size.y - 8.0))
+	var sc: float = minf(avail.x / ts.x, avail.y / ts.y)
+	var draw_size: Vector2 = ts * sc
+	var pos: Vector2 = (size - draw_size) * 0.5
+	draw_texture_rect(tex, Rect2(pos + Vector2(1.5, 2.0), draw_size), false, Color(0.0, 0.0, 0.0, 0.55))
+	draw_texture_rect(tex, Rect2(pos, draw_size), false, Color(0.98, 0.96, 0.91, 1.0))

@@ -186,15 +186,17 @@ func refresh():
 			var slot: Button = _play_slots[i]
 			slot.disabled = run.state in ["talk_reply", "defeat_farewell"]
 			var caption: Label = _play_captions[i]
-			caption.anchor_top = 0.0 if talking else 0.57391304
-			caption.anchor_bottom = 1.0 if talking else 0.95652174
+			caption.anchor_top = 0.62
+			caption.anchor_bottom = 0.92
 			caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			if talking:
 				var tcap: String = ["Plead", "Reason", "Threaten"][i]
 				if _last_slot_captions[i] != tcap:
 					_last_slot_captions[i] = tcap
 					caption.text = tcap
-				_play_icons[i].visible = false
+				_play_icons[i].visible = true
+				if _play_icons[i].action != tcap:
+					_play_icons[i].action = tcap
 				_play_cooldowns[i].visible = false
 				slot.modulate = Color.WHITE
 				continue
@@ -210,7 +212,7 @@ func refresh():
 			cover.visible = run.cd[i] > 0
 			if cover.visible:
 				var total_cd: float = maxf(0.01, run.slot_cooldown(i))
-				cover.anchor_top = 1.0 - run.cd[i] / total_cd
+				cover.anchor_top = lerpf(0.96, 0.04, clampf(run.cd[i] / total_cd, 0.0, 1.0))
 			var is_held: bool = bool(run.shield_held and run.shield_slot == i)
 			if is_held:
 				slot.modulate = Color(0.82, 0.94, 1.05)

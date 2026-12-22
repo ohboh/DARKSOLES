@@ -5,8 +5,7 @@
 [ext_resource type="Script" uid="uid://vnkrtbn1oa6r" path="res://game/ui/hud.gd" id="hud"]
 [ext_resource type="Script" uid="uid://mirg2jirk2xx" path="res://game/ui/action_icon.gd" id="icon"]
 [ext_resource type="PackedScene" uid="uid://bmtlfjw36bt6t" path="res://game/ui/bottom_row.tscn" id="row"]
-[ext_resource type="Shader" uid="uid://kg5myr7vihrj" path="res://game/rendering/shaders/soul_icon.gdshader" id="soul_shader"]
-[ext_resource type="Texture2D" uid="uid://cafmhopuabbx7" path="res://art/sprites/Identified Monster Ver.21/Soul.jpg" id="soul_tex"]
+[ext_resource type="Texture2D" path="res://art/icons/CoMiGoFantasyIcons/PNG_White/Dust.png" id="dust_icon"]
 [ext_resource type="Script" path="res://game/ui/hand_frame.gd" id="hand_frame"]
 [ext_resource type="Texture2D" path="res://art/icons/CoMiGoFantasyIcons/PNG_White/Frame_05.png" id="frame_slot"]
 [ext_resource type="Texture2D" path="res://art/icons/CoMiGoFantasyIcons/PNG_White/Boots_02.png" id="boots_icon"]
@@ -69,9 +68,6 @@ Button/styles/normal = SubResource("button")
 Button/styles/pressed = SubResource("button_pressed")
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
-
-[sub_resource type="ShaderMaterial" id="soul_mat"]
-shader = ExtResource("soul_shader")
 
 [node name="HUD" type="Control" unique_id=350266425]
 layout_mode = 3
@@ -740,12 +736,12 @@ mouse_filter = 2
 alignment = 1
 
 [node name="SoulIcon" type="TextureRect" parent="DregsBar" unique_id=1544961678]
-texture_filter = 1
-material = SubResource("soul_mat")
+modulate = Color(0.92, 0.9, 0.84, 0.95)
+texture_filter = 2
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("soul_tex")
+texture = ExtResource("dust_icon")
 expand_mode = 1
 stretch_mode = 5
 

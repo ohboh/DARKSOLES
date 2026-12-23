@@ -246,11 +246,16 @@ func refresh():
 	$PauseButton.visible=not showing_title_card and run.state not in ["title","dead","dev_end","pit_jump"] and not run.paused
 	$Pause.visible=run.paused
 	if $Pause.visible:
+		$Pause/DevPanel.visible = run.dev_hotkeys_enabled
+		var picking_item: bool = $Pause/DevPanel/ItemMenu.is_visible_in_tree()
+		$Pause/Heading.visible = not picking_item
+		$Pause/Stats.visible = not picking_item
 		var psx_label: String = "PSX Filter: TRUE PSX" if run.visual_mode == run.VisualMode.TRUE_PSX else ("PSX Filter: PSX" if run.visual_mode == run.VisualMode.PSX else "PSX Filter: OFF")
 		var bilinear_label: String = "Bilinear: ON" if run.bilinear_filtering else "Bilinear: OFF"
 		var pause_labels: Array[String] = ["Resume", psx_label, bilinear_label, "Restart"]
 		var pause_buttons: Array[Button] = [$Pause/Resume, $Pause/PsxToggle, $Pause/BilinearToggle, $Pause/Restart]
 		for i in pause_buttons.size():
+			pause_buttons[i].visible = not picking_item
 			if _pause_cursor:
 				pause_buttons[i].text = ("> " + pause_labels[i] + " <") if i == _pause_index else pause_labels[i]
 				pause_buttons[i].modulate = Color.WHITE if i == _pause_index else Color(0.65, 0.65, 0.65)
@@ -258,11 +263,10 @@ func refresh():
 				pause_buttons[i].text = pause_labels[i]
 				pause_buttons[i].modulate = Color.WHITE
 		$Pause/Stats.text=run.stats_summary()
-		$Pause/DevPanel.visible = run.dev_hotkeys_enabled
 		var god_btn: Button = $Pause/DevPanel/Row3/GodMode
 		god_btn.text = "God: ON" if run.god_mode else "God: OFF"
 		god_btn.modulate = Color(1.0, 0.88, 0.52) if run.god_mode else Color.WHITE
-		$Pause/DevPanel/Row3/ItemToggle.text = "Add Item -" if $Pause/DevPanel/ItemMenu.visible else "Add Item +"
+		$Pause/DevPanel/Row3/ItemToggle.text = "Close Items" if picking_item else "Add Item +"
 	else:
 		_pause_cursor = false
 		_pause_index = 0
@@ -402,6 +406,7 @@ func _press_space():
 	refresh()
 
 func _move_pause(delta: int):
+	if $Pause/DevPanel/ItemMenu.is_visible_in_tree(): return
 	_pause_index = posmod(_pause_index + delta, 4)
 	_pause_cursor = true
 	if run.audio:
@@ -409,6 +414,7 @@ func _move_pause(delta: int):
 	refresh()
 
 func _activate_pause():
+	if $Pause/DevPanel/ItemMenu.is_visible_in_tree(): return
 	match _pause_index:
 		0:
 			run.toggle_pause()

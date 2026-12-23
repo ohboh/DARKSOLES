@@ -400,8 +400,11 @@ func update_loaded_bolt():
 	var back := rail.basis.y.normalized()
 	var up := rail.basis.z.normalized()
 	var origin := rail.origin + up * (0.041 + 0.085 * (1.0 - reload_progress)) - back * 0.018
-	loaded_bolt.global_transform = Transform3D(Basis.looking_at(-back, up), origin)
-	loaded_bolt.scale = Vector3(2.0, 2.0, 1.0) if heavy_bolt else Vector3(1.45, 1.45, 1.0)
+	# Apply thickness in bolt space before the mirrored hand transforms it.
+	var thickness := 2.0 if heavy_bolt else 1.45
+	var orientation := Basis.looking_at(-back, up)
+	var bolt_basis := orientation * Basis.from_scale(Vector3(thickness, thickness, 1.0))
+	loaded_bolt.global_transform = Transform3D(bolt_basis, origin)
 
 func animate(run, dt):
 	var atk_mult: float = run.attack_speed_multiplier()

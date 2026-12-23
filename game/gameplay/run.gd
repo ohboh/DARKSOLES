@@ -704,7 +704,7 @@ func launch_bolt(hand: int, heavy: bool):
 	arrow.scale = Vector3(2.5, 2.5, 1.6) if heavy else Vector3(1.6, 1.6, 1.25)
 	flying_bolts.append({"node": arrow, "start": start, "end": destination, "index": near,
 		"target": target, "heavy": heavy, "progress": 0.0})
-	audio.play("swing")
+	audio.play("heavy_release" if heavy else "bolt_release")
 
 func advance_bolts(dt: float):
 	for i in range(flying_bolts.size() - 1, -1, -1):
@@ -736,17 +736,19 @@ func resolve_weapon_strike(action: StringName, hand: int):
 		&"mend":
 			hp = mini(maximum, hp + cam.flask_healing)
 			say("Mended")
-			audio.play("heal")
+			audio.play("mend")
 			return
 		&"fire", &"heavy_bolt":
 			launch_bolt(hand, action == &"heavy_bolt")
 			return
-	if fight < 0: return
+	if fight < 0 or not tiles.has(fight) or tiles[fight].dead: return
 	match action:
 		&"swing":
+			audio.play("branch_hit")
 			hit(fight, 2 + bonus_damage + _roll_luck_bonus())
 		&"crush":
-			hit(fight, 3 + bonus_damage, 0.5)
+			audio.play("crush_hit")
+			hit(fight, 3 + bonus_damage, cam.crush_stun)
 		&"sword":
 			slash = .18
 			var crit: int = _roll_luck_bonus()

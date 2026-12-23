@@ -50,6 +50,16 @@ const DEFAULT_EVENT_LEVELS := {
 	"dodge_success": -8.0,
 }
 const SOUNDS = {
+	"bolt_release": preload("res://sfx/weapons/bolt_release.wav"),
+	"heavy_release": preload("res://sfx/weapons/heavy_release.wav"),
+	"draw_string": preload("res://sfx/weapons/draw_string.wav"),
+	"seat_bolt": preload("res://sfx/weapons/seat_bolt.wav"),
+	"tome_open": preload("res://sfx/weapons/tome_open.wav"),
+	"mend": preload("res://sfx/weapons/mend.wav"),
+	"branch_swing": preload("res://sfx/weapons/branch_swing.wav"),
+	"branch_crush": preload("res://sfx/weapons/branch_crush.wav"),
+	"branch_hit": preload("res://sfx/weapons/branch_hit.wav"),
+	"crush_hit": preload("res://sfx/weapons/crush_hit.wav"),
 	"step": preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_1.wav"),
 	"draw": preload("res://addons/soundza_game_sfx_starter/swords_melee/sword_unsheathe_2.wav"),
 	"swing": [
@@ -118,7 +128,7 @@ const SOUNDS = {
 		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/DSGNStngr-USABLE_Potion Use 02_GNOMO_WLDP.wav"),
 	],
 	"shrine": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/UI & Interaction/DSGNStngr-USABLE_Vitality Pickup 01_GNOMO_WLDP.wav"),
-	"cast": preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/MAGSpel-MAGIC_Fireball Cast 01_GNOMO_WLDP.wav"),
+	"cast": preload("res://sfx/weapons/fireball_launch.wav"),
 	"fire_hit": [
 		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/MAGSpel-MAGIC_Fireball Impact 01_GNOMO_WLDP.wav"),
 		preload("res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/MAGSpel-MAGIC_Fireball Impact 02_GNOMO_WLDP.wav"),

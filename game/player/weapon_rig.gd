@@ -51,7 +51,7 @@ const IMPACTS := {
 	"Crossbow_Fire": [&"fire", 0.08],
 	"Branch_Swing": [&"swing", 0.14],
 	"Branch_SwingLeft": [&"swing", 0.14],
-	"Branch_Crush": [&"crush", 0.38],
+	"Branch_Crush": [&"crush", 16.0 / 24.0],
 }
 var branch_left := false
 var heavy_bolt := false
@@ -124,6 +124,8 @@ func _ready():
 					impact = IMPACTS[clip][1]
 				var track := animation.add_track(Animation.TYPE_METHOD)
 				animation.track_set_path(track, NodePath(".."))
+				if clip == &"Branch_Crush":
+					animation.track_insert_key(track, 0.51, {"method": &"play_weapon_sound", "args": ["branch_crush"]})
 				animation.track_insert_key(track, clampf(impact, 0.0, animation.length), {"method": &"emit_strike", "args": [action]})
 			library.add_animation(clip, animation)
 		player.add_animation_library("", library)
@@ -257,15 +259,20 @@ func finish_action(clip: StringName, side: int):
 	else:
 		hold_idle(side)
 
+func play_weapon_sound(event: String):
+	get_tree().call_group("game_audio", "play", event)
+
 func play_clip(side: int, clip: StringName):
 	if players[side].has_animation(clip):
 		# Blending between mirrored Branch poses would scale the mesh through zero.
 		var blend := 0.04
 		if side == 5 and players[side].assigned_animation.ends_with("Left") != clip.ends_with("Left"):
 			blend = 0.0
-		players[side].play(clip, blend)
-		if clip in sword_slashes: get_tree().call_group("game_audio", "play", "swing")
-		elif clip == shield_bash: get_tree().call_group("game_audio", "play", "bash")
+		players[side].play(clip, blend, 1.25 if clip == &"Branch_Crush" else 1.0)
+		if clip in sword_slashes: play_weapon_sound("swing")
+		elif clip == shield_bash: play_weapon_sound("bash")
+		elif clip in [&"Tome_Open", &"Tome_Mend"]: play_weapon_sound("tome_open")
+		elif clip in [&"Branch_Swing", &"Branch_SwingLeft"]: play_weapon_sound("branch_swing")
 
 func _shield_hold_position() -> float:
 	if players.size() > 1 and players[1].has_animation(shield_use):
@@ -341,7 +348,6 @@ func cue(action: StringName, has_left: bool):
 		&"mend": play_clip(3, &"Tome_Mend")
 		&"swing":
 			play_clip(5, &"Branch_SwingLeft" if branch_left else &"Branch_Swing")
-			get_tree().call_group("game_audio", "play", "swing")
 		&"crush":
 			branch_left = false
 			play_clip(5, &"Branch_Crush")
@@ -419,6 +425,12 @@ func advance_crossbow(dt: float):
 		player.advance(maxf(0.0, target - player.current_animation_position))
 	if player.current_animation == &"Crossbow_Reload":
 		var progress := clampf((elapsed - _fire_duration) / (reload_duration - _fire_duration), 0.0, 1.0)
+		# Seeking skips method tracks. Trigger each mechanical sound on crossing.
+		var previous := player.current_animation_position / player.current_animation_length
+		if previous < 0.08 and progress >= 0.08:
+			play_weapon_sound("draw_string")
+		if previous < 0.90 and progress >= 0.90:
+			play_weapon_sound("seat_bolt")
 		player.seek(player.current_animation_length * progress, true)
 	if reload_remaining <= 0.0:
 		finish_action(&"Crossbow_Reload", 4)

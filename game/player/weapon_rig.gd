@@ -422,7 +422,8 @@ func update_loaded_bolt():
 	var rail := bow_skeleton.global_transform * bow_skeleton.get_bone_global_pose(rail_bone)
 	var back := rail.basis.y.normalized()
 	var up := rail.basis.z.normalized()
-	var origin := rail.origin + up * (0.041 + 0.085 * (1.0 - reload_progress)) - back * 0.018
+	# Slide along the rail from the muzzle to the catch in either hand.
+	var origin := rail.origin + up * 0.041 - back * lerpf(0.208, 0.018, reload_progress)
 	# Apply thickness in bolt space before the mirrored hand transforms it.
 	var thickness := 2.0 if heavy_bolt else 1.45
 	var orientation := Basis.looking_at(-back, up)

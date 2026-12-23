@@ -150,13 +150,14 @@ func show_weapon(kind: String):
 	var source=preload("res://art/models/weapons_runtime.glb").instantiate()
 	var mesh_name="Sword" if kind=="sword" else ("Shield" if kind=="shield" else "Cross")
 	for mesh in source.find_children("*","MeshInstance3D"):
-		var matches: bool = mesh.name == mesh_name or (kind == "cross" and mesh.name == "post_01")
-		if not matches: continue
+		if mesh.name != mesh_name: continue
 		var model:=MeshInstance3D.new()
 		model.mesh=mesh.mesh
 		if kind == "cross":
+			# Preserve the imported proportions and fit the upright cross to the preview.
 			model.rotation = Vector3(0.0, PI * 0.5, PI)
-			model.scale = Vector3.ONE * 2.0
+			var imported_scale: Vector3 = mesh.scale.abs()
+			model.scale = imported_scale * (0.36 / (imported_scale.y * mesh.get_aabb().size.y))
 			model.position = -(model.basis * mesh.get_aabb().get_center())
 		else:
 			model.position=-mesh.get_aabb().get_center()

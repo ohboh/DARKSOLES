@@ -186,6 +186,9 @@ func start_run():
 	players[0].advance(0)
 
 func finish_action(clip: StringName, side: int):
+	if clip == &"Tome_Open":
+		hold_idle(side)
+		return
 	if side == 4 and clip == &"Crossbow_Fire":
 		players[side].play(&"Crossbow_Reload", 0.0)
 		return
@@ -250,7 +253,11 @@ func finish_action(clip: StringName, side: int):
 
 func play_clip(side: int, clip: StringName):
 	if players[side].has_animation(clip):
-		players[side].play(clip, 0.04)
+		# Blending between mirrored Branch poses would scale the mesh through zero.
+		var blend := 0.04
+		if side == 5 and players[side].assigned_animation.ends_with("Left") != clip.ends_with("Left"):
+			blend = 0.0
+		players[side].play(clip, blend)
 		if clip in sword_slashes: get_tree().call_group("game_audio", "play", "swing")
 		elif clip == shield_bash: get_tree().call_group("game_audio", "play", "bash")
 

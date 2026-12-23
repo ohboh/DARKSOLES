@@ -7,4 +7,4 @@ extends Node3D
 @export_range(1, 10) var heal_amount := 2
 @export var heal_message := "Found wraps (+%d HP)"
 
-@export var weapon_pool: Array[String] = ["sword", "shield", "tome", "cross"]
+@export var weapon_pool: Array[String] = ["sword", "shield", "tome", "cross", "crossbow", "branch"]

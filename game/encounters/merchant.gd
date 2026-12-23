@@ -5,7 +5,7 @@ extends Node3D
 @export var layer_index := 0
 @export var hostile_scene: PackedScene = preload("res://game/enemies/prophet_enemy.tscn")
 @export var flees_when_threatened := false
-@export var weapon_pool: Array[String] = ["sword", "shield", "tome", "cross"]
+@export var weapon_pool: Array[String] = ["sword", "shield", "tome", "cross", "crossbow", "branch"]
 
 @export_group("Eccentric Dialogue")
 @export var greetings := PackedStringArray([
@@ -57,6 +57,8 @@ const WEAPON_META := {
 	"sword": {"name": "Broken Sword", "subtitle": "Slash / Parry", "cost": 10},
 	"shield": {"name": "Shield", "subtitle": "Guard / Bash / Parry", "cost": 10},
 	"tome": {"name": "Dusty Tome", "subtitle": "Fireball / Mend", "cost": 12},
+	"crossbow": {"name": "Crossbow", "subtitle": "Fire / Auto-reload", "cost": 14},
+	"branch": {"name": "Heavy Branch", "subtitle": "Two hands / Swing / Crush", "cost": 14},
 	"cross": {"name": "Stick Cross", "subtitle": "Banish / Prayer", "cost": 12},
 }
 

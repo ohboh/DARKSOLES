@@ -30,7 +30,10 @@ func cast_origin(hand: int, cam: Camera3D) -> Vector3:
 	if hand >= 0 and hand < rigs.size():
 		var book = rigs[hand].book_armature
 		if book != null and is_instance_valid(book):
-			return (book as Node3D).global_position - cam.global_basis.z * 0.24 + cam.global_basis.y * 0.04
+			var skeleton := book.get_node("Skeleton3D") as Skeleton3D
+			var spine := skeleton.find_bone("_rootJoint")
+			if spine >= 0:
+				return skeleton.to_global(skeleton.get_bone_global_pose(spine).origin) - cam.global_basis.z * 0.04
 	var side_x: float = -0.22 if hand == 1 else 0.22
 	return cam.global_position + cam.global_basis * Vector3(side_x, -0.22, -0.45)
 

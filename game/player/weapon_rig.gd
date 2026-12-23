@@ -39,24 +39,25 @@ var shield_holding := false
 @export var cross_heal: StringName = &"Cross_Heal"
 @export var cross_return: StringName = &"Cross_toIdle"
 var players: Array[AnimationPlayer] = []
-@export_enum("sword", "shield", "tome", "cross") var weapon_kind := "sword":
+@export_enum("sword", "shield", "tome", "cross", "crossbow", "branch") var weapon_kind := "sword":
 	set(value):
 		weapon_kind = value
 		if is_inside_tree():
 			_sync_visible_weapon()
-var gesture_action: StringName = &""
-var gesture_time := 0.0
-var gesture_duration := 0.0
+const SIDES := ["Sword", "Shield", "Cross", "Tome", "Crossbow", "Branch"]
+const IMPACTS := {
+	"Tome_Open": [&"fireball", 0.42],
+	"Tome_Mend": [&"mend", 0.5],
+	"Crossbow_Fire": [&"fire", 0.08],
+	"Branch_Swing": [&"swing", 0.14],
+	"Branch_SwingLeft": [&"swing", 0.14],
+	"Branch_Crush": [&"crush", 0.38],
+}
+var branch_left := false
 var next_slash := 0
 var intro_stage := 0
 @export var sword_draw: StringName = &"Sword_Draw"
 var book_armature: Node3D
-var book_rest_transform := Transform3D.IDENTITY
-var book_player: AnimationPlayer
-var book_state := "idle"
-var book_hold_timer := 0.0
-var book_playback_speed := 1.0
-
 func _ready():
 	var rig = $Rig
 	var camera: Camera3D = rig.get_node_or_null("Camera")
@@ -73,16 +74,11 @@ func _ready():
 		var factor := tan(deg_to_rad(gameplay_camera.fov)*0.5) / tan(deg_to_rad(rig_cam_fov)*0.5)
 		rig.transform = Transform3D(Basis.from_scale(Vector3(factor, factor, 1)), Vector3.ZERO) * rig.transform
 	rig.position += view_offset
-	book_armature = rig.get_node_or_null("Book_armature") as Node3D
-	if book_armature:
-		book_armature.scale *= 0.52
-		book_armature.rotate_y(deg_to_rad(-112.0))
-		book_armature.position = Vector3(0.06, 0.045, -0.102)
-		book_rest_transform = book_armature.transform
+	book_armature = rig.get_node("Tome_armature")
 	if Engine.is_editor_hint():
 		_sync_visible_weapon()
 		var preview: AnimationPlayer = rig.get_node("AnimationPlayer")
-		preview.play("OpenBook" if weapon_kind == "tome" else ("Sword_Idle" if weapon_kind == "sword" else ("Cross_Idle" if weapon_kind == "cross" else "Shield_Idle")))
+		preview.play(weapon_kind.capitalize() + "_Idle")
 		preview.seek(0, true)
 		preview.pause()
 		return
@@ -92,25 +88,28 @@ func _ready():
 		camera.queue_free()
 	var source: AnimationPlayer = rig.get_node("AnimationPlayer")
 	source.active = false
-	for side in ["Sword", "Shield", "Cross"]:
+	for side in SIDES:
 		var player := AnimationPlayer.new()
 		player.name = side + "Animations"
 		rig.add_child(player)
 		player.root_node = NodePath("..")
 		var library := AnimationLibrary.new()
 		for clip in source.get_animation_list():
-			if not clip.begins_with(side): continue
+			if not clip.begins_with(side + "_"): continue
 			var animation: Animation = source.get_animation(clip).duplicate()
 			for track in range(animation.get_track_count()-1, -1, -1):
 				if not str(animation.track_get_path(track)).begins_with(side+"_armature/"):
 					animation.remove_track(track)
 			var slash_index := sword_slashes.find(clip)
-			if slash_index >= 0 or clip == shield_bash:
+			if slash_index >= 0 or clip == shield_bash or IMPACTS.has(clip):
 				var impact := bash_impact_time
 				var action: StringName = &"shield_bash"
 				if slash_index >= 0:
 					impact = slash_impact_times[mini(slash_index, slash_impact_times.size()-1)] if not slash_impact_times.is_empty() else animation.length * 0.5
 					action = &"sword"
+				if IMPACTS.has(clip):
+					action = IMPACTS[clip][0]
+					impact = IMPACTS[clip][1]
 				var track := animation.add_track(Animation.TYPE_METHOD)
 				animation.track_set_path(track, NodePath(".."))
 				animation.track_insert_key(track, clampf(impact, 0.0, animation.length), {"method": &"emit_strike", "args": [action]})
@@ -118,21 +117,6 @@ func _ready():
 		player.add_animation_library("", library)
 		players.append(player)
 		player.animation_finished.connect(finish_action.bind(players.size()-1))
-	if book_armature:
-		book_player = AnimationPlayer.new()
-		book_player.name = "BookAnimations"
-		rig.add_child(book_player)
-		book_player.root_node = NodePath("..")
-		var book_library := AnimationLibrary.new()
-		for clip in ["OpenBook", "CloseBook"]:
-			if not source.has_animation(clip): continue
-			var anim: Animation = source.get_animation(clip).duplicate()
-			for track in range(anim.get_track_count() - 1, -1, -1):
-				if not str(anim.track_get_path(track)).begins_with("Book_armature/"):
-					anim.remove_track(track)
-			book_library.add_animation(clip, anim)
-		book_player.add_animation_library("", book_library)
-		book_player.animation_finished.connect(_on_book_animation_finished)
 	var tome_fallback_tex := preload("res://art/models/textures/Base_albedo.jpg")
 	for mesh in rig.find_children("*", "MeshInstance3D"):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -156,7 +140,7 @@ func _ready():
 		material.next_pass = outline if outlines_enabled else null
 		mesh.material_override = material
 	rest_transform = transform
-	for side in ["Sword", "Shield", "Cross"]:
+	for side in SIDES:
 		var root := rig.get_node_or_null(side + "_armature") as Node3D
 		if root:
 			weapon_roots.append(root)
@@ -166,7 +150,9 @@ func emit_strike(action: StringName):
 	strike.emit(action)
 
 func hold_idle(side: int):
-	var clip: StringName = &"Sword_Idle" if side == 0 else (&"Shield_Idle" if side == 1 else &"Cross_Idle")
+	var clip: StringName = SIDES[side] + "_Idle"
+	if side == 5 and branch_left:
+		clip = &"Branch_IdleLeft"
 	if side >= players.size() or not players[side].has_animation(clip): return
 	# Apply the idle immediately before pausing, without retaining the previous blend.
 	players[side].play(clip, 0.0)
@@ -189,6 +175,20 @@ func start_run():
 	players[0].advance(0)
 
 func finish_action(clip: StringName, side: int):
+	if side == 4 and clip == &"Crossbow_Fire":
+		players[side].play(&"Crossbow_Reload", 0.0)
+		return
+	if side == 5 and clip in [&"Branch_Swing", &"Branch_SwingLeft"]:
+		branch_left = clip == &"Branch_Swing"
+		hold_idle(side)
+		return
+	if side >= 3:
+		var recovery: StringName = SIDES[side] + "_toIdle"
+		if side != 4 and clip != recovery:
+			play_clip(side, recovery)
+		else:
+			hold_idle(side)
+		return
 	if intro_stage > 0:
 		if side == 2:
 			hold_idle(2)
@@ -274,6 +274,10 @@ func set_shield_hold(holding: bool):
 			elif not p.is_playing() and p.current_animation != &"Shield_Idle":
 				play_clip(1, shield_return)
 
+func busy() -> bool:
+	var side := SIDES.find(weapon_kind.capitalize())
+	return side >= 3 and players[side].is_playing()
+
 func cue(action: StringName, has_left: bool):
 	if intro_stage > 0: return
 	match action:
@@ -291,66 +295,25 @@ func cue(action: StringName, has_left: bool):
 			if has_left: play_clip(1, shield_bash)
 		&"blocked":
 			if has_left: play_clip(1, shield_parry)
-		&"fireball", &"mend":
-			gesture_action = action
-			gesture_time = 0.0
-			gesture_duration = 0.62
-			_play_book_cast()
+		&"fireball": play_clip(3, &"Tome_Open")
+		&"mend": play_clip(3, &"Tome_Mend")
+		&"fire": play_clip(4, &"Crossbow_Fire")
+		&"swing":
+			play_clip(5, &"Branch_SwingLeft" if branch_left else &"Branch_Swing")
+			get_tree().call_group("game_audio", "play", "swing")
+		&"crush":
+			branch_left = false
+			play_clip(5, &"Branch_Crush")
 		&"banish":
 			if players.size() > 2: play_clip(2, cross_banish)
 		&"prayer":
 			if players.size() > 2: play_clip(2, cross_heal)
 
-func _play_book_cast():
-	if book_player == null or not book_player.has_animation("OpenBook"):
-		return
-	var anim := book_player.get_animation("OpenBook")
-	book_state = "opening"
-	book_hold_timer = 0.0
-	book_player.speed_scale = book_playback_speed * maxf(1.0, anim.length / 0.25)
-	book_player.play("OpenBook", 0.02)
-
-func _on_book_animation_finished(clip: StringName):
-	if book_state == "opening" and clip == &"OpenBook":
-		book_state = "hold"
-		book_hold_timer = 0.18
-		book_player.pause()
-	elif book_state == "closing" and clip == &"CloseBook":
-		_reset_book_pose()
-
-func _reset_book_pose():
-	book_state = "idle"
-	book_hold_timer = 0.0
-	if book_armature:
-		book_armature.transform = book_rest_transform
-	if book_player and book_player.has_animation("OpenBook"):
-		book_player.play("OpenBook", 0.0)
-		book_player.seek(0.0, true)
-		book_player.pause()
-
 func _sync_visible_weapon():
-	var rig := get_node_or_null("Rig")
-	var has_custom_armature := false
-	if rig:
-		var sword_armature := rig.get_node_or_null("Sword_armature") as Node3D
-		var shield_armature := rig.get_node_or_null("Shield_armature") as Node3D
-		var rig_book := rig.get_node_or_null("Book_armature") as Node3D
-		if sword_armature:
-			sword_armature.visible = weapon_kind == "sword"
-		if shield_armature:
-			shield_armature.visible = weapon_kind == "shield"
-		if rig_book:
-			rig_book.visible = weapon_kind == "tome"
-			if weapon_kind == "tome":
-				has_custom_armature = true
-		var cross_armature := rig.get_node_or_null("Cross_armature") as Node3D
-		if cross_armature:
-			cross_armature.visible = weapon_kind == "cross"
-		if weapon_kind not in ["sword", "shield", "tome", "cross"]:
-			var custom_armature := rig.get_node_or_null("%s_armature" % weapon_kind.capitalize()) as Node3D
-			if custom_armature:
-				custom_armature.visible = true
-				has_custom_armature = true
+	for side in SIDES:
+		var root := get_node_or_null("Rig/" + side + "_armature") as Node3D
+		if root:
+			root.visible = side.to_lower() == weapon_kind
 
 func set_shield_depth(depth: float):
 	if depth == current_shield_depth: return
@@ -380,11 +343,8 @@ func reset_playback():
 	next_slash = 0
 	previous_distance = 0.0
 	walk_strength = 0.0
-	gesture_action = &""
-	gesture_time = 0.0
-	gesture_duration = 0.0
+	branch_left = false
 	transform = rest_transform
-	_reset_book_pose()
 	for side in players.size():
 		hold_idle(side)
 	_sync_visible_weapon()
@@ -392,16 +352,6 @@ func reset_playback():
 func set_playback_speed(speed: float):
 	for player in players:
 		player.speed_scale = speed
-	book_playback_speed = maxf(0.0, speed)
-	if book_player:
-		if book_state == "opening" and book_player.has_animation("OpenBook"):
-			var ob := book_player.get_animation("OpenBook")
-			book_player.speed_scale = book_playback_speed * maxf(1.0, ob.length / 0.25)
-		elif book_state == "closing" and book_player.has_animation("CloseBook"):
-			var cb := book_player.get_animation("CloseBook")
-			book_player.speed_scale = book_playback_speed * maxf(1.0, cb.length / 0.25)
-		else:
-			book_player.speed_scale = book_playback_speed
 
 func animate(run, dt):
 	var atk_mult: float = run.attack_speed_multiplier()
@@ -413,16 +363,6 @@ func animate(run, dt):
 			if shield_player.current_animation_position >= hold_t:
 				shield_player.seek(hold_t, true)
 				shield_player.pause()
-	if book_state == "hold" and run.hit_stop_remaining <= 0.0:
-		book_hold_timer -= dt * book_playback_speed
-		if book_hold_timer <= 0.0 and book_player:
-			if book_player.has_animation("CloseBook"):
-				var cb := book_player.get_animation("CloseBook")
-				book_state = "closing"
-				book_player.speed_scale = book_playback_speed * maxf(1.0, cb.length / 0.25)
-				book_player.play("CloseBook", 0.02)
-			else:
-				_reset_book_pose()
 	var moving: bool = intro_stage == 0 and run.state == "run" and run.fight < 0 and run.p > previous_distance
 	previous_distance = run.p
 	walk_strength = move_toward(walk_strength, 1.0 if moving else 0.0, dt * 7.0)
@@ -432,17 +372,3 @@ func animate(run, dt):
 	basis = rest_transform.basis * Basis(Vector3.BACK, lateral * deg_to_rad(walk_roll_degrees) * walk_strength)
 	var parrying: bool = players[0].is_playing() and players[0].current_animation == sword_parry
 	set_shield_depth(1.0 if parrying else 0.25)
-	if book_armature:
-		book_armature.transform = book_rest_transform
-	if not gesture_action.is_empty() and gesture_duration > 0.0:
-		if run.hit_stop_remaining <= 0.0:
-			gesture_time += dt * atk_mult
-		if gesture_time >= gesture_duration:
-			gesture_action = &""
-			gesture_time = 0.0
-			gesture_duration = 0.0
-		else:
-			var peak := sin(clampf(gesture_time / gesture_duration, 0.0, 1.0) * PI)
-			if gesture_action in [&"fireball", &"mend"] and book_armature:
-				book_armature.position += Vector3(0.03, 0.025, 0.025) * peak
-	_sync_visible_weapon()

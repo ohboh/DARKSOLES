@@ -104,6 +104,8 @@ func bind(controller):
 	$Pause/DevPanel/ItemMenu/Margin/List/Sword.pressed.connect(_pick_dev_item.bind("sword"))
 	$Pause/DevPanel/ItemMenu/Margin/List/Shield.pressed.connect(_pick_dev_item.bind("shield"))
 	$Pause/DevPanel/ItemMenu/Margin/List/Tome.pressed.connect(_pick_dev_item.bind("tome"))
+	$Pause/DevPanel/ItemMenu/Margin/List/Crossbow.pressed.connect(_pick_dev_item.bind("crossbow"))
+	$Pause/DevPanel/ItemMenu/Margin/List/Branch.pressed.connect(_pick_dev_item.bind("branch"))
 	$Pause/DevPanel/ItemMenu/Margin/List/Cross.pressed.connect(_pick_dev_item.bind("cross"))
 	$Pause/DevPanel/ItemMenu/Margin/List/Wraps.pressed.connect(_pick_dev_item.bind("wraps"))
 	$Merchant/Leave.pressed.connect(run.merchant_back_or_leave)
@@ -203,6 +205,8 @@ func refresh():
 			_play_icons[i].visible = true
 			var action: String = str(run.slots[i])
 			var cap_txt: String = ("Parry" if action in ["Sword Parry", "Shield Parry"] else "Slash" if action == "Sword" else action) + (" · R" if run.slot_hands[i] == 0 else " · L") if not action.is_empty() else "Empty"
+			if action in ["Swing", "Crush"]:
+				cap_txt = action + (" · 2H" if run.arm else " · R")
 			if _last_slot_captions[i] != cap_txt:
 				_last_slot_captions[i] = cap_txt
 				caption.text = cap_txt

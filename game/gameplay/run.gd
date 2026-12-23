@@ -328,6 +328,8 @@ func clear_outgoing_corridor(immediate: bool = false):
 	outgoing_corridor.clear()
 
 const WEAPONS := {
+	"crossbow": {"name": "Crossbow", "summary": "Fire / Auto-reload", "actions": ["Fire"]},
+	"branch": {"name": "Heavy Branch", "summary": "Two hands / Swing / Crush", "actions": ["Swing", "Crush"]},
 	"sword": {"name": "Broken Sword", "summary": "Slash / Parry", "actions": ["Slash", "Sword Parry"]},
 	"shield": {"name": "Shield", "summary": "Guard / Bash / Parry", "actions": ["Shield", "Shield Bash", "Shield Parry"]},
 	"tome": {"name": "Dusty Tome", "summary": "Fireball / Mend", "actions": ["Fireball", "Mend"]},
@@ -354,7 +356,12 @@ func reset_run(with_music: bool = true):
 		var kind := action_weapon_kind(action)
 		if kind not in starting_kinds:
 			starting_kinds.append(kind)
-	if starting_kinds.all(func(k): return k in ["sword", "shield"]):
+	if "branch" in starting_kinds:
+		equipped = ["branch", ""]
+		for i in 3:
+			if slots[i] not in WEAPONS.branch.actions:
+				slots[i] = ""
+	elif starting_kinds.all(func(k): return k in ["sword", "shield"]):
 		equipped = ["sword", "shield"]
 	else:
 		equipped = ["", ""]
@@ -436,6 +443,8 @@ func _roll_luck_dreg() -> int:
 func slot_cooldown(slot_index: int) -> float:
 	var action: String = slots[slot_index]
 	var base: float = cam.action_cooldown(action) / cooldown_speed_multiplier()
+	if action in WEAPONS.branch.actions and not arm:
+		return base * 1.6
 	if prosthetic_arm and slot_hands[slot_index] == 1:
 		return base * 1.45
 	return base
@@ -629,7 +638,13 @@ func act(i):
 	if shield_held and slot_hands[i] == guard_hand:
 		release_shield(true)
 	weapons.active_hand = slot_hands[i]
+	if id in ["Swing", "Crush", "Fire", "Fireball", "Mend"] and weapons.rigs[weapons.active_hand].busy():
+		return
 	match id:
+		"Fire":
+			if near < 0: return
+		"Swing", "Crush":
+			if fight < 0: return
 		"Slash": pass
 		"Sword Parry", "Shield Parry":
 			parry_hand=slot_hands[i]
@@ -641,8 +656,7 @@ func act(i):
 			pass
 		"Fireball":
 			if near<0 or projectile>=0: return
-			projectile=near; projectile_hand=slot_hands[i]; flight=cam.flight_duration
-		"Mend": hp=mini(maximum,hp+cam.flask_healing); say("Mended")
+		"Mend": pass
 		"Prayer":
 			regen_ticks = cam.prayer_ticks
 			regen_timer = cam.prayer_interval
@@ -663,13 +677,34 @@ func act(i):
 				audio.play("banish_fail")
 	cd[i]=slot_cooldown(i)
 	weapons.cue(StringName(id.to_lower().replace(" ","_")),arm)
-	if id == "Fireball": audio.play("cast")
-	elif id == "Mend": audio.play("heal")
-	elif id == "Prayer": audio.play("shrine")
+	if id == "Prayer": audio.play("shrine")
 func resolve_weapon_strike(action: StringName, hand: int):
 	if hand == 1 and not arm: return
-	if state != "run" or fight < 0: return
+	if state != "run": return
 	match action:
+		&"fireball":
+			if near >= 0 and projectile < 0:
+				projectile = near
+				projectile_hand = hand
+				flight = cam.flight_duration
+				audio.play("cast")
+			return
+		&"mend":
+			hp = mini(maximum, hp + cam.flask_healing)
+			say("Mended")
+			audio.play("heal")
+			return
+		&"fire":
+			if near >= 0:
+				audio.play("swing")
+				hit(near, 2 + bonus_damage + _roll_luck_bonus())
+			return
+	if fight < 0: return
+	match action:
+		&"swing":
+			hit(fight, 2 + bonus_damage + _roll_luck_bonus())
+		&"crush":
+			hit(fight, 3 + bonus_damage, 0.5)
 		&"sword":
 			slash = .18
 			var crit: int = _roll_luck_bonus()
@@ -791,6 +826,15 @@ func weapon_actions(kind: String = "") -> Array:
 	var key := offered_weapon if kind.is_empty() else kind
 	return WEAPONS.get(key, WEAPONS["sword"]).actions
 
+func begin_weapon_assignment():
+	if offered_weapon != "branch":
+		state = "weapon_hand"
+		return
+	selected_hand = 0
+	selected_actions.clear()
+	assigned_pickup_slots.clear()
+	state = "weapon_actions"
+
 func pickup_choice(index: int):
 	match state:
 		"wraps_offer":
@@ -814,7 +858,7 @@ func pickup_choice(index: int):
 			if index == 0:
 				audio.play("ui_hover")
 				offer_from_chest = false
-				state = "weapon_hand"
+				begin_weapon_assignment()
 			else:
 				audio.play("ui_cancel")
 				if offer_from_chest:
@@ -852,7 +896,7 @@ func pickup_choice(index: int):
 				audio.play("choice")
 				# Remove this hand's actions before assigning the chosen new ones.
 				for i in 3:
-					if slot_hands[i] == selected_hand:
+					if offered_weapon == "branch" or equipped[0] == "branch" or slot_hands[i] == selected_hand:
 						slots[i] = ""
 						cd[i] = 0.0
 				state = "weapon_slots"
@@ -863,6 +907,8 @@ func pickup_choice(index: int):
 			slot_hands[index] = selected_hand
 			cd[index] = 0.0
 			if selected_actions.is_empty():
+				if offered_weapon == "branch" or equipped[0] == "branch":
+					equipped = ["", ""]
 				equipped[selected_hand] = offered_weapon
 				weapons.configure(equipped)
 				audio.play("relic")
@@ -1004,7 +1050,7 @@ func buy_merchant_item(slot_idx: int):
 		offer = weapon_name(offered_weapon)
 		offer_from_chest = false
 		audio.play("choice")
-		state = "weapon_hand"
+		begin_weapon_assignment()
 		return
 	match item["supply_id"]:
 		"heal":

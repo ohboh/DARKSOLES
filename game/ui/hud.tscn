@@ -1352,7 +1352,7 @@ anchors_preset = -1
 anchor_left = 0.44
 anchor_top = 0.274
 anchor_right = 0.94
-anchor_bottom = 0.594
+anchor_bottom = 0.714
 theme_override_styles/panel = SubResource("panel_bg")
 
 [node name="Frame" type="Control" parent="Pause/DevPanel/ItemMenu"]
@@ -1402,6 +1402,20 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_font_sizes/font_size = 16
 text = "Stick Cross"
+
+[node name="Crossbow" parent="Pause/DevPanel/ItemMenu/Margin/List" instance=ExtResource("action_button")]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 16
+text = "Crossbow"
+
+
+[node name="Branch" parent="Pause/DevPanel/ItemMenu/Margin/List" instance=ExtResource("action_button")]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 16
+text = "Heavy Branch"
+
 
 [node name="Wraps" parent="Pause/DevPanel/ItemMenu/Margin/List" instance=ExtResource("action_button")]
 layout_mode = 2

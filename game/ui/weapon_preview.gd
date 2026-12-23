@@ -84,41 +84,38 @@ func show_weapon(kind: String):
 	for child in pivot.get_children():
 		pivot.remove_child(child)
 		child.queue_free()
-	if kind == "tome":
+	if kind in ["tome", "crossbow", "branch"]:
 		var rig := preload("res://art/models/weapons_runtime.glb").instantiate() as Node3D
-		for child_name in ["Camera", "Sword_armature", "Shield_armature", "Cross_armature", "Armature.001", "Cross", "post_01"]:
-			var unwanted := rig.get_node_or_null(child_name)
-			if unwanted:
-				rig.remove_child(unwanted)
-				unwanted.queue_free()
+		var prefix := kind.capitalize()
+		for child in rig.get_children():
+			if child.name != prefix + "_armature" and child.name != "AnimationPlayer":
+				child.free()
 		pivot.add_child(rig)
-		var fallback_tex := preload("res://art/models/textures/Base_albedo.jpg")
-		for child in rig.find_children("*", "MeshInstance3D", true, false):
-			var mesh := child as MeshInstance3D
-			if mesh == null or mesh.mesh == null:
-				continue
-			var src_mat = mesh.get_active_material(0)
-			var tex: Texture2D = src_mat.albedo_texture if (src_mat is BaseMaterial3D and src_mat.albedo_texture) else fallback_tex
-			mesh.material_override = _make_preview_material(tex)
-		var src_ap := rig.get_node_or_null("AnimationPlayer") as AnimationPlayer
-		if src_ap and src_ap.has_animation("OpenBook"):
-			var anim := src_ap.get_animation("OpenBook").duplicate() as Animation
-			for track in range(anim.get_track_count() - 1, -1, -1):
-				if not str(anim.track_get_path(track)).begins_with("Book_armature/"):
-					anim.remove_track(track)
-			rig.remove_child(src_ap)
-			src_ap.queue_free()
-			var book_ap := AnimationPlayer.new()
-			rig.add_child(book_ap)
-			var lib := AnimationLibrary.new()
-			lib.add_animation("OpenBook", anim)
-			book_ap.add_animation_library("", lib)
-			book_ap.play("OpenBook", 0.0)
-			book_ap.seek(anim.length * 0.55, true)
-			book_ap.pause()
-		rig.scale = Vector3.ONE * 1.15
-		rig.rotation = Vector3(-0.22, PI, 0.0)
-		rig.position = Vector3(0.0, -0.02, 0.0)
+		for mesh in rig.find_children("*", "MeshInstance3D", true, false):
+			var material = mesh.get_active_material(0)
+			mesh.material_override = _make_preview_material(material.albedo_texture)
+		var player := rig.get_node("AnimationPlayer") as AnimationPlayer
+		var idle := player.get_animation(prefix + "_Idle").duplicate() as Animation
+		for track in range(idle.get_track_count() - 1, -1, -1):
+			if not str(idle.track_get_path(track)).begins_with(prefix + "_armature/"):
+				idle.remove_track(track)
+		player.remove_animation_library("")
+		var library := AnimationLibrary.new()
+		library.add_animation("Idle", idle)
+		player.add_animation_library("", library)
+		player.play("Idle")
+		player.seek(0.0, true)
+		player.pause()
+		if kind == "branch":
+			var branch := rig.get_node("Branch_armature/Bone/Branch") as MeshInstance3D
+			rig.scale = Vector3.ONE * 0.52
+			rig.rotation.z = -0.7
+			rig.position = -pivot.to_local(branch.to_global(branch.get_aabb().get_center()))
+		else:
+			rig.scale = Vector3.ONE * (2.7 if kind == "tome" else 0.83)
+			rig.rotation = Vector3(0.35, 0.45, 0.0)
+			var center := Vector3(0.055, -0.005, -0.08) if kind == "tome" else Vector3(-0.04, 0.0, -0.07)
+			rig.position = -(rig.basis * center)
 		return
 	if kind == "wraps":
 		var scene_res: PackedScene = preload("res://game/encounters/wraps.tscn")

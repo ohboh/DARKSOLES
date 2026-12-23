@@ -54,6 +54,12 @@ const IMPACTS := {
 	"Branch_Crush": [&"crush", 0.38],
 }
 var branch_left := false
+var heavy_bolt := false
+var bolt_released := false
+@onready var loaded_bolt: Node3D = $LoadedBolt
+@onready var bow_skeleton: Skeleton3D = $Rig/Crossbow_armature/Skeleton3D
+@onready var rail_bone := bow_skeleton.find_bone("_rootJoint")
+
 var next_slash := 0
 var intro_stage := 0
 @export var sword_draw: StringName = &"Sword_Draw"
@@ -147,6 +153,11 @@ func _ready():
 	reset_playback()
 
 func emit_strike(action: StringName):
+	if action == &"fire":
+		update_loaded_bolt()
+		bolt_released = true
+		loaded_bolt.hide()
+		action = &"heavy_bolt" if heavy_bolt else &"fire"
 	strike.emit(action)
 
 func hold_idle(side: int):
@@ -180,8 +191,15 @@ func finish_action(clip: StringName, side: int):
 		return
 	if side == 5 and clip in [&"Branch_Swing", &"Branch_SwingLeft"]:
 		branch_left = clip == &"Branch_Swing"
-		hold_idle(side)
+		play_clip(side, &"Branch_toIdleLeft" if branch_left else &"Branch_toIdle")
 		return
+	if side == 5 and clip in [&"Branch_Brace", &"Branch_BraceLeft", &"Branch_toIdleLeft"]:
+		if not shield_holding:
+			hold_idle(side)
+		return
+	if side == 4:
+		bolt_released = false
+		heavy_bolt = false
 	if side >= 3:
 		var recovery: StringName = SIDES[side] + "_toIdle"
 		if side != 4 and clip != recovery:
@@ -247,6 +265,17 @@ func _shield_release_position() -> float:
 	return 0.0
 
 func set_shield_hold(holding: bool):
+	if weapon_kind == "branch":
+		shield_holding = holding
+		var clip := &"Branch_BraceLeft" if branch_left else &"Branch_Brace"
+		if holding:
+			play_clip(5, clip)
+		else:
+			var player := players[5]
+			var elapsed := player.current_animation_position if player.is_playing() else player.get_animation(clip).length
+			player.play_backwards(clip, 0.0)
+			player.seek(elapsed, true)
+		return
 	if holding:
 		shield_holding = true
 		if intro_stage == 0 and players.size() > 1 and players[1].has_animation(shield_use):
@@ -297,7 +326,9 @@ func cue(action: StringName, has_left: bool):
 			if has_left: play_clip(1, shield_parry)
 		&"fireball": play_clip(3, &"Tome_Open")
 		&"mend": play_clip(3, &"Tome_Mend")
-		&"fire": play_clip(4, &"Crossbow_Fire")
+		&"fire", &"heavy_bolt":
+			heavy_bolt = action == &"heavy_bolt"
+			play_clip(4, &"Crossbow_Fire")
 		&"swing":
 			play_clip(5, &"Branch_SwingLeft" if branch_left else &"Branch_Swing")
 			get_tree().call_group("game_audio", "play", "swing")
@@ -344,6 +375,9 @@ func reset_playback():
 	previous_distance = 0.0
 	walk_strength = 0.0
 	branch_left = false
+	bolt_released = false
+	heavy_bolt = false
+	loaded_bolt.hide()
 	transform = rest_transform
 	for side in players.size():
 		hold_idle(side)
@@ -352,6 +386,22 @@ func reset_playback():
 func set_playback_speed(speed: float):
 	for player in players:
 		player.speed_scale = speed
+
+func update_loaded_bolt():
+	if weapon_kind != "crossbow": return
+	var player := players[4]
+	var reload_progress := 1.0
+	if player.current_animation == &"Crossbow_Reload":
+		reload_progress = smoothstep(0.36, 0.92, player.current_animation_position / player.current_animation_length)
+	elif bolt_released:
+		reload_progress = 0.0
+	loaded_bolt.visible = reload_progress > 0.0
+	var rail := bow_skeleton.global_transform * bow_skeleton.get_bone_global_pose(rail_bone)
+	var back := rail.basis.y.normalized()
+	var up := rail.basis.z.normalized()
+	var origin := rail.origin + up * (0.041 + 0.085 * (1.0 - reload_progress)) - back * 0.018
+	loaded_bolt.global_transform = Transform3D(Basis.looking_at(-back, up), origin)
+	loaded_bolt.scale = Vector3(2.0, 2.0, 1.0) if heavy_bolt else Vector3(1.45, 1.45, 1.0)
 
 func animate(run, dt):
 	var atk_mult: float = run.attack_speed_multiplier()
@@ -372,3 +422,4 @@ func animate(run, dt):
 	basis = rest_transform.basis * Basis(Vector3.BACK, lateral * deg_to_rad(walk_roll_degrees) * walk_strength)
 	var parrying: bool = players[0].is_playing() and players[0].current_animation == sword_parry
 	set_shield_depth(1.0 if parrying else 0.25)
+	update_loaded_bolt()

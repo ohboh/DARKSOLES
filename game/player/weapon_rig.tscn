@@ -3,7 +3,12 @@
 [ext_resource type="PackedScene" uid="uid://cb7od3u57a72s" path="res://art/models/weapons_runtime.glb" id="rig"]
 [ext_resource type="Script" uid="uid://b2ltuokskt4r1" path="res://game/player/weapon_rig.gd" id="script"]
 
+[ext_resource type="PackedScene" path="res://game/player/equipment/crossbow_bolt.tscn" id="ammo"]
+
 [node name="AnimatedWeapons" type="Node3D" unique_id=840491717]
 script = ExtResource("script")
 
 [node name="Rig" parent="." unique_id=163639539 instance=ExtResource("rig")]
+
+[node name="LoadedBolt" parent="." instance=ExtResource("ammo")]
+visible = false

@@ -108,6 +108,8 @@ var _last_light_p := -999.0
 var _last_light_yaw := -999.0
 var _last_parry := -1.0
 var last_boss_leadup_tile := -1
+const CROSSBOW_BOLT := preload("res://game/player/equipment/crossbow_bolt.tscn")
+var flying_bolts: Array[Dictionary] = []
 var projectile=-1
 var projectile_hand := 0
 var flight=0.
@@ -328,8 +330,8 @@ func clear_outgoing_corridor(immediate: bool = false):
 	outgoing_corridor.clear()
 
 const WEAPONS := {
-	"crossbow": {"name": "Crossbow", "summary": "Fire / Auto-reload", "actions": ["Fire"]},
-	"branch": {"name": "Heavy Branch", "summary": "Two hands / Swing / Crush", "actions": ["Swing", "Crush"]},
+	"crossbow": {"name": "Crossbow", "summary": "Fire / Heavy Bolt", "actions": ["Fire", "Heavy Bolt"]},
+	"branch": {"name": "Heavy Branch", "summary": "Two hands / Swing / Crush / Brace", "actions": ["Swing", "Crush", "Brace"]},
 	"sword": {"name": "Broken Sword", "summary": "Slash / Parry", "actions": ["Slash", "Sword Parry"]},
 	"shield": {"name": "Shield", "summary": "Guard / Bash / Parry", "actions": ["Shield", "Shield Bash", "Shield Parry"]},
 	"tome": {"name": "Dusty Tome", "summary": "Fireball / Mend", "actions": ["Fireball", "Mend"]},
@@ -349,6 +351,7 @@ func action_weapon_kind(action: String) -> String:
 	return "sword"
 
 func reset_run(with_music: bool = true):
+	clear_bolts()
 	slots=[cam.action_name(cam.first_action),cam.action_name(cam.second_action),cam.action_name(cam.third_action)]; cd=[0.,0.,0.]
 	var starting_kinds: Array[String] = []
 	for action in slots:
@@ -623,7 +626,8 @@ func act(i):
 	if transitioning or state!="run" or hit_stop_remaining > 0 or cd[i]>0 or weapons.intro_stage > 0: return
 	var id=slots[i]
 	if id.is_empty() or (slot_hands[i] == 1 and not arm): return
-	if id == "Shield":
+	if id in ["Shield", "Brace"]:
+		if id == "Brace" and weapons.rigs[0].busy(): return
 		if shield_held and shield_slot == i:
 			return
 		if shield_held:
@@ -637,14 +641,13 @@ func act(i):
 		return
 	if shield_held and slot_hands[i] == guard_hand:
 		release_shield(true)
+		if equipped[guard_hand] == "branch":
+			weapons.rigs[guard_hand].hold_idle(5)
 	weapons.active_hand = slot_hands[i]
-	if id in ["Swing", "Crush", "Fire", "Fireball", "Mend"] and weapons.rigs[weapons.active_hand].busy():
+	if id in ["Swing", "Crush", "Fire", "Heavy Bolt", "Fireball", "Mend"] and weapons.rigs[weapons.active_hand].busy():
 		return
 	match id:
-		"Fire":
-			if near < 0: return
-		"Swing", "Crush":
-			if fight < 0: return
+		"Fire", "Heavy Bolt", "Swing", "Crush": pass
 		"Slash": pass
 		"Sword Parry", "Shield Parry":
 			parry_hand=slot_hands[i]
@@ -678,6 +681,38 @@ func act(i):
 	cd[i]=slot_cooldown(i)
 	weapons.cue(StringName(id.to_lower().replace(" ","_")),arm)
 	if id == "Prayer": audio.play("shrine")
+func launch_bolt(hand: int, heavy: bool):
+	var arrow := CROSSBOW_BOLT.instantiate() as Node3D
+	$Interface/WorldViewport.add_child(arrow)
+	var start: Vector3 = weapons.rigs[hand].loaded_bolt.global_position
+	var destination: Vector3 = cam.global_position - cam.global_basis.z * 10.0
+	var target = null
+	if near >= 0 and tiles.has(near) and not tiles[near].dead:
+		target = tiles[near].obj
+		destination = target.global_position + Vector3.UP * 1.1
+	arrow.global_position = start
+	arrow.look_at(destination)
+	arrow.scale = Vector3(2.5, 2.5, 1.6) if heavy else Vector3(1.6, 1.6, 1.25)
+	flying_bolts.append({"node": arrow, "start": start, "end": destination, "index": near,
+		"target": target, "heavy": heavy, "progress": 0.0})
+	audio.play("swing")
+
+func advance_bolts(dt: float):
+	for i in range(flying_bolts.size() - 1, -1, -1):
+		var shot := flying_bolts[i]
+		shot.progress += dt / (0.34 if shot.heavy else 0.22)
+		shot.node.global_position = shot.start.lerp(shot.end, minf(shot.progress, 1.0))
+		if shot.progress < 1.0: continue
+		shot.node.queue_free()
+		flying_bolts.remove_at(i)
+		if is_instance_valid(shot.target) and tiles.has(shot.index) and tiles[shot.index].obj == shot.target and not tiles[shot.index].dead:
+			hit(shot.index, (4 if shot.heavy else 2) + bonus_damage + _roll_luck_bonus())
+
+func clear_bolts():
+	for shot in flying_bolts:
+		shot.node.queue_free()
+	flying_bolts.clear()
+
 func resolve_weapon_strike(action: StringName, hand: int):
 	if hand == 1 and not arm: return
 	if state != "run": return
@@ -694,10 +729,8 @@ func resolve_weapon_strike(action: StringName, hand: int):
 			say("Mended")
 			audio.play("heal")
 			return
-		&"fire":
-			if near >= 0:
-				audio.play("swing")
-				hit(near, 2 + bonus_damage + _roll_luck_bonus())
+		&"fire", &"heavy_bolt":
+			launch_bolt(hand, action == &"heavy_bolt")
 			return
 	if fight < 0: return
 	match action:
@@ -1104,6 +1137,7 @@ func leave_merchant():
 	state = "run"
 
 func _dev_warp(layer_idx: int, mode: String, show_card: bool):
+	clear_bolts()
 	if transitioning or state in ["title", "dead", "dev_end"]:
 		return
 	paused = false
@@ -1565,6 +1599,8 @@ func _process(delta):
 					audio.play("heal")
 				if regen_ticks > 0:
 					regen_timer = cam.prayer_interval
+		if state == "run" and not flying_bolts.is_empty():
+			advance_bolts(dt)
 		if projectile>=0:
 			flight-=dt * attack_speed_multiplier()
 			if flight<=0:

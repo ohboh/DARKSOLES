@@ -57,8 +57,8 @@ const WEAPON_META := {
 	"sword": {"name": "Broken Sword", "subtitle": "Slash / Parry", "cost": 10},
 	"shield": {"name": "Shield", "subtitle": "Guard / Bash / Parry", "cost": 10},
 	"tome": {"name": "Dusty Tome", "subtitle": "Fireball / Mend", "cost": 12},
-	"crossbow": {"name": "Crossbow", "subtitle": "Fire / Auto-reload", "cost": 14},
-	"branch": {"name": "Heavy Branch", "subtitle": "Two hands / Swing / Crush", "cost": 14},
+	"crossbow": {"name": "Crossbow", "subtitle": "Fire / Heavy Bolt", "cost": 14},
+	"branch": {"name": "Heavy Branch", "subtitle": "Two hands / Swing / Crush / Brace", "cost": 14},
 	"cross": {"name": "Stick Cross", "subtitle": "Banish / Prayer", "cost": 12},
 }
 

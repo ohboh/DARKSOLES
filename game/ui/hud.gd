@@ -205,7 +205,7 @@ func refresh():
 			_play_icons[i].visible = true
 			var action: String = str(run.slots[i])
 			var cap_txt: String = ("Parry" if action in ["Sword Parry", "Shield Parry"] else "Slash" if action == "Sword" else action) + (" · R" if run.slot_hands[i] == 0 else " · L") if not action.is_empty() else "Empty"
-			if action in ["Swing", "Crush"]:
+			if action in ["Swing", "Crush", "Brace"]:
 				cap_txt = action + (" · 2H" if run.arm else " · R")
 			if _last_slot_captions[i] != cap_txt:
 				_last_slot_captions[i] = cap_txt

@@ -23,11 +23,11 @@ extends Camera3D
 @export_range(1, 10) var prayer_ticks := 3
 @export_range(0.5, 10.0, 0.1) var prayer_interval := 2.5
 @export_range(1, 5) var prayer_tick_healing := 1
-@export var cooldowns := {"Fire":1.5,"Swing":1.0,"Crush":2.2,"Slash":.7,"Shield":1.3,"Sword Parry":1.2,"Shield Parry":1.2,"Shield Bash":2.0,"Fireball":4.5,"Mend":7.,"Banish":3.0,"Prayer":14.0}
+@export var cooldowns := {"Heavy Bolt":3.2,"Brace":1.3,"Fire":1.5,"Swing":1.0,"Crush":2.2,"Slash":.7,"Shield":1.3,"Sword Parry":1.2,"Shield Parry":1.2,"Shield Bash":2.0,"Fireball":4.5,"Mend":7.,"Banish":3.0,"Prayer":14.0}
 @export_range(0,20) var arm_loss_health := 2
-@export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball","Banish","Prayer","Fire","Swing","Crush") var first_action := "Slash"
-@export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball","Banish","Prayer","Fire","Swing","Crush") var second_action := "Shield"
-@export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball","Banish","Prayer","Fire","Swing","Crush") var third_action := "Sword Parry"
+@export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball","Banish","Prayer","Fire","Swing","Crush","Brace","Heavy Bolt") var first_action := "Slash"
+@export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball","Banish","Prayer","Fire","Swing","Crush","Brace","Heavy Bolt") var second_action := "Shield"
+@export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball","Banish","Prayer","Fire","Swing","Crush","Brace","Heavy Bolt") var third_action := "Sword Parry"
 
 func action_name(action: String) -> String:
 	return {"Sword":"Slash", "Parry":"Sword Parry"}.get(action, action)

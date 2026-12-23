@@ -1,6 +1,8 @@
 extends Control
 
 const ICONS := {
+	"Heavy Bolt": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Arrow.png"),
+	"Brace": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Buckler.png"),
 	"Fire": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/BowAndArrow.png"),
 	"Swing": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Log.png"),
 	"Crush": preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Skill_30.png"),

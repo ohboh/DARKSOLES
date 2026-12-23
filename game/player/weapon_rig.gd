@@ -56,6 +56,9 @@ const IMPACTS := {
 var branch_left := false
 var heavy_bolt := false
 var bolt_released := false
+var reload_duration := 0.0
+var reload_remaining := 0.0
+var _fire_duration := 0.0
 @onready var loaded_bolt: Node3D = $LoadedBolt
 @onready var bow_skeleton: Skeleton3D = $Rig/Crossbow_armature/Skeleton3D
 @onready var rail_bone := bow_skeleton.find_bone("_rootJoint")
@@ -96,6 +99,9 @@ func _ready():
 	source.active = false
 	for side in SIDES:
 		var player := AnimationPlayer.new()
+		if side == "Crossbow":
+			player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+			player.callback_mode_method = AnimationMixer.ANIMATION_CALLBACK_MODE_METHOD_IMMEDIATE
 		player.name = side + "Animations"
 		rig.add_child(player)
 		player.root_node = NodePath("..")
@@ -333,9 +339,6 @@ func cue(action: StringName, has_left: bool):
 			if has_left: play_clip(1, shield_parry)
 		&"fireball": play_clip(3, &"Tome_Open")
 		&"mend": play_clip(3, &"Tome_Mend")
-		&"fire", &"heavy_bolt":
-			heavy_bolt = action == &"heavy_bolt"
-			play_clip(4, &"Crossbow_Fire")
 		&"swing":
 			play_clip(5, &"Branch_SwingLeft" if branch_left else &"Branch_Swing")
 			get_tree().call_group("game_audio", "play", "swing")
@@ -376,6 +379,8 @@ func set_bilinear_enabled(enabled: bool):
 			mat.shader = target_shader
 
 func reset_playback():
+	reload_remaining = 0.0
+	reload_duration = 0.0
 	intro_stage = 0
 	shield_holding = false
 	next_slash = 0
@@ -392,7 +397,31 @@ func reset_playback():
 
 func set_playback_speed(speed: float):
 	for player in players:
-		player.speed_scale = speed
+		if player != players[4]:
+			player.speed_scale = speed
+
+func fire_crossbow(heavy: bool, duration: float, attack_speed: float):
+	var player := players[4]
+	heavy_bolt = heavy
+	reload_duration = maxf(duration, 0.001)
+	reload_remaining = reload_duration
+	player.play(&"Crossbow_Fire", 0.0)
+	_fire_duration = minf(player.current_animation_length / attack_speed, reload_duration * 0.8)
+
+func advance_crossbow(dt: float):
+	# The cooldown clock includes junction slowdowns and hit stop. Keep release
+	# timing independent of bolt weight and fit the reload into the time left.
+	var player := players[4]
+	reload_remaining = 0.0 if reload_remaining <= dt + 0.000001 else reload_remaining - dt
+	var elapsed := reload_duration - reload_remaining
+	if player.current_animation == &"Crossbow_Fire":
+		var target := player.current_animation_length * minf(elapsed / _fire_duration, 1.0)
+		player.advance(maxf(0.0, target - player.current_animation_position))
+	if player.current_animation == &"Crossbow_Reload":
+		var progress := clampf((elapsed - _fire_duration) / (reload_duration - _fire_duration), 0.0, 1.0)
+		player.seek(player.current_animation_length * progress, true)
+	if reload_remaining <= 0.0:
+		finish_action(&"Crossbow_Reload", 4)
 
 func update_loaded_bolt():
 	if weapon_kind != "crossbow": return

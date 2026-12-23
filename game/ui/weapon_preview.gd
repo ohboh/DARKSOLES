@@ -9,6 +9,14 @@ var display: TextureRect
 var bilinear_enabled := true
 var outlines_enabled := false
 var preview_materials: Array[Dictionary] = []
+# Idle mesh measurements after applying the display rotation, in rig units.
+# Radius includes every angle of the turntable. Keep gameplay origins untouched.
+const PREVIEW_FRAMES := {
+	"tome": {"rotation": Vector3(0.35, 0.45, 0.0), "center": Vector3(0.012636, 0.050539, -0.055648), "height": 0.10652, "radius": 0.04423},
+	"crossbow": {"rotation": Vector3(-0.5, 0.35, -0.35), "center": Vector3(0.036515, -0.064308, -0.057215), "height": 0.1916, "radius": 0.18748},
+	"branch": {"rotation": Vector3(0, 0, -0.32), "center": Vector3(-0.013952, 0.151358, 0.021616), "height": 0.56723, "radius": 0.1276},
+}
+var _framed_rig: Node3D
 
 func _ready():
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -54,6 +62,21 @@ func sync_render_size(world_size: Vector2i):
 	var frac_x := clampf(anchor_right - anchor_left, 0.05, 1.0)
 	var frac_y := clampf(anchor_bottom - anchor_top, 0.05, 1.0)
 	viewport.size = Vector2i(maxi(32, roundi(float(world_size.x) * frac_x)), maxi(32, roundi(float(world_size.y) * frac_y)))
+	if is_instance_valid(_framed_rig):
+		_fit_preview(_framed_rig)
+
+func _fit_preview(rig: Node3D):
+	var frame: Dictionary = PREVIEW_FRAMES[current_kind]
+	var height := viewport.get_camera_3d().size
+	var width := height * viewport.size.aspect()
+	var fit := minf(height * 0.78 / frame.height, width * 0.44 / frame.radius)
+	var orientation := Basis.from_euler(frame.rotation)
+	if current_kind == "branch":
+		# Stand the long axis upright before tilting it for display.
+		var branch := rig.get_node("Branch_armature/Bone/Branch") as MeshInstance3D
+		var pose := rig.global_basis.inverse() * branch.global_basis
+		orientation *= pose.orthonormalized().inverse()
+	rig.transform = Transform3D(orientation * fit, -frame.center * fit)
 
 func set_bilinear_enabled(enabled: bool):
 	bilinear_enabled = enabled
@@ -76,6 +99,7 @@ func set_outlines_enabled(enabled: bool):
 func show_weapon(kind: String):
 	if kind==current_kind: return
 	current_kind=kind
+	_framed_rig = null
 	if kind=="wraps":
 		pivot.rotation=Vector3(0.32, -0.35, -0.18)
 	else:
@@ -84,7 +108,7 @@ func show_weapon(kind: String):
 	for child in pivot.get_children():
 		pivot.remove_child(child)
 		child.queue_free()
-	if kind in ["tome", "crossbow", "branch"]:
+	if kind in PREVIEW_FRAMES:
 		var rig := preload("res://art/models/weapons_runtime.glb").instantiate() as Node3D
 		var prefix := kind.capitalize()
 		for child in rig.get_children():
@@ -106,16 +130,8 @@ func show_weapon(kind: String):
 		player.play("Idle")
 		player.seek(0.0, true)
 		player.pause()
-		if kind == "branch":
-			var branch := rig.get_node("Branch_armature/Bone/Branch") as MeshInstance3D
-			rig.scale = Vector3.ONE * 0.52
-			rig.rotation.z = -0.7
-			rig.position = -pivot.to_local(branch.to_global(branch.get_aabb().get_center()))
-		else:
-			rig.scale = Vector3.ONE * (2.7 if kind == "tome" else 0.83)
-			rig.rotation = Vector3(0.35, 0.45, 0.0)
-			var center := Vector3(0.055, -0.005, -0.08) if kind == "tome" else Vector3(-0.04, 0.0, -0.07)
-			rig.position = -(rig.basis * center)
+		_framed_rig = rig
+		_fit_preview(rig)
 		return
 	if kind == "wraps":
 		var scene_res: PackedScene = preload("res://game/encounters/wraps.tscn")

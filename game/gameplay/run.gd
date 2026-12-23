@@ -443,6 +443,12 @@ func _roll_luck_bonus() -> int:
 	return 1 if luck > 0 and randf() < minf(0.40, float(luck) * 0.10) else 0
 func _roll_luck_dreg() -> int:
 	return 1 if luck > 0 and randf() < minf(0.80, float(luck) * 0.20) else 0
+func cooldown_fraction(i: int) -> float:
+	if slots[i] in WEAPONS.crossbow.actions:
+		var bow = weapons.rigs[slot_hands[i]]
+		return bow.reload_remaining / maxf(0.001, bow.reload_duration)
+	return cd[i] / maxf(0.01, slot_cooldown(i)) if cd[i] > 0 else 0.0
+
 func slot_cooldown(slot_index: int) -> float:
 	var action: String = slots[slot_index]
 	var base: float = cam.action_cooldown(action) / cooldown_speed_multiplier()
@@ -623,7 +629,7 @@ func act(i):
 	if state == "talk":
 		talk_choice(i)
 		return
-	if transitioning or state!="run" or hit_stop_remaining > 0 or cd[i]>0 or weapons.intro_stage > 0: return
+	if transitioning or state!="run" or hit_stop_remaining > 0 or cooldown_fraction(i)>0 or weapons.intro_stage > 0: return
 	var id=slots[i]
 	if id.is_empty() or (slot_hands[i] == 1 and not arm): return
 	if id in ["Shield", "Brace"]:
@@ -647,7 +653,10 @@ func act(i):
 	if id in ["Swing", "Crush", "Fire", "Heavy Bolt", "Fireball", "Mend"] and weapons.rigs[weapons.active_hand].busy():
 		return
 	match id:
-		"Fire", "Heavy Bolt", "Swing", "Crush": pass
+		"Fire", "Heavy Bolt":
+			weapons.rigs[weapons.active_hand].fire_crossbow(id == "Heavy Bolt", slot_cooldown(i), attack_speed_multiplier())
+			return
+		"Swing", "Crush": pass
 		"Slash": pass
 		"Sword Parry", "Shield Parry":
 			parry_hand=slot_hands[i]
@@ -943,7 +952,7 @@ func pickup_choice(index: int):
 				if offered_weapon == "branch" or equipped[0] == "branch":
 					equipped = ["", ""]
 				equipped[selected_hand] = offered_weapon
-				weapons.configure(equipped)
+				weapons.configure(equipped, selected_hand)
 				audio.play("relic")
 				if pending_merchant_item >= 0 and active_merchant:
 					pending_merchant_item = -1
@@ -1581,6 +1590,9 @@ func _process(delta):
 			layer_card_timer = maxf(0.0, layer_card_timer - dt)
 			world.warm_hall_pool_step(active_layer)
 		for i in 3: cd[i]=maxf(0.,cd[i]-dt)
+		for rig in weapons.rigs:
+			if rig.reload_remaining > 0.0:
+				rig.advance_crossbow(dt)
 		guard=maxf(0.,guard-dt); parry=maxf(0.,parry-dt); flash=maxf(0.,flash-dt); shake=maxf(0.,shake-dt)
 		if shield_held:
 			if state == "run" and (guard_hand == 0 or arm):

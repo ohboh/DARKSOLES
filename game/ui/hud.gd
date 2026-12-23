@@ -213,10 +213,10 @@ func refresh():
 			if _play_icons[i].action != action:
 				_play_icons[i].action = action
 			var cover: ColorRect = _play_cooldowns[i]
-			cover.visible = run.cd[i] > 0
+			var remaining: float = run.cooldown_fraction(i)
+			cover.visible = remaining > 0
 			if cover.visible:
-				var total_cd: float = maxf(0.01, run.slot_cooldown(i))
-				cover.anchor_top = lerpf(0.96, 0.04, clampf(run.cd[i] / total_cd, 0.0, 1.0))
+				cover.anchor_top = lerpf(0.96, 0.04, clampf(remaining, 0.0, 1.0))
 			var is_held: bool = bool(run.shield_held and run.shield_slot == i)
 			if is_held:
 				slot.modulate = Color(0.82, 0.94, 1.05)

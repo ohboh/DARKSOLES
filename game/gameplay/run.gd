@@ -816,7 +816,7 @@ func combat(enemy,dt):
 			if hp>0: weapons.cue(&"guard_broken",arm)
 		else:
 			release_shield(true)
-			shake=.12; say("Blocked"); audio.play("block"); weapons.active_hand=guard_hand; weapons.cue(&"blocked",arm)
+			shake=.12; say("Blocked"); audio.play("block")
 	else:
 		damage(enemy.heavy_damage if enemy.heavy else enemy.light_damage)
 func decide_treasure(open:bool):

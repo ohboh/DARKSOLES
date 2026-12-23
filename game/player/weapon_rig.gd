@@ -25,7 +25,6 @@ var shield_holding := false
 @export var slash_impact_times := PackedFloat32Array([0.20, 0.20, 0.20])
 @export_range(0.0, 1.0, 0.01) var bash_impact_time := 0.33
 @export_range(0.0, 1.0, 0.01) var shield_hold_time := 0.45
-@export_range(0.0, 1.0, 0.01) var shield_release_time := 0.53
 
 
 @export var sword_slashes: Array[StringName] = [&"Sword_Slash_1", &"Sword_Slash_2", &"Sword_Slash_3"]
@@ -33,6 +32,7 @@ var shield_holding := false
 @export var sword_return: StringName = &"Sword_toIdle"
 @export var shield_return: StringName = &"Shield_toIdle"
 @export var shield_use: StringName = &"Shield_Use"
+@export var shield_down: StringName = &"Shield_Down"
 @export var shield_bash: StringName = &"Shield_Bash"
 @export var shield_parry: StringName = &"Shield_Parry"
 @export var cross_banish: StringName = &"Cross_Banish"
@@ -246,13 +246,6 @@ func finish_action(clip: StringName, side: int):
 				players[1].seek(hold_t, true)
 				players[1].pause()
 			return
-		elif clip == shield_parry:
-			if players[1].has_animation(shield_use):
-				# Blend smoothly from block recoil into the raised plateau (0.20..0.45);
-				# animate() pauses once current_animation_position reaches shield_hold_time.
-				players[1].play(shield_use, 0.08)
-				players[1].seek(minf(0.20, _shield_hold_position()), true)
-			return
 	var return_clip: StringName = sword_return if side == 0 else (shield_return if side == 1 else cross_return)
 	if clip != return_clip and players[side].has_animation(return_clip):
 		play_clip(side, return_clip)
@@ -277,11 +270,6 @@ func play_clip(side: int, clip: StringName):
 func _shield_hold_position() -> float:
 	if players.size() > 1 and players[1].has_animation(shield_use):
 		return clampf(shield_hold_time, 0.0, players[1].get_animation(shield_use).length)
-	return 0.0
-
-func _shield_release_position() -> float:
-	if players.size() > 1 and players[1].has_animation(shield_use):
-		return clampf(shield_release_time, _shield_hold_position(), players[1].get_animation(shield_use).length)
 	return 0.0
 
 func set_shield_hold(holding: bool):
@@ -310,18 +298,7 @@ func set_shield_hold(holding: bool):
 			return
 		shield_holding = false
 		if intro_stage == 0 and players.size() > 1:
-			var p := players[1]
-			if p.current_animation == shield_use and p.has_animation(shield_use):
-				var release_t := _shield_release_position()
-				if not p.is_playing():
-					p.play(shield_use, 0.0)
-					p.seek(release_t, true)
-				elif p.current_animation_position >= 0.20 and p.current_animation_position < release_t:
-					p.seek(release_t, true)
-			elif p.is_playing() and p.current_animation == shield_parry:
-				pass # finish_action will transition to shield_return once recoil ends
-			elif not p.is_playing() and p.current_animation != &"Shield_Idle":
-				play_clip(1, shield_return)
+			play_clip(1, shield_down)
 
 func busy() -> bool:
 	var side := SIDES.find(weapon_kind.capitalize())
@@ -342,8 +319,6 @@ func cue(action: StringName, has_left: bool):
 			if has_left: play_clip(1, shield_use)
 		&"shield_bash":
 			if has_left: play_clip(1, shield_bash)
-		&"blocked":
-			if has_left: play_clip(1, shield_parry)
 		&"fireball": play_clip(3, &"Tome_Open")
 		&"mend": play_clip(3, &"Tome_Mend")
 		&"swing":

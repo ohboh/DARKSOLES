@@ -46,3 +46,4 @@ mono_crash.*.json
 .godot/editor/script_editor_cache.cfg
 .godot/editor/project_metadata.cfg
 .godot/editor/filesystem_cache10
+!export_presets.cfg

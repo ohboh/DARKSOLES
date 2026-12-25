@@ -294,18 +294,49 @@ const MONSTER_GAIN_DB := {
 	"boss": 1.0,
 }
 var _monster_cache: Dictionary = {}
+const MUSIC_TRACKS := {
+	"title": "res://music/Bonfires_dark_fantasy/WAV_Mistridden_Woods.ogg",
+	"bonfires": "res://music/Bonfires_dark_fantasy/WAV_Bonfires.mp3",
+	"gaol": "res://music/Bonfires_dark_fantasy/WAV_Necrons_Tower.ogg",
+	"temple": "res://music/Bonfires_dark_fantasy/WAV_Temple_Of_Illas.mp3",
+	"sump": "res://music/Bonfires_dark_fantasy/WAV_Ruins_In_The_Deep.ogg",
+	"underwood": "res://music/Bonfires_dark_fantasy/WAV_Voices_From_The_Grove.ogg",
+	"undergloom": "res://music/Bonfires_dark_fantasy/WAV_Nightfall.mp3",
+	"boss": "res://music/Bonfires_dark_fantasy/WAV_Cursemark.mp3",
+	"death": "res://music/Bonfires_dark_fantasy/WAV_Tyrants_Lament.mp3",
+}
+const MUSIC_TRACK_GAIN_DB := {
+	"title": 0.0,
+	"bonfires": 1.0,
+	"gaol": -4.5,
+	"temple": -3.5,
+	"sump": 0.0,
+	"underwood": 4.5,
+	"undergloom": 4.5,
+	"boss": -0.5,
+	"death": -2.0,
+}
+const LAYER_TRACK_PAIRS := {
+	0: ["gaol", "temple"],
+	1: ["sump", "undergloom"],
+	2: ["underwood", "title"],
+	3: ["undergloom", "sump"],
+}
 @export_group("Music")
 @export_range(-40, 0, 1) var music_volume_db := -20.0
-@export_range(0.1, 5.0, 0.1) var music_crossfade_seconds := 1.5
-@export var title_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Mistridden_Woods.ogg")
-@export var gameplay_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Necrons_Tower.ogg")
-@export var sump_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Ruins_In_The_Deep.ogg")
-@export var forest_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Voices_From_The_Grove.ogg")
-var music_players: Array[AudioStreamPlayer] = []
+@export_range(0.1, 6.0, 0.1) var music_crossfade_seconds := 2.2
+@export_range(0.0, 300.0, 5.0) var explore_blend_interval := 75.0
+var _music_decks: Array[AudioStreamPlayer] = []
+var _music_cache: Dictionary = {}
+var _active_deck: int = 0
+var _current_track_id: String = ""
+var _music_mode: String = "title"
+var _music_request_id: int = 0
+var _explore_timer: float = 0.0
+var _explore_slot: int = 0
 var music_tween: Tween
-var music_gameplay := false
 var active_layer: int = 0
-var active_music_index: int = 0
+var active_step_surface: String = "stone"
 @export var footstep_samples: Array[AudioStream] = [
 	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_1.wav"),
 	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_2.wav"),
@@ -313,7 +344,30 @@ var active_music_index: int = 0
 	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_4.wav"),
 	preload("res://addons/soundza_game_sfx_starter/from freesound/footstep_5.wav"),
 ]
-var last_footstep := -1
+@export var wet_footstep_samples: Array[AudioStream] = [
+	preload("res://sfx/footsteps/wet_step_1.wav"),
+	preload("res://sfx/footsteps/wet_step_2.wav"),
+	preload("res://sfx/footsteps/wet_step_3.wav"),
+	preload("res://sfx/footsteps/wet_step_4.wav"),
+]
+@export var forest_footstep_samples: Array[AudioStream] = [
+	preload("res://sfx/footsteps/forest_step_1.wav"),
+	preload("res://sfx/footsteps/forest_step_2.wav"),
+	preload("res://sfx/footsteps/forest_step_3.wav"),
+	preload("res://sfx/footsteps/forest_step_4.wav"),
+	preload("res://sfx/footsteps/forest_step_5.wav"),
+]
+@export var undergloom_footstep_samples: Array[AudioStream] = [
+	preload("res://sfx/footsteps/gloom_step_1.wav"),
+	preload("res://sfx/footsteps/gloom_step_2.wav"),
+	preload("res://sfx/footsteps/gloom_step_3.wav"),
+	preload("res://sfx/footsteps/gloom_step_4.wav"),
+]
+@export var wood_footstep_samples: Array[AudioStream] = [
+	preload("res://sfx/footsteps/wood_step_1.wav"),
+	preload("res://sfx/footsteps/wood_step_2.wav"),
+	preload("res://sfx/footsteps/wood_step_3.wav"),
+]
 var last_variant: Dictionary = {}
 var last_played_event := ""
 var last_played_stream: AudioStream = null
@@ -327,21 +381,33 @@ var step_distance := 0.0
 
 func _ready():
 	add_to_group("game_audio")
-	for stream in [title_music, gameplay_music, sump_music, forest_music]:
+	for i in 2:
 		var player := AudioStreamPlayer.new()
-		player.stream = stream
 		player.volume_db = -80.0
 		add_child(player)
-		music_players.append(player)
-	music_players[0].volume_db = music_volume_db
-	music_players[0].play()
-	active_music_index = 0
+		_music_decks.append(player)
+	var title_stream := _load_music_track("title")
+	if title_stream != null:
+		_music_decks[0].stream = title_stream
+		_music_decks[0].volume_db = music_volume_db + float(MUSIC_TRACK_GAIN_DB.get("title", 0.0))
+		_music_decks[0].play()
+		_current_track_id = "title"
+	_active_deck = 0
 	random.randomize()
 	for i in 10:
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)
 		voices.append(voice)
 		base_pitches[voice] = 1.0
+
+func _process(delta: float):
+	if _music_mode == "explore" and explore_blend_interval > 0.0:
+		_explore_timer += delta
+		if _explore_timer >= explore_blend_interval:
+			_explore_timer = 0.0
+			_explore_slot = 1 - _explore_slot
+			var pair: Array = LAYER_TRACK_PAIRS.get(clampi(active_layer, 0, 3), ["gaol", "temple"])
+			_crossfade_to_track(str(pair[_explore_slot]), 4.0, false)
 
 func play_impact(enemy):
 	var sound: AudioStream = enemy.impact_sound
@@ -423,25 +489,50 @@ func play_feint(enemy):
 	var voice: AudioStreamPlayer = _acquire_voice()
 	_play_on_voice(voice, sound, -6.0, pitch_variation, 0.78)
 
+func _surface_for_layer(layer_idx: int) -> String:
+	if layer_idx >= 3:
+		return "undergloom"
+	if layer_idx == 2:
+		return "forest"
+	if layer_idx == 1:
+		return "wet"
+	return "stone"
+
+func _step_pool_for(surface: String) -> Array[AudioStream]:
+	var pool: Array[AudioStream] = footstep_samples
+	match surface:
+		"wet":
+			pool = wet_footstep_samples
+		"forest":
+			pool = forest_footstep_samples
+		"undergloom":
+			pool = undergloom_footstep_samples
+		"wood":
+			pool = wood_footstep_samples
+	return pool if not pool.is_empty() else footstep_samples
+
 func play(event: String, override_sound: AudioStream = null):
 	if not SOUNDS.has(event): return
 	var voice: AudioStreamPlayer = _acquire_voice()
 	var chosen: AudioStream
 	if override_sound != null:
 		chosen = override_sound
-	elif event == "step" and not footstep_samples.is_empty():
-		var index := random.randi_range(0, footstep_samples.size() - 1)
-		if index == last_footstep and footstep_samples.size() > 1:
-			index = (index + random.randi_range(1, footstep_samples.size() - 1)) % footstep_samples.size()
-		last_footstep = index
-		chosen = footstep_samples[index]
+	elif event == "step":
+		var pool := _step_pool_for(active_step_surface)
+		chosen = _pick_variant("step_" + active_step_surface, pool) if not pool.is_empty() else SOUNDS["step"]
 	else:
 		var entry = SOUNDS[event]
 		chosen = _pick_variant(event, entry) if entry is Array else entry
 	last_played_event = event
 	last_played_stream = chosen
 	var variation := door_pitch_variation if event.begins_with("door") else pitch_variation
-	var base_pitch: float = 0.82 if (event == "step" and active_layer >= 3) else (0.86 if (event == "step" and active_layer >= 2) else (0.93 if (event == "step" and active_layer >= 1) else 1.0))
+	var base_pitch := 1.0
+	if event == "step":
+		match active_step_surface:
+			"wet": base_pitch = 0.98
+			"forest": base_pitch = 0.96
+			"undergloom": base_pitch = 0.90
+			_: base_pitch = 1.0
 	_play_on_voice(voice, chosen, float(event_levels.get(event, DEFAULT_EVENT_LEVELS.get(event, -12.0))), variation, base_pitch)
 
 func set_playback_speed(speed: float):
@@ -457,7 +548,8 @@ func reset():
 	previous_distance = 0.0
 	step_distance = 0.0
 
-func update_steps(distance: float, walking: bool, steps_per_tile: float):
+func update_steps(distance: float, walking: bool, steps_per_tile: float, surface: String = ""):
+	active_step_surface = surface if not surface.is_empty() else _surface_for_layer(active_layer)
 	var travelled := maxf(0.0, distance-previous_distance)
 	previous_distance = distance
 	if not walking: return
@@ -466,39 +558,100 @@ func update_steps(distance: float, walking: bool, steps_per_tile: float):
 		step_distance = fmod(step_distance, 1.0 / steps_per_tile)
 		play("step")
 
+func _load_music_track(track_id: String) -> AudioStream:
+	if not MUSIC_TRACKS.has(track_id):
+		return null
+	if not _music_cache.has(track_id):
+		var path: String = MUSIC_TRACKS[track_id]
+		_music_cache[track_id] = load(path)
+	return _music_cache[track_id] as AudioStream
 
-func _crossfade_music_to(target_idx: int):
-	if target_idx < 0 or target_idx >= music_players.size() or target_idx == active_music_index:
+func _crossfade_to_track(track_id: String, fade_seconds: float, start_from_zero: bool = false):
+	if _music_decks.size() < 2:
 		return
-	var prev_idx: int = active_music_index
-	active_music_index = target_idx
+	var current_deck: AudioStreamPlayer = _music_decks[_active_deck]
+	if track_id == _current_track_id and current_deck.playing:
+		return
+	var stream := _load_music_track(track_id)
+	if stream == null:
+		return
+	var prev_deck: AudioStreamPlayer = current_deck
+	var next_idx: int = 1 - _active_deck
+	var next_deck: AudioStreamPlayer = _music_decks[next_idx]
+	_active_deck = next_idx
+	_current_track_id = track_id
 	if music_tween and music_tween.is_valid():
 		music_tween.kill()
-	if not music_players[target_idx].playing:
-		music_players[target_idx].volume_db = -80.0
-		music_players[target_idx].play()
+	next_deck.stream = stream
+	next_deck.volume_db = -80.0
+	next_deck.play(0.0 if start_from_zero else 0.0)
+	var target_db: float = music_volume_db + float(MUSIC_TRACK_GAIN_DB.get(track_id, 0.0))
 	music_tween = create_tween().set_parallel(true)
-	for i in music_players.size():
-		if i == target_idx:
-			music_tween.tween_property(music_players[i], "volume_db", music_volume_db, music_crossfade_seconds)
-		elif music_players[i].playing:
-			music_tween.tween_property(music_players[i], "volume_db", -80.0, music_crossfade_seconds)
-	if prev_idx != target_idx:
+	music_tween.tween_property(next_deck, "volume_db", target_db, maxf(0.05, fade_seconds))
+	if prev_deck != next_deck and prev_deck.playing:
+		music_tween.tween_property(prev_deck, "volume_db", -80.0, maxf(0.05, fade_seconds))
+	music_tween.chain().tween_callback(func():
+		for i in _music_decks.size():
+			if i != _active_deck and _music_decks[i].playing:
+				_music_decks[i].stop()
+	)
+
+func _fade_out_music(fade_seconds: float):
+	if music_tween and music_tween.is_valid():
+		music_tween.kill()
+	_current_track_id = ""
+	var any_playing := false
+	music_tween = create_tween().set_parallel(true)
+	for deck in _music_decks:
+		if deck.playing:
+			any_playing = true
+			music_tween.tween_property(deck, "volume_db", -80.0, maxf(0.05, fade_seconds))
+	if any_playing:
 		music_tween.chain().tween_callback(func():
-			for i in music_players.size():
-				if i != active_music_index and music_players[i].playing:
-					music_players[i].stop()
+			for deck in _music_decks:
+				if deck.playing:
+					deck.stop()
 		)
+
+func set_music_state(mode: String, fade_override: float = -1.0):
+	if mode == _music_mode:
+		return
+	_music_mode = mode
+	_music_request_id += 1
+	var req_id := _music_request_id
+	var fade := fade_override if fade_override > 0.0 else music_crossfade_seconds
+	match mode:
+		"title":
+			_crossfade_to_track("title", fade, false)
+		"prep":
+			_crossfade_to_track("bonfires", fade, false)
+		"silent":
+			_fade_out_music(fade_override if fade_override > 0.0 else 0.8)
+		"respite":
+			_crossfade_to_track("bonfires", fade, false)
+		"boss":
+			_crossfade_to_track("boss", fade_override if fade_override > 0.0 else 1.5, true)
+		"victory":
+			_crossfade_to_track("temple", fade, true)
+		"explore":
+			_explore_timer = 0.0
+			_explore_slot = 0
+			var pair: Array = LAYER_TRACK_PAIRS.get(clampi(active_layer, 0, 3), ["gaol", "temple"])
+			_crossfade_to_track(str(pair[0]), fade, false)
+		"death":
+			_fade_out_music(0.45)
+			await get_tree().create_timer(0.75).timeout
+			if is_inside_tree() and _music_request_id == req_id and _music_mode == "death":
+				_crossfade_to_track("death", 2.2, true)
 
 func set_layer_audio(layer_idx: int):
 	active_layer = layer_idx
-	if not music_gameplay:
-		return
-	var target: int = 3 if layer_idx >= 2 else (2 if layer_idx >= 1 else 1)
-	_crossfade_music_to(target)
+	active_step_surface = _surface_for_layer(layer_idx)
+	if _music_mode == "explore":
+		_explore_timer = 0.0
+		_explore_slot = 0
+		var pair: Array = LAYER_TRACK_PAIRS.get(clampi(active_layer, 0, 3), ["gaol", "temple"])
+		_crossfade_to_track(str(pair[0]), music_crossfade_seconds, false)
 
 func start_gameplay_music():
-	if music_gameplay: return
-	music_gameplay = true
-	var target: int = 3 if active_layer >= 2 else (2 if active_layer >= 1 else 1)
-	_crossfade_music_to(target)
+	set_music_state("explore")

@@ -330,9 +330,12 @@ func request_run():
 		var table = load("res://game/preparation/weapon_table.tscn").instantiate()
 		table.locked = true
 		add_child(table)
+		audio.set_music_state("prep", 1.8)
 		await create_tween().tween_property(transition_overlay, "color:a", 0.0, fade_duration).finished
 		table.locked = false
 		loadout = await table.departed
+		if use_bucket_cutscene:
+			audio.set_music_state("silent", 0.8)
 		await create_tween().tween_property(transition_overlay, "color:a", 1.0, fade_duration).finished
 		table.queue_free()
 		if use_bucket_cutscene:
@@ -366,6 +369,34 @@ func request_run():
 	weapons.start_run()
 	transitioning = false
 	show_layer_card(0)
+
+func _current_step_surface() -> String:
+	var idx := floori(p)
+	var tile = tiles.get(idx)
+	if tile != null and str(tile.get("terrain", "")) == "river_bridge":
+		return "wood"
+	var layer_idx: int = int(tile.get("layer", active_layer)) if tile != null else active_layer
+	if layer_idx >= 3:
+		return "undergloom"
+	if layer_idx == 2:
+		return "forest"
+	if layer_idx == 1:
+		return "wet"
+	return "stone"
+
+func _sync_gameplay_music() -> void:
+	if audio == null or state == "title":
+		return
+	if state == "dead":
+		audio.set_music_state("death")
+	elif state == "dev_end":
+		audio.set_music_state("victory")
+	elif state in ["merchant", "merchant_shop", "merchant_talk", "merchant_farewell", "boss_reward", "boss_stat_might", "boss_stat_guile"]:
+		audio.set_music_state("respite")
+	elif (fight >= 0 and tiles.has(fight) and not tiles[fight].dead and tiles[fight].obj.is_boss) or (near >= 0 and tiles.has(near) and not tiles[near].dead and tiles[near].obj.is_boss and float(near) - p < 3.5):
+		audio.set_music_state("boss")
+	else:
+		audio.set_music_state("explore")
 
 func clear_outgoing_corridor(immediate: bool = false):
 	if immediate:
@@ -458,7 +489,6 @@ func _start_equipped_run(with_music: bool):
 	weapons.configure(equipped)
 	for hand in 2:
 		set_imbuement(hand, "")
-	if with_music: audio.start_gameplay_music()
 	audio.reset()
 	hit_stop_remaining = 0.0
 	movement_scale = 1.0
@@ -475,6 +505,7 @@ func _start_equipped_run(with_music: bool):
 	RenderingServer.global_shader_parameter_set("layer_mood", 0.0)
 	if audio:
 		audio.set_layer_audio(0)
+		if with_music: audio.start_gameplay_music()
 	near=-1; fight=-1; projectile=-1; pending=9; jt=-1
 	if bolt: bolt.reset()
 	notice_t=0.
@@ -540,6 +571,7 @@ func damage(n):
 		regen_ticks=0
 		regen_timer=0.0
 		audio.play("death")
+		audio.set_music_state("death")
 		weapons.cue(&"death",arm)
 		best=maxi(best,steps_taken())
 		var save=ConfigFile.new()
@@ -1465,6 +1497,7 @@ func open_dev_end():
 	state = "dev_end"
 	if audio:
 		audio.play("layer_card")
+		audio.set_music_state("victory")
 	if ui:
 		ui.refresh()
 
@@ -1930,7 +1963,8 @@ func _process(delta):
 	var shake_offset := Vector3(sin(time * 97.0) * shake * 0.06, cos(time * 83.0) * shake * 0.04, 0.0).rotated(Vector3.UP, view_yaw)
 	cam.position = loc + Vector3(0.0, eye_height + 0.018 * sin(p * TAU), 0.0) + shake_offset + duck_offset
 	weapons.animate(self,dt)
-	audio.update_steps(p, state=="run" and fight<0, weapons.steps_per_tile)
+	_sync_gameplay_music()
+	audio.update_steps(p, state=="run" and fight<0, weapons.steps_per_tile, _current_step_surface())
 	var bolt_active: bool = projectile >= 0 and tiles.has(projectile)
 	if bolt_active:
 		var target_pos: Vector3 = tiles[projectile].node.position + Vector3.UP

@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://g1blyjekycw7"]
+
+[ext_resource type="Script" uid="uid://3l1f800nsri8" path="res://game/preparation/bucket_cutscene.gd" id="controller"]
+[ext_resource type="Shader" uid="uid://dpb8hn6smslsq" path="res://game/preparation/candlelight.gdshader" id="grade"]
+[ext_resource type="PackedScene" uid="uid://b8tefie255er8" path="res://art/models/john.glb" id="john"]
+
+[sub_resource type="Environment" id="cutscene_env"]
+background_mode = 1
+background_color = Color(0.008, 0.005, 0.003, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.36, 0.23, 0.15, 1)
+ambient_light_energy = 0.28
+tonemap_mode = 2
+
+[sub_resource type="ShaderMaterial" id="post"]
+shader = ExtResource("grade")
+
+[node name="BucketCutscene" type="Node3D" unique_id=1783799901]
+script = ExtResource("controller")
+
+[node name="Eye" type="Camera3D" parent="." unique_id=478417192]
+transform = Transform3D(1, 0, 0, 0, 0.99939084, 0.034899496, 0, -0.034899496, 0.99939084, 0, 0.93, 0.94)
+environment = SubResource("cutscene_env")
+current = true
+fov = 38.0
+far = 10.0
+
+[node name="John" parent="." unique_id=859160481 instance=ExtResource("john")]
+
+[node name="KeyLight" type="OmniLight3D" parent="." unique_id=1964225179]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 1.24, 0.85)
+light_color = Color(1, 0.64, 0.3, 1)
+light_energy = 2.6
+shadow_enabled = true
+shadow_bias = 0.02
+omni_range = 3.5
+omni_attenuation = 1.2
+
+[node name="RimLight" type="OmniLight3D" parent="." unique_id=74952328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 1.26, -0.68)
+light_color = Color(1, 0.52, 0.19, 1)
+light_energy = 3.0
+omni_range = 3.2
+omni_attenuation = 1.2
+
+[node name="FillLight" type="OmniLight3D" parent="." unique_id=321189333]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.76, 0.88)
+light_color = Color(0.95, 0.58, 0.33, 1)
+light_energy = 0.65
+omni_range = 3.0
+
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=460919425]
+layer = 5
+
+[node name="Candlelight" type="ColorRect" parent="Overlay" unique_id=896062623]
+material = SubResource("post")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

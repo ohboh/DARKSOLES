@@ -6,6 +6,8 @@ const PROPHET_ENEMY_SCENE: PackedScene = preload("res://game/enemies/prophet_ene
 @export var dev_hotkeys_enabled := true
 ## Disable to test the Player node's starter actions directly.
 @export var use_weapon_table := true
+## Play the bucket-donning cutscene between weapon preparation and entering the dungeon.
+@export var use_bucket_cutscene := true
 @onready var world_viewport: SubViewport = $Interface/WorldViewport
 @onready var world_display: TextureRect = $Interface/WorldDisplay
 @onready var weapon_preview = $Interface/WeaponPreview
@@ -333,16 +335,30 @@ func request_run():
 		loadout = await table.departed
 		await create_tween().tween_property(transition_overlay, "color:a", 1.0, fade_duration).finished
 		table.queue_free()
+		if use_bucket_cutscene:
+			var cutscene = load("res://game/preparation/bucket_cutscene.tscn").instantiate()
+			cutscene.autoplay = false
+			add_child(cutscene)
+			await get_tree().create_timer(1.0).timeout
+			cutscene.play_cutscene()
+			await create_tween().tween_property(transition_overlay, "color:a", 0.0, fade_duration).finished
+			await cutscene.finished
+			await create_tween().tween_property(transition_overlay, "color:a", 1.0, fade_duration).finished
+			cutscene.queue_free()
 		world_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		ui.set_process_input(true)
 		$Interface.show()
 	# Present the black frame before generating the new dungeon.
+	var black_start_ms := Time.get_ticks_msec()
 	await get_tree().process_frame
 	reset_run(true, loadout)
 	weapons.set_playback_speed(0.0)
 	audio.reset()
 	ui.refresh()
-	await get_tree().create_timer(0.2).timeout
+	var black_hold := 1.0 if (use_weapon_table and use_bucket_cutscene) else 0.2
+	var elapsed_black := (Time.get_ticks_msec() - black_start_ms) / 1000.0
+	if elapsed_black < black_hold:
+		await get_tree().create_timer(black_hold - elapsed_black).timeout
 	var fade_in := create_tween()
 	fade_in.tween_property(transition_overlay, "color:a", 0.0, fade_duration)
 	await fade_in.finished

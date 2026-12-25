@@ -349,6 +349,7 @@ var active_step_surface: String = "stone"
 	preload("res://sfx/footsteps/wet_step_2.wav"),
 	preload("res://sfx/footsteps/wet_step_3.wav"),
 	preload("res://sfx/footsteps/wet_step_4.wav"),
+	preload("res://sfx/footsteps/wet_step_5.wav"),
 ]
 @export var forest_footstep_samples: Array[AudioStream] = [
 	preload("res://sfx/footsteps/forest_step_1.wav"),

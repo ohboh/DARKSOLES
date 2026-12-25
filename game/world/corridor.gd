@@ -170,6 +170,7 @@ var hinge: Node3D
 var gate: Node3D
 var door_sounded := false
 var door_sound := "door"
+var step_surface: String = "stone"
 var light_markers: Array[Marker3D] = []
 const GAOL_STEPS_PER_SECTION := 6
 static var _stair_mesh_cache: Dictionary = {}
@@ -205,6 +206,7 @@ static func clear_static_caches() -> void:
 	_prop_parts_cache.clear()
 
 func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: float = 1.05, material_cache: Dictionary = {}, encounter_kind: String = "", layer_idx: int = 0, force_sewer_channel: bool = false, sub_biome: int = 0, is_river_end: bool = false, trail_data: Dictionary = {}):
+	step_surface = "stone"
 	if terrain == "river_mouth" or terrain == "river_bridge":
 		_build_river_tile(terrain, index, material_cache, is_river_end)
 		_finalize_tile(exits, material_cache)
@@ -285,6 +287,7 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 			if exits.is_empty():
 				var froll := randf()
 				var sewer_floor: PackedScene = sewer_channel_scene if (force_sewer_channel or froll < 0.72) else (sewer_grate_scene if froll < 0.88 else sewer_moss_floor_scene)
+				step_surface = "wet" if sewer_floor == sewer_channel_scene else "stone"
 				if sewer_floor:
 					_replace_child_scene($Deck/Flagstones, sewer_floor)
 			else:
@@ -379,9 +382,11 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 				wall_node.position.y = -drop
 				wall_node.scale.y = (3.0 + drop) / 3.0
 		if is_sewer:
+			step_surface = "wet"
 			_randomize_sconce(flight.get_node_or_null("LowerLandingLight"), "lantern")
 			_build_slanted_sewage(flight, drop, material_cache)
 		else:
+			step_surface = "stone"
 			var clean_stairs: MeshInstance3D = _build_clean_stairs(flight, drop)
 			PsxMaterial.apply(clean_stairs, material_cache, 0.0, 0.0, 0.04, 1.28)
 	else:
@@ -1038,6 +1043,7 @@ func _spawn_brazier_at(pos: Vector3, scale_val: float, material_cache: Dictionar
 			stand.mesh = null
 
 func _build_river_tile(terrain: String, index: int, material_cache: Dictionary, is_river_end: bool = false):
+	step_surface = "stone"
 	for node_name in ["WallLeft", "WallRight", "ExitLeft", "ExitRight", "Passage-1", "Passage1", "EndWall", "Arch", "SconceLeft", "SconceRight", "Deck/Vault", "Deck/Flagstones"]:
 		discard(node_name)
 	var meshes := _get_river_meshes()
@@ -1315,6 +1321,7 @@ func reveal_boss_pit():
 
 func _build_forest_tile(index: int, exits: Dictionary, encounter_kind: String, sub_biome: int, material_cache: Dictionary, trail_data: Dictionary = {}):
 	var is_mushroom: bool = sub_biome >= 1
+	step_surface = "undergloom" if is_mushroom else "forest"
 	var is_boss_room: bool = encounter_kind in ["boss_room_entry", "boss", "boss_room_exit"]
 	var open_l: bool = exits.has(-1)
 	var open_r: bool = exits.has(1)
@@ -1863,6 +1870,7 @@ func _apply_sewer_junction_floor(exits: Dictionary):
 	elif has_l:
 		scene = sewer_corner_scene
 		yaw = -PI * 0.5
+	step_surface = "wet" if (scene == sewer_tjunction_scene or scene == sewer_corner_scene) else "stone"
 	if scene:
 		var floor_inst := _replace_child_scene($Deck/Flagstones, scene)
 		if floor_inst:
@@ -1998,6 +2006,7 @@ func _spawn_boss_part(scene: PackedScene, pos: Vector3, rot_y: float = 0.0, scal
 	return inst
 
 func _build_boss_room(encounter_kind: String, material_cache: Dictionary, layer_idx: int = 0):
+	step_surface = "stone"
 	var is_sewer: bool = layer_idx >= 1
 	var floor_scene: PackedScene = sewer_moss_floor_scene if is_sewer else preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Floor_Flagstone.glb")
 	var ceil_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/01_Buildings/DNG_Ceiling_Flat.glb")

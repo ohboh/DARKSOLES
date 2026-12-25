@@ -371,10 +371,16 @@ func request_run():
 	show_layer_card(0)
 
 func _current_step_surface() -> String:
-	var idx := floori(p)
+	var idx := roundi(p)
 	var tile = tiles.get(idx)
-	if tile != null and str(tile.get("terrain", "")) == "river_bridge":
-		return "wood"
+	if tile == null:
+		tile = tiles.get(floori(p))
+	if tile != null and is_instance_valid(tile.node):
+		var surface = tile.node.get("step_surface")
+		if surface != null and not str(surface).is_empty():
+			return str(surface)
+	if tile != null and str(tile.get("terrain", "")) in ["river_mouth", "river_bridge"]:
+		return "stone"
 	var layer_idx: int = int(tile.get("layer", active_layer)) if tile != null else active_layer
 	if layer_idx >= 3:
 		return "undergloom"

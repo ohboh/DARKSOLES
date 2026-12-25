@@ -190,10 +190,22 @@ func warm_hall_pool_step(layer_idx: int) -> bool:
 	var node := corridor_scene.instantiate() as Node3D
 	var sample_idx: int = randi_range(3, 999)
 	var sub_b: int = 1 if layer_idx >= 3 else 0
-	node.configure(sample_idx, {}, "hall", stair_drop, psx_material_cache, "", layer_idx, false, sub_b, false, {})
+	# Reserve two of the six warm Gaol halls for enemies.
+	var kind := "foe" if layer_idx == 0 and _hall_pool.size() % 3 == 0 else ""
+	node.configure(sample_idx, {}, "hall", stair_drop, psx_material_cache, kind, layer_idx, false, sub_b, false, {})
 	node.visible = false
 	_hall_pool.append(node)
 	return true
+
+func _take_hall(layer_idx: int, encounter: bool) -> Node3D:
+	if layer_idx != _hall_pool_layer or _hall_pool.is_empty():
+		return null
+	var start := randi_range(0, _hall_pool.size() - 1)
+	for offset in _hall_pool.size():
+		var i := (start + offset) % _hall_pool.size()
+		if layer_idx != 0 or _hall_pool[i].encounter_floor == encounter:
+			return _hall_pool.pop_at(i)
+	return null
 
 func retire_tile(k: int) -> void:
 	if not tiles.has(k):
@@ -721,11 +733,8 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 		var straight_forest: bool = (tile_layer < 2) or (absf(trail_in_x) < 0.01 and absf(trail_out_x) < 0.01 and absf(trail_in_slope) < 0.01 and absf(trail_out_slope) < 0.01)
 		var is_poolable_hall: bool = (t.terrain == "hall" and t.paths.is_empty() and not boss_zone and not is_boss_exit and not t.layer_transition and not force_sewer_channel and straight_forest and t.kind in ["", "foe"])
 		t.poolable = is_poolable_hall
-		var node: Node3D
-		if is_poolable_hall and _hall_pool_layer == tile_layer and not _hall_pool.is_empty():
-			var pick: int = randi_range(0, _hall_pool.size() - 1)
-			node = _hall_pool[pick]
-			_hall_pool.remove_at(pick)
+		var node: Node3D = _take_hall(tile_layer, t.kind == "foe") if is_poolable_hall else null
+		if node != null:
 			node.position = tile_pos
 			node.rotation.y = heading
 			node.visible = true

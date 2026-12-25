@@ -171,6 +171,8 @@ var gate: Node3D
 var door_sounded := false
 var door_sound := "door"
 var step_surface: String = "stone"
+# Floor meshes and props are merged once and survive hall reuse.
+var encounter_floor := false
 var light_markers: Array[Marker3D] = []
 const GAOL_STEPS_PER_SECTION := 6
 static var _stair_mesh_cache: Dictionary = {}
@@ -206,6 +208,7 @@ static func clear_static_caches() -> void:
 	_prop_parts_cache.clear()
 
 func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: float = 1.05, material_cache: Dictionary = {}, encounter_kind: String = "", layer_idx: int = 0, force_sewer_channel: bool = false, sub_biome: int = 0, is_river_end: bool = false, trail_data: Dictionary = {}):
+	encounter_floor = not encounter_kind.is_empty()
 	step_surface = "stone"
 	if terrain == "river_mouth" or terrain == "river_bridge":
 		_build_river_tile(terrain, index, material_cache, is_river_end)
@@ -302,7 +305,7 @@ func configure(index: int, exits: Dictionary, terrain: String = "hall", drop: fl
 			if exits.is_empty():
 				if not floor_variants.is_empty() and randf() < floor_variant_chance:
 					var candidates: Array = floor_variants
-					if not encounter_kind.is_empty():
+					if encounter_floor:
 						candidates = floor_variants.filter(func(s: PackedScene) -> bool:
 							return s != null and not s.resource_path.ends_with("DNG_Floor_Rubble.glb")
 						)
@@ -2084,7 +2087,7 @@ func _populate_props(index: int, exits: Dictionary, terrain: String, encounter_k
 	var active_ceiling_props: Array[PackedScene] = sewer_ceiling_props if (is_sewer and not sewer_ceiling_props.is_empty()) else ceiling_props
 
 	var floor_sides_used := {-1: false, 1: false}
-	if encounter_kind.is_empty() and not active_floor_props.is_empty() and randf() < floor_prop_chance:
+	if not encounter_floor and not active_floor_props.is_empty() and randf() < floor_prop_chance:
 		var sides := [-1, 1]
 		sides.shuffle()
 		var count := 2 if randf() < 0.18 else 1

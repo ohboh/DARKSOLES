@@ -6,6 +6,9 @@ const PROPHET_ENEMY_SCENE: PackedScene = preload("res://game/enemies/prophet_ene
 @export var dev_hotkeys_enabled := true
 ## Disable to test the Player node's starter actions directly.
 @export var use_weapon_table := true
+@export_multiline var opening_lines := "seek me\nat the bottom of the world"
+@export_range(0.1, 3.0, 0.05) var opening_fade := 0.65
+@export_range(0.1, 4.0, 0.05) var opening_hold := 1.0
 ## Play the bucket-donning cutscene between weapon preparation and entering the dungeon.
 @export var use_bucket_cutscene := true
 @onready var world_viewport: SubViewport = $Interface/WorldViewport
@@ -315,6 +318,26 @@ func fade_title_in():
 	await tween.finished
 	transitioning = false
 
+func _play_invocation():
+	var label: Label = $Transition/Invocation
+	if opening_lines.strip_edges().is_empty(): return
+	label.modulate.a = 0.0
+	label.show()
+	var sequence := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	for line in opening_lines.split("\n", false):
+		sequence.tween_interval(0.2)
+		sequence.tween_callback(label.set_text.bind(line))
+		sequence.tween_property(label, "modulate:a", 1.0, opening_fade)
+		sequence.tween_interval(opening_hold)
+		sequence.tween_property(label, "modulate:a", 0.0, opening_fade)
+	var skip := func(event: InputEvent):
+		if event.is_pressed() and (event is InputEventScreenTouch or event is InputEventMouseButton):
+			sequence.custom_step(100.0)
+	label.gui_input.connect(skip)
+	await sequence.finished
+	label.gui_input.disconnect(skip)
+	label.hide()
+
 func request_run():
 	if transitioning: return
 	paused = false
@@ -327,10 +350,11 @@ func request_run():
 		$Interface.hide()
 		ui.set_process_input(false)
 		world_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		audio.set_music_state("prep", 1.8)
+		await _play_invocation()
 		var table = load("res://game/preparation/weapon_table.tscn").instantiate()
 		table.locked = true
 		add_child(table)
-		audio.set_music_state("prep", 1.8)
 		await create_tween().tween_property(transition_overlay, "color:a", 0.0, fade_duration).finished
 		table.locked = false
 		loadout = await table.departed

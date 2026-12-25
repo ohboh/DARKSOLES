@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://8jfcum0tl6hx"]
 
+[ext_resource type="FontFile" uid="uid://bx5atviekf5v6" path="res://art/fonts/Beholden-Regular.ttf" id="intro_font"]
 [ext_resource type="Script" uid="uid://c7hpsodohw2yi" path="res://game/audio/game_audio.gd" id="audio_script"]
 [ext_resource type="Script" uid="uid://drpvq3aam5kyp" path="res://game/rendering/hurt_vignette.gd" id="blood_script"]
 [ext_resource type="Shader" uid="uid://b5s286llgbxho" path="res://game/rendering/shaders/hurt_vignette.gdshader" id="blood_shader"]
@@ -143,3 +144,17 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
+
+[node name="Invocation" type="Label" parent="Transition"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+theme_override_colors/font_color = Color(0.875, 0.824, 0.737, 1)
+theme_override_fonts/font = ExtResource("intro_font")
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1

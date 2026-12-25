@@ -8,7 +8,6 @@
 [ext_resource type="AudioStream" uid="uid://dxkcg66ms7xf5" path="res://addons/soundza_game_sfx_starter/swords_melee/metal_armor_clank.wav" id="sfx_rim"]
 [ext_resource type="AudioStream" uid="uid://dxtvay1cl7wjg" path="res://addons/soundza_game_sfx_starter/whooshes_swings/fast_cloth_swish.wav" id="sfx_robe"]
 [ext_resource type="AudioStream" uid="uid://crkqw1hcrassx" path="res://sfx/weapons/branch_hit.wav" id="sfx_seat"]
-[ext_resource type="AudioStream" uid="uid://du7pk5adpokki" path="res://addons/soundza_game_sfx_starter/ui_menu/ominous_stinger.wav" id="sfx_stinger"]
 
 [sub_resource type="Environment" id="cutscene_env"]
 background_mode = 1
@@ -81,11 +80,6 @@ pitch_scale = 0.78
 stream = ExtResource("sfx_robe")
 volume_db = -14.0
 pitch_scale = 0.62
-
-[node name="HeadRaiseStinger" type="AudioStreamPlayer" parent="Audio" unique_id=148703533]
-stream = ExtResource("sfx_stinger")
-volume_db = -10.5
-pitch_scale = 0.85
 
 [node name="Overlay" type="CanvasLayer" parent="." unique_id=460919425]
 layer = 5

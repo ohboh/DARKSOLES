@@ -182,17 +182,19 @@ func hold_idle(side: int):
 func start_run():
 	reset_playback()
 	shield_holding = false
-	intro_stage = 1
-	players[1].play(shield_return, 0.0)
-	players[1].seek(0, true)
-	players[1].pause()
-	if players.size() > 2 and players[2].has_animation(cross_return):
+	if weapon_kind == "sword" and players.size() > 0 and players[0].has_animation(sword_draw):
+		intro_stage = 1
+		players[0].play(sword_draw, 0.0)
+		get_tree().call_group("game_audio", "play", "draw")
+		players[0].advance(0)
+	elif weapon_kind == "shield" and players.size() > 1 and players[1].has_animation(shield_return):
+		intro_stage = 3
+		players[1].play(shield_return, 0.0)
+		players[1].advance(0)
+	elif weapon_kind == "cross" and players.size() > 2 and players[2].has_animation(cross_return):
+		intro_stage = 3
 		players[2].play(cross_return, 0.0)
-		players[2].seek(0, true)
-		players[2].pause()
-	players[0].play(sword_draw, 0.0)
-	if weapon_kind == "sword": get_tree().call_group("game_audio", "play", "draw")
-	players[0].advance(0)
+		players[2].advance(0)
 
 func finish_action(clip: StringName, side: int):
 	if clip == &"Tome_Open":
@@ -221,24 +223,20 @@ func finish_action(clip: StringName, side: int):
 			hold_idle(side)
 		return
 	if intro_stage > 0:
-		if side == 2:
-			hold_idle(2)
-			return
 		if intro_stage == 1 and side == 0 and clip == sword_draw:
 			intro_stage = 2
 			play_clip(0, sword_return)
 		elif intro_stage == 2 and side == 0 and clip == sword_return:
 			hold_idle(0)
-			intro_stage = 3
-			play_clip(1, shield_return)
-			if players.size() > 2 and players[2].has_animation(cross_return):
-				play_clip(2, cross_return)
+			intro_stage = 0
 		elif intro_stage == 3 and side == 1 and clip == shield_return:
 			hold_idle(1)
-			hold_idle(2)
 			intro_stage = 0
 			if shield_holding:
 				play_clip(1, shield_use)
+		elif intro_stage == 3 and side == 2 and clip == cross_return:
+			hold_idle(2)
+			intro_stage = 0
 		return
 	if intro_stage == 0 and side == 1 and shield_holding:
 		if clip == shield_use:
@@ -449,7 +447,7 @@ func animate(run, dt):
 			if shield_player.current_animation_position >= hold_t:
 				shield_player.seek(hold_t, true)
 				shield_player.pause()
-	var moving: bool = intro_stage == 0 and run.state == "run" and run.fight < 0 and run.p > previous_distance
+	var moving: bool = run.state == "run" and run.fight < 0 and run.p > previous_distance
 	previous_distance = run.p
 	walk_strength = move_toward(walk_strength, 1.0 if moving else 0.0, dt * 7.0)
 	var phase: float = run.p * TAU * steps_per_tile

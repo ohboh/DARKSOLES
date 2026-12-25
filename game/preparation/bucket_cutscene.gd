@@ -27,7 +27,6 @@ signal finished
 @export_range(0.0, 4.0, 0.01) var rim_cue_time := 0.68
 @export_range(0.0, 4.0, 0.01) var impact_cue_time := 0.72
 @export_range(0.0, 4.0, 0.01) var robe_drop_cue_time := 1.02
-@export_range(0.0, 4.0, 0.01) var head_raise_cue_time := 3.12
 
 @onready var john: Node3D = $John
 @onready var key_light: OmniLight3D = get_node_or_null("KeyLight")
@@ -155,7 +154,6 @@ func _reset_audio_cues(from_time: float) -> void:
 		["Audio/BucketRim", rim_cue_time],
 		["Audio/BucketImpact", impact_cue_time],
 		["Audio/RobeDrop", robe_drop_cue_time],
-		["Audio/HeadRaiseStinger", head_raise_cue_time],
 	]
 	for entry in cue_defs:
 		var player := get_node_or_null(entry[0]) as AudioStreamPlayer
@@ -237,5 +235,5 @@ func _run_standalone_preview() -> void:
 		await finished
 		if not is_inside_tree():
 			break
-		await create_tween().tween_property(black, "color:a", 1.0, 0.45).finished
-		await get_tree().create_timer(0.8).timeout
+		black.color.a = 1.0
+		await get_tree().create_timer(1.0).timeout

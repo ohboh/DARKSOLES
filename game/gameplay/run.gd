@@ -343,7 +343,7 @@ func request_run():
 			cutscene.play_cutscene()
 			await create_tween().tween_property(transition_overlay, "color:a", 0.0, fade_duration).finished
 			await cutscene.finished
-			await create_tween().tween_property(transition_overlay, "color:a", 1.0, fade_duration).finished
+			transition_overlay.color.a = 1.0
 			cutscene.queue_free()
 		world_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		ui.set_process_input(true)
@@ -1930,7 +1930,7 @@ func _process(delta):
 	var shake_offset := Vector3(sin(time * 97.0) * shake * 0.06, cos(time * 83.0) * shake * 0.04, 0.0).rotated(Vector3.UP, view_yaw)
 	cam.position = loc + Vector3(0.0, eye_height + 0.018 * sin(p * TAU), 0.0) + shake_offset + duck_offset
 	weapons.animate(self,dt)
-	audio.update_steps(p, state=="run" and fight<0 and weapons.intro_stage==0, weapons.steps_per_tile)
+	audio.update_steps(p, state=="run" and fight<0, weapons.steps_per_tile)
 	var bolt_active: bool = projectile >= 0 and tiles.has(projectile)
 	if bolt_active:
 		var target_pos: Vector3 = tiles[projectile].node.position + Vector3.UP

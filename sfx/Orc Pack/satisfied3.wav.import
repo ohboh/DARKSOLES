@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://00oh1dtdhk6x"
+path="res://.godot/imported/satisfied3.wav-869e5dda6dc9d7d9b011194b3ed3e111.sample"
+
+[deps]
+
+source_file="res://sfx/Orc Pack/satisfied3.wav"
+dest_files=["res://.godot/imported/satisfied3.wav-869e5dda6dc9d7d9b011194b3ed3e111.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

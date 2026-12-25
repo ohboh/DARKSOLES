@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://ctnham0n5ioqj"
+path="res://.godot/imported/satisfied1.wav-6d3b5e1728a0567f3f53652acb1d1b64.sample"
+
+[deps]
+
+source_file="res://sfx/Mage Pack/satisfied1.wav"
+dest_files=["res://.godot/imported/satisfied1.wav-6d3b5e1728a0567f3f53652acb1d1b64.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

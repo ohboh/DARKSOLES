@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dk3rmy2phas25"
+path="res://.godot/imported/poisoned1.wav-b212133180eca9fcaa61775fb4c3c7c4.sample"
+
+[deps]
+
+source_file="res://sfx/Orc Pack/poisoned1.wav"
+dest_files=["res://.godot/imported/poisoned1.wav-b212133180eca9fcaa61775fb4c3c7c4.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

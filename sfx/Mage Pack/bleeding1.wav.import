@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://boothdeoi32ke"
+path="res://.godot/imported/bleeding1.wav-014e39274c8f3d49439551092a031273.sample"
+
+[deps]
+
+source_file="res://sfx/Mage Pack/bleeding1.wav"
+dest_files=["res://.godot/imported/bleeding1.wav-014e39274c8f3d49439551092a031273.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

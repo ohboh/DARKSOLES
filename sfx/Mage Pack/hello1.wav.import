@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dt2phdslu0b5f"
+path="res://.godot/imported/hello1.wav-90addefd1ed7ded13b9d7f1589106424.sample"
+
+[deps]
+
+source_file="res://sfx/Mage Pack/hello1.wav"
+dest_files=["res://.godot/imported/hello1.wav-90addefd1ed7ded13b9d7f1589106424.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

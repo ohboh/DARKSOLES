@@ -2,6 +2,8 @@
 extends Node3D
 
 @export var merchant_name := "The Prophet"
+@export_enum("none", "warrior", "beast") var voice_profile := "warrior"
+@export_range(0.5, 1.5, 0.02) var voice_pitch := 1.0
 @export var layer_index := 0
 @export var hostile_scene: PackedScene = preload("res://game/enemies/prophet_enemy.tscn")
 @export var flees_when_threatened := false
@@ -63,7 +65,7 @@ const WEAPON_META := {
 }
 
 const SUPPLY_POOL := [
-	{"kind": "supply", "supply_id": "heal", "name": "Linen Wraps", "subtitle": "Heal +2 HP", "cost": 8, "sold": false},
+	{"kind": "supply", "supply_id": "heal", "name": "Worn Wraps", "subtitle": "Heal +2 HP", "cost": 8, "sold": false},
 	{"kind": "supply", "supply_id": "prosthetic", "name": "Iron Prosthetic", "subtitle": "Left Arm (Slow)", "cost": 11, "sold": false},
 	{"kind": "supply", "supply_id": "max_hp", "name": "Vitality Salve", "subtitle": "+1 Max HP", "cost": 11, "sold": false},
 	{"kind": "supply", "supply_id": "whetstone", "name": "Whetstone Ash", "subtitle": "+1 ATK", "cost": 10, "sold": false},

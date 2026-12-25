@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://qbk08t1didvb"
+path="res://.godot/imported/sleepy3.wav-d4f6230f92a73c42196e2df893449c44.sample"
+
+[deps]
+
+source_file="res://sfx/Warrior Pack/sleepy3.wav"
+dest_files=["res://.godot/imported/sleepy3.wav-d4f6230f92a73c42196e2df893449c44.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

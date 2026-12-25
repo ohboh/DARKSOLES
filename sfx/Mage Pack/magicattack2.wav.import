@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://btjipcswfto4b"
+path="res://.godot/imported/magicattack2.wav-8e771deb267a67a5d5f2e3bb98eebe2b.sample"
+
+[deps]
+
+source_file="res://sfx/Mage Pack/magicattack2.wav"
+dest_files=["res://.godot/imported/magicattack2.wav-8e771deb267a67a5d5f2e3bb98eebe2b.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

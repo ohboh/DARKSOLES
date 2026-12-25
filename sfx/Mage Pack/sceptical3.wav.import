@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dvxwv7d1lwbgp"
+path="res://.godot/imported/sceptical3.wav-ee4d805cd9d5a24a7ba7300f8f0fb5d2.sample"
+
+[deps]
+
+source_file="res://sfx/Mage Pack/sceptical3.wav"
+dest_files=["res://.godot/imported/sceptical3.wav-ee4d805cd9d5a24a7ba7300f8f0fb5d2.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

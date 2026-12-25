@@ -17,8 +17,8 @@ shader_parameter/outline_width = 4.0
 [node name="FateSpinner" instance=ExtResource("base")]
 enemy_type = "human"
 impact_material = "spectral"
-voice_set = "ghost"
-voice_pitch = 0.76
+voice_set = "warrior"
+voice_pitch = 0.72
 base_health = 42
 minimum_health = 42
 dregs_reward = 75

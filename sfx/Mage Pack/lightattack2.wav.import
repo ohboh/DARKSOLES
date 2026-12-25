@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://crf83dgnr5n23"
+path="res://.godot/imported/lightattack2.wav-5ae4cab67c9588bab03196b27727d316.sample"
+
+[deps]
+
+source_file="res://sfx/Mage Pack/lightattack2.wav"
+dest_files=["res://.godot/imported/lightattack2.wav-5ae4cab67c9588bab03196b27727d316.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

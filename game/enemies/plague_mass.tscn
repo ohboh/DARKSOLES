@@ -18,7 +18,7 @@ shader_parameter/outline_width = 4.0
 [node name="PlagueMass" instance=ExtResource("base")]
 enemy_type = "undead"
 impact_material = "flesh"
-voice_set = "behemoth"
+voice_set = "boss"
 voice_pitch = 0.72
 base_health = 16
 minimum_health = 16
@@ -47,7 +47,7 @@ phase2_swarm_name = "PLAGUE LARVA"
 phase2_swarm_scale = 0.88
 phase2_swarm_y = 1.06
 phase2_swarm_spacing = 1.48
-phase2_voice_set = "slime"
+phase2_voice_set = "boss"
 phase2_voice_pitch = 1.22
 phase2_timing_scale = 0.86
 phase2_heavy_chance = 0.48

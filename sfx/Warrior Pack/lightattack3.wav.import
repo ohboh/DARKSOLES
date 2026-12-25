@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dn81obacgr0r6"
+path="res://.godot/imported/lightattack3.wav-5249e7f1383b80c5ec4a5dceef1c973f.sample"
+
+[deps]
+
+source_file="res://sfx/Warrior Pack/lightattack3.wav"
+dest_files=["res://.godot/imported/lightattack3.wav-5249e7f1383b80c5ec4a5dceef1c973f.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -209,6 +209,68 @@ const MONSTER_SOUNDS := {
 		"death": "res://sfx/Monster Sounds/Hornet/Hornet_Death.ogg",
 	},
 }
+## Small nonverbal banks for human characters, quiet NPC greetings, and major bosses.
+## Keep these to grunts, effort sounds, and growls; dialogue stays in the text UI.
+const CHARACTER_VOICES := {
+	"warrior": {
+		"bark": [
+			"res://sfx/Warrior Pack/hup3.wav",
+			"res://sfx/Warrior Pack/hut2.wav",
+		],
+		"emerge": "res://sfx/Warrior Pack/hup3.wav",
+		"attack": [
+			"res://sfx/Warrior Pack/lightattack4.wav",
+			"res://sfx/Warrior Pack/lightattack2.wav",
+		],
+		"heavy_attack": "res://sfx/Warrior Pack/attack3.wav",
+		"damage": [
+			"res://sfx/Warrior Pack/hit2.wav",
+			"res://sfx/Warrior Pack/hit3.wav",
+		],
+	},
+	"beast": {
+		"bark": "res://sfx/Monsters/Monster_SoftGrowl1.mp3",
+		"emerge": "res://sfx/Monsters/Monster_SoftGrowl1.mp3",
+		"attack": "res://sfx/Monsters/Monster_Growl9.mp3",
+		"heavy_attack": "res://sfx/Monsters/Monster_Roar13.mp3",
+		"damage": "res://sfx/Monsters/Monster_Grunt2.mp3",
+	},
+	"undead": {
+		"emerge": "res://sfx/Monsters/Monster_Groan2.mp3",
+		"attack": [
+			"res://sfx/Monsters/Monster_Grunt1.mp3",
+			"res://sfx/Monsters/Monster_Grunt4.mp3",
+		],
+		"heavy_attack": "res://sfx/Monsters/Monster_Roar7.mp3",
+		"damage": [
+			"res://sfx/Monsters/Monster_Groan3.mp3",
+			"res://sfx/Monsters/Monster_Grunt2.mp3",
+		],
+	},
+	"boss": {
+		"emerge": [
+			"res://sfx/Monsters/Monster_Roar7.mp3",
+			"res://sfx/Monsters/Monster_ShortRoar1.mp3",
+		],
+		"attack": [
+			"res://sfx/Monsters/Monster_Growl9.mp3",
+			"res://sfx/Monsters/Monster_Growl14.mp3",
+		],
+		"heavy_attack": [
+			"res://sfx/Monsters/Monster_Roar10.mp3",
+			"res://sfx/Monsters/Monster_Roar13.mp3",
+		],
+		"damage": [
+			"res://sfx/Monsters/Monster_Groan3.mp3",
+			"res://sfx/Monsters/Monster_Grunt2.mp3",
+		],
+	},
+}
+const CHARACTER_VOICE_CHANCE := {
+	"attack": 0.5,
+	"heavy_attack": 0.7,
+	"damage": 0.6,
+}
 const ENEMY_EVENT_LEVELS := {
 	"emerge": -4.0,
 	"attack": -6.0,
@@ -226,15 +288,19 @@ const MONSTER_GAIN_DB := {
 	"bat": 4.0,
 	"dragon": -1.0,
 	"hornet": 4.0,
+	"warrior": -3.0,
+	"beast": 0.0,
+	"undead": -1.0,
+	"boss": 1.0,
 }
 var _monster_cache: Dictionary = {}
 @export_group("Music")
 @export_range(-40, 0, 1) var music_volume_db := -20.0
 @export_range(0.1, 5.0, 0.1) var music_crossfade_seconds := 1.5
-@export var title_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Mistridden_Woods.wav")
-@export var gameplay_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Necrons_Tower.wav")
-@export var sump_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Ruins_In_The_Deep.wav")
-@export var forest_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Voices_From_The_Grove.wav")
+@export var title_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Mistridden_Woods.ogg")
+@export var gameplay_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Necrons_Tower.ogg")
+@export var sump_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Ruins_In_The_Deep.ogg")
+@export var forest_music: AudioStream = preload("res://music/Bonfires_dark_fantasy/WAV_Voices_From_The_Grove.ogg")
 var music_players: Array[AudioStreamPlayer] = []
 var music_tween: Tween
 var music_gameplay := false
@@ -283,12 +349,12 @@ func play_impact(enemy):
 		sound = impact_sounds.get(enemy.impact_material, SOUNDS["impact"])
 	play("impact", sound)
 
-func _pick_variant(key: String, pool: Array) -> AudioStream:
+func _pick_variant(key: String, pool: Array) -> Variant:
 	var idx := random.randi_range(0, pool.size() - 1)
 	if pool.size() > 1 and last_variant.get(key, -1) == idx:
 		idx = (idx + random.randi_range(1, pool.size() - 1)) % pool.size()
 	last_variant[key] = idx
-	return pool[idx] as AudioStream
+	return pool[idx]
 
 func _acquire_voice() -> AudioStreamPlayer:
 	var voice := voices[cursor]
@@ -306,38 +372,46 @@ func _play_on_voice(voice: AudioStreamPlayer, stream: AudioStream, level_db: flo
 	voice.pitch_scale = base_pitches[voice] * playback_speed
 	voice.play()
 
-func _get_monster_stream(voice_set: String, kind: String) -> AudioStream:
-	if voice_set.is_empty() or voice_set == "none" or not MONSTER_SOUNDS.has(voice_set):
+# Voice paths are included explicitly in the Android preset. Load only the chosen clip.
+func _voice_stream(bank: Dictionary, voice_set: String, kind: String) -> AudioStream:
+	var entry = bank.get(kind)
+	if entry == null:
 		return null
-	var bank: Dictionary = MONSTER_SOUNDS[voice_set]
-	var resolved_kind: String = kind if bank.has(kind) else ("attack" if kind == "heavy_attack" else "")
-	if resolved_kind.is_empty() or not bank.has(resolved_kind):
-		return null
-	var path: String = bank[resolved_kind]
+	var path: String = _pick_variant(voice_set + "_" + kind, entry) if entry is Array else entry
 	if not _monster_cache.has(path):
 		_monster_cache[path] = load(path)
 	return _monster_cache[path] as AudioStream
 
 func play_monster_sound(voice_set: String, kind: String, pitch_mult: float = 1.0) -> bool:
-	var stream: AudioStream = _get_monster_stream(voice_set, kind)
+	var bank: Dictionary = CHARACTER_VOICES.get(voice_set, MONSTER_SOUNDS.get(voice_set, {}))
+	var fallback := kind == "heavy_attack" and not bank.has(kind)
+	var stream := _voice_stream(bank, voice_set, "attack" if fallback else kind)
 	if stream == null:
 		return false
 	var voice: AudioStreamPlayer = _acquire_voice()
 	var base_level: float = float(event_levels.get("enemy_" + kind, ENEMY_EVENT_LEVELS.get(kind, -6.0)))
 	var gain: float = float(MONSTER_GAIN_DB.get(voice_set, 0.0))
 	var final_pitch: float = pitch_mult
-	if kind == "heavy_attack" and MONSTER_SOUNDS.has(voice_set) and not (MONSTER_SOUNDS[voice_set] as Dictionary).has("heavy_attack"):
+	if fallback:
 		final_pitch *= 0.88
 	_play_on_voice(voice, stream, base_level + gain, pitch_variation, final_pitch)
+	return true
+
+func play_npc_bark(voice_set: String, pitch_mult: float = 1.0) -> bool:
+	var stream := _voice_stream(CHARACTER_VOICES.get(voice_set, {}), voice_set, "bark")
+	if stream == null:
+		return false
+	var voice: AudioStreamPlayer = _acquire_voice()
+	_play_on_voice(voice, stream, -13.0, 0.08, pitch_mult)
 	return true
 
 func play_enemy(enemy, kind: String) -> bool:
 	if enemy == null:
 		return false
-	var raw_vs = enemy.get("voice_set")
-	var voice_set: String = str(raw_vs) if raw_vs != null else ""
-	var raw_pitch = enemy.get("voice_pitch")
-	var pitch_mult: float = float(raw_pitch) if raw_pitch != null else 1.0
+	var voice_set: String = enemy.voice_set
+	var pitch_mult: float = enemy.voice_pitch
+	if CHARACTER_VOICES.has(voice_set) and CHARACTER_VOICE_CHANCE.has(kind) and random.randf() > float(CHARACTER_VOICE_CHANCE[kind]):
+		return false
 	return play_monster_sound(voice_set, kind, pitch_mult)
 
 func play_feint(enemy):

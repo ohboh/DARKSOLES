@@ -18,6 +18,8 @@ shader_parameter/outline_width = 4.0
 
 [node name="Bandit" unique_id=748561147 instance=ExtResource("base")]
 enemy_type = "human"
+voice_set = "warrior"
+voice_pitch = 0.96
 sprite_variants = Array[Texture2D]([ExtResource("art"), ExtResource("art_rogue"), ExtResource("art_jack")])
 variant_y_offsets = PackedFloat32Array(1.11, 1.04, 1.12)
 dregs_reward = 2

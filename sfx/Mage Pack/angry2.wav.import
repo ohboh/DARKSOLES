@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://4e1pmpugslcn"
+path="res://.godot/imported/angry2.wav-ed2919e2e458b97d48d08ead04bee604.sample"
+
+[deps]
+
+source_file="res://sfx/Mage Pack/angry2.wav"
+dest_files=["res://.godot/imported/angry2.wav-ed2919e2e458b97d48d08ead04bee604.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

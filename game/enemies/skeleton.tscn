@@ -16,6 +16,8 @@ shader_parameter/outline_width = 4.0
 
 [node name="Skeleton" unique_id=17744745 instance=ExtResource("base")]
 impact_material = "bone"
+voice_set = "undead"
+voice_pitch = 0.9
 base_health = 1
 heavy_chance = 0.25
 light_windup = 0.702

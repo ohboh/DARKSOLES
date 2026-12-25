@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dyepqllmyibdd"
+path="res://.godot/imported/goodbye3.wav-da9ea94ff220256f45b3a89153ffd139.sample"
+
+[deps]
+
+source_file="res://sfx/Mage Pack/goodbye3.wav"
+dest_files=["res://.godot/imported/goodbye3.wav-da9ea94ff220256f45b3a89153ffd139.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

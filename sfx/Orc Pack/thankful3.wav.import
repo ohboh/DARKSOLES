@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cocb0kb42eidf"
+path="res://.godot/imported/thankful3.wav-6406b5f17226e0403c81ab99425f8ffd.sample"
+
+[deps]
+
+source_file="res://sfx/Orc Pack/thankful3.wav"
+dest_files=["res://.godot/imported/thankful3.wav-6406b5f17226e0403c81ab99425f8ffd.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

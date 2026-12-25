@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://ut0pb2y5wh0k"
+path="res://.godot/imported/hup3.wav-725bb012f6f853aae575a29e8b2a6642.sample"
+
+[deps]
+
+source_file="res://sfx/Orc Pack/hup3.wav"
+dest_files=["res://.godot/imported/hup3.wav-725bb012f6f853aae575a29e8b2a6642.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -22,6 +22,8 @@ size = Vector2(2.4, 2.4)
 [node name="SumpMerchant" type="Node3D"]
 script = ExtResource("1_script")
 merchant_name = "The Sump Friar"
+voice_profile = "warrior"
+voice_pitch = 0.78
 layer_index = 1
 hostile_scene = ExtResource("5_hostile")
 greetings = PackedStringArray("Still dry?", "What drifted down?", "Coin before rot.", "Mind the current.")

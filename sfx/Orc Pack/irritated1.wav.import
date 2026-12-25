@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bg0xie6v3hd51"
+path="res://.godot/imported/irritated1.wav-f1cb55f346a757e11ffa3d6c0353ae89.sample"
+
+[deps]
+
+source_file="res://sfx/Orc Pack/irritated1.wav"
+dest_files=["res://.godot/imported/irritated1.wav-f1cb55f346a757e11ffa3d6c0353ae89.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

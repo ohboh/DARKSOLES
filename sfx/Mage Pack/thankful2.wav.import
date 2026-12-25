@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cjpivmsjcrd7p"
+path="res://.godot/imported/thankful2.wav-268e5203b1d1b6e66c91b82d9071db4e.sample"
+
+[deps]
+
+source_file="res://sfx/Mage Pack/thankful2.wav"
+dest_files=["res://.godot/imported/thankful2.wav-268e5203b1d1b6e66c91b82d9071db4e.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

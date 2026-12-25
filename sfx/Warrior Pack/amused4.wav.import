@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://baxewnqey8nw4"
+path="res://.godot/imported/amused4.wav-1ea689156d4dab491c255b85cc050a4d.sample"
+
+[deps]
+
+source_file="res://sfx/Warrior Pack/amused4.wav"
+dest_files=["res://.godot/imported/amused4.wav-1ea689156d4dab491c255b85cc050a4d.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

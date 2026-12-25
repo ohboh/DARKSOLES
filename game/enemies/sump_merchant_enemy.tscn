@@ -17,8 +17,8 @@ shader_parameter/outline_width = 4.0
 [node name="SumpMerchantEnemy" instance=ExtResource("base")]
 enemy_type = "human"
 impact_material = "spectral"
-voice_set = "ghost"
-voice_pitch = 0.84
+voice_set = "warrior"
+voice_pitch = 0.88
 base_health = 14
 minimum_health = 16
 dregs_reward = 20

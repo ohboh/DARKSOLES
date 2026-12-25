@@ -10,7 +10,7 @@ extends Node3D
 @export_enum("flesh", "bone", "slime", "wood", "metal", "shield", "spectral") var impact_material := "flesh"
 ## Optional sound for this enemy, overriding the material preset.
 @export var impact_sound: AudioStream
-@export_enum("none", "slime", "spider", "ghost", "orc", "behemoth", "bat", "dragon", "hornet") var voice_set := "none"
+@export_enum("none", "slime", "spider", "ghost", "orc", "behemoth", "bat", "dragon", "hornet", "warrior", "beast", "undead", "boss") var voice_set := "none"
 @export_range(0.5, 1.5, 0.02) var voice_pitch := 1.0
 @export_group("Health")
 @export_range(1, 50) var base_health := 2
@@ -54,7 +54,7 @@ extends Node3D
 @export_range(0.5, 2.5, 0.02) var phase2_swarm_scale := 1.24
 @export_range(0.5, 2.5, 0.02) var phase2_swarm_y := 1.28
 @export_range(0.5, 2.5, 0.02) var phase2_swarm_spacing := 1.48
-@export_enum("none", "slime", "spider", "ghost", "orc", "behemoth", "bat", "dragon", "hornet") var phase2_voice_set := "none"
+@export_enum("none", "slime", "spider", "ghost", "orc", "behemoth", "bat", "dragon", "hornet", "warrior", "beast", "undead", "boss") var phase2_voice_set := "none"
 @export_range(0.5, 1.5, 0.02) var phase2_voice_pitch := 1.0
 @export var has_phase3 := false
 @export var phase3_sprite: Texture2D
@@ -77,7 +77,7 @@ extends Node3D
 @export_range(0.5, 1.5, 0.01) var transform_timing_scale := 0.76
 @export_range(0.0, 1.0, 0.01) var transform_fast_unblockable_chance := 0.26
 @export_range(0, 50) var transform_dregs_reward := 10
-@export_enum("none", "slime", "spider", "ghost", "orc", "behemoth", "bat", "dragon", "hornet") var transform_voice_set := "none"
+@export_enum("none", "slime", "spider", "ghost", "orc", "behemoth", "bat", "dragon", "hornet", "warrior", "beast", "undead", "boss") var transform_voice_set := "none"
 @export_range(0.5, 1.5, 0.02) var transform_voice_pitch := 1.0
 
 @export_group("Boss Summon")
@@ -92,7 +92,7 @@ extends Node3D
 @export_range(0.5, 2.5, 0.02) var summon_y := 1.18
 @export_range(0.1, 1.5, 0.05) var summon_z_offset := 0.65
 @export_range(0.5, 1.5, 0.01) var summon_timing_scale := 0.86
-@export_enum("none", "slime", "spider", "ghost", "orc", "behemoth", "bat", "dragon", "hornet") var summon_voice_set := "slime"
+@export_enum("none", "slime", "spider", "ghost", "orc", "behemoth", "bat", "dragon", "hornet", "warrior", "beast", "undead", "boss") var summon_voice_set := "slime"
 @export_range(0.5, 1.5, 0.02) var summon_voice_pitch := 0.92
 
 @export_group("Conversation")
@@ -204,10 +204,12 @@ func clear_burn() -> void:
 	_burn_flash = 0.0
 
 func apply_burn(ticks: int, interval: float, dmg: int = 1) -> void:
+	var refreshing := burn_ticks > 0
 	burn_ticks = maxi(burn_ticks, ticks)
 	burn_interval = maxf(0.25, interval)
-	burn_damage = maxi(1, dmg)
-	burn_timer = burn_interval
+	# Repeated strikes should extend a burn without postponing the next tick.
+	burn_damage = maxi(burn_damage if refreshing else 1, dmg)
+	burn_timer = minf(burn_timer, burn_interval) if refreshing else burn_interval
 	_burn_flash = 0.35
 	if _burn_fx == null or not is_instance_valid(_burn_fx):
 		if _burn_fx_scene == null and ResourceLoader.exists(BURN_FX_PATH):

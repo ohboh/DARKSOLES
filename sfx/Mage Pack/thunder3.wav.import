@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://d2krs0e7om61n"
+path="res://.godot/imported/thunder3.wav-797ee78f68d240a20229df5312ced449.sample"
+
+[deps]
+
+source_file="res://sfx/Mage Pack/thunder3.wav"
+dest_files=["res://.godot/imported/thunder3.wav-797ee78f68d240a20229df5312ced449.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://brad7omykk1pk"
+path="res://.godot/imported/hup1.wav-86cab2906a46202bd42fb23ed1232266.sample"
+
+[deps]
+
+source_file="res://sfx/Mage Pack/hup1.wav"
+dest_files=["res://.godot/imported/hup1.wav-86cab2906a46202bd42fb23ed1232266.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

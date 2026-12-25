@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c2epgkivk1gu3"
+path="res://.godot/imported/here1.wav-89953d33d704e960143434125235a4c3.sample"
+
+[deps]
+
+source_file="res://sfx/Warrior Pack/here1.wav"
+dest_files=["res://.godot/imported/here1.wav-89953d33d704e960143434125235a4c3.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

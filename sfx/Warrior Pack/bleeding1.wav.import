@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://drdtleaoumjwp"
+path="res://.godot/imported/bleeding1.wav-fd0d14a949cbe53adeb5199c63e864bf.sample"
+
+[deps]
+
+source_file="res://sfx/Warrior Pack/bleeding1.wav"
+dest_files=["res://.godot/imported/bleeding1.wav-fd0d14a949cbe53adeb5199c63e864bf.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

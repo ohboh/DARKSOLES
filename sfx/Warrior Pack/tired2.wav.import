@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cuw13rb7xsuiu"
+path="res://.godot/imported/tired2.wav-094f04f3a85608c8b94cd4cf45839aba.sample"
+
+[deps]
+
+source_file="res://sfx/Warrior Pack/tired2.wav"
+dest_files=["res://.godot/imported/tired2.wav-094f04f3a85608c8b94cd4cf45839aba.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

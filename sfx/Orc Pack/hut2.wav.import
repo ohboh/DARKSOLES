@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://q42jwervs0mk"
+path="res://.godot/imported/hut2.wav-c7814533ed0f5b2328a08424b9cbecce.sample"
+
+[deps]
+
+source_file="res://sfx/Orc Pack/hut2.wav"
+dest_files=["res://.godot/imported/hut2.wav-c7814533ed0f5b2328a08424b9cbecce.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

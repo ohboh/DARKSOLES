@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c3sal8r85es6b"
+path="res://.godot/imported/death2.wav-fd24166ee62a9cd4405589211ec36ecd.sample"
+
+[deps]
+
+source_file="res://sfx/Mage Pack/death2.wav"
+dest_files=["res://.godot/imported/death2.wav-fd24166ee62a9cd4405589211ec36ecd.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

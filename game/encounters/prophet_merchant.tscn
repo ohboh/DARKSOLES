@@ -20,6 +20,8 @@ size = Vector2(2.4, 2.4)
 
 [node name="ProphetMerchant" type="Node3D" unique_id=579711973]
 script = ExtResource("1_script")
+voice_profile = "warrior"
+voice_pitch = 0.88
 
 [node name="Illustration" type="MeshInstance3D" parent="." unique_id=934382985]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0)

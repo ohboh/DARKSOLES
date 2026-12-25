@@ -17,7 +17,7 @@ shader_parameter/outline_width = 4.0
 [node name="ForestMerchantEnemy" instance=ExtResource("base")]
 enemy_type = "construct"
 impact_material = "wood"
-voice_set = "behemoth"
+voice_set = "beast"
 voice_pitch = 0.7
 base_health = 16
 minimum_health = 16

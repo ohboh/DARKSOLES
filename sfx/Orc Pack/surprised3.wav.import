@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://b151svkq41kri"
+path="res://.godot/imported/surprised3.wav-760b6dc1b27715cf733e8f9219a9ee02.sample"
+
+[deps]
+
+source_file="res://sfx/Orc Pack/surprised3.wav"
+dest_files=["res://.godot/imported/surprised3.wav-760b6dc1b27715cf733e8f9219a9ee02.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

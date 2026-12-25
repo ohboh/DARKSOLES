@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bpgl4rajs40p7"
+path="res://.godot/imported/surprised2.wav-57b440b428bf18b322fde3dc16f794b5.sample"
+
+[deps]
+
+source_file="res://sfx/Mage Pack/surprised2.wav"
+dest_files=["res://.godot/imported/surprised2.wav-57b440b428bf18b322fde3dc16f794b5.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

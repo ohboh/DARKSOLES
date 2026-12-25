@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dh34sqb072dlc"
+path="res://.godot/imported/haste3.wav-a59d71590989d8432bdd9e54bca5a376.sample"
+
+[deps]
+
+source_file="res://sfx/Mage Pack/haste3.wav"
+dest_files=["res://.godot/imported/haste3.wav-a59d71590989d8432bdd9e54bca5a376.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

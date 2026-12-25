@@ -1,6 +1,7 @@
 extends Control
 
 var run
+@onready var slot_picker = $Relic/SlotPicker
 var _had_overlay_draw := false
 const STICK_DEADZONE := 0.58
 const STICK_RELEASE := 0.30
@@ -28,6 +29,8 @@ var _underwood_resolved_font: Font
 var _undergloom_resolved_font: Font
 var _play_slots: Array[Button] = []
 var _play_captions: Array[Label] = []
+var _play_frames: Array[Control] = []
+const IMBUE_COLORS := {"Flaming": Color("ff3930"), "Holy": Color("ffca45"), "Heavy": Color("30569e")}
 var _play_icons: Array[Node] = []
 var _play_cooldowns: Array[ColorRect] = []
 var _last_steps: int = -1
@@ -85,7 +88,10 @@ func bind(controller):
 	$DevEnd/Restart.pressed.connect(run.request_run)
 	$Treasure/BottomRow/Open.pressed.connect(run.decide_treasure.bind(true))
 	$Treasure/BottomRow/Leave.pressed.connect(run.decide_treasure.bind(false))
-	$Relic/Leave.pressed.connect(run.replace_slot.bind(-1))
+	slot_picker.accepted.connect(run.accept_slot_picker)
+	slot_picker.cancelled.connect(run.cancel_slot_picker)
+	slot_picker.instruction.connect(func(text): $Relic/Instruction.text = text)
+	slot_picker.bind_button($Relic/Leave, run.replace_slot.bind(-1))
 	$PauseButton.pressed.connect(run.toggle_pause)
 	$Pause/Resume.pressed.connect(run.toggle_pause)
 	$Pause/PsxToggle.pressed.connect(run.toggle_psx_mode)
@@ -108,15 +114,17 @@ func bind(controller):
 	$Pause/DevPanel/ItemMenu/Margin/List/Branch.pressed.connect(_pick_dev_item.bind("branch"))
 	$Pause/DevPanel/ItemMenu/Margin/List/Cross.pressed.connect(_pick_dev_item.bind("cross"))
 	$Pause/DevPanel/ItemMenu/Margin/List/Wraps.pressed.connect(_pick_dev_item.bind("wraps"))
+	$Pause/DevPanel/ItemMenu/Margin/List/Prosthetic.pressed.connect(_pick_dev_item.bind("prosthetic"))
 	$Merchant/Leave.pressed.connect(run.merchant_back_or_leave)
 	$BossReward/Back.pressed.connect(run.boss_reward_back)
 	for i in 3:
 		var ps: Button = get_node("Play/BottomRow/Slot%d"%(i+1))
 		_play_slots.append(ps)
 		_play_captions.append(ps.get_node("Caption") as Label)
+		_play_frames.append(ps.get_node("Frame") as Control)
 		_play_icons.append(ps.get_node("Icon"))
 		_play_cooldowns.append(ps.get_node("Cooldown") as ColorRect)
-		get_node("Relic/BottomRow/Slot%d"%(i+1)).pressed.connect(pickup_button.bind(i))
+		slot_picker.bind_button(get_node("Relic/BottomRow/Slot%d"%(i+1)), pickup_button.bind(i))
 		ps.pressed.connect(run.act.bind(i))
 		ps.button_up.connect(run.release_slot.bind(i))
 		get_node("Merchant/BottomRow/Item%d"%(i+1)).pressed.connect(run.merchant_option.bind(i))
@@ -136,7 +144,7 @@ func _pick_dev_item(kind: String):
 
 func refresh():
 	$Title.visible=run.state=="title"
-	$Relic.visible=run.state.begins_with("weapon_") or run.state == "wraps_offer"
+	$Relic.visible=run.state.begins_with("weapon_") or run.state in ["wraps_offer", "prosthetic_offer"]
 	$Death.visible=run.state=="dead"
 	$DevEnd.visible=run.state=="dev_end"
 	$Treasure.visible=run.state=="treasure"
@@ -191,6 +199,11 @@ func refresh():
 			caption.anchor_top = 0.62
 			caption.anchor_bottom = 0.92
 			caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			var frame := _play_frames[i]
+			var effect: String = "" if talking or run.slots[i].is_empty() else run.imbuements[run.slot_hands[i]]
+			var tint: Color = IMBUE_COLORS.get(effect, Color.WHITE)
+			if frame.self_modulate != tint:
+				frame.self_modulate = tint
 			if talking:
 				var tcap: String = ["Plead", "Reason", "Threaten"][i]
 				if _last_slot_captions[i] != tcap:
@@ -333,16 +346,18 @@ func _gui_input(event):
 					refresh()
 
 func _is_two_choice_menu() -> bool:
-	if run.state in ["treasure", "wraps_offer", "weapon_offer", "weapon_hand", "merchant", "merchant_talk", "boss_stat_guile"]:
+	if run.state == "weapon_offer":
+		return run.offered_imbue().is_empty()
+	if run.state in ["treasure", "wraps_offer", "prosthetic_offer", "weapon_imbue", "weapon_hand", "merchant", "merchant_talk", "boss_stat_guile"]:
 		return true
-	return run.state == "weapon_actions" and run.weapon_actions().size() == 2
+	return run.state == "weapon_actions" and slot_picker.pending < 0 and run.weapon_actions().size() == 2
 
 func _is_decision_menu() -> bool:
-	return run.state in ["talk", "treasure", "wraps_offer", "weapon_offer", "weapon_hand", "weapon_actions", "weapon_slots", "merchant", "merchant_shop", "merchant_talk", "boss_reward", "boss_stat_might", "boss_stat_guile"]
+	return run.state in ["talk", "treasure", "wraps_offer", "prosthetic_offer", "weapon_offer", "weapon_imbue", "weapon_hand", "weapon_actions", "merchant", "merchant_shop", "merchant_talk", "boss_reward", "boss_stat_might", "boss_stat_guile"]
 
 func _press_slot(index: int):
 	var idx: int = index
-	if run.state == "weapon_actions" and run.weapon_actions().size() == 1:
+	if run.state == "weapon_actions" and slot_picker.pending < 0 and run.weapon_actions().size() == 1:
 		idx = 0
 	elif _is_two_choice_menu() and idx == 2:
 		idx = 1
@@ -354,7 +369,7 @@ func _press_slot(index: int):
 				run.decide_treasure(true)
 			elif idx == 1:
 				run.decide_treasure(false)
-		"wraps_offer", "weapon_offer", "weapon_hand", "weapon_actions", "weapon_slots":
+		"wraps_offer", "prosthetic_offer", "weapon_offer", "weapon_imbue", "weapon_hand", "weapon_actions":
 			pickup_button(idx)
 			return
 		"merchant", "merchant_shop", "merchant_talk":
@@ -387,16 +402,14 @@ func _press_space():
 			run.begin_talk()
 		"treasure":
 			run.decide_treasure(false)
-		"wraps_offer", "weapon_offer":
-			pickup_button(1)
+		"wraps_offer", "prosthetic_offer", "weapon_offer":
+			pickup_button(2 if run.state == "weapon_offer" and not run.offered_imbue().is_empty() else 1)
 			return
-		"weapon_hand":
+		"weapon_hand", "weapon_imbue":
 			run.replace_slot(-1)
 		"weapon_actions":
-			if not run.selected_actions.is_empty():
-				run.replace_slot(-1)
-			else:
-				return
+			if slot_picker.can_commit(): slot_picker.commit()
+			else: slot_picker.cancel()
 		"merchant", "merchant_shop", "merchant_talk":
 			run.merchant_back_or_leave()
 		"boss_stat_might", "boss_stat_guile":
@@ -439,6 +452,10 @@ func _handle_key_input(event: InputEventKey):
 				run.release_slot(2)
 		return
 	if event.keycode == KEY_ESCAPE:
+		if run.state == "weapon_actions" and not run.paused:
+			slot_picker.cancel()
+			get_viewport().set_input_as_handled()
+			return
 		var opening_pause: bool = not run.paused
 		run.toggle_pause()
 		if opening_pause and run.paused:
@@ -464,8 +481,8 @@ func _handle_key_input(event: InputEventKey):
 			if run.state in ["title", "dead", "dev_end"]:
 				run.request_run()
 				get_viewport().set_input_as_handled()
-			elif run.state == "weapon_actions" and not run.selected_actions.is_empty():
-				run.replace_slot(-1)
+			elif run.state == "weapon_actions":
+				slot_picker.commit()
 				refresh()
 				get_viewport().set_input_as_handled()
 		KEY_SPACE:
@@ -702,24 +719,42 @@ func pickup_button(index: int):
 		"wraps_offer":
 			if index > 1: return
 			run.pickup_choice(index)
-		"weapon_offer":
+		"prosthetic_offer":
 			if index > 1: return
 			run.pickup_choice(index)
-		"weapon_hand":
+		"weapon_offer":
+			run.pickup_choice(index)
+		"weapon_hand", "weapon_imbue":
 			if index < 2:
 				run.pickup_choice(1 if index==0 else 0)
 		"weapon_actions":
-			if index < run.weapon_actions().size():
-				run.pickup_choice(index)
-		"weapon_slots":
-			run.pickup_choice(index)
+			if slot_picker.pending >= 0: slot_picker.place(index)
+			else: slot_picker.choose(index)
 	refresh()
 
+func start_slot_picker(hand: int, clear_both: bool):
+	slot_picker.begin(run.weapon_actions(), hand, run.slots, run.slot_hands, clear_both)
+
 func refresh_pickup():
+	var assigning: bool = run.state == "weapon_actions"
+	slot_picker.visible = assigning
+	$Relic/BottomRow.visible = not assigning
+	$Relic/Description.visible = not assigning
+	$Relic/Heading.visible = not assigning
+	var preview := _weapon_preview() as Control
+	if preview:
+		preview.offset_top = -76.0 if assigning else 0.0
+		preview.offset_bottom = preview.offset_top
+		preview.show_weapon(run.offered_weapon)
+	if assigning:
+		$Relic/Offer.text = run.offer
+		$Relic/Leave.hide()
+		return
 	var is_wraps: bool = run.state == "wraps_offer"
-	$Relic/Heading.text="WRAPS FOUND" if is_wraps else "WEAPON FOUND"
+	var is_prosthetic: bool = run.state == "prosthetic_offer"
+	$Relic/Heading.text="WORN WRAPS FOUND" if is_wraps else ("PROSTHETIC FOUND" if is_prosthetic else "WEAPON FOUND")
 	$Relic/Offer.text=run.offer
-	$Relic/Description.text=("Restores +%d HP" % run.offered_heal_amount) if is_wraps else run.weapon_summary(run.offered_weapon)
+	$Relic/Description.text=("Restores +%d HP" % run.offered_heal_amount) if is_wraps else ("Restores your left arm" if is_prosthetic else run.weapon_summary(run.offered_weapon))
 	$Relic/Leave.visible=false
 	var labels: Array = []
 	var disabled := [false,false,false]
@@ -729,37 +764,65 @@ func refresh_pickup():
 			var can_heal: bool = run.hp < run.maximum
 			labels=[("Bind (+%d)" % run.offered_heal_amount) if can_heal else "Full HP","Scrap (+2)",""]
 			disabled[0]=not can_heal
+		"prosthetic_offer":
+			$Relic/Instruction.text="Restore your left arm?"
+			labels=["Take","Scrap (+2)",""]
 		"weapon_offer":
 			$Relic/Instruction.text="Take this weapon?"
-			labels=["Take","Scrap (+2)" if run.offer_from_chest else "Discard",""]
+			var effect: String = run.offered_imbue()
+			var decline := "Scrap (+2)" if run.offer_from_chest else "Back"
+			if effect.is_empty():
+				labels = ["Take", decline, ""]
+			else:
+				labels = ["Take", "Imbue\n" + effect, decline]
+				disabled[1] = not (run.can_imbue(0) or run.can_imbue(1))
+				$Relic/Instruction.text = "No eligible weapons" if disabled[1] else "Imbuing consumes this weapon"
+		"weapon_imbue":
+			var effect: String = run.offered_imbue()
+			$Relic/Heading.text = "SACRIFICE " + run.offer.to_upper()
+			$Relic/Offer.text = effect
+			$Relic/Description.text = {
+				"Flaming": "Burns foes, especially beasts",
+				"Heavy": "Extra damage and a chance to stun",
+				"Holy": "Devastating against undead",
+			}[effect]
+			$Relic/Instruction.text = "Choose a weapon to imbue"
+			for hand in [1, 0]:
+				var side := "Left" if hand == 1 else "Right"
+				var kind: String = run.equipped[hand]
+				var title: String = run.weapon_name(kind) if not kind.is_empty() else "Empty"
+				if hand == 1 and not run.arm:
+					title = "No arm"
+				elif kind == "branch":
+					side = "Two hands" if run.arm else "Right"
+				if not run.imbuements[hand].is_empty():
+					side += " / " + run.imbuements[hand]
+				elif run.can_imbue(hand) and kind == run.offered_weapon:
+					$Relic/Instruction.text = {"tome": "Tome gains larger, stronger fireballs", "cross": "Cross gains stronger Banish and Prayer", "branch": "Branch hits harder and always stuns"}[kind]
+				labels.append(side + "\n" + title)
+				disabled[1 - hand] = not run.can_imbue(hand)
+			labels.append("")
+			$Relic/Leave.visible = true
+			$Relic/Leave.disabled = false
+			$Relic/Leave.text = "Back"
 		"weapon_hand":
-			$Relic/Instruction.text="Replace which hand?"
-			labels=["Left","Right",""]
+			$Relic/Instruction.text="Which hand?"
+			for hand in [1, 0]:
+				var held: String = run.equipped[hand]
+				var name_tag: String = "Empty" if held.is_empty() else run.weapon_name(held)
+				if run.equipped[0] == "branch": name_tag = "Heavy Branch"
+				if hand == 1 and not run.arm: name_tag = "No arm"
+				labels.append(("Left" if hand == 1 else "Right") + "\n" + name_tag)
+			labels.append("")
 			$Relic/Leave.visible=true
 			$Relic/Leave.disabled=false
 			$Relic/Leave.text="Back"
 			disabled[0]=not run.arm
-		"weapon_actions":
-			$Relic/Instruction.text="Choose your actions"
-			for action in run.weapon_actions():
-				var caption: String="Slash" if action=="Sword" else action
-				labels.append(("[+] " if action in run.selected_actions else "")+caption)
-			while labels.size()<3: labels.append("")
-			$Relic/Leave.visible=not run.selected_actions.is_empty()
-			$Relic/Leave.text="Confirm"
-			$Relic/Leave.disabled=run.selected_actions.is_empty()
-		"weapon_slots":
-			$Relic/Instruction.text="Place "+run.selected_actions[0]+" in a slot"
-			for action in run.slots: labels.append(action if not action.is_empty() else "Empty")
-			for i in run.assigned_pickup_slots: disabled[i]=true
 	for i in 3:
 		var button=get_node("Relic/BottomRow/Slot%d"%(i+1))
 		button.visible=not labels[i].is_empty()
 		button.disabled=disabled[i]
 		button.text=labels[i]
-	var wp: Node = _weapon_preview()
-	if wp:
-		wp.show_weapon(run.offered_weapon)
 
 func _set_merchant_card_labels(button: Button, show_cards: bool):
 	button.get_node("Title").visible = show_cards

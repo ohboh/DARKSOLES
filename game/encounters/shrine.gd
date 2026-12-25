@@ -4,7 +4,7 @@ extends Node3D
 @export var message := "The wraps mend you"
 
 @onready var wraps_node: Node3D = $Wraps
-var base_y := 0.68
+@onready var base_y := wraps_node.position.y
 
 func animate(dt: float, clock: float):
 	if wraps_node != null:

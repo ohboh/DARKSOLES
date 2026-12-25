@@ -1,6 +1,8 @@
 extends Node3D
 
 @onready var visual: Node3D = $Visual
+@onready var base_visual_scale := visual.scale
+@onready var base_blast_scale: Vector3 = $ImpactBlast.scale
 @onready var sparks: GPUParticles3D = $Visual/Sparks
 @onready var cast_flare: Node3D = $CastFlare
 @onready var cast_flare_mesh: MeshInstance3D = $CastFlare/Pivot/Flare1

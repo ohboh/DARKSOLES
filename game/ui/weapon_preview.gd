@@ -1,6 +1,7 @@
 extends Control
 const PREVIEW_SHADER := preload("res://game/rendering/shaders/preview.gdshader")
 const PREVIEW_SHADER_LINEAR := preload("res://game/rendering/shaders/preview_linear.gdshader")
+const METAL_PREVIEW_SHADER := preload("res://game/rendering/shaders/preview_metal.gdshader")
 const OUTLINE_SHADER := preload("res://game/rendering/shaders/contour.gdshader")
 var current_kind := ""
 var pivot: Node3D
@@ -25,7 +26,7 @@ func _ready():
 	viewport.transparent_bg=true
 	viewport.gui_disable_input=true
 	viewport.own_world_3d=true
-	viewport.render_target_update_mode=SubViewport.UPDATE_WHEN_PARENT_VISIBLE
+	viewport.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
 	add_child(viewport)
 	display = TextureRect.new()
 	display.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -50,6 +51,18 @@ func _make_preview_material(atlas_tex: Texture2D = null, pigment_color = null) -
 		mat.set_shader_parameter("atlas", atlas_tex)
 	if pigment_color is Color:
 		mat.set_shader_parameter("pigment", pigment_color)
+	var outline := ShaderMaterial.new()
+	outline.shader = OUTLINE_SHADER
+	mat.next_pass = outline if outlines_enabled else null
+	preview_materials.append({"mat": mat, "outline": outline})
+	return mat
+
+func _make_metal_preview_material(source_material: BaseMaterial3D) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = METAL_PREVIEW_SHADER
+	mat.set_shader_parameter("metal_color", source_material.albedo_color)
+	mat.set_shader_parameter("metallic", source_material.metallic)
+	mat.set_shader_parameter("roughness", source_material.roughness)
 	var outline := ShaderMaterial.new()
 	outline.shader = OUTLINE_SHADER
 	mat.next_pass = outline if outlines_enabled else null
@@ -96,18 +109,81 @@ func set_outlines_enabled(enabled: bool):
 		if mat:
 			mat.next_pass = outline if enabled else null
 
+func _show_imported_model(path: String, target_extent: float):
+	var source_root := load(path).instantiate() as Node3D
+	pivot.add_child(source_root)
+	var source_inverse := source_root.global_transform.affine_inverse()
+	var parts: Array[Dictionary] = []
+	var bounds := AABB()
+	var has_bounds := false
+	var source_meshes: Array = source_root.find_children("*", "MeshInstance3D", true, false)
+	if source_root is MeshInstance3D:
+		source_meshes.push_front(source_root)
+	for mesh in source_meshes:
+		var mesh_transform: Transform3D = source_inverse * mesh.global_transform
+		var mesh_bounds: AABB = mesh_transform * mesh.get_aabb()
+		bounds = mesh_bounds if not has_bounds else bounds.merge(mesh_bounds)
+		has_bounds = true
+		parts.append({"mesh": mesh.mesh, "transform": mesh_transform, "material": mesh.get_active_material(0)})
+	source_root.free()
+	if not has_bounds:
+		return
+	var camera := viewport.get_camera_3d()
+	var visible_half_width: float = camera.size * viewport.size.aspect() * 0.5
+	var visible_half_height: float = camera.size * 0.5
+	var safe_rotation_radius: float = minf(visible_half_width, visible_half_height) * 0.82
+	var model_radius: float = bounds.size.length() * 0.5
+	var mesh_scale: float = safe_rotation_radius / maxf(model_radius, 0.001)
+	mesh_scale *= target_extent / 0.36
+	var center := bounds.get_center()
+	for part in parts:
+		var model := MeshInstance3D.new()
+		model.mesh = part["mesh"]
+		model.transform = part["transform"]
+		model.position = (model.position - center) * mesh_scale
+		model.scale *= mesh_scale
+		var src_mat = part["material"]
+		var atlas_tex: Texture2D = null
+		var pigment_color = null
+		if src_mat is ShaderMaterial:
+			var atlas = src_mat.get_shader_parameter("atlas")
+			if atlas is Texture2D:
+				atlas_tex = atlas
+			pigment_color = src_mat.get_shader_parameter("pigment")
+		elif src_mat is BaseMaterial3D:
+			atlas_tex = src_mat.albedo_texture
+			pigment_color = src_mat.albedo_color
+			if src_mat.metallic > 0.5 and atlas_tex == null:
+				model.material_override = _make_metal_preview_material(src_mat)
+			else:
+				model.material_override = _make_preview_material(atlas_tex, pigment_color)
+		else:
+			model.material_override = _make_preview_material(atlas_tex, pigment_color)
+		pivot.add_child(model)
+
+func warmup():
+	# Compile the skinned preview shader without displaying a pickup on the title.
+	show_weapon("tome")
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	if not visible:
+		show_weapon("")
+
 func show_weapon(kind: String):
 	if kind==current_kind: return
 	current_kind=kind
 	_framed_rig = null
-	if kind=="wraps":
-		pivot.rotation=Vector3(0.32, -0.35, -0.18)
+	if kind in ["wraps", "prosthetic"]:
+		pivot.rotation = Vector3(0.32, -0.35, -0.18) if kind == "wraps" else Vector3(0.18, -0.55, -0.2)
 	else:
 		pivot.rotation=Vector3(0., PI/2 if kind=="shield" else (-0.35 if kind in ["tome", "cross"] else 0.), 0.)
 	preview_materials.clear()
 	for child in pivot.get_children():
 		pivot.remove_child(child)
 		child.queue_free()
+	if kind.is_empty():
+		return
 	if kind in PREVIEW_FRAMES:
 		var rig := preload("res://art/models/weapons_runtime.glb").instantiate() as Node3D
 		var prefix := kind.capitalize()
@@ -134,34 +210,10 @@ func show_weapon(kind: String):
 		_fit_preview(rig)
 		return
 	if kind == "wraps":
-		var scene_res: PackedScene = preload("res://game/encounters/wraps.tscn")
-		var scene_root: Node = scene_res.instantiate()
-		var meshes := scene_root.find_children("*", "MeshInstance3D")
-		var bounds := AABB()
-		var has_bounds := false
-		for mesh in meshes:
-			var aabb: AABB = mesh.transform * mesh.get_aabb()
-			bounds = aabb if not has_bounds else bounds.merge(aabb)
-			has_bounds = true
-		var center := bounds.get_center() if has_bounds else Vector3.ZERO
-		var mesh_scale: float = 1.15
-		for mesh in meshes:
-			var model := MeshInstance3D.new()
-			model.mesh = mesh.mesh
-			model.transform = mesh.transform
-			model.position = (model.position - center) * mesh_scale
-			model.scale *= mesh_scale
-			var src_mat = mesh.material_override if mesh.material_override else mesh.get_active_material(0)
-			var pigment_color = null
-			var atlas_tex: Texture2D = null
-			if src_mat is ShaderMaterial:
-				pigment_color = src_mat.get_shader_parameter("pigment")
-				var atlas = src_mat.get_shader_parameter("atlas")
-				if atlas is Texture2D:
-					atlas_tex = atlas
-			model.material_override = _make_preview_material(atlas_tex, pigment_color)
-			pivot.add_child(model)
-		scene_root.free()
+		_show_imported_model("res://art/models/worn_cloth.glb", 0.36)
+		return
+	if kind == "prosthetic":
+		_show_imported_model("res://art/models/arm.glb", 0.42)
 		return
 	var source=preload("res://art/models/weapons_runtime.glb").instantiate()
 	var mesh_name="Sword" if kind=="sword" else ("Shield" if kind=="shield" else "Cross")

@@ -14,6 +14,7 @@ extends Camera3D
 @export_range(0,20) var bash_max_damage := 1
 @export_range(.05,5,.05) var bash_stun := 1.3
 @export_range(.05,5,.05) var crush_stun := 1.2
+@export_range(.05,5,.05) var heavy_bolt_stun := 1.2
 @export_range(.05,5,.05) var parry_stun := 1.8
 @export_range(1,20) var fireball_damage := 2
 @export_range(.05,2,.01) var flight_duration := .34
@@ -29,6 +30,17 @@ extends Camera3D
 @export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball","Banish","Prayer","Fire","Swing","Crush","Brace","Heavy Bolt") var first_action := "Slash"
 @export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball","Banish","Prayer","Fire","Swing","Crush","Brace","Heavy Bolt") var second_action := "Shield"
 @export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball","Banish","Prayer","Fire","Swing","Crush","Brace","Heavy Bolt") var third_action := "Sword Parry"
+
+@export_group("Imbuements")
+@export_range(1, 10) var heavy_bonus := 1
+@export_range(0.0, 1.0, 0.05) var heavy_stun_chance := 0.35
+@export_range(0.1, 4.0, 0.1) var heavy_stun := 0.9
+@export_range(1, 10) var branch_bonus := 3
+@export_range(0.1, 4.0, 0.1) var branch_stun := 1.6
+@export_range(1, 10) var holy_undead_bonus := 4
+@export_range(1, 10) var holy_prayer_bonus := 1
+@export_range(1, 10) var flaming_fireball_bonus := 2
+@export_range(1.0, 2.5, 0.05) var flaming_fireball_scale := 1.55
 
 func action_name(action: String) -> String:
 	return {"Sword":"Slash", "Parry":"Sword Parry"}.get(action, action)

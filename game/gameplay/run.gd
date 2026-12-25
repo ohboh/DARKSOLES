@@ -4,6 +4,8 @@ const PROPHET_ENEMY_SCENE: PackedScene = preload("res://game/enemies/prophet_ene
 ## Distance in corridor tiles at which the player stops and combat begins. One tile is 4 world units.
 @export_range(0.25, 3.0, 0.05) var enemy_encounter_range := 1.0
 @export var dev_hotkeys_enabled := true
+## Disable to test the Player node's starter actions directly.
+@export var use_weapon_table := true
 @onready var world_viewport: SubViewport = $Interface/WorldViewport
 @onready var world_display: TextureRect = $Interface/WorldDisplay
 @onready var weapon_preview = $Interface/WeaponPreview
@@ -24,10 +26,15 @@ enum VisualMode { DARK_FANTASY = 0, INK_1BIT = 1, RAW = 2, PSX = 3, TRUE_PSX = 4
 @onready var dither_rect: ColorRect = $Interface/Dither
 @onready var palette_rect: ColorRect = $Interface/Palette
 @onready var post=$Interface/Dither.material
+var direct_post := ShaderMaterial.new()
 @onready var quantize=$Interface/Palette.material
 @onready var eye_height=cam.position.y
 @onready var level_pitch=cam.rotation.x
-var paused := false
+var paused := false:
+	set(value):
+		paused = value
+		if world_viewport:
+			world_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED if paused else SubViewport.UPDATE_ALWAYS
 var god_mode := false
 var state="title"
 var p=0.
@@ -68,12 +75,15 @@ var pit_jump_yaw: float = 0.0
 var pit_target_layer: int = 3
 var pit_landed: bool = false
 var equipped := ["sword", "shield"]
+# Indexed by hand, including duplicate weapons. Branch occupies index 0.
+const IMBUE_SOURCES := {"tome": "Flaming", "cross": "Holy", "branch": "Heavy"}
+var imbuements: Array[String] = ["", ""]
+var projectile_imbue := ""
+var prayer_heal := 1
 var slot_hands := [0, 1, 0]
 var offered_weapon := "sword"
 var offered_heal_amount := 2
-var assigned_pickup_slots: Array[int] = []
 var selected_hand := 0
-var selected_actions: Array[String] = []
 var guard_hand := 1
 var parry_hand := 0
 var parry_kind := "sword"
@@ -136,6 +146,8 @@ const JUNCTION_HALF_WIDTH := 2.0
 var transitioning := false
 
 func _ready():
+	direct_post.shader = preload("res://game/rendering/shaders/world_display.gdshader")
+	weapon_preview.visibility_changed.connect(_sync_post_path)
 	weapons.strike.connect(resolve_weapon_strike)
 	world.geometry_changed.connect(func(): light_dirty=true)
 	ui.bind(self)
@@ -175,6 +187,7 @@ func _sync_3d_resolution_scale():
 		world_display.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if bilinear_filtering else CanvasItem.TEXTURE_FILTER_NEAREST
 	if post:
 		post.set_shader_parameter("psx_pixel_scale", psx_pixel_scale)
+		direct_post.set_shader_parameter("psx_pixel_scale", psx_pixel_scale)
 
 func set_bilinear_filtering(enabled: bool):
 	bilinear_filtering = enabled
@@ -196,11 +209,17 @@ func toggle_bilinear_filtering():
 	if audio:
 		audio.play("ui_hover")
 
+func _sync_post_path():
+	# Grade the viewport while upscaling. Only a composited pickup or screen-grid
+	# filter needs to sample a separate full-resolution back buffer.
+	var direct: bool = visual_mode in [VisualMode.TRUE_PSX, VisualMode.DARK_FANTASY] and not weapon_preview.visible
+	world_display.material = direct_post if direct else null
+	dither_rect.visible = not direct and visual_mode != VisualMode.RAW
+
 func set_visual_mode(mode: int):
 	visual_mode = posmod(mode, 5)
 	var ink_mode: bool = (visual_mode == VisualMode.INK_1BIT)
-	if dither_rect:
-		dither_rect.visible = visual_mode != VisualMode.RAW
+	_sync_post_path()
 	if palette_rect:
 		palette_rect.visible = ink_mode
 	if composite_copy:
@@ -255,6 +274,9 @@ func _boot_warmup_and_fade():
 	transitioning = true
 	if transition_overlay:
 		transition_overlay.color.a = 1.0
+	# Compile the composited pickup path behind the same opaque loading fade.
+	dither_rect.visible = true
+	weapon_preview.warmup()
 	var warmup_pos: Vector3 = cam.global_position - cam.global_basis.z * 2.5
 	if bolt and bolt.has_method("warmup"):
 		bolt.warmup(warmup_pos)
@@ -277,6 +299,7 @@ func _boot_warmup_and_fade():
 				world.add_child(burn_node)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	_sync_post_path()
 	if bolt:
 		bolt.reset()
 	if burn_node != null and is_instance_valid(burn_node):
@@ -297,9 +320,25 @@ func request_run():
 	var fade_out := create_tween()
 	fade_out.tween_property(transition_overlay, "color:a", 1.0, fade_duration)
 	await fade_out.finished
+	var loadout := {}
+	if use_weapon_table:
+		$Interface.hide()
+		ui.set_process_input(false)
+		world_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		var table = load("res://game/preparation/weapon_table.tscn").instantiate()
+		table.locked = true
+		add_child(table)
+		await create_tween().tween_property(transition_overlay, "color:a", 0.0, fade_duration).finished
+		table.locked = false
+		loadout = await table.departed
+		await create_tween().tween_property(transition_overlay, "color:a", 1.0, fade_duration).finished
+		table.queue_free()
+		world_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		ui.set_process_input(true)
+		$Interface.show()
 	# Present the black frame before generating the new dungeon.
 	await get_tree().process_frame
-	reset_run()
+	reset_run(true, loadout)
 	weapons.set_playback_speed(0.0)
 	audio.reset()
 	ui.refresh()
@@ -350,9 +389,19 @@ func action_weapon_kind(action: String) -> String:
 			return kind
 	return "sword"
 
-func reset_run(with_music: bool = true):
+func reset_run(with_music: bool = true, loadout: Dictionary = {}):
 	clear_bolts()
-	slots=[cam.action_name(cam.first_action),cam.action_name(cam.second_action),cam.action_name(cam.third_action)]; cd=[0.,0.,0.]
+	cd = [0., 0., 0.]
+	if loadout.is_empty():
+		_default_loadout()
+	else:
+		slots = loadout.slots
+		slot_hands = loadout.bindings
+		equipped = loadout.hands
+	_start_equipped_run(with_music)
+
+func _default_loadout():
+	slots=[cam.action_name(cam.first_action),cam.action_name(cam.second_action),cam.action_name(cam.third_action)]
 	var starting_kinds: Array[String] = []
 	for action in slots:
 		if action.is_empty(): continue
@@ -388,7 +437,11 @@ func reset_run(with_music: bool = true):
 			slot_hands[i] = 1
 		else:
 			slot_hands[i] = 1 if kind == "shield" else 0
+
+func _start_equipped_run(with_music: bool):
 	weapons.configure(equipped)
+	for hand in 2:
+		set_imbuement(hand, "")
 	if with_music: audio.start_gameplay_music()
 	audio.reset()
 	hit_stop_remaining = 0.0
@@ -486,6 +539,42 @@ func damage(n):
 		if guard_hand==1: guard=0.
 		if parry_hand==1: parry=0.
 		flash=.9; shake=.7; say("You lose your arm")
+# Resolve direct contact once. Burn ticks go straight to hit() and cannot reapply themselves.
+func weapon_hit(idx: int, amount: int, effect: String, kind: String, stun := 0.0):
+	if not tiles.has(idx) or tiles[idx].dead: return
+	var foe = tiles[idx].obj
+	var beast: bool = foe.enemy_type == "beast"
+	match effect:
+		"Heavy":
+			if kind == "branch":
+				amount += cam.branch_bonus
+				stun += cam.branch_stun
+			else:
+				amount += cam.heavy_bonus
+				if randf() < cam.heavy_stun_chance:
+					stun += cam.heavy_stun
+		"Holy":
+			if foe.enemy_type == "undead":
+				amount += cam.holy_undead_bonus
+		"Flaming":
+			if kind == "tome":
+				amount += cam.flaming_fireball_bonus
+			elif beast:
+				amount += 1
+	if kind == "tome" and beast:
+		amount *= 2
+	if stun > 0.0 and foe.mode == "stun":
+		stun = maxf(stun, foe.timer)
+	hit(idx, amount, stun)
+	if (kind == "tome" or effect == "Flaming") and foe.hp > 0 and not tiles[idx].dead:
+		var tick_damage: int = cam.burn_tick_damage
+		if kind == "tome" and effect == "Flaming":
+			tick_damage += 1
+		foe.apply_burn(cam.burn_ticks, cam.burn_interval, tick_damage * (2 if beast else 1))
+
+func hand_hit(idx: int, hand: int, amount: int, stun := 0.0):
+	weapon_hit(idx, amount, imbuements[hand], equipped[hand], stun)
+
 func hit(idx,amount,stun=0.,is_burn:bool=false):
 	if not tiles.has(idx) or tiles[idx].dead: return
 	var t=tiles[idx]
@@ -670,6 +759,7 @@ func act(i):
 			if near<0 or projectile>=0: return
 		"Mend": pass
 		"Prayer":
+			prayer_heal = cam.prayer_tick_healing + (cam.holy_prayer_bonus if imbuements[slot_hands[i]] == "Holy" else 0)
 			regen_ticks = cam.prayer_ticks
 			regen_timer = cam.prayer_interval
 			say("Blessed")
@@ -678,11 +768,14 @@ func act(i):
 			var foe=tiles[fight].obj
 			if foe.enemy_type == "undead":
 				if foe.is_boss:
-					hit(fight, 4 + bonus_damage, 0.9)
+					hand_hit(fight, slot_hands[i], 4 + bonus_damage, 0.9)
 					say("Shattered!")
 				else:
-					hit(fight, maxi(foe.hp, 1))
+					hand_hit(fight, slot_hands[i], maxi(foe.hp, 1))
 					say("Banished")
+				audio.play("banish")
+			elif imbuements[slot_hands[i]] == "Holy" and foe.enemy_type in ["demon", "spirit"]:
+				hand_hit(fight, slot_hands[i], 4 + bonus_damage, 0.9)
 				audio.play("banish")
 			else:
 				say("No effect")
@@ -703,7 +796,7 @@ func launch_bolt(hand: int, heavy: bool):
 	arrow.look_at(destination)
 	arrow.scale = Vector3(2.5, 2.5, 1.6) if heavy else Vector3(1.6, 1.6, 1.25)
 	flying_bolts.append({"node": arrow, "start": start, "end": destination, "index": near,
-		"target": target, "heavy": heavy, "progress": 0.0})
+		"target": target, "effect": imbuements[hand], "heavy": heavy, "progress": 0.0})
 	audio.play("heavy_release" if heavy else "bolt_release")
 
 func advance_bolts(dt: float):
@@ -715,7 +808,8 @@ func advance_bolts(dt: float):
 		shot.node.queue_free()
 		flying_bolts.remove_at(i)
 		if is_instance_valid(shot.target) and tiles.has(shot.index) and tiles[shot.index].obj == shot.target and not tiles[shot.index].dead:
-			hit(shot.index, (4 if shot.heavy else 2) + bonus_damage + _roll_luck_bonus())
+			var stun: float = cam.heavy_bolt_stun if shot.heavy else 0.0
+			weapon_hit(shot.index, (4 if shot.heavy else 2) + bonus_damage + _roll_luck_bonus(), shot.effect, "crossbow", stun)
 
 func clear_bolts():
 	for shot in flying_bolts:
@@ -730,6 +824,8 @@ func resolve_weapon_strike(action: StringName, hand: int):
 			if near >= 0 and projectile < 0:
 				projectile = near
 				projectile_hand = hand
+				projectile_imbue = imbuements[hand]
+				bolt.visual.scale = bolt.base_visual_scale * (cam.flaming_fireball_scale if projectile_imbue == "Flaming" else 1.0)
 				flight = cam.flight_duration
 				audio.play("cast")
 			return
@@ -745,19 +841,19 @@ func resolve_weapon_strike(action: StringName, hand: int):
 	match action:
 		&"swing":
 			audio.play("branch_hit")
-			hit(fight, 2 + bonus_damage + _roll_luck_bonus())
+			hand_hit(fight, hand, 2 + bonus_damage + _roll_luck_bonus())
 		&"crush":
 			audio.play("crush_hit")
-			hit(fight, 3 + bonus_damage, cam.crush_stun)
+			hand_hit(fight, hand, 3 + bonus_damage, cam.crush_stun)
 		&"sword":
 			slash = .18
 			var crit: int = _roll_luck_bonus()
-			hit(fight, cam.sword_damage + bonus_damage + crit)
+			hand_hit(fight, hand, cam.sword_damage + bonus_damage + crit)
 			if crit > 0:
 				say("Critical!")
 		&"shield_bash":
 			bash = .2
-			hit(fight, randi_range(0, cam.bash_max_damage), cam.bash_stun)
+			hand_hit(fight, hand, randi_range(0, cam.bash_max_damage), cam.bash_stun)
 
 func try_duck(dir: int = 0) -> bool:
 	if transitioning or paused or state != "run" or fight < 0 or hit_stop_remaining > 0 or weapons.intro_stage > 0:
@@ -792,13 +888,16 @@ func combat(enemy,dt):
 		audio.play_enemy(enemy, "emerge")
 	if not did_attack: return
 	if parry>0:
-		enemy.mode="stun"
-		enemy.timer=cam.parry_stun
 		success=.3
 		shake = maxf(shake, 0.15)
 		say("PARRY")
 		audio.play("shield_parry" if parry_kind == "shield" else "parry")
 		weapons.cue(&"parry_success",arm)
+		if imbuements[parry_hand].is_empty():
+			enemy.mode = "stun"
+			enemy.timer = cam.parry_stun
+		else:
+			hand_hit(fight, parry_hand, 1, cam.parry_stun)
 	elif duck > 0.0:
 		duck = 0.0
 		duck_success = 0.26
@@ -817,6 +916,8 @@ func combat(enemy,dt):
 		else:
 			release_shield(true)
 			shake=.12; say("Blocked"); audio.play("block")
+			if not imbuements[guard_hand].is_empty():
+				hand_hit(fight, guard_hand, 1)
 	else:
 		damage(enemy.heavy_damage if enemy.heavy else enemy.light_damage)
 func decide_treasure(open:bool):
@@ -852,10 +953,19 @@ func decide_treasure(open:bool):
 		say("AMBUSH!")
 		return
 	audio.play("chest")
-	if randf() < chest.obj.heal_chance:
+	var chest_reward_roll: float = randf()
+	var prosthetic_chance: float = float(chest.obj.prosthetic_chance) if not arm else 0.0
+	if chest_reward_roll < prosthetic_chance:
+		offered_weapon = "prosthetic"
+		offer = "Iron Prosthetic"
+		offer_from_chest = true
+		pending_merchant_item = -1
+		state = "prosthetic_offer"
+		return
+	if chest_reward_roll < prosthetic_chance + float(chest.obj.heal_chance):
 		offered_weapon = "wraps"
 		offered_heal_amount = chest.obj.heal_amount
-		offer = "Bloodied Wraps"
+		offer = "Worn Wraps"
 		offer_from_chest = true
 		pending_merchant_item = -1
 		state = "wraps_offer"
@@ -870,14 +980,67 @@ func weapon_actions(kind: String = "") -> Array:
 	var key := offered_weapon if kind.is_empty() else kind
 	return WEAPONS.get(key, WEAPONS["sword"]).actions
 
+func offered_imbue() -> String:
+	return IMBUE_SOURCES.get(offered_weapon, "")
+
+func can_imbue(hand: int) -> bool:
+	return hand in [0, 1] and (hand == 0 or arm) and not equipped[hand].is_empty() and imbuements[hand].is_empty()
+
+func set_imbuement(hand: int, effect: String):
+	imbuements[hand] = effect
+	weapons.rigs[hand].set_imbuement(effect)
+
+func finish_weapon_pickup():
+	offer_from_chest = false
+	if pending_merchant_item >= 0 and active_merchant:
+		pending_merchant_item = -1
+		merchant_bought_anything = true
+		set_merchant_line(active_merchant.pick_buy_line())
+		state = "merchant_shop"
+	else:
+		state = "run"
+
+func cancel_weapon_purchase():
+	var bought: Dictionary = active_merchant.stock[pending_merchant_item]
+	dregs += int(bought["cost"])
+	bought["sold"] = false
+	pending_merchant_item = -1
+	state = "merchant_shop"
+
 func begin_weapon_assignment():
 	if offered_weapon != "branch":
 		state = "weapon_hand"
 		return
-	selected_hand = 0
-	selected_actions.clear()
-	assigned_pickup_slots.clear()
+	_start_slot_picker(0)
+
+func _start_slot_picker(hand: int):
+	selected_hand = hand
 	state = "weapon_actions"
+	ui.start_slot_picker(hand, offered_weapon == "branch" or equipped[0] == "branch")
+
+func cancel_slot_picker():
+	if state != "weapon_actions": return
+	audio.play("ui_cancel")
+	state = "weapon_offer" if offered_weapon == "branch" else "weapon_hand"
+	ui.refresh()
+
+func accept_slot_picker(layout: Array, owners: Array, origins: Array):
+	if state != "weapon_actions": return
+	var next_cd := [0.0, 0.0, 0.0]
+	for i in 3:
+		if origins[i] >= 0: next_cd[i] = cd[origins[i]]
+	slots = layout
+	slot_hands = owners
+	cd = next_cd
+	if offered_weapon == "branch" or equipped[0] == "branch":
+		equipped = ["", ""]
+		set_imbuement(1 - selected_hand, "")
+	set_imbuement(selected_hand, "")
+	equipped[selected_hand] = offered_weapon
+	weapons.configure(equipped, selected_hand)
+	audio.play("relic")
+	finish_weapon_pickup()
+	ui.refresh()
 
 func pickup_choice(index: int):
 	match state:
@@ -898,73 +1061,60 @@ func pickup_choice(index: int):
 				say("Scrapped (+%d Dregs)" % scrap_dregs)
 			offer_from_chest = false
 			state = "run"
-		"weapon_offer":
+		"prosthetic_offer":
 			if index == 0:
-				audio.play("ui_hover")
-				offer_from_chest = false
-				begin_weapon_assignment()
+				arm = true
+				prosthetic_arm = true
+				say("Iron arm fitted")
+				audio.play("relic")
 			else:
 				audio.play("ui_cancel")
+				var scrap_dregs: int = 2 + _roll_luck_dreg()
+				grant_dregs(scrap_dregs)
+				say("Scrapped (+%d Dregs)" % scrap_dregs)
+			offer_from_chest = false
+			state = "run"
+		"weapon_offer":
+			var has_effect := not offered_imbue().is_empty()
+			if index == 0:
+				audio.play("ui_hover")
+				begin_weapon_assignment()
+			elif has_effect and index == 1:
+				if not (can_imbue(0) or can_imbue(1)): return
+				audio.play("ui_hover")
+				state = "weapon_imbue"
+			elif index == (2 if has_effect else 1):
+				audio.play("ui_cancel")
+				if pending_merchant_item >= 0:
+					cancel_weapon_purchase()
+					return
 				if offer_from_chest:
 					grant_dregs(2 + _roll_luck_dreg())
 					say("Scrapped")
 				offer_from_chest = false
 				state = "run"
+		"weapon_imbue":
+			if index == -1:
+				audio.play("ui_cancel")
+				state = "weapon_offer"
+				return
+			var effect := offered_imbue()
+			if effect.is_empty() or not can_imbue(index): return
+			set_imbuement(index, effect)
+			audio.play({"Flaming": "cast", "Holy": "shrine", "Heavy": "crush_hit"}[effect])
+			say("%s imbued with %s" % [weapon_name(equipped[index]), effect])
+			finish_weapon_pickup()
 		"weapon_hand":
 			if index < 0:
 				audio.play("ui_cancel")
-				if pending_merchant_item >= 0 and active_merchant:
-					var bought: Dictionary = active_merchant.stock[pending_merchant_item]
-					dregs += int(bought["cost"])
-					bought["sold"] = false
-					pending_merchant_item = -1
-					state = "merchant_shop"
+				if pending_merchant_item >= 0 and offered_imbue().is_empty():
+					cancel_weapon_purchase()
 				else:
-					offer_from_chest = true if pending_merchant_item < 0 else false
 					state = "weapon_offer"
 				return
 			if index == 1 and not arm: return
 			audio.play("ui_hover")
-			selected_hand = index
-			selected_actions.clear()
-			assigned_pickup_slots.clear()
-			state = "weapon_actions"
-		"weapon_actions":
-			var available := weapon_actions()
-			if index >= 0 and index < available.size():
-				audio.play("ui_hover")
-				var action: String = available[index]
-				if action in selected_actions: selected_actions.erase(action)
-				elif selected_actions.size() < 3: selected_actions.append(action)
-			elif index == -1 and not selected_actions.is_empty():
-				audio.play("choice")
-				# Remove this hand's actions before assigning the chosen new ones.
-				for i in 3:
-					if offered_weapon == "branch" or equipped[0] == "branch" or slot_hands[i] == selected_hand:
-						slots[i] = ""
-						cd[i] = 0.0
-				state = "weapon_slots"
-		"weapon_slots":
-			if index < 0 or index in assigned_pickup_slots: return
-			assigned_pickup_slots.append(index)
-			slots[index] = selected_actions.pop_front()
-			slot_hands[index] = selected_hand
-			cd[index] = 0.0
-			if selected_actions.is_empty():
-				if offered_weapon == "branch" or equipped[0] == "branch":
-					equipped = ["", ""]
-				equipped[selected_hand] = offered_weapon
-				weapons.configure(equipped, selected_hand)
-				audio.play("relic")
-				if pending_merchant_item >= 0 and active_merchant:
-					pending_merchant_item = -1
-					merchant_bought_anything = true
-					set_merchant_line(active_merchant.pick_buy_line())
-					state = "merchant_shop"
-				else:
-					state = "run"
-			else:
-				audio.play("ui_hover")
+			_start_slot_picker(index)
 
 func set_merchant_line(text: String):
 	merchant_line = text
@@ -979,6 +1129,8 @@ func open_merchant(tile_idx: int):
 	merchant_bought_anything = false
 	merchant_farewell_wait = 0.0
 	set_merchant_line(active_merchant.pick_greeting())
+	if active_merchant.voice_profile != "none":
+		audio.play_npc_bark(active_merchant.voice_profile, active_merchant.voice_pitch)
 	pending_merchant_item = -1
 	state = "merchant"
 
@@ -1094,7 +1246,10 @@ func buy_merchant_item(slot_idx: int):
 		offer = weapon_name(offered_weapon)
 		offer_from_chest = false
 		audio.play("choice")
-		begin_weapon_assignment()
+		if offered_imbue().is_empty():
+			begin_weapon_assignment()
+		else:
+			state = "weapon_offer"
 		return
 	match item["supply_id"]:
 		"heal":
@@ -1243,15 +1398,17 @@ func dev_offer_item(kind: String):
 	weapons.set_playback_speed(movement_scale * attack_speed_multiplier())
 	offer_from_chest = true
 	pending_merchant_item = -1
-	assigned_pickup_slots.clear()
-	selected_actions.clear()
 	if audio:
 		audio.play("chest")
 	if kind == "wraps":
 		offered_weapon = "wraps"
 		offered_heal_amount = 2
-		offer = "Bloodied Wraps"
+		offer = "Worn Wraps"
 		state = "wraps_offer"
+	elif kind == "prosthetic":
+		offered_weapon = "prosthetic"
+		offer = "Iron Prosthetic"
+		state = "prosthetic_offer"
 	else:
 		offered_weapon = kind if WEAPONS.has(kind) else "sword"
 		offer = weapon_name(offered_weapon)
@@ -1394,7 +1551,8 @@ func advance(dt):
 		if cur_t.get("layer_transition", false):
 			var prog: float = float(cur_t.get("transition_progress", 0.0))
 			var from_l: float = float(int(cur_t.get("transition_from", maxi(0, tile_layer - 1))))
-			target_mood = lerpf(from_l, float(tile_layer), clampf(prog, 0.0, 1.0))
+			var to_l: float = float(int(cur_t.get("transition_to", tile_layer)))
+			target_mood = lerpf(from_l, to_l, clampf(prog, 0.0, 1.0))
 		if absf(layer_mood - target_mood) > 0.002:
 			layer_mood = move_toward(layer_mood, target_mood, dt * 1.1)
 			RenderingServer.global_shader_parameter_set("layer_mood", layer_mood)
@@ -1608,8 +1766,9 @@ func _process(delta):
 			if regen_timer <= 0.0:
 				regen_ticks -= 1
 				if hp < maximum:
-					hp = mini(maximum, hp + cam.prayer_tick_healing)
-					say("+%d HP" % cam.prayer_tick_healing)
+					var restored := mini(maximum - hp, prayer_heal)
+					hp += restored
+					say("+%d HP" % restored)
 					audio.play("heal")
 				if regen_ticks > 0:
 					regen_timer = cam.prayer_interval
@@ -1625,16 +1784,14 @@ func _process(delta):
 					var target_obj = tiles[target].get("obj")
 					if is_instance_valid(target_obj) and target_obj is Node3D:
 						impact_pos = (target_obj as Node3D).global_position + Vector3(0.0, 1.1, 0.15)
+					bolt.impact_blast.scale = bolt.base_blast_scale * (cam.flaming_fireball_scale if projectile_imbue == "Flaming" else 1.0)
 					bolt.trigger_impact(impact_pos)
 					var fcrit: int = _roll_luck_bonus()
 					var fire_weak: bool = is_instance_valid(target_obj) and str(target_obj.get("enemy_type")) == "beast"
-					var fire_mult: int = 2 if fire_weak else 1
-					var fire_dmg: int = (cam.fireball_damage + bonus_damage + fcrit) * fire_mult
-					hit(target, fire_dmg)
+					weapon_hit(target, cam.fireball_damage + bonus_damage + fcrit, projectile_imbue, "tome")
 					if fire_weak:
 						shake = maxf(shake, 0.24)
 					if tiles.has(target) and not tiles[target].dead and tiles[target].obj.hp > 0:
-						tiles[target].obj.apply_burn(cam.burn_ticks, cam.burn_interval, cam.burn_tick_damage * fire_mult)
 						if fire_weak:
 							say("Weak to fire! Critical!" if fcrit > 0 else "Weak to fire! Burning!")
 						else:
@@ -1769,7 +1926,7 @@ func _process(delta):
 		bolt.update_flight(true, start_pos, target_pos, progress)
 	else:
 		bolt.update_flight(false, Vector3.ZERO, Vector3.ZERO, 0.0)
-	for k in tiles.keys():
+	for k in tiles:
 		var t = tiles[k]
 		if t.dead: continue
 		if t.kind == "foe":
@@ -1808,6 +1965,7 @@ func _process(delta):
 	hurt_vignette.update_health(hp,maximum,flash,dt)
 	if not is_equal_approx(success, _last_parry):
 		post.set_shader_parameter("parry",success)
+		direct_post.set_shader_parameter("parry",success)
 		_last_parry=success
 	if palette_rect.visible:
 		quantize.set_shader_parameter("menu",state in ["title","dead","dev_end"])
@@ -1816,4 +1974,4 @@ func _process(delta):
 
 
 func collect_lights(sections:Dictionary,lights:Array[Vector3]):
-	for tile in sections.values(): tile.node.append_lights(lights)
+	for index in sections: sections[index].node.append_lights(lights)

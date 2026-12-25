@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bqyqhfx8v0act"]
 
+[ext_resource type="PackedScene" path="res://game/ui/slot_picker.tscn" id="slot_picker"]
 [ext_resource type="PackedScene" uid="uid://c17345rmivgnn" path="res://game/ui/action_button.tscn" id="action_button"]
 [ext_resource type="FontFile" uid="uid://bx5atviekf5v6" path="res://art/fonts/Beholden-Regular.ttf" id="font"]
 [ext_resource type="Script" uid="uid://vnkrtbn1oa6r" path="res://game/ui/hud.gd" id="hud"]
@@ -408,6 +409,8 @@ anchor_top = 0.8
 anchor_right = 0.65
 anchor_bottom = 0.862
 text = "Leave it"
+
+[node name="SlotPicker" parent="Relic" instance=ExtResource("slot_picker")]
 
 [node name="Treasure" type="Control" parent="." unique_id=1399096195]
 visible = false
@@ -1421,4 +1424,10 @@ text = "Heavy Branch"
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_font_sizes/font_size = 22
-text = "Bloodied Wraps"
+text = "Worn Wraps"
+
+[node name="Prosthetic" parent="Pause/DevPanel/ItemMenu/Margin/List" instance=ExtResource("action_button")]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 22
+text = "Iron Prosthetic"

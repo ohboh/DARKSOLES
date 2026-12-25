@@ -52,6 +52,7 @@ const IMPACTS := {
 	"Branch_Swing": [&"swing", 0.14],
 	"Branch_SwingLeft": [&"swing", 0.14],
 	"Branch_Crush": [&"crush", 16.0 / 24.0],
+	"Branch_CrushLeft": [&"crush", 16.0 / 24.0],
 }
 var branch_left := false
 var heavy_bolt := false
@@ -124,7 +125,7 @@ func _ready():
 					impact = IMPACTS[clip][1]
 				var track := animation.add_track(Animation.TYPE_METHOD)
 				animation.track_set_path(track, NodePath(".."))
-				if clip == &"Branch_Crush":
+				if action == &"crush":
 					animation.track_insert_key(track, 0.51, {"method": &"play_weapon_sound", "args": ["branch_crush"]})
 				animation.track_insert_key(track, clampf(impact, 0.0, animation.length), {"method": &"emit_strike", "args": [action]})
 			library.add_animation(clip, animation)
@@ -144,7 +145,7 @@ func _ready():
 		if original is BaseMaterial3D:
 			material.set_shader_parameter("pigment", original.albedo_color)
 		var outline := ShaderMaterial.new()
-		outline.shader = preload("res://game/rendering/shaders/contour.gdshader")
+		outline.shader = preload("res://game/rendering/shaders/weapon_contour.gdshader")
 		# Compress shield depth while preserving its projected position and size.
 		if mesh.name == "Shield":
 			shield_material = material
@@ -200,8 +201,9 @@ func finish_action(clip: StringName, side: int):
 	if side == 4 and clip == &"Crossbow_Fire":
 		players[side].play(&"Crossbow_Reload", 0.0)
 		return
-	if side == 5 and clip in [&"Branch_Swing", &"Branch_SwingLeft"]:
-		branch_left = clip == &"Branch_Swing"
+	if side == 5 and clip in [&"Branch_Swing", &"Branch_SwingLeft", &"Branch_Crush", &"Branch_CrushLeft"]:
+		# Swing crosses sides, while Crush recovers on its starting side.
+		branch_left = clip in [&"Branch_Swing", &"Branch_CrushLeft"]
 		play_clip(side, &"Branch_toIdleLeft" if branch_left else &"Branch_toIdle")
 		return
 	if side == 5 and clip in [&"Branch_Brace", &"Branch_BraceLeft", &"Branch_toIdleLeft"]:
@@ -261,7 +263,7 @@ func play_clip(side: int, clip: StringName):
 		var blend := 0.04
 		if side == 5 and players[side].assigned_animation.ends_with("Left") != clip.ends_with("Left"):
 			blend = 0.0
-		players[side].play(clip, blend, 1.25 if clip == &"Branch_Crush" else 1.0)
+		players[side].play(clip, blend, 1.25 if clip in [&"Branch_Crush", &"Branch_CrushLeft"] else 1.0)
 		if clip in sword_slashes: play_weapon_sound("swing")
 		elif clip == shield_bash: play_weapon_sound("bash")
 		elif clip in [&"Tome_Open", &"Tome_Mend"]: play_weapon_sound("tome_open")
@@ -324,8 +326,7 @@ func cue(action: StringName, has_left: bool):
 		&"swing":
 			play_clip(5, &"Branch_SwingLeft" if branch_left else &"Branch_Swing")
 		&"crush":
-			branch_left = false
-			play_clip(5, &"Branch_Crush")
+			play_clip(5, &"Branch_CrushLeft" if branch_left else &"Branch_Crush")
 		&"banish":
 			if players.size() > 2: play_clip(2, cross_banish)
 		&"prayer":
@@ -345,11 +346,19 @@ func set_shield_depth(depth: float):
 
 func set_outlines_enabled(enabled: bool):
 	outlines_enabled = enabled
+	_sync_contours()
+
+var imbue_mode := 0
+
+func set_imbuement(effect: String):
+	imbue_mode = {"Flaming": 1, "Holy": 2, "Heavy": 3}.get(effect, 0)
+	_sync_contours()
+
+func _sync_contours():
 	for entry in outlined_materials:
-		var mat := entry["mat"] as ShaderMaterial
-		var outline := entry["outline"] as ShaderMaterial
-		if mat:
-			mat.next_pass = outline if enabled else null
+		var outline := entry.outline as ShaderMaterial
+		outline.set_shader_parameter("imbue_mode", imbue_mode)
+		entry.mat.next_pass = outline if outlines_enabled or imbue_mode != 0 else null
 
 func set_bilinear_enabled(enabled: bool):
 	bilinear_enabled = enabled

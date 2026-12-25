@@ -20,6 +20,8 @@ var preparing := false
 var styles := []
 
 func _ready():
+	# Exported instances can lose their root anchors. Both rows use bottom offsets.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for padding in [9, 26]:
 		var style = $Tools/Back.get_theme_stylebox("normal").duplicate()
 		style.content_margin_top = padding

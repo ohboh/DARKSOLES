@@ -263,7 +263,7 @@ fov = 68.0
 far = 6.0
 
 [node name="BucketGrip" type="Marker3D" parent="Eye" unique_id=1753362335]
-transform = Transform3D(0.84391236, 0.4892128, -0.22018825, -0.12220744, 0.5749408, 0.809017, 0.52237666, -0.6558308, 0.54498506, 0.042, -0.16, -0.82)
+transform = Transform3D(1, 0, 0, 0, -0.6293204, -0.7771459, 0, 0.7771459, -0.6293204, 0.042, -0.16, -0.82)
 
 [node name="Table" parent="." unique_id=729597992 instance=ExtResource("table")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.3, 0, -0.818, 0.125)

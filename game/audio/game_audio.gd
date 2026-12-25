@@ -327,7 +327,6 @@ const LAYER_TRACK_PAIRS := {
 @export_range(0.1, 6.0, 0.1) var music_crossfade_seconds := 2.2
 @export_range(0.0, 300.0, 5.0) var explore_blend_interval := 75.0
 var _music_decks: Array[AudioStreamPlayer] = []
-var _music_cache: Dictionary = {}
 var _active_deck: int = 0
 var _current_track_id: String = ""
 var _music_mode: String = "title"
@@ -408,7 +407,7 @@ func _process(delta: float):
 			_explore_timer = 0.0
 			_explore_slot = 1 - _explore_slot
 			var pair: Array = LAYER_TRACK_PAIRS.get(clampi(active_layer, 0, 3), ["gaol", "temple"])
-			_crossfade_to_track(str(pair[_explore_slot]), 4.0, false)
+			_crossfade_to_track(str(pair[_explore_slot]), 4.0)
 
 func play_impact(enemy):
 	var sound: AudioStream = enemy.impact_sound
@@ -549,25 +548,23 @@ func reset():
 	previous_distance = 0.0
 	step_distance = 0.0
 
-func update_steps(distance: float, walking: bool, steps_per_tile: float, surface: String = ""):
-	active_step_surface = surface if not surface.is_empty() else _surface_for_layer(active_layer)
+func update_steps(distance: float, walking: bool, steps_per_tile: float, surface_at_step: Callable):
 	var travelled := maxf(0.0, distance-previous_distance)
 	previous_distance = distance
 	if not walking: return
 	step_distance += travelled
 	if step_distance >= 1.0 / steps_per_tile:
 		step_distance = fmod(step_distance, 1.0 / steps_per_tile)
+		active_step_surface = surface_at_step.call()
 		play("step")
 
 func _load_music_track(track_id: String) -> AudioStream:
 	if not MUSIC_TRACKS.has(track_id):
 		return null
-	if not _music_cache.has(track_id):
-		var path: String = MUSIC_TRACKS[track_id]
-		_music_cache[track_id] = load(path)
-	return _music_cache[track_id] as AudioStream
+	# The two decks retain the current pair. Godot reuses loaded resources.
+	return load(MUSIC_TRACKS[track_id]) as AudioStream
 
-func _crossfade_to_track(track_id: String, fade_seconds: float, start_from_zero: bool = false):
+func _crossfade_to_track(track_id: String, fade_seconds: float):
 	if _music_decks.size() < 2:
 		return
 	var current_deck: AudioStreamPlayer = _music_decks[_active_deck]
@@ -585,7 +582,7 @@ func _crossfade_to_track(track_id: String, fade_seconds: float, start_from_zero:
 		music_tween.kill()
 	next_deck.stream = stream
 	next_deck.volume_db = -80.0
-	next_deck.play(0.0 if start_from_zero else 0.0)
+	next_deck.play()
 	var target_db: float = music_volume_db + float(MUSIC_TRACK_GAIN_DB.get(track_id, 0.0))
 	music_tween = create_tween().set_parallel(true)
 	music_tween.tween_property(next_deck, "volume_db", target_db, maxf(0.05, fade_seconds))
@@ -601,17 +598,17 @@ func _fade_out_music(fade_seconds: float):
 	if music_tween and music_tween.is_valid():
 		music_tween.kill()
 	_current_track_id = ""
-	var any_playing := false
-	music_tween = create_tween().set_parallel(true)
+	music_tween = null
 	for deck in _music_decks:
 		if deck.playing:
-			any_playing = true
+			if music_tween == null:
+				music_tween = create_tween().set_parallel(true)
 			music_tween.tween_property(deck, "volume_db", -80.0, maxf(0.05, fade_seconds))
-	if any_playing:
+	if music_tween != null:
 		music_tween.chain().tween_callback(func():
 			for deck in _music_decks:
-				if deck.playing:
-					deck.stop()
+				deck.stop()
+				deck.stream = null
 		)
 
 func set_music_state(mode: String, fade_override: float = -1.0):
@@ -623,27 +620,27 @@ func set_music_state(mode: String, fade_override: float = -1.0):
 	var fade := fade_override if fade_override > 0.0 else music_crossfade_seconds
 	match mode:
 		"title":
-			_crossfade_to_track("title", fade, false)
+			_crossfade_to_track("title", fade)
 		"prep":
-			_crossfade_to_track("bonfires", fade, false)
+			_crossfade_to_track("bonfires", fade)
 		"silent":
 			_fade_out_music(fade_override if fade_override > 0.0 else 0.8)
 		"respite":
-			_crossfade_to_track("bonfires", fade, false)
+			_crossfade_to_track("bonfires", fade)
 		"boss":
-			_crossfade_to_track("boss", fade_override if fade_override > 0.0 else 1.5, true)
+			_crossfade_to_track("boss", fade_override if fade_override > 0.0 else 1.5)
 		"victory":
-			_crossfade_to_track("temple", fade, true)
+			_crossfade_to_track("temple", fade)
 		"explore":
 			_explore_timer = 0.0
 			_explore_slot = 0
 			var pair: Array = LAYER_TRACK_PAIRS.get(clampi(active_layer, 0, 3), ["gaol", "temple"])
-			_crossfade_to_track(str(pair[0]), fade, false)
+			_crossfade_to_track(str(pair[0]), fade)
 		"death":
 			_fade_out_music(0.45)
 			await get_tree().create_timer(0.75).timeout
 			if is_inside_tree() and _music_request_id == req_id and _music_mode == "death":
-				_crossfade_to_track("death", 2.2, true)
+				_crossfade_to_track("death", 2.2)
 
 func set_layer_audio(layer_idx: int):
 	active_layer = layer_idx
@@ -652,7 +649,7 @@ func set_layer_audio(layer_idx: int):
 		_explore_timer = 0.0
 		_explore_slot = 0
 		var pair: Array = LAYER_TRACK_PAIRS.get(clampi(active_layer, 0, 3), ["gaol", "temple"])
-		_crossfade_to_track(str(pair[0]), music_crossfade_seconds, false)
+		_crossfade_to_track(str(pair[0]), music_crossfade_seconds)
 
 func start_gameplay_music():
 	set_music_state("explore")

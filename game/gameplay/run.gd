@@ -338,6 +338,8 @@ func request_run():
 			audio.set_music_state("silent", 0.8)
 		await create_tween().tween_property(transition_overlay, "color:a", 1.0, fade_duration).finished
 		table.queue_free()
+		# Release the table meshes before loading the cinematic.
+		await get_tree().process_frame
 		if use_bucket_cutscene:
 			var cutscene = load("res://game/preparation/bucket_cutscene.tscn").instantiate()
 			cutscene.autoplay = false
@@ -1973,7 +1975,7 @@ func _process(delta):
 	cam.position = loc + Vector3(0.0, eye_height + 0.018 * sin(p * TAU), 0.0) + shake_offset + duck_offset
 	weapons.animate(self,dt)
 	_sync_gameplay_music()
-	audio.update_steps(p, state=="run" and fight<0, weapons.steps_per_tile, _current_step_surface())
+	audio.update_steps(p, state=="run" and fight<0, weapons.steps_per_tile, _current_step_surface)
 	var bolt_active: bool = projectile >= 0 and tiles.has(projectile)
 	if bolt_active:
 		var target_pos: Vector3 = tiles[projectile].node.position + Vector3.UP

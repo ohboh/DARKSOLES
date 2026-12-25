@@ -357,6 +357,8 @@ func _sync_contours():
 		var outline := entry.outline as ShaderMaterial
 		outline.set_shader_parameter("imbue_mode", imbue_mode)
 		entry.mat.next_pass = outline if outlines_enabled or imbue_mode != 0 else null
+	if loaded_bolt != null and loaded_bolt.has_method("set_style"):
+		loaded_bolt.set_style(bilinear_enabled, outlines_enabled, imbue_mode)
 
 func set_bilinear_enabled(enabled: bool):
 	bilinear_enabled = enabled
@@ -365,6 +367,8 @@ func set_bilinear_enabled(enabled: bool):
 		var mat := entry["mat"] as ShaderMaterial
 		if mat:
 			mat.shader = target_shader
+	if loaded_bolt != null and loaded_bolt.has_method("set_style"):
+		loaded_bolt.set_style(bilinear_enabled, outlines_enabled, imbue_mode)
 
 func reset_playback():
 	reload_remaining = 0.0

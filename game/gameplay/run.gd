@@ -849,6 +849,9 @@ func launch_bolt(hand: int, heavy: bool):
 	arrow.global_position = start
 	arrow.look_at(destination)
 	arrow.scale = Vector3(2.5, 2.5, 1.6) if heavy else Vector3(1.6, 1.6, 1.25)
+	if arrow.has_method("set_style"):
+		var imbue_id: int = {"Flaming": 1, "Holy": 2, "Heavy": 3}.get(imbuements[hand], 0)
+		arrow.set_style(bilinear_filtering, visual_mode == VisualMode.INK_1BIT, imbue_id)
 	flying_bolts.append({"node": arrow, "start": start, "end": destination, "index": near,
 		"target": target, "effect": imbuements[hand], "heavy": heavy, "progress": 0.0})
 	audio.play("heavy_release" if heavy else "bolt_release")

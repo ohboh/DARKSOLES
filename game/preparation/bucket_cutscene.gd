@@ -20,6 +20,14 @@ signal finished
 			_apply_editor_preview()
 @export var candle_flicker := true
 @export_range(0.0, 0.25, 0.005) var flicker_strength := 0.06
+@export_group("Audio")
+@export var sfx_enabled := true
+@export_range(0.0, 4.0, 0.01) var lift_cue_time := 0.18
+@export_range(0.0, 4.0, 0.01) var seat_cue_time := 0.72
+@export_range(0.0, 4.0, 0.01) var rim_cue_time := 0.68
+@export_range(0.0, 4.0, 0.01) var impact_cue_time := 0.72
+@export_range(0.0, 4.0, 0.01) var robe_drop_cue_time := 1.02
+@export_range(0.0, 4.0, 0.01) var head_raise_cue_time := 3.12
 
 @onready var john: Node3D = $John
 @onready var key_light: OmniLight3D = get_node_or_null("KeyLight")
@@ -27,6 +35,7 @@ signal finished
 
 var _monk_player: AnimationPlayer
 var _bucket_player: AnimationPlayer
+var _audio_cues: Array[Dictionary] = []
 var _playing := false
 var _elapsed := 0.0
 var _key_energy := 2.2
@@ -50,7 +59,11 @@ func _ready() -> void:
 			play_cutscene()
 
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint() or not candle_flicker:
+	if Engine.is_editor_hint():
+		return
+	if _playing:
+		_update_audio_cues()
+	if not candle_flicker:
 		return
 	_elapsed += delta
 	var wave := 1.0 + flicker_strength * (0.65 * sin(_elapsed * 7.3) + 0.35 * sin(_elapsed * 15.1))
@@ -125,6 +138,52 @@ func _apply_editor_preview() -> void:
 		return
 	_seek_pose(editor_preview_time)
 
+func _stop_all_sfx() -> void:
+	var audio_root := get_node_or_null("Audio")
+	if audio_root == null:
+		return
+	for child in audio_root.get_children():
+		if child is AudioStreamPlayer:
+			(child as AudioStreamPlayer).stop()
+
+func _reset_audio_cues(from_time: float) -> void:
+	_stop_all_sfx()
+	_audio_cues.clear()
+	var cue_defs := [
+		["Audio/BucketLift", lift_cue_time],
+		["Audio/BucketSeat", seat_cue_time],
+		["Audio/BucketRim", rim_cue_time],
+		["Audio/BucketImpact", impact_cue_time],
+		["Audio/RobeDrop", robe_drop_cue_time],
+		["Audio/HeadRaiseStinger", head_raise_cue_time],
+	]
+	for entry in cue_defs:
+		var player := get_node_or_null(entry[0]) as AudioStreamPlayer
+		if player == null:
+			continue
+		var cue_time: float = float(entry[1])
+		_audio_cues.append({
+			"player": player,
+			"time": cue_time,
+			"fired": cue_time < from_time,
+		})
+
+func _update_audio_cues(forced_time: float = -1.0) -> void:
+	if not sfx_enabled:
+		return
+	var pos := forced_time
+	if pos < 0.0:
+		if _monk_player != null and _monk_player.is_playing():
+			pos = _monk_player.current_animation_position
+		elif _bucket_player != null and _bucket_player.is_playing():
+			pos = _bucket_player.current_animation_position
+		else:
+			return
+	for cue in _audio_cues:
+		if not cue["fired"] and pos >= float(cue["time"]):
+			cue["fired"] = true
+			(cue["player"] as AudioStreamPlayer).play()
+
 func play_cutscene() -> void:
 	if _playing:
 		return
@@ -137,6 +196,7 @@ func play_cutscene() -> void:
 	var has_monk := _monk_player.has_animation(monk_animation)
 	var has_bucket := _bucket_player.has_animation(bucket_animation)
 	_seek_pose(start_time)
+	_reset_audio_cues(start_time)
 	if has_monk:
 		_monk_player.play(monk_animation)
 		_monk_player.seek(start_time, true)
@@ -147,6 +207,7 @@ func play_cutscene() -> void:
 		await _monk_player.animation_finished
 	elif has_bucket:
 		await _bucket_player.animation_finished
+	_update_audio_cues(4.0)
 	if not is_inside_tree():
 		_playing = false
 		return

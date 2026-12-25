@@ -3,6 +3,12 @@
 [ext_resource type="Script" uid="uid://3l1f800nsri8" path="res://game/preparation/bucket_cutscene.gd" id="controller"]
 [ext_resource type="Shader" uid="uid://dpb8hn6smslsq" path="res://game/preparation/candlelight.gdshader" id="grade"]
 [ext_resource type="PackedScene" uid="uid://b8tefie255er8" path="res://art/models/john.glb" id="john"]
+[ext_resource type="AudioStream" uid="uid://bn4gx8s0j4txp" path="res://addons/soundza_game_sfx_starter/hits_impacts/cinematic_impact_hit.wav" id="sfx_impact"]
+[ext_resource type="AudioStream" uid="uid://bos0wytfwa1ty" path="res://sfx/Lo-Fi Lo-Fantasy SFX Pack/WAV/Movement & Combat/DSGNMisc-MELEE_Shield Raised 01_GNOMO_WLDP.wav" id="sfx_lift"]
+[ext_resource type="AudioStream" uid="uid://dxkcg66ms7xf5" path="res://addons/soundza_game_sfx_starter/swords_melee/metal_armor_clank.wav" id="sfx_rim"]
+[ext_resource type="AudioStream" uid="uid://dxtvay1cl7wjg" path="res://addons/soundza_game_sfx_starter/whooshes_swings/fast_cloth_swish.wav" id="sfx_robe"]
+[ext_resource type="AudioStream" uid="uid://crkqw1hcrassx" path="res://sfx/weapons/branch_hit.wav" id="sfx_seat"]
+[ext_resource type="AudioStream" uid="uid://du7pk5adpokki" path="res://addons/soundza_game_sfx_starter/ui_menu/ominous_stinger.wav" id="sfx_stinger"]
 
 [sub_resource type="Environment" id="cutscene_env"]
 background_mode = 1
@@ -19,7 +25,7 @@ shader = ExtResource("grade")
 script = ExtResource("controller")
 
 [node name="Eye" type="Camera3D" parent="." unique_id=478417192]
-transform = Transform3D(1, 0, 0, 0, 0.99939084, 0.034899496, 0, -0.034899496, 0.99939084, 0, 0.93, 0.94)
+transform = Transform3D(1, 0, 0, 0, 0.9972852, 0.073636666, 0, -0.073636666, 0.9972852, 0, 0.9421745, 0.5544736)
 environment = SubResource("cutscene_env")
 current = true
 fov = 38.0
@@ -29,7 +35,7 @@ far = 10.0
 
 [node name="KeyLight" type="OmniLight3D" parent="." unique_id=1964225179]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 1.24, 0.85)
-light_color = Color(1, 0.64, 0.3, 1)
+light_color = Color(1, 0.8160726, 0.6662734, 1)
 light_energy = 2.6
 shadow_enabled = true
 shadow_bias = 0.02
@@ -38,16 +44,48 @@ omni_attenuation = 1.2
 
 [node name="RimLight" type="OmniLight3D" parent="." unique_id=74952328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 1.26, -0.68)
-light_color = Color(1, 0.52, 0.19, 1)
+light_color = Color(1, 0.8114713, 0.70634586, 1)
 light_energy = 3.0
 omni_range = 3.2
 omni_attenuation = 1.2
 
 [node name="FillLight" type="OmniLight3D" parent="." unique_id=321189333]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.76, 0.88)
-light_color = Color(0.95, 0.58, 0.33, 1)
+light_color = Color(0.98566157, 0.7644272, 0.6269407, 1)
 light_energy = 0.65
 omni_range = 3.0
+
+[node name="Audio" type="Node" parent="." unique_id=1073736854]
+
+[node name="BucketLift" type="AudioStreamPlayer" parent="Audio" unique_id=1978887745]
+stream = ExtResource("sfx_lift")
+volume_db = -13.0
+pitch_scale = 0.82
+
+[node name="BucketSeat" type="AudioStreamPlayer" parent="Audio" unique_id=713755859]
+stream = ExtResource("sfx_seat")
+volume_db = -10.0
+pitch_scale = 0.78
+
+[node name="BucketRim" type="AudioStreamPlayer" parent="Audio" unique_id=435065405]
+stream = ExtResource("sfx_rim")
+volume_db = -14.0
+pitch_scale = 0.85
+
+[node name="BucketImpact" type="AudioStreamPlayer" parent="Audio" unique_id=2034807499]
+stream = ExtResource("sfx_impact")
+volume_db = -15.0
+pitch_scale = 0.78
+
+[node name="RobeDrop" type="AudioStreamPlayer" parent="Audio" unique_id=2002128715]
+stream = ExtResource("sfx_robe")
+volume_db = -14.0
+pitch_scale = 0.62
+
+[node name="HeadRaiseStinger" type="AudioStreamPlayer" parent="Audio" unique_id=148703533]
+stream = ExtResource("sfx_stinger")
+volume_db = -10.5
+pitch_scale = 0.85
 
 [node name="Overlay" type="CanvasLayer" parent="." unique_id=460919425]
 layer = 5

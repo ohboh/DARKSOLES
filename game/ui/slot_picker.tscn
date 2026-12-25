@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/slot_picker.gd" id="picker"]
+[ext_resource type="PackedScene" path="res://game/ui/action_button.tscn" id="button"]
+[ext_resource type="Theme" path="res://game/ui/weapon_choices.tres" id="theme"]
+
+[node name="SlotPicker" type="Control"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("picker")
+
+[node name="Actions" type="HBoxContainer" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+anchor_right = 1.0
+offset_left = 18.0
+offset_right = -18.0
+offset_top = -377.0
+offset_bottom = -274.0
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="Action1" parent="Actions" instance=ExtResource("button")]
+layout_mode = 2
+
+[node name="Action2" parent="Actions" instance=ExtResource("button")]
+layout_mode = 2
+
+[node name="Action3" parent="Actions" instance=ExtResource("button")]
+layout_mode = 2
+
+[node name="Tools" type="HBoxContainer" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+anchor_right = 1.0
+offset_left = 18.0
+offset_right = -18.0
+offset_top = -264.0
+offset_bottom = -199.0
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="Back" parent="Tools" instance=ExtResource("button")]
+layout_mode = 2
+custom_minimum_size = Vector2(148,0)
+size_flags_horizontal = 0
+text = "Back"
+
+[node name="Confirm" parent="Tools" instance=ExtResource("button")]
+layout_mode = 2
+custom_minimum_size = Vector2(148,0)
+size_flags_horizontal = 0
+text = "Confirm"
+
+[node name="Slots" type="HBoxContainer" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+anchor_right = 1.0
+offset_left = 18.0
+offset_right = -18.0
+offset_top = -188.0
+offset_bottom = -32.0
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="Slot1" parent="Slots" instance=ExtResource("button")]
+layout_mode = 2
+
+[node name="Slot2" parent="Slots" instance=ExtResource("button")]
+layout_mode = 2
+
+[node name="Slot3" parent="Slots" instance=ExtResource("button")]
+layout_mode = 2

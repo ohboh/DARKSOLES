@@ -1,0 +1,15 @@
+[gd_resource type="Theme" format=3 uid="uid://d201537emllv7"]
+
+[ext_resource type="FontFile" uid="uid://bx5atviekf5v6" path="res://art/fonts/Beholden-Regular.ttf" id="font"]
+
+[sub_resource type="StyleBoxFlat" id="black"]
+bg_color = Color(0, 0, 0, 1)
+
+[resource]
+default_font = ExtResource("font")
+default_font_size = 24
+Button/colors/font_color = Color(0.95, 0.87, 0.74, 1)
+Button/styles/hover = SubResource("black")
+Button/styles/normal = SubResource("black")
+Button/styles/pressed = SubResource("black")
+Label/colors/font_color = Color(0.95, 0.87, 0.74, 1)

@@ -143,4 +143,6 @@ void fragment() {
 			? vec3(clamp(shade * 1.55, 0.0, 1.0), 0.0, 0.0)
 			: vec3(clamp(shade, 0.0, max_val));
 	}
+	// Fade the last section to the black clear color before the player's far plane.
+	ALBEDO *= 1.0 - smoothstep(24.0, 28.0, -VERTEX.z);
 }

@@ -58,8 +58,17 @@ static func apply(root: Node, cache: Dictionary, ceiling_fade: float = 1.0, outl
 				var is_red := mat_name in RED_MATERIALS
 				var effective_fade := 0.0 if (is_emissive or is_mushroom_glow) else ceiling_fade
 				var tex_id := (tex.resource_path if not tex.resource_path.is_empty() else str(tex.get_rid().get_id())) if tex != null else ""
+				# The modular kit extracts byte-identical copies of each T_* atlas per GLB.
+				# Share the shader material so those surfaces can batch together.
+				if tex_id.begins_with("res://art/PSX_Dungeon/") and "_T_" in tex_id:
+					tex_id = "kit:" + tex_id.get_slice("_T_", 1)
+				elif tex_id.begins_with("res://art/PSX_Trees/Models/") and "_psx_" in tex_id:
+					tex_id = "trees:" + tex_id.get_slice("_psx_", 1)
+				elif tex_id.begins_with("res://art/PSX_Grass/Models/") and "_tex_" in tex_id:
+					tex_id = "grass:" + tex_id.get_slice("_tex_", 1)
 				var detail_id := (detail_tex.resource_path if not detail_tex.resource_path.is_empty() else str(detail_tex.get_rid().get_id())) if detail_tex != null else ""
-				var id_part := "%s@%s" % [mat_name, tex_id]
+				# Material flags below already capture all name-based differences.
+				var id_part := tex_id
 				var key := "%s|%s|%s|%.2f|%d|%d|%.2f|%.1f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.1f" % [
 					id_part,
 					detail_id,

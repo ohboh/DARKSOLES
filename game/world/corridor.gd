@@ -11,12 +11,9 @@ const PsxMaterial = preload("res://game/world/psx_material.gd")
 @export var stairs_scene: PackedScene = preload("res://game/world/modules/descending_flight.tscn")
 @export var junction_sconce_scene: PackedScene = preload("res://game/world/modules/sconce.tscn")
 @export var junction_brazier_scene: PackedScene = preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_StandingBrazier.glb")
-@export_range(0.0, 1.0, 0.05) var junction_foe_prop_chance := 0.45
+@export_range(0.0, 1.0, 0.05) var junction_foe_prop_chance := 0.35
 @export var junction_foe_props: Array[PackedScene] = [
-	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_SkullPile.glb"),
 	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_Cobweb_Corner.glb"),
-	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_RubblePile_Small.glb"),
-	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_FallenBlocks.glb"),
 	preload("res://art/PSX_Dungeon/PSX_Dungeon/GLB/02_Props/PROP_WallChains.glb"),
 ]
 
@@ -174,6 +171,7 @@ var gate: Node3D
 var door_sounded := false
 var door_sound := "door"
 var light_markers: Array[Marker3D] = []
+const GAOL_STEPS_PER_SECTION := 6
 static var _stair_mesh_cache: Dictionary = {}
 static var _forest_mesh_cache: Dictionary = {}
 static var _starkcrafts_parts: Dictionary = {}
@@ -1018,7 +1016,7 @@ func _spawn_forest_prop(scene: PackedScene, pos: Vector3, scale_val: float, rot_
 	PsxMaterial.apply(inst, material_cache, 0.0, 0.0, 0.05, 1.22, boost, 0.12)
 	return inst
 
-func _spawn_brazier_at(pos: Vector3, scale_val: float, material_cache: Dictionary, parent_node: Node = null):
+func _spawn_brazier_at(pos: Vector3, scale_val: float, material_cache: Dictionary, parent_node: Node = null, batches: Dictionary = {}):
 	var brazier := junction_brazier_scene.instantiate() as Node3D
 	brazier.position = pos
 	brazier.scale = Vector3.ONE * scale_val
@@ -1028,6 +1026,16 @@ func _spawn_brazier_at(pos: Vector3, scale_val: float, material_cache: Dictionar
 	b_light.add_to_group("torch_sources")
 	brazier.add_child(b_light)
 	PsxMaterial.apply(brazier, material_cache, 0.0, 0.0, 0.08, 1.38, 1.45, 0.30)
+	if not batches.is_empty():
+		# Only the flames animate. Keep their parent transform and animation paths.
+		var stand := brazier.get_node_or_null("PROP_StandingBrazier") as MeshInstance3D
+		if stand and stand.mesh:
+			for surface in stand.mesh.get_surface_count():
+				var mat := stand.get_active_material(surface)
+				if not batches.has(mat):
+					batches[mat] = []
+				batches[mat].append({"mesh": stand.mesh, "surface": surface, "xform": brazier.transform * stand.transform})
+			stand.mesh = null
 
 func _build_river_tile(terrain: String, index: int, material_cache: Dictionary, is_river_end: bool = false):
 	for node_name in ["WallLeft", "WallRight", "ExitLeft", "ExitRight", "Passage-1", "Passage1", "EndWall", "Arch", "SconceLeft", "SconceRight", "Deck/Vault", "Deck/Flagstones"]:
@@ -1270,22 +1278,8 @@ func _build_forest_pit_floor_data(index: int, is_mushroom: bool) -> Dictionary:
 	st_s.set_material(rock_mat)
 	st_s.commit(shaft_mesh)
 
-	var black_mat := StandardMaterial3D.new()
-	black_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	black_mat.albedo_color = Color(0.0, 0.0, 0.0)
-	var cap_mesh := ArrayMesh.new()
-	var st_c := SurfaceTool.new()
-	st_c.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in segs:
-		var a0: float = float(i) * TAU / float(segs)
-		var a1: float = float(i + 1) * TAU / float(segs)
-		st_c.set_normal(Vector3.UP)
-		st_c.add_vertex(Vector3(0.0, -6.95, 0.0))
-		st_c.add_vertex(Vector3(cos(a1) * pit_r, -6.95, sin(a1) * pit_r))
-		st_c.add_vertex(Vector3(cos(a0) * pit_r, -6.95, sin(a0) * pit_r))
-	st_c.set_material(black_mat)
-	st_c.commit(cap_mesh)
-
+	# The shaft opens onto the viewport's black clear color. There is no lower
+	# geometry until the next layer is built behind the fade.
 	# Removable flush cover over the hole while Yggdrasil is still alive.
 	var cover_mesh := ArrayMesh.new()
 	var st_cv := SurfaceTool.new()
@@ -1309,7 +1303,7 @@ func _build_forest_pit_floor_data(index: int, is_mushroom: bool) -> Dictionary:
 	st_cv.set_material(ground_mat)
 	st_cv.commit(cover_mesh)
 
-	return {"floor": floor_mesh, "shaft": shaft_mesh, "cap": cap_mesh, "cover": cover_mesh}
+	return {"floor": floor_mesh, "shaft": shaft_mesh, "cover": cover_mesh}
 
 func reveal_boss_pit():
 	var cover := get_node_or_null("BossPitCover")
@@ -1367,11 +1361,6 @@ func _build_forest_tile(index: int, exits: Dictionary, encounter_kind: String, s
 		var pit_data := _build_forest_pit_floor_data(index, is_mushroom)
 		_append_mesh_to_batch(main_batches, pit_data["floor"], Transform3D.IDENTITY, material_cache, 0.0, 0.06, 1.18, 1.18, 0.0, trail_tex)
 		_append_mesh_to_batch(main_batches, pit_data["shaft"], Transform3D.IDENTITY, material_cache, 0.0, 0.04, 1.12, 1.0, 0.0)
-		var cap_mi := MeshInstance3D.new()
-		cap_mi.name = "BossPitBottom"
-		cap_mi.mesh = pit_data["cap"]
-		cap_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(cap_mi)
 		var cover_mi := MeshInstance3D.new()
 		cover_mi.name = "BossPitCover"
 		cover_mi.mesh = pit_data["cover"]
@@ -1382,15 +1371,15 @@ func _build_forest_tile(index: int, exits: Dictionary, encounter_kind: String, s
 		rim_root.name = "BossPitRim"
 		rim_root.visible = false
 		add_child(rim_root)
+		var rim_batches: Dictionary = {}
 		for ri in 10:
 			var ang: float = float(ri) * TAU / 10.0 + randf_range(-0.12, 0.12)
 			var rx: float = cos(ang) * randf_range(1.66, 1.92)
 			var rz: float = sin(ang) * randf_range(1.66, 1.92)
 			var rock_parts: Array = _get_starkcrafts_parts("PSX_Rock", material_cache)
 			if not rock_parts.is_empty():
-				var rim_batches: Dictionary = {}
 				_append_parts_to_batch(rim_batches, rock_parts, Vector3(rx, -0.06, rz), randf_range(0.52, 0.85), ang + randf_range(-0.5, 0.5))
-				_commit_batch_mesh(rim_root, rim_batches, "RimRock%d" % ri)
+		_commit_batch_mesh(rim_root, rim_batches, "RimRocks")
 	else:
 		var floor_mesh := _build_forest_floor_mesh(index, open_l, open_r, has_fwd, is_mushroom, is_boss_room, trail_data)
 		_append_mesh_to_batch(main_batches, floor_mesh, Transform3D.IDENTITY, material_cache, 0.0, 0.06, 1.18, 1.18, 0.0, trail_tex)
@@ -1399,7 +1388,7 @@ func _build_forest_tile(index: int, exits: Dictionary, encounter_kind: String, s
 	if is_boss_room:
 		for side in [-1, 1]:
 			var bx_z: float = 0.6 if encounter_kind == "boss" else 0.0
-			_spawn_brazier_at(Vector3(float(side) * 3.1, 0.0, bx_z), 0.96, material_cache)
+			_spawn_brazier_at(Vector3(float(side) * 3.1, 0.0, bx_z), 0.96, material_cache, self, main_batches)
 			if is_mushroom:
 				if not mushroom_giants_far.is_empty():
 					_append_parts_to_batch(main_batches, _get_prop_parts(mushroom_giants_far.pick_random(), material_cache, MUSHROOM_PROP_BOOST), Vector3(float(side) * randf_range(5.8, 6.6), -0.18, -0.8), randf_range(2.50, 3.20), randf_range(0.0, TAU))
@@ -1578,28 +1567,41 @@ func _build_clean_stairs(flight: Node3D, drop: float) -> MeshInstance3D:
 		cap_mesh = cached["cap"]
 	else:
 		stairs_mesh = ArrayMesh.new()
-		var steps := 12
+		var steps := GAOL_STEPS_PER_SECTION
 		var half_w := 1.74
 		var step_d := 4.0 / float(steps)
 		var step_h := drop / float(steps)
 
 		var st_tread := SurfaceTool.new()
 		st_tread.begin(Mesh.PRIMITIVE_TRIANGLES)
+		# From above, the riser is hidden. Shade its foot on the next tread.
+		var shadow := Color(0.25, 0.25, 0.25)
 		for i in steps:
 			var z0 := 2.0 - float(i) * step_d
 			var z1 := 2.0 - float(i + 1) * step_d
 			var y_bot := -float(i + 1) * step_h
 			var va := float(i) / float(steps)
 			var vb := float(i + 1) / float(steps)
+			var seam_z := lerpf(z0, z1, 0.28)
+			var seam_v := lerpf(va, vb, 0.28)
+			_add_colored_quad(
+				st_tread,
+				Vector3(-half_w, y_bot, z0), Vector3(half_w, y_bot, z0),
+				Vector3(half_w, y_bot, seam_z), Vector3(-half_w, y_bot, seam_z),
+				Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP,
+				Vector2(0.0, va), Vector2(1.0, va),
+				Vector2(1.0, seam_v), Vector2(0.0, seam_v),
+				shadow, shadow, Color.WHITE, Color.WHITE
+			)
 			_add_quad(
 				st_tread,
-				Vector3(-half_w, y_bot, z0),
-				Vector3(half_w, y_bot, z0),
+				Vector3(-half_w, y_bot, seam_z),
+				Vector3(half_w, y_bot, seam_z),
 				Vector3(half_w, y_bot, z1),
 				Vector3(-half_w, y_bot, z1),
 				Vector3.UP,
-				Vector2(0.0, va),
-				Vector2(1.0, va),
+				Vector2(0.0, seam_v),
+				Vector2(1.0, seam_v),
 				Vector2(1.0, vb),
 				Vector2(0.0, vb)
 			)

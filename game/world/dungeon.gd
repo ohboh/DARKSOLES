@@ -188,11 +188,9 @@ func warm_hall_pool_step(layer_idx: int) -> bool:
 	if _hall_pool.size() >= HALL_POOL_WARM_TARGET:
 		return false
 	var node := corridor_scene.instantiate() as Node3D
-	add_child(node)
 	var sample_idx: int = randi_range(3, 999)
 	var sub_b: int = 1 if layer_idx >= 3 else 0
 	node.configure(sample_idx, {}, "hall", stair_drop, psx_material_cache, "", layer_idx, false, sub_b, false, {})
-	remove_child(node)
 	node.visible = false
 	_hall_pool.append(node)
 	return true
@@ -289,7 +287,11 @@ func is_mushroom_tile(_tile_idx: int, layer_idx: int) -> bool:
 	return layer_idx >= 3
 
 func _exit_tree():
-	_clear_hall_pool()
+	# Pooled tiles are detached and won't be freed with the dungeon at shutdown.
+	for node in _hall_pool:
+		if is_instance_valid(node):
+			node.free()
+	_hall_pool.clear()
 	psx_material_cache.clear()
 	_scene_cache.clear()
 	preload("res://game/world/corridor.gd").clear_static_caches()
@@ -371,6 +373,7 @@ func reset_to_layer(layer_idx: int, mode: String = "start", preserve_run_counter
 			if gen_layer == 2:
 				pending_river_tiles = 3
 				pending_river_total = 3
+				pending_layer_stairs_total = 0
 				pending_layer_arrival = 2
 				transition_from_layer = 1
 				safe_until_tile = 8
@@ -504,7 +507,7 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 		var due=previous.get("next_transition",initial_transition)
 		var remaining:int=previous.get("stairs_remaining",0)
 		var stair_due:int=previous.get("stair_due",12)
-		var t={"terrain":"hall","exit_height":tile_pos.y,"next_transition":due,"stairs_remaining":0,"stair_due":stair_due,"node":null,"paths":{},"done":false,"kind":"","dead":false,"poolable":false,"boss_leadup":false,"boss_leadup_step":-1,"is_boss":false,"boss_room":"","layer":gen_layer,"sub_biome":1 if is_mushroom_tile(n, gen_layer) else 0,"layer_arrival":-1,"layer_transition":false,"transition_from":transition_from_layer,"transition_progress":0.0,"trail_in_x":0.0,"trail_out_x":0.0,"trail_in_slope":0.0,"trail_out_slope":0.0,"trail_mid_x":0.0}
+		var t={"terrain":"hall","exit_height":tile_pos.y,"next_transition":due,"stairs_remaining":0,"stair_due":stair_due,"node":null,"paths":{},"done":false,"kind":"","dead":false,"poolable":false,"boss_leadup":false,"boss_leadup_step":-1,"is_boss":false,"boss_room":"","layer":gen_layer,"sub_biome":1 if is_mushroom_tile(n, gen_layer) else 0,"layer_arrival":-1,"layer_transition":false,"transition_from":transition_from_layer,"transition_to":gen_layer,"transition_progress":0.0,"trail_in_x":0.0,"trail_out_x":0.0,"trail_in_slope":0.0,"trail_out_slope":0.0,"trail_mid_x":0.0}
 		tiles[n]=t
 		var is_boss_exit: bool = n == boss_exit_tile
 		var boss_leadup_start: int = next_boss_tile - 1 - boss_leadup_tiles
@@ -516,8 +519,11 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			t.terrain = "stairs"
 			t.layer_transition = true
 			t.transition_from = gen_layer
-			t.transition_progress = float(step_idx + 1) / float(maxi(1, pending_layer_stairs_total + pending_river_tiles))
-			t.layer = gen_layer if pending_river_tiles > 0 else (pending_layer_arrival if step_idx >= int(pending_layer_stairs_total / 2) else gen_layer)
+			t.transition_to = pending_layer_arrival
+			var full_transition_length: int = pending_layer_stairs_total + (pending_river_total if pending_river_tiles > 0 else 0)
+			t.transition_progress = float(step_idx + 1) / float(maxi(1, full_transition_length))
+			# Keep every tread in the departing layer's material until the landing.
+			t.layer = gen_layer
 			t.sub_biome = 0
 			pending_layer_stairs -= 1
 			if pending_layer_stairs <= 0 and pending_river_tiles <= 0:
@@ -533,7 +539,9 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			t.terrain = "river_mouth" if r_idx == 0 else "river_bridge"
 			t.layer_transition = true
 			t.transition_from = transition_from_layer
-			t.transition_progress = float(r_idx + 1) / float(maxi(1, pending_river_total))
+			t.transition_to = pending_layer_arrival
+			var full_transition_length: int = pending_layer_stairs_total + pending_river_total
+			t.transition_progress = float(pending_layer_stairs_total + r_idx + 1) / float(maxi(1, full_transition_length))
 			t.layer = pending_layer_arrival
 			t.sub_biome = 0
 			pending_river_tiles -= 1
@@ -724,10 +732,12 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			add_child(node)
 		else:
 			node = corridor_scene.instantiate() as Node3D
-			add_child(node)
 			node.position = tile_pos
 			node.rotation.y = heading
+			# Discard unused modules and merge static geometry before registering
+			# the finished tile with the renderer.
 			node.configure(n,t.paths,t.terrain,stair_drop,psx_material_cache,cfg_kind,tile_layer,force_sewer_channel,sub_biome,is_river_end,trail_data)
+			add_child(node)
 		t.node = node
 		match t.kind:
 			"foe":
@@ -759,6 +769,8 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 				node.add_child(t.obj)
 				PsxMaterial.sync_illustrations(t.obj, PsxMaterial.bilinear_enabled)
 				if t.kind=="shrine":
+					# Lift the cloth and catch its edges in the shrine's false light.
+					PsxMaterial.apply(t.obj.get_node("Wraps"), psx_material_cache, 0.0, 2.0, 0.32, 1.12, 1.85, 0.32)
 					for marker in t.obj.find_children("*", "Marker3D", true, false):
 						if marker is Marker3D and marker.is_in_group("torch_sources"):
 							node.light_markers.append(marker as Marker3D)
@@ -779,7 +791,14 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 func walking_height(distance:float) -> float:
 	var index=floori(distance)
 	var tile=tiles[index]
-	return lerpf(tile.node.position.y,tile.exit_height,clampf(distance-index,0.,1.))
+	var progress := clampf(distance - index, 0.0, 1.0)
+	if tile.terrain == "stairs" and tile.layer == 0:
+		# Ease into each lower tread without a vertical snap or an upward bounce.
+		const STEPS := preload("res://game/world/corridor.gd").GAOL_STEPS_PER_SECTION
+		var stride := progress * STEPS
+		var phase := stride - floorf(stride)
+		progress += 0.4 * (smoothstep(0.0, 0.65, phase) - phase) / STEPS
+	return lerpf(tile.node.position.y, tile.exit_height, progress)
 
 func update_doors(distance:float):
 	for index in range(floori(distance)-1,floori(distance)+2):

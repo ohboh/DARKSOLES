@@ -7,7 +7,7 @@ var phase := 0.0
 
 func update_health(remaining: int, capacity: int, impact: float, delta: float):
 	var injury := clampf(1.0 - float(remaining) / maxi(1, capacity), 0.0, 1.0)
-	visible = injury > 0.0 or impact > 0.0
+	visible = remaining > 0 and (injury > 0.0 or impact > 0.0)
 	if not visible:
 		phase = 0.0
 		return

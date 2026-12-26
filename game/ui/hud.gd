@@ -82,7 +82,7 @@ func _weapon_preview() -> Node:
 
 func bind(controller):
 	run=controller
-	$Play/Talk.pressed.connect(run.begin_talk)
+	slot_picker.bind_button($Play/Talk, run.begin_talk)
 	$Title/Descend.pressed.connect(run.request_run)
 	$Death/Restart.pressed.connect(run.request_run)
 	$DevEnd/Restart.pressed.connect(run.request_run)
@@ -127,7 +127,7 @@ func bind(controller):
 		slot_picker.bind_button(get_node("Relic/BottomRow/Slot%d"%(i+1)), pickup_button.bind(i))
 		ps.pressed.connect(run.act.bind(i))
 		ps.button_up.connect(run.release_slot.bind(i))
-		get_node("Merchant/BottomRow/Item%d"%(i+1)).pressed.connect(run.merchant_option.bind(i))
+		slot_picker.bind_button(get_node("Merchant/BottomRow/Item%d"%(i+1)), run.merchant_option.bind(i))
 		get_node("BossReward/BottomRow/Choice%d"%(i+1)).pressed.connect(run.boss_reward_option.bind(i))
 	refresh()
 
@@ -148,7 +148,7 @@ func refresh():
 	$Death.visible=run.state=="dead"
 	$DevEnd.visible=run.state=="dev_end"
 	$Treasure.visible=run.state=="treasure"
-	$Merchant.visible=run.state in ["merchant","merchant_shop","merchant_talk","merchant_farewell"]
+	$Merchant.visible=run.state in ["visitor","merchant","merchant_shop","merchant_talk","merchant_farewell"]
 	$BossReward.visible=run.state in ["boss_reward","boss_stat_might","boss_stat_guile"]
 	var showing_title_card: bool = run.state == "run" and run.layer_card_timer > 0.0
 	$TitleCard.visible=showing_title_card
@@ -184,6 +184,11 @@ func refresh():
 				_last_dialogue_chars = dchars
 				_play_dialogue.visible_characters = dchars
 		_play_branch_prompt.visible = run.pending == 9 and run.choices().size() > 1
+		if _play_branch_prompt.visible:
+			var dir: int = run.travelers.guide_direction(run.jt)
+			_play_branch_prompt.text = "Your path diverges..." if dir == 9 else "Follow the light   " + ["Left","Ahead","Right"][dir+1]
+			_play_branch_prompt.modulate = Color.WHITE if dir == 9 else Color("ffcf67")
+
 		var steps: int = run.steps_taken()
 		if steps != _last_steps:
 			_last_steps = steps
@@ -288,7 +293,7 @@ func refresh():
 		_swipe_active = false
 		_swipe_triggered = false
 		_swipe_index = -1
-	var need_overlay_draw: bool = run.success > 0.0 or run.fight >= 0
+	var need_overlay_draw: bool = run.success > 0.0 or run.fight >= 0 or (_play_branch_prompt.visible and run.travelers.guided)
 	if need_overlay_draw or _had_overlay_draw:
 		_had_overlay_draw = need_overlay_draw
 		queue_redraw()
@@ -296,6 +301,12 @@ func refresh():
 func _draw():
 	if not run or not $Play.visible or run.state in ["talk", "talk_reply", "defeat_farewell"]: return
 	draw_set_transform(Vector2.ZERO,0,size/Vector2(540,1170))
+	if _play_branch_prompt.visible and run.travelers.guided:
+		var dir: int = run.travelers.guide_direction(run.jt)
+		if dir != 9:
+			var pos := Vector2(270+dir*172,430+sin(run.time*7)*12)
+			for radius in [30,20,12]: draw_circle(pos,radius,Color(1,0.65,0.12,0.18))
+			draw_texture_rect(preload("res://art/icons/CoMiGoFantasyIcons/PNG_White/Sparkles.png"),Rect2(pos-Vector2(15,15),Vector2(30,30)),false,Color("fff3a4"))
 	if run.success>0: draw_arc(Vector2(270,491),6+(0.3-run.success)*648,0,TAU,72,Color.WHITE,2)
 	if run.fight<0: return
 	var enemy=run.tiles[run.fight].obj
@@ -346,6 +357,7 @@ func _gui_input(event):
 					refresh()
 
 func _is_two_choice_menu() -> bool:
+	if run.state == "visitor": return run.travelers.choices.size() == 2
 	if run.state == "weapon_offer":
 		return run.offered_imbue().is_empty()
 	if run.state in ["treasure", "wraps_offer", "prosthetic_offer", "weapon_imbue", "weapon_hand", "merchant", "merchant_talk", "boss_stat_guile"]:
@@ -353,7 +365,7 @@ func _is_two_choice_menu() -> bool:
 	return run.state == "weapon_actions" and slot_picker.pending < 0 and run.weapon_actions().size() == 2
 
 func _is_decision_menu() -> bool:
-	return run.state in ["talk", "treasure", "wraps_offer", "prosthetic_offer", "weapon_offer", "weapon_imbue", "weapon_hand", "weapon_actions", "merchant", "merchant_shop", "merchant_talk", "boss_reward", "boss_stat_might", "boss_stat_guile"]
+	return run.state in ["visitor", "talk", "treasure", "wraps_offer", "prosthetic_offer", "weapon_offer", "weapon_imbue", "weapon_hand", "weapon_actions", "merchant", "merchant_shop", "merchant_talk", "boss_reward", "boss_stat_might", "boss_stat_guile"]
 
 func _press_slot(index: int):
 	var idx: int = index
@@ -372,7 +384,7 @@ func _press_slot(index: int):
 		"wraps_offer", "prosthetic_offer", "weapon_offer", "weapon_imbue", "weapon_hand", "weapon_actions":
 			pickup_button(idx)
 			return
-		"merchant", "merchant_shop", "merchant_talk":
+		"visitor", "merchant", "merchant_shop", "merchant_talk":
 			run.merchant_option(idx)
 		"boss_reward", "boss_stat_might", "boss_stat_guile":
 			run.boss_reward_option(idx)
@@ -395,6 +407,8 @@ func _press_direction(dir: int):
 
 func _press_space():
 	match run.state:
+		"visitor":
+			if run.travelers.choices.size() == 1: _press_slot(0)
 		"title", "dead", "dev_end":
 			run.request_run()
 			return
@@ -771,12 +785,22 @@ func refresh_pickup():
 			$Relic/Instruction.text="Take this weapon?"
 			var effect: String = run.offered_imbue()
 			var decline := "Scrap (+2)" if run.offer_from_chest else "Back"
+			if not run.travelers.gift.is_empty():
+				decline = "Leave"
+				$Relic/Heading.text = "AN OFFER"
+			if run.travelers.gift == "curse":
+				$Relic/Instruction.text = "Random imbue. Bound for this run."
+			elif run.travelers.gift == "trade":
+				$Relic/Instruction.text = "Trade your " + run.held_weapon_name(run.travelers.trade_hand) + "?"
 			if effect.is_empty():
 				labels = ["Take", decline, ""]
 			else:
 				labels = ["Take", "Imbue\n" + effect, decline]
 				disabled[1] = not (run.can_imbue(0) or run.can_imbue(1))
 				$Relic/Instruction.text = "No eligible weapons" if disabled[1] else "Imbuing consumes this weapon"
+			if run.offered_weapon == "branch" and run.travelers.hand_locked(0):
+				disabled[0] = true
+				$Relic/Instruction.text = "The cursed sword will not let go"
 		"weapon_imbue":
 			var effect: String = run.offered_imbue()
 			$Relic/Heading.text = "SACRIFICE " + run.offer.to_upper()
@@ -816,7 +840,8 @@ func refresh_pickup():
 			$Relic/Leave.visible=true
 			$Relic/Leave.disabled=false
 			$Relic/Leave.text="Back"
-			disabled[0]=not run.arm
+			disabled[0]=not run.arm or run.travelers.hand_locked(1)
+			disabled[1]=run.travelers.hand_locked(0)
 	for i in 3:
 		var button=get_node("Relic/BottomRow/Slot%d"%(i+1))
 		button.visible=not labels[i].is_empty()
@@ -829,6 +854,23 @@ func _set_merchant_card_labels(button: Button, show_cards: bool):
 	button.get_node("Cost").visible = show_cards
 
 func refresh_merchant():
+	if run.state == "visitor":
+		var npc = run.travelers
+		$Merchant/Name.text = npc.speaker
+		$Merchant/Dialogue.text = npc.line
+		$Merchant/Dialogue.visible_characters = int(npc.age*30.0)
+		$Merchant/Leave.hide()
+		$Merchant/Stats.show()
+		$Merchant/Stats.text = run.stats_summary()
+		$Merchant/BottomRow.show()
+		for i in 3:
+			var button: Button = get_node("Merchant/BottomRow/Item%d" % (i+1))
+			_set_merchant_card_labels(button,false)
+			button.visible = i < npc.labels.size()
+			button.disabled = false
+			button.modulate = Color.WHITE
+			if button.visible: button.text = npc.labels[i]
+		return
 	if run.active_merchant == null:
 		return
 	$Merchant/Name.text = run.active_merchant.merchant_name

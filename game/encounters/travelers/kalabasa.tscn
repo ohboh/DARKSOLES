@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/enemies/enemy_base.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://art/sprites/NPCs/pumpkin_guy.jpg" id="sprite"]
+[ext_resource type="Shader" path="res://game/rendering/shaders/illustration.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="ink"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+shader_parameter/illustration = ExtResource("sprite")
+shader_parameter/outline_width = 4.0
+shader_parameter/sprite_gamma = 0.85
+
+[node name="Kalabasa" instance=ExtResource("base")]
+enemy_type = "demon"
+voice_set = "ghost"
+impact_material = "flesh"
+base_health = 11
+attack_timing_scale = 0.78
+heavy_chance = 0.55
+dregs_reward = 8
+
+[node name="Illustration" parent="." index="0"]
+transform = Transform3D(1.04, 0, 0, 0, 1.04, 0, 0, 0, 1, 0, 1.123, 0)
+material_override = SubResource("ink")

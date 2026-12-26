@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/enemies/enemy_base.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://art/sprites/NPCs/plague_doctor.png" id="sprite"]
+[ext_resource type="Shader" path="res://game/rendering/shaders/illustration.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="ink"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+shader_parameter/illustration = ExtResource("sprite")
+shader_parameter/outline_width = 4.0
+shader_parameter/sprite_gamma = 0.85
+
+[node name="Doctor" instance=ExtResource("base")]
+enemy_type = "human"
+voice_set = "warrior"
+impact_material = "flesh"
+base_health = 4
+
+[node name="Illustration" parent="." index="0"]
+transform = Transform3D(1.00, 0, 0, 0, 1.00, 0, 0, 0, 1, 0, 1.080, 0)
+material_override = SubResource("ink")

@@ -1,3 +1,4 @@
+uniform bool poisoned = false;
 uniform float heavy_rim = 0.0;
 uniform float retreat_fade = 0.0;
 uniform float hit_flash = 0.0;
@@ -11,7 +12,7 @@ varying vec3 point;
 void vertex(){point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment() {
 	vec3 ink = texture(illustration, UV).rgb;
-	vec3 display_ink = ink;
+	vec3 display_ink = poisoned ? ink * vec3(0.62, 1.45, 0.65) : ink;
 	if (abs(hue_shift) > 0.001) {
 		const vec3 k = vec3(0.57735027);
 		float cos_a = cos(hue_shift);

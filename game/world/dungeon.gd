@@ -126,6 +126,7 @@ var initial_transition := 5
 @export_range(12,100) var minimum_stair_spacing := 27
 @export_range(0,1,.01) var stairs_behind_door_chance := .28
 @export_range(0,1,.01) var standalone_stairs_chance := .08
+var travelers
 var tiles={}
 var tail=0
 var next_j=9
@@ -341,6 +342,8 @@ func enter_layer_after_pit(target_layer: int):
 	_last_jewel_beast_tile = -999
 
 func reset_to_layer(layer_idx: int, mode: String = "start", preserve_run_counters: bool = false):
+	if travelers:
+		travelers.reset_distance()
 	for tile in tiles.values(): tile.node.queue_free()
 	tiles.clear()
 	_clear_hall_pool()
@@ -525,6 +528,9 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 		var boss_leadup_start: int = next_boss_tile - 1 - boss_leadup_tiles
 		var boss_zone: bool = not BOSS_PATHS.is_empty() and n >= boss_leadup_start and n <= next_boss_tile
 		var pre_boss_zone: bool = is_boss_exit or pending_layer_stairs > 0 or pending_river_tiles > 0 or pending_layer_arrival >= 0 or (not BOSS_PATHS.is_empty() and n >= boss_leadup_start - 4 and n <= next_boss_tile + 3)
+		var visitor := ""
+		if travelers and not pre_boss_zone and remaining <= 0 and plan.is_empty() and previous.get("terrain","") == "hall" and previous.get("kind","") == "" and previous.get("paths",{}).is_empty():
+			visitor = travelers.schedule(self,n)
 		if pending_layer_stairs > 0:
 			plan.clear()
 			var step_idx: int = pending_layer_stairs_total - pending_layer_stairs
@@ -650,6 +656,11 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			next_j=maxi(next_j,n+3)
 			t.next_transition=maxi(due,n+3)
 			next_merchant_tile=n+randi_range(layer_span(gen_layer)-4, layer_span(gen_layer)+4)
+		elif not visitor.is_empty():
+			t.kind = "visitor"
+			safe_until_tile = n+3
+			next_j = maxi(next_j,n+4)
+			t.next_transition = maxi(due,n+4)
 		elif n>=next_j and not pre_boss_zone and not _has_recent_door(n):
 			var r=randf()
 			var dirs=[-1,1] if r<.4 else ([-1,0] if r<.58 else ([0,1] if r<.76 else ([-1,0,1] if r<.88 else [[-1,1].pick_random()])))
@@ -749,6 +760,9 @@ func generate(p:float,heading:float,position_at:Callable,max_tiles:int=1):
 			add_child(node)
 		t.node = node
 		match t.kind:
+			"visitor":
+				travelers.spawn(visitor,t,p)
+				PsxMaterial.sync_illustrations(t.obj, PsxMaterial.bilinear_enabled)
 			"foe":
 				var scene: PackedScene
 				if t.is_boss:

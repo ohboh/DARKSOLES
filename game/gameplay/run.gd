@@ -15,6 +15,7 @@ const PROPHET_ENEMY_SCENE: PackedScene = preload("res://game/enemies/prophet_ene
 @onready var world_display: TextureRect = $Interface/WorldDisplay
 @onready var weapon_preview = $Interface/WeaponPreview
 @onready var cam=$Interface/WorldViewport/Player
+@onready var travelers = $Travelers
 @onready var world=$Interface/WorldViewport/Dungeon
 @onready var weapons=$Interface/WorldViewport/Player/AnimatedWeapons
 var hit_stop_remaining := 0.0
@@ -158,6 +159,7 @@ func _ready():
 	direct_post.shader = preload("res://game/rendering/shaders/world_display.gdshader")
 	weapon_preview.visibility_changed.connect(_sync_post_path)
 	weapons.strike.connect(resolve_weapon_strike)
+	world.travelers = travelers
 	world.geometry_changed.connect(func(): light_dirty=true)
 	ui.bind(self)
 	if world_display != null and world_viewport != null:
@@ -482,6 +484,7 @@ func _offer_weapon(kind: String, stock: Dictionary = {}):
 		offered_model = DUNGEON_SHIELD
 
 func held_weapon_name(hand: int) -> String:
+	if travelers.cursed[hand]: return "Cursed Sword"
 	var kind: String = equipped[hand]
 	if kind.is_empty(): return "Empty"
 	if weapons.rigs[hand].loot_model == null:
@@ -551,6 +554,7 @@ func _default_loadout():
 			slot_hands[i] = 1 if kind == "shield" else 0
 
 func _start_equipped_run(with_music: bool):
+	travelers.reset()
 	weapons.configure(equipped)
 	for hand in 2:
 		set_imbuement(hand, "")
@@ -628,7 +632,7 @@ func damage(n):
 		say("GODMODE")
 		return
 	audio.play("hurt")
-	hp-=n; flash=.45; shake=.35
+	hp = 0 if travelers.crimson and n > 0 else hp - n; flash=.45; shake=.35
 	if hp<=0:
 		state="dead"
 		release_shield(false)
@@ -688,13 +692,19 @@ func weapon_hit(idx: int, amount: int, effect: String, kind: String, stun := 0.0
 func hand_hit(idx: int, hand: int, amount: int, stun := 0.0):
 	weapon_hit(idx, amount, imbuements[hand], equipped[hand], stun)
 
-func hit(idx,amount,stun=0.,is_burn:bool=false):
+func hit(idx,amount,stun=0.,is_burn:bool=false,is_poison:bool=false):
 	if not tiles.has(idx) or tiles[idx].dead: return
 	var t=tiles[idx]
-	t.obj.take_hit(amount,stun,is_burn)
+	if t.obj.hp <= 0: return
+	travelers.mark_target(idx)
+	if not is_burn and not is_poison and amount > 0:
+		if travelers.crimson:
+			amount = amount * 3 if t.obj.is_boss else maxi(amount,t.obj.hp)
+		travelers.on_strike(t)
+	t.obj.take_hit(amount,stun,is_burn or is_poison)
 	if amount > 0 or stun > 0:
-		if is_burn:
-			audio.play("fire_hit")
+		if is_burn or is_poison:
+			if is_burn: audio.play("fire_hit")
 			shake = maxf(shake, 0.07)
 		else:
 			audio.play_impact(t.obj)
@@ -743,6 +753,10 @@ func hit(idx,amount,stun=0.,is_burn:bool=false):
 			audio.play("enemy_defeated")
 		var kill_dregs: int = int(t.obj.dregs_reward) + _roll_luck_dreg() + (int(t.obj.dregs_per_hit) if amount > 0 else 0)
 		grant_dregs(kill_dregs)
+		travelers.settle(idx,true)
+		if travelers.poison and not is_poison:
+			damage(1)
+			if state == "dead": return
 		if t.obj.is_boss:
 			audio.play("break")
 			shake = maxf(shake, 0.55)
@@ -788,6 +802,7 @@ func begin_talk():
 		state = "run"
 		return
 	if state != "run" or fight < 0 or tiles[fight].obj.talked or not tiles[fight].obj.can_talk: return
+	if travelers.special_talk(fight): return
 	if shield_held:
 		release_shield(false)
 	audio.play("ui_hover")
@@ -1106,6 +1121,7 @@ func set_imbuement(hand: int, effect: String):
 	weapons.rigs[hand].set_imbuement(effect)
 
 func finish_weapon_pickup():
+	travelers.clear_offer()
 	offer_from_chest = false
 	if pending_merchant_item >= 0 and active_merchant:
 		pending_merchant_item = -1
@@ -1123,12 +1139,16 @@ func cancel_weapon_purchase():
 	state = "merchant_shop"
 
 func begin_weapon_assignment():
+	if offered_weapon == "branch" and travelers.hand_locked(0):
+		audio.play("ui_cancel")
+		return
 	if offered_weapon != "branch":
 		state = "weapon_hand"
 		return
 	_start_slot_picker(0)
 
 func _start_slot_picker(hand: int):
+	if travelers.hand_locked(hand) or (hand == 1 and not arm): return
 	selected_hand = hand
 	state = "weapon_actions"
 	ui.start_slot_picker(hand, offered_weapon == "branch" or equipped[0] == "branch")
@@ -1140,6 +1160,7 @@ func cancel_slot_picker():
 	ui.refresh()
 
 func accept_slot_picker(layout: Array, owners: Array, origins: Array):
+	if travelers.hand_locked(selected_hand): return
 	if state != "weapon_actions": return
 	var next_cd := [0.0, 0.0, 0.0]
 	for i in 3:
@@ -1153,6 +1174,11 @@ func accept_slot_picker(layout: Array, owners: Array, origins: Array):
 	set_imbuement(selected_hand, "")
 	equipped[selected_hand] = offered_weapon
 	weapons.configure(equipped, selected_hand, offered_model)
+	if travelers.gift == "curse":
+		travelers.cursed[selected_hand] = true
+		var enchantment: String = IMBUE_SOURCES.values().pick_random()
+		set_imbuement(selected_hand,enchantment)
+		say("Bound to your hand. " + enchantment)
 	audio.play("relic")
 	finish_weapon_pickup()
 	ui.refresh()
@@ -1207,6 +1233,7 @@ func pickup_choice(index: int):
 					grant_dregs(2 + _roll_luck_dreg())
 					say("Scrapped")
 				offer_from_chest = false
+				travelers.clear_offer()
 				state = "run"
 		"weapon_imbue":
 			if index == -1:
@@ -1236,6 +1263,7 @@ func set_merchant_line(text: String):
 	merchant_line_age = 0.0
 
 func open_merchant(tile_idx: int):
+	travelers.mark_target(tile_idx)
 	if shield_held:
 		release_shield(false)
 	merchant_index = tile_idx
@@ -1250,6 +1278,9 @@ func open_merchant(tile_idx: int):
 	state = "merchant"
 
 func merchant_option(slot_idx: int):
+	if state == "visitor":
+		travelers.pick(slot_idx)
+		return
 	if state == "merchant":
 		if slot_idx == 0:
 			merchant_open_shop()
@@ -1295,6 +1326,7 @@ func threaten_merchant():
 	var tile = tiles[merchant_index]
 	var threat_say: String = active_merchant.threaten_line if active_merchant else "Wrong choice."
 	if active_merchant != null and active_merchant.flees_when_threatened:
+		travelers.settle(merchant_index,false)
 		set_merchant_line(threat_say)
 		merchant_farewell_wait = clampf(merchant_line.length() / 30.0 + 0.75, 1.0, 1.6)
 		audio.play("dodge")
@@ -1400,6 +1432,7 @@ func buy_merchant_item(slot_idx: int):
 	set_merchant_line(active_merchant.pick_buy_line())
 
 func leave_merchant():
+	travelers.settle(merchant_index,false)
 	if active_merchant != null and merchant_index >= 0 and tiles.has(merchant_index):
 		set_merchant_line(active_merchant.pick_leave_line(merchant_bought_anything))
 		merchant_farewell_wait = clampf(merchant_line.length() / 30.0 + 0.95, 1.25, 2.0)
@@ -1649,6 +1682,7 @@ func advance(dt):
 		if not tiles.has(n): break
 		var t=tiles[n]
 		if t.paths.size() and not t.done: jt=n; break
+		if t.kind == "visitor" and not t.dead: break
 		if near<0 and t.kind=="foe" and not t.dead: near=n
 	if jt>=0 and tiles[jt].paths.size()==1:
 		pending=tiles[jt].paths.keys()[0]
@@ -1737,12 +1771,17 @@ func advance(dt):
 	var prev_fight: int = fight
 	fight=near if near>=0 and p>=encounter_position-0.001 else -1
 	if prev_fight < 0 and fight >= 0:
+		travelers.mark_target(fight)
 		if not audio.play_enemy(tiles[fight].obj, "emerge"):
 			audio.play("combat_start")
-	if fight>=0: combat(tiles[fight].obj,dt)
+	if fight>=0:
+		var foe = tiles[fight]
+		if foe.get("visitor","") != "ogre" or foe.obj.was_attacked:
+			combat(foe.obj,dt)
 	if jt>=0 and near<0 and p>=jt+.5:
 		if pending==9: pending=tiles[jt].paths.keys().pick_random()
 		var t=tiles[jt]
+		travelers.follow(jt,pending)
 		t.done=true
 		if pending!=0:
 			state="turn"; turn_dir=pending; turn_t=0.; turn_center=t.node.position
@@ -1761,6 +1800,8 @@ func advance(dt):
 				release_shield(false)
 			treasure_index=ahead
 			state="treasure"
+		elif chest.kind=="visitor" and not chest.dead:
+			travelers.arrive(ahead)
 		elif chest.kind=="merchant" and not chest.dead:
 			open_merchant(ahead)
 	if tiles.has(int(p)) and p>=int(p)+.5:
@@ -1778,6 +1819,7 @@ func advance(dt):
 			light_dirty = true
 func _process(delta):
 	if paused: return
+	if state == "visitor": travelers.age += delta
 	if state in ["merchant", "merchant_shop", "merchant_talk", "merchant_farewell"]:
 		merchant_line_age += delta
 		if state == "merchant_farewell":
@@ -1810,6 +1852,7 @@ func _process(delta):
 			if dialogue_wait <= 0.0:
 				var enemy = tiles[talk_enemy].obj
 				if talk_spared:
+					travelers.settle(talk_enemy,false)
 					tiles[talk_enemy].dead = true
 					enemy.hide()
 					fight = -1
@@ -1989,6 +2032,8 @@ func _process(delta):
 			focus_idx = near
 		elif treasure_index >= 0 and tiles.has(treasure_index):
 			focus_idx = treasure_index
+		elif state == "visitor":
+			focus_idx = travelers.index
 		elif merchant_index >= 0 and tiles.has(merchant_index):
 			focus_idx = merchant_index
 		if focus_idx >= 0:
@@ -2046,6 +2091,9 @@ func _process(delta):
 		if t.dead: continue
 		if t.kind == "foe":
 			if state == "run" and not paused:
+				if t.get("venom",0) > 0:
+					travelers.tick_poison(k,t,dt)
+					if t.dead or state != "run": continue
 				var burn_dmg: int = t.obj.advance_burn(dt)
 				if burn_dmg > 0:
 					var had_notice_t: float = notice_t
@@ -2053,9 +2101,9 @@ func _process(delta):
 					if not t.dead and t.obj.hp > 0 and notice_t <= had_notice_t:
 						say("Burning -%d" % burn_dmg)
 			if t.dead: continue
-			t.obj.talking = state in ["talk", "talk_reply", "defeat_farewell"] and talk_enemy == k
+			t.obj.talking = (state == "visitor" and travelers.index == k) or (state in ["talk", "talk_reply", "defeat_farewell"] and talk_enemy == k)
 			t.obj.animate(dt, time)
-		elif t.kind in ["merchant", "shrine"]:
+		elif t.kind in ["merchant", "shrine", "visitor"]:
 			t.obj.animate(dt, time)
 	if light_dirty or absf(p - _last_light_p) > 0.22 or absf(yaw - _last_light_yaw) > 0.08:
 		var lights: Array[Vector3]=[]

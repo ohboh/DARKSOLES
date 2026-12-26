@@ -23,6 +23,7 @@ const IVORY := Color("dfd2bc")
 @onready var camera: Camera3D = $Eye
 @onready var light: OmniLight3D = $Candle/Light
 
+var club_unlocked := false
 var step := Step.TABLE
 var hands := ["", ""]
 var actions := ["", "", ""]
@@ -39,6 +40,7 @@ var locked := false
 var icon_style: StyleBoxFlat
 
 func _ready():
+	club_unlocked = preload("res://game/encounters/travelers.gd").club_unlocked()
 	energy = light.light_energy
 	icon_style = back.get_theme_stylebox("normal").duplicate()
 	icon_style.content_margin_top = 26
@@ -103,7 +105,7 @@ func _table():
 	if selected: _lift(selected, 0.0)
 	selected = null
 	for item in $Items.get_children():
-		item.visible = item.kind not in hands and (all_weapons_unlocked or item.kind in ["sword", "shield"])
+		item.visible = item.kind not in hands and (all_weapons_unlocked or item.kind in ["sword", "shield"] or (club_unlocked and item.kind == "branch"))
 	_show("" if _ready_to_descend() else "Choose your arms", "", actions)
 
 func _choose_hand():

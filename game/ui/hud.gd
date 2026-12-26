@@ -260,10 +260,7 @@ func refresh():
 			if _last_slot_captions[i] != cap_txt:
 				_last_slot_captions[i] = cap_txt
 				caption.text = cap_txt
-			var icon_action := action
-			if run.equipped[0] == "greatsword":
-				if action == "Swing": icon_action = "Greatsword Swing"
-				elif action == "Brace": icon_action = "Greatsword Brace"
+			var icon_action := "Greatsword Swing" if run.equipped[0] == "greatsword" and action == "Swing" else action
 			if _play_icons[i].action != icon_action:
 				_play_icons[i].action = icon_action
 			var cover: ColorRect = _play_cooldowns[i]

@@ -699,7 +699,7 @@ func cooldown_fraction(i: int) -> float:
 func slot_cooldown(slot_index: int) -> float:
 	var action: String = slots[slot_index]
 	var base: float = cam.action_cooldown(action) / cooldown_speed_multiplier()
-	if equipped[0] == "greatsword": base /= cam.greatsword_speed
+	if equipped[0] == "greatsword": base *= cam.greatsword_cooldown_scale
 	if equipped[0] in TWO_HANDED and not arm:
 		return base * 1.6
 	if prosthetic_arm and slot_hands[slot_index] == 1:

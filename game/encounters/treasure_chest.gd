@@ -13,7 +13,7 @@ var heal_message: String:
 	get: return LOOT.wrap_notice.format({"amount":heal_amount})
 
 ## Rolled only when the chest awards a weapon.
-@export_range(0.0, 1.0, 0.005) var greatsword_chance := 0.04
+@export_range(0.0, 1.0, 0.001) var greatsword_chance := 0.01
 @export var weapon_pool: Array[String] = ["sword", "shield", "tome", "cross", "crossbow", "branch"]
 
 func roll_weapon() -> String:

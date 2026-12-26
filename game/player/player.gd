@@ -27,7 +27,8 @@ extends Camera3D
 @export_range(1, 5) var prayer_tick_healing := 1
 @export_range(1.0, 2.0, 0.05) var greatsword_speed := 1.2
 @export_range(1.0, 2.0, 0.05) var greatsword_recovery := 1.4
-@export var cooldowns := {"Cleave":2.2,"Heavy Bolt":3.2,"Brace":1.3,"Fire":1.5,"Swing":1.0,"Crush":2.2,"Slash":.7,"Shield":1.3,"Sword Parry":1.2,"Shield Parry":1.2,"Shield Bash":2.0,"Fireball":4.5,"Mend":7.,"Banish":3.0,"Prayer":14.0}
+@export_range(0.25, 1.5, 0.05) var greatsword_cooldown_scale := 0.65
+@export var cooldowns := {"Cleave":1.6,"Heavy Bolt":3.2,"Brace":1.3,"Fire":1.5,"Swing":1.0,"Crush":2.2,"Slash":.7,"Shield":1.3,"Sword Parry":1.2,"Shield Parry":1.2,"Shield Bash":2.0,"Fireball":4.5,"Mend":7.,"Banish":3.0,"Prayer":14.0}
 @export_range(0,20) var arm_loss_health := 2
 @export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball","Banish","Prayer","Fire","Swing","Crush","Cleave","Brace","Heavy Bolt") var first_action := "Slash"
 @export_enum("Slash","Shield","Sword Parry","Shield Parry","Shield Bash","Mend","Fireball","Banish","Prayer","Fire","Swing","Crush","Cleave","Brace","Heavy Bolt") var second_action := "Shield"

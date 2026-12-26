@@ -745,7 +745,7 @@ func refresh_pickup():
 	if preview:
 		preview.offset_top = -76.0 if assigning else 0.0
 		preview.offset_bottom = preview.offset_top
-		preview.show_weapon(run.offered_weapon)
+		preview.show_weapon(run.offered_weapon, run.offered_model)
 	if assigning:
 		$Relic/Offer.text = run.offer
 		$Relic/Leave.hide()
@@ -790,7 +790,7 @@ func refresh_pickup():
 			for hand in [1, 0]:
 				var side := "Left" if hand == 1 else "Right"
 				var kind: String = run.equipped[hand]
-				var title: String = run.weapon_name(kind) if not kind.is_empty() else "Empty"
+				var title: String = run.held_weapon_name(hand)
 				if hand == 1 and not run.arm:
 					title = "No arm"
 				elif kind == "branch":
@@ -808,8 +808,7 @@ func refresh_pickup():
 		"weapon_hand":
 			$Relic/Instruction.text="Which hand?"
 			for hand in [1, 0]:
-				var held: String = run.equipped[hand]
-				var name_tag: String = "Empty" if held.is_empty() else run.weapon_name(held)
+				var name_tag: String = run.held_weapon_name(hand)
 				if run.equipped[0] == "branch": name_tag = "Heavy Branch"
 				if hand == 1 and not run.arm: name_tag = "No arm"
 				labels.append(("Left" if hand == 1 else "Right") + "\n" + name_tag)

@@ -12,12 +12,13 @@ func _ready():
 		rigs[hand].strike.connect(func(action): strike.emit(action, hand))
 	configure(equipped)
 
-func configure(kinds: Array, replaced_hand := -1):
+func configure(kinds: Array, replaced_hand := -1, model: Mesh = null):
 	equipped = kinds.duplicate()
 	for hand in 2:
 		if replaced_hand >= 0 and hand != replaced_hand and rigs[hand].weapon_kind == equipped[hand]:
 			continue
 		rigs[hand].weapon_kind = equipped[hand]
+		rigs[hand].set_loot_model(model if hand == replaced_hand else null)
 		var left_authored: bool = equipped[hand] in ["shield", "cross"]
 		var mirrored: bool = (hand == 1 and not left_authored) or (hand == 0 and left_authored)
 		rigs[hand].scale.x = -1 if mirrored else 1

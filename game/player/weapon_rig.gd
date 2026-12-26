@@ -14,6 +14,8 @@ var rest_transform := Transform3D.IDENTITY
 var current_shield_depth := -1.0
 var shield_material: ShaderMaterial
 var shield_outline: ShaderMaterial
+var loot_model: Mesh
+var _starter_meshes: Dictionary[MeshInstance3D, Mesh] = {}
 const WEAPON_SHADER := preload("res://game/rendering/shaders/weapon.gdshader")
 const WEAPON_SHADER_LINEAR := preload("res://game/rendering/shaders/weapon_linear.gdshader")
 var outlined_materials: Array[Dictionary] = []
@@ -135,6 +137,8 @@ func _ready():
 	var tome_fallback_tex := preload("res://art/models/textures/Base_albedo.jpg")
 	for mesh in rig.find_children("*", "MeshInstance3D"):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mesh.name in [&"Sword", &"Shield"]:
+			_starter_meshes[mesh as MeshInstance3D] = mesh.mesh
 		var original = mesh.get_active_material(0)
 		var material := ShaderMaterial.new()
 		material.shader = WEAPON_SHADER_LINEAR if bilinear_enabled else WEAPON_SHADER
@@ -160,6 +164,20 @@ func _ready():
 		if root:
 			weapon_roots.append(root)
 	reset_playback()
+
+func set_loot_model(model: Mesh):
+	# Replace only the geometry on the existing animated bone attachment.
+	loot_model = model
+	for node in _starter_meshes:
+		var use_loot := model != null and node.name == weapon_kind.capitalize()
+		node.mesh = model if use_loot else _starter_meshes[node]
+		if node.name == &"Shield":
+			# The round lid's idle pose is rolled. Keep the pointed shield upright.
+			node.rotation.x = deg_to_rad(54.0) if use_loot else 0.0
+		var source := node.mesh.surface_get_material(0) as BaseMaterial3D
+		var material := node.material_override as ShaderMaterial
+		material.set_shader_parameter("atlas", source.albedo_texture)
+		material.set_shader_parameter("pigment", source.albedo_color)
 
 func emit_strike(action: StringName):
 	if action == &"fire":

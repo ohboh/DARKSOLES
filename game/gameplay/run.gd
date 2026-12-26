@@ -86,7 +86,11 @@ var imbuements: Array[String] = ["", ""]
 var projectile_imbue := ""
 var prayer_heal := 1
 var slot_hands := [0, 1, 0]
-var offered_weapon := "sword"
+var offered_weapon := "sword":
+	set(value):
+		offered_weapon = value
+		offered_model = null
+var offered_model: Mesh
 var offered_heal_amount := 2
 var selected_hand := 0
 var guard_hand := 1
@@ -450,11 +454,40 @@ func clear_outgoing_corridor(immediate: bool = false):
 const WEAPONS := {
 	"crossbow": {"name": "Crossbow", "summary": "Fire / Heavy Bolt", "actions": ["Fire", "Heavy Bolt"]},
 	"branch": {"name": "Heavy Branch", "summary": "Two hands / Swing / Crush / Brace", "actions": ["Swing", "Crush", "Brace"]},
-	"sword": {"name": "Broken Sword", "summary": "Slash / Parry", "actions": ["Slash", "Sword Parry"]},
+	"sword": {"name": "Sword", "summary": "Slash / Parry", "actions": ["Slash", "Sword Parry"]},
 	"shield": {"name": "Shield", "summary": "Guard / Bash / Parry", "actions": ["Shield", "Shield Bash", "Shield Parry"]},
 	"tome": {"name": "Dusty Tome", "summary": "Fireball / Mend", "actions": ["Fireball", "Mend"]},
 	"cross": {"name": "Stick Cross", "summary": "Banish / Prayer", "actions": ["Banish", "Prayer"]},
 }
+
+const DUNGEON_SWORDS := [
+	preload("res://art/models/dungeon_gear/sword_1.res"),
+	preload("res://art/models/dungeon_gear/sword_2.res"),
+	preload("res://art/models/dungeon_gear/sword_3.res"),
+	preload("res://art/models/dungeon_gear/sword_4.res"),
+	preload("res://art/models/dungeon_gear/sword_5.res"),
+	preload("res://art/models/dungeon_gear/sword_6.res"),
+]
+const DUNGEON_SHIELD := preload("res://art/models/dungeon_gear/shield.res")
+
+func _offer_weapon(kind: String, stock: Dictionary = {}):
+	offered_weapon = kind
+	offer = weapon_name(kind)
+	if kind == "sword":
+		# Keep the merchant's design if the player backs out and looks again.
+		if not stock.has("model"):
+			stock["model"] = DUNGEON_SWORDS.pick_random()
+		offered_model = stock["model"]
+	elif kind == "shield":
+		offered_model = DUNGEON_SHIELD
+
+func held_weapon_name(hand: int) -> String:
+	var kind: String = equipped[hand]
+	if kind.is_empty(): return "Empty"
+	if weapons.rigs[hand].loot_model == null:
+		if kind == "sword": return "Broken Sword"
+		if kind == "shield": return "Bucket Lid"
+	return weapon_name(kind)
 
 func weapon_name(kind: String) -> String:
 	return WEAPONS.get(kind, WEAPONS["sword"]).name
@@ -1053,8 +1086,7 @@ func decide_treasure(open:bool):
 		pending_merchant_item = -1
 		state = "wraps_offer"
 		return
-	offered_weapon = chest.obj.weapon_pool.pick_random() if not chest.obj.weapon_pool.is_empty() else "sword"
-	offer = weapon_name(offered_weapon)
+	_offer_weapon(chest.obj.weapon_pool.pick_random() if not chest.obj.weapon_pool.is_empty() else "sword")
 	offer_from_chest = true
 	pending_merchant_item = -1
 	state = "weapon_offer"
@@ -1120,7 +1152,7 @@ func accept_slot_picker(layout: Array, owners: Array, origins: Array):
 		set_imbuement(1 - selected_hand, "")
 	set_imbuement(selected_hand, "")
 	equipped[selected_hand] = offered_weapon
-	weapons.configure(equipped, selected_hand)
+	weapons.configure(equipped, selected_hand, offered_model)
 	audio.play("relic")
 	finish_weapon_pickup()
 	ui.refresh()
@@ -1185,7 +1217,7 @@ func pickup_choice(index: int):
 			if effect.is_empty() or not can_imbue(index): return
 			set_imbuement(index, effect)
 			audio.play({"Flaming": "cast", "Holy": "shrine", "Heavy": "crush_hit"}[effect])
-			say("%s imbued with %s" % [weapon_name(equipped[index]), effect])
+			say("%s imbued with %s" % [held_weapon_name(index), effect])
 			finish_weapon_pickup()
 		"weapon_hand":
 			if index < 0:
@@ -1325,8 +1357,7 @@ func buy_merchant_item(slot_idx: int):
 	item["sold"] = true
 	if item["kind"] == "weapon":
 		pending_merchant_item = slot_idx
-		offered_weapon = item["weapon_kind"]
-		offer = weapon_name(offered_weapon)
+		_offer_weapon(item["weapon_kind"], item)
 		offer_from_chest = false
 		audio.play("choice")
 		if offered_imbue().is_empty():
@@ -1493,8 +1524,7 @@ func dev_offer_item(kind: String):
 		offer = "Iron Prosthetic"
 		state = "prosthetic_offer"
 	else:
-		offered_weapon = kind if WEAPONS.has(kind) else "sword"
-		offer = weapon_name(offered_weapon)
+		_offer_weapon(kind if WEAPONS.has(kind) else "sword")
 		state = "weapon_offer"
 	if ui:
 		ui.refresh()

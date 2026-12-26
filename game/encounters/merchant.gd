@@ -56,7 +56,7 @@ var _talk_idx := 0
 @onready var rest_pose: Transform3D = sprite.transform if sprite else Transform3D.IDENTITY
 
 const WEAPON_META := {
-	"sword": {"name": "Broken Sword", "subtitle": "Slash / Parry", "cost": 10},
+	"sword": {"name": "Sword", "subtitle": "Slash / Parry", "cost": 10},
 	"shield": {"name": "Shield", "subtitle": "Guard / Bash / Parry", "cost": 10},
 	"tome": {"name": "Dusty Tome", "subtitle": "Fireball / Mend", "cost": 12},
 	"crossbow": {"name": "Crossbow", "subtitle": "Fire / Heavy Bolt", "cost": 14},

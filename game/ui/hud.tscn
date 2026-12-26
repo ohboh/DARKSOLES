@@ -1386,7 +1386,7 @@ theme_override_constants/separation = 9
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_font_sizes/font_size = 22
-text = "Broken Sword"
+text = "Sword"
 
 [node name="Shield" parent="Pause/DevPanel/ItemMenu/Margin/List" instance=ExtResource("action_button")]
 layout_mode = 2

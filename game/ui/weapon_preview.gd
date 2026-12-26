@@ -4,6 +4,7 @@ const PREVIEW_SHADER_LINEAR := preload("res://game/rendering/shaders/preview_lin
 const METAL_PREVIEW_SHADER := preload("res://game/rendering/shaders/preview_metal.gdshader")
 const OUTLINE_SHADER := preload("res://game/rendering/shaders/contour.gdshader")
 var current_kind := ""
+var current_model: Mesh
 var pivot: Node3D
 var viewport: SubViewport
 var display: TextureRect
@@ -170,9 +171,10 @@ func warmup():
 	if not visible:
 		show_weapon("")
 
-func show_weapon(kind: String):
-	if kind==current_kind: return
+func show_weapon(kind: String, loot_model: Mesh = null):
+	if kind == current_kind and loot_model == current_model: return
 	current_kind=kind
+	current_model = loot_model
 	_framed_rig = null
 	if kind in ["wraps", "prosthetic"]:
 		pivot.rotation = Vector3(0.32, -0.35, -0.18) if kind == "wraps" else Vector3(0.18, -0.55, -0.2)
@@ -183,6 +185,18 @@ func show_weapon(kind: String):
 		pivot.remove_child(child)
 		child.queue_free()
 	if kind.is_empty():
+		return
+	if loot_model:
+		var model := MeshInstance3D.new()
+		model.mesh = loot_model
+		var bounds := loot_model.get_aabb()
+		var fit := minf(0.42 / bounds.size.y, 0.48 * viewport.size.aspect() / bounds.size.z)
+		model.scale = Vector3.ONE * fit
+		model.position = -bounds.get_center() * fit
+		var source_material := loot_model.surface_get_material(0) as BaseMaterial3D
+		model.material_override = _make_preview_material(source_material.albedo_texture, source_material.albedo_color)
+		pivot.rotation.y = PI * 0.5
+		pivot.add_child(model)
 		return
 	if kind in PREVIEW_FRAMES:
 		var rig := preload("res://art/models/weapons_runtime.glb").instantiate() as Node3D

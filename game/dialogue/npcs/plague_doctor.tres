@@ -1,0 +1,28 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/plague_doctor.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = "Plague Doctor"
+greeting = "One measure of blood for a gift. Or I can take a gift and mend you."
+fatal_trade = "That would kill you."
+improve = "Give 1 HP for a skill."
+restore = "Give a skill point to restore all HP."
+no_skills = "No spare skills to trade."
+one_skill = "Lose one skill point to restore all HP."
+pick_skill = "Which skill?"
+empty = "You have nothing here to trade."
+result = "{change} {stat}"
+greeting_choice_1 = "Give 1 HP"
+greeting_choice_2 = "Restore HP"
+greeting_choice_3 = "Leave"
+fatal_trade_choice_1 = "Leave"
+label_body = "Body"
+label_fortune = "Fortune"
+label_leave = "Leave"
+label_back = "Back"
+label_atk = "ATK"
+label_spd = "SPD"
+label_charm = "CHARM"
+label_luck = "LUCK"

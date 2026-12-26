@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/merchant.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+merchant_name = "The Prophet"
+greetings = "Dregs?\n===\nStill breathing.\n===\nGot coin?\n===\nThree left."
+talk_lines = "The dark remembers.\n===\nCount your hands.\n===\nNothing down here is free.\n===\nKeep walking."
+buy_lines = "Yours.\n===\nDone.\n===\nFair."
+broke_lines = "Not enough.\n===\nBring more.\n===\nShort."
+leave_bought_lines = "Good trade.\n===\nSpend it well.\n===\nDon't waste it.\n===\nKeep moving."
+leave_empty_lines = "Just looking.\n===\nEmpty hands.\n===\nWaste of wax.\n===\nGo on then."
+full_hp_line = "Already whole."
+intact_arm_line = "You have both."
+threaten_line = "Wrong choice."

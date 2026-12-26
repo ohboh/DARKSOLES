@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/ogre.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = "The Ogre"
+reason = "They expect a brute. I prefer verse. Take my club. I have a recital to attend."
+greeting = "I know what they say about my kind. Do you believe them?"
+reason_choice_1 = "Take club"
+reason_choice_2 = "Leave"
+greeting_choice_1 = "Plead"
+greeting_choice_2 = "Reason"
+greeting_choice_3 = "Threaten"
+approach = "hmm a human?"
+pleaded = "The ogre steps aside."
+unlock = "Heavy Branch unlocked"
+save_error = "Unlock failed to save"

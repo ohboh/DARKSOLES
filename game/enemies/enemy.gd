@@ -1,6 +1,8 @@
 @tool
 extends Node3D
 
+const EnemyBook = preload("res://game/dialogue/types/enemy.gd")
+
 @export_group("Identity")
 @export_enum("undead", "human", "beast", "ooze", "spirit", "demon", "construct") var enemy_type := "undead"
 @export var sprite_variants: Array[Texture2D] = []
@@ -36,7 +38,8 @@ extends Node3D
 
 @export_group("Boss")
 @export var is_boss := false
-@export var boss_name := ""
+var boss_name: String:
+	get: return dialogue_book.boss_name
 @export var can_talk := true
 @export_range(0.0, 2.5, 0.05) var encounter_range_override := 0.0
 @export var has_phase2 := true
@@ -47,10 +50,12 @@ extends Node3D
 @export_range(0.0, 1.0, 0.01) var phase2_fast_unblockable_chance := 0.38
 @export_range(0.0, 1.0, 0.01) var phase2_feint_chance := 0.42
 @export_range(0.0, 1.0, 0.01) var phase2_combo_chance := 0.40
-@export var phase2_notice := "IT ENRAGES"
+var phase2_notice: String:
+	get: return dialogue_book.phase2_notice
 @export_range(0, 5) var phase2_swarm_count := 0
 @export_range(1, 20) var phase2_swarm_hp := 5
-@export var phase2_swarm_name := ""
+var phase2_swarm_name: String:
+	get: return dialogue_book.phase2_swarm_name
 @export_range(0.5, 2.5, 0.02) var phase2_swarm_scale := 1.24
 @export_range(0.5, 2.5, 0.02) var phase2_swarm_y := 1.28
 @export_range(0.5, 2.5, 0.02) var phase2_swarm_spacing := 1.48
@@ -64,12 +69,14 @@ extends Node3D
 @export_range(0.0, 1.0, 0.01) var phase3_fast_unblockable_chance := 0.42
 @export_range(0.0, 1.0, 0.01) var phase3_feint_chance := 0.44
 @export_range(0.0, 1.0, 0.01) var phase3_combo_chance := 0.50
-@export var phase3_notice := "IT ASCENDS"
+var phase3_notice: String:
+	get: return dialogue_book.phase3_notice
 
 @export_group("Transformation")
 @export_range(0.0, 20.0, 0.1) var transform_timer := 0.0
 @export var transform_sprite: Texture2D
-@export var transform_notice := "IT BLOOMS!"
+var transform_notice: String:
+	get: return dialogue_book.transform_notice
 @export_range(1, 30) var transform_hp := 8
 @export_range(0.5, 2.5, 0.02) var transform_scale := 1.32
 @export_range(0.5, 2.5, 0.02) var transform_y := 1.24
@@ -84,9 +91,12 @@ extends Node3D
 @export_range(0.0, 30.0, 0.2) var summon_interval := 0.0
 @export_range(0.5, 15.0, 0.1) var summon_first_delay := 4.2
 @export var summon_sprite: Texture2D
-@export var summon_name := "STRANGLER VINE"
-@export var summon_notice := "STRANGLER VINES ERUPT!"
-@export var summon_defeat_notice := "VINES SEVERED"
+var summon_name: String:
+	get: return dialogue_book.summon_name
+var summon_notice: String:
+	get: return dialogue_book.summon_notice
+var summon_defeat_notice: String:
+	get: return dialogue_book.summon_defeat_notice
 @export_range(1, 20) var summon_hp := 5
 @export_range(0.5, 2.5, 0.02) var summon_scale := 1.24
 @export_range(0.5, 2.5, 0.02) var summon_y := 1.18
@@ -98,27 +108,18 @@ extends Node3D
 @export_group("Conversation")
 ## Plead, Reason, Threaten: chance to peacefully end this encounter.
 @export var talk_chances := Vector3(0.15, 0.0, 0.35)
-@export var talk_greeting := "It watches you without a word."
-## Response lists follow the action bar order: Plead, Reason, Threaten.
-@export var peaceful_replies := PackedStringArray(["Your lowered hands quiet it. It moves aside.", "It studies you, then steps aside.", "It shrinks back from your voice."])
-@export var angry_replies := PackedStringArray(["It takes your trembling for weakness.", "It waits for your voice to stop. Then it lunges.", "It answers your challenge with a lunge."])
-@export var wounded_greeting := "It flinches when you raise your empty hand."
 @export var wounded_chances := Vector3(0.05, 0.0, 0.55)
-@export var wounded_peaceful_replies := PackedStringArray(["It waits until your weapon drops, then slips past.", "It watches your blade as it withdraws.", "One glance at your weapon sends it scrambling aside."])
-@export var wounded_angry_replies := PackedStringArray(["Your plea comes too late. It bears down on you.", "Its eyes follow the weapon that struck it.", "Wounded and cornered, it springs at you."])
-@export var defeat_farewells := PackedStringArray()
+@export var dialogue_book: EnemyBook = preload("res://game/dialogue/enemies/enemy_base.tres")
+var farewell_override := ""
 var was_attacked := false
 
 func pick_defeat_farewell() -> String:
-	return defeat_farewells[randi_range(0, defeat_farewells.size() - 1)] if not defeat_farewells.is_empty() else ""
+	return farewell_override if not farewell_override.is_empty() else dialogue_book.read("farewells")
 
 func talk_reply(choice: int, spared: bool) -> String:
-	var replies := peaceful_replies if spared else angry_replies
-	if was_attacked:
-		replies = wounded_peaceful_replies if spared else wounded_angry_replies
-	if choice < replies.size() and not replies[choice].is_empty():
-		return replies[choice]
-	return "It steps aside." if spared else "It lunges."
+	var prefix := "wounded_" if was_attacked else ""
+	var action: String = ["plead", "reason", "threaten"][choice]
+	return dialogue_book.read(prefix + action + ("_peaceful" if spared else "_angry"))
 
 @export_range(1, 6) var anger_attacks := 3
 @export_range(0.3, 2.0, 0.05) var anger_windup := 0.7

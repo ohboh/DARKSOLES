@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/stranger.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = "The Stranger"
+offer = "A sword for nothing. The hilt remembers the hand that takes it."
+offer_choice_1 = "Inspect"
+offer_choice_2 = "Leave"

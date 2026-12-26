@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/merchant.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+merchant_name = "The Elder Tree"
+greetings = "A small flame beneath my boughs.\n===\nTread gently upon my roots.\n===\nCoin for sap, wanderer."
+talk_lines = "Beyond these pines, my brothers rot and twist.\n===\nYggdrasil guards a chasm beneath its trunk.\n===\nWhen the World-Root falls, the earth will open.\n===\nNo sky down here, only canopy."
+buy_lines = "Take it quickly.\n===\nThe woods grant you this.\n===\nBound and yours."
+broke_lines = "The grove takes no promises.\n===\nEmpty hands.\n===\nWalk on, then."
+leave_bought_lines = "Hold your flame close.\n===\nDo not breathe the dust.\n===\nMay the roots spare you."
+leave_empty_lines = "Then tread softly.\n===\nThe boughs watch.\n===\nDeeper still, wanderer."
+full_hp_line = "No wound to bind."
+intact_arm_line = "Both branches remain."
+threaten_line = "Then feed the roots."

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/flesh_beggar.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = "The Beggar"
+plea = "End... it... end... me."
+greeting = "Don't... deal..."
+plea_choice_1 = "End it"
+plea_choice_2 = "Spare"
+greeting_choice_1 = "Listen"
+spared = "It falls silent."

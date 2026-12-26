@@ -1,7 +1,9 @@
 extends Node3D
 
 @export_range(1,20) var healing := 2
-@export var message := "The wraps mend you"
+const PATHS = preload("res://game/dialogue/narrative/transitions.tres")
+var message: String:
+	get: return PATHS.read("shrine")
 
 @onready var wraps_node: Node3D = $Wraps
 @onready var base_y := wraps_node.position.y

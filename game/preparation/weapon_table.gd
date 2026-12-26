@@ -1,5 +1,7 @@
 extends Node3D
 
+const PROMPTS = preload("res://game/dialogue/narrative/weapon_table.tres")
+
 signal departed(loadout: Dictionary)
 
 enum Step { TABLE, HAND, ACTIONS, MOVE, ADD, DEPART }
@@ -49,6 +51,8 @@ func _ready():
 		rest[item] = item.position
 	for i in 3:
 		picker.bind_button(row.get_child(i), _press.bind(i))
+	back.text = PROMPTS.back
+	descend.text = PROMPTS.descend
 	picker.bind_button(back, _back)
 	picker.bind_button(confirm, _confirm)
 	picker.bind_button(descend, _request_descent)
@@ -106,20 +110,20 @@ func _table():
 	selected = null
 	for item in $Items.get_children():
 		item.visible = item.kind not in hands and (all_weapons_unlocked or item.kind in ["sword", "shield"] or (club_unlocked and item.kind == "branch"))
-	_show("" if _ready_to_descend() else "Choose your arms", "", actions)
+	_show("" if _ready_to_descend() else PROMPTS.start, "", actions)
 
 func _choose_hand():
 	step = Step.HAND
 	if selected.kind == "branch":
-		choices = ["Both hands"]
-		_show(NAMES.branch, "Replace both hands?" if hands != ["", ""] else "Two-handed", choices)
+		choices = [PROMPTS.both]
+		_show(NAMES.branch, PROMPTS.replace_both if hands != ["", ""] else PROMPTS.two_handed, choices)
 		return
-	choices = ["Left", "Right"]
+	choices = [PROMPTS.left, PROMPTS.right]
 	var labels := []
 	for i in [1, 0]:
 		var kind: String = "branch" if hands[0] == "branch" else hands[i]
 		labels.append(choices[1-i] + ("\n" + NAMES[kind] if kind else ""))
-	_show(NAMES[selected.kind], "Which hand?", labels)
+	_show(NAMES[selected.kind], PROMPTS.hand, labels)
 
 func _choose_actions():
 	step = Step.ACTIONS
@@ -145,7 +149,7 @@ func _press(i: int):
 		Step.TABLE:
 			if actions[i].is_empty():
 				if not _ready_to_descend():
-					ui.get_node("Hint").text = "Tap a weapon"
+					ui.get_node("Hint").text = PROMPTS.tap
 					return
 				moving = i
 				step = Step.ADD
@@ -154,15 +158,15 @@ func _press(i: int):
 					if item.kind in hands:
 						for action in item.actions:
 							if action not in actions: choices.append(action)
-				_show("Choose an action", "", choices)
+				_show(PROMPTS.action, "", choices)
 				return
 			moving = i
 			step = Step.MOVE
 			hand = _hand_for(actions[i])
-			_show(NAMES[hands[hand]], "Tap to swap", actions)
+			_show(NAMES[hands[hand]], PROMPTS.tap_swap, actions)
 			row.get_child(i).modulate = GOLD
 		Step.HAND:
-			hand = 1 if choices[i] == "Left" else 0
+			hand = 0 if selected.kind == "branch" else 1 - i
 			_choose_actions()
 		Step.MOVE:
 			var previous = actions[moving]
@@ -200,7 +204,7 @@ func _request_descent():
 	if "" in actions:
 		_sound("ui_hover")
 		step = Step.DEPART
-		_show("One unused slot" if actions.count("") == 1 else "Two unused slots", "Descend anyway?", ["Go back", "Descend"])
+		_show(PROMPTS.one if actions.count("") == 1 else PROMPTS.two, PROMPTS.warning, [PROMPTS.go_back, PROMPTS.descend])
 	else:
 		_depart()
 
@@ -246,7 +250,7 @@ func _show(title: String, hint: String, labels: Array):
 	ui.get_node("Hint").text = hint
 	back.visible = step in [Step.HAND, Step.MOVE, Step.ADD]
 	confirm.visible = step == Step.MOVE
-	confirm.text = "Return weapon" if step == Step.MOVE else "Confirm"
+	confirm.text = PROMPTS.put_back if step == Step.MOVE else PROMPTS.confirm
 	for i in 3:
 		var button: Button = row.get_child(i)
 		button.visible = i < labels.size()

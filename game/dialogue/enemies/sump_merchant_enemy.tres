@@ -1,0 +1,30 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/enemy.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = ""
+greeting = "It watches you without a word."
+plead_peaceful = "Your lowered hands quiet it. It moves aside."
+reason_peaceful = "It studies you, then steps aside."
+threaten_peaceful = "It shrinks back from your voice."
+plead_angry = "It takes your trembling for weakness."
+reason_angry = "It waits for your voice to stop. Then it lunges."
+threaten_angry = "It answers your challenge with a lunge."
+wounded_greeting = "It flinches when you raise your empty hand."
+wounded_plead_peaceful = "It waits until your weapon drops, then slips past."
+wounded_reason_peaceful = "It watches your blade as it withdraws."
+wounded_threaten_peaceful = "One glance at your weapon sends it scrambling aside."
+wounded_plead_angry = "Your plea comes too late. It bears down on you."
+wounded_reason_angry = "Its eyes follow the weapon that struck it."
+wounded_threaten_angry = "Wounded and cornered, it springs at you."
+farewells = "My robes... to ash.\n===\nThe sump swallows the flame.\n===\nWash down, heretic."
+boss_name = ""
+phase2_notice = "IT ENRAGES"
+phase2_swarm_name = ""
+phase3_notice = "IT ASCENDS"
+transform_notice = "IT BLOOMS!"
+summon_name = "STRANGLER VINE"
+summon_notice = "STRANGLER VINES ERUPT!"
+summon_defeat_notice = "VINES SEVERED"

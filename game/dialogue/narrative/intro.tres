@@ -1,0 +1,8 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/intro.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+invocation = "seek me\nat the bottom of the world"
+development_warning = "THIS IS A DEVELOPMENT BUILD\nWork in progress — visuals, balance, and content are subject to change."

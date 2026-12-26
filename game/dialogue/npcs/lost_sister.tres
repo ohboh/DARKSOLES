@@ -1,0 +1,15 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/lost_sister.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = "The Lost Sister"
+reason = "She still looks for me? Tell her I died before the forest."
+greeting = "The heads snap at the sound of the bell."
+reason_choice_1 = "Continue"
+greeting_choice_1 = "Plead"
+greeting_choice_2 = "Reason"
+greeting_choice_3 = "Threaten"
+approach = "A little bell answers yours."
+reward = "+1 CHARM   +8 Dregs"

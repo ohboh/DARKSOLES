@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://game/dialogue/bosses/yggdrasil.tres" id="speech"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Yggdrasil.jpg" id="art"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Strangler Vine A.jpg" id="art_vine"]
 [ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
@@ -16,6 +17,7 @@ shader_parameter/hit_flash = 0.0
 shader_parameter/outline_width = 4.0
 
 [node name="Yggdrasil" instance=ExtResource("base")]
+dialogue_book = ExtResource("speech")
 enemy_type = "construct"
 impact_material = "wood"
 voice_set = "boss"
@@ -36,7 +38,6 @@ fast_unblockable_windup = 0.6
 feint_chance = 0.24
 feint_pause_duration = 0.36
 is_boss = true
-boss_name = "YGGDRASIL"
 can_talk = false
 encounter_range_override = 1.25
 has_phase2 = true
@@ -46,13 +47,9 @@ phase2_heavy_chance = 0.56
 phase2_fast_unblockable_chance = 0.18
 phase2_feint_chance = 0.24
 phase2_combo_chance = 0.24
-phase2_notice = "THE WORLD-ROOT AWAKENS"
 summon_interval = 9.5
 summon_first_delay = 5.0
 summon_sprite = ExtResource("art_vine")
-summon_name = "STRANGLER VINE"
-summon_notice = "STRANGLER VINES ERUPT!"
-summon_defeat_notice = "VINES SEVERED"
 summon_hp = 5
 summon_scale = 1.24
 summon_y = 1.18

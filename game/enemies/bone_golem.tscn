@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://game/dialogue/bosses/bone_golem.tres" id="speech"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Bone Golem Full Figure.png" id="art_p1"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Bone Golem2.jpg" id="art_p2"]
 [ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
@@ -16,6 +17,7 @@ shader_parameter/hit_flash = 0.0
 shader_parameter/outline_width = 4.0
 
 [node name="BoneGolem" instance=ExtResource("base")]
+dialogue_book = ExtResource("speech")
 enemy_type = "undead"
 impact_material = "bone"
 voice_set = "boss"
@@ -36,7 +38,6 @@ fast_unblockable_windup = 0.62
 feint_chance = 0.28
 feint_pause_duration = 0.38
 is_boss = true
-boss_name = "BONE GOLEM"
 can_talk = false
 encounter_range_override = 1.25
 phase2_sprite = ExtResource("art_p2")
@@ -46,7 +47,6 @@ phase2_heavy_chance = 0.62
 phase2_fast_unblockable_chance = 0.32
 phase2_feint_chance = 0.36
 phase2_combo_chance = 0.38
-phase2_notice = "BONE GOLEM ENRAGES"
 
 [node name="Illustration" parent="." index="0"]
 transform = Transform3D(2.05, 0, 0, 0, 2.05, 0, 0, 0, 1, 0, 2.28, 0)

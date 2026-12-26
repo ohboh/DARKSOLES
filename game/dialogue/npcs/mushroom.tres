@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/mushroom.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = "A Friendly Mushroom"
+offer = "A warm broth bubbles in its cap. Restore 3 HP?"
+broke = "You don't have enough Dregs."
+offer_choice_1 = "{price} Dregs"
+offer_choice_2 = "Leave"
+broke_choice_1 = "Leave"
+full_health = "Already healthy."
+healed = "Warmth returns."

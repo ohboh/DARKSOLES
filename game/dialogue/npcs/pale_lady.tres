@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/pale_lady.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = "The Pale Lady"
+demand = "One sip. Refuse and I shall take the rest."
+demand_choice_1 = "Give 1 HP"
+demand_choice_2 = "Refuse"
+paid = "The lady drinks."

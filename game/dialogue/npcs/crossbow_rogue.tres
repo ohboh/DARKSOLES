@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/crossbow_rogue.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = "Crossbow Rogue"
+offer = "Bolts are scarce. Trade me a blade or a club for my crossbow?"
+trade_left = "Left\n{weapon}"
+trade_right = "Right\n{weapon}"
+leave = "Leave"

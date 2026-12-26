@@ -1,0 +1,17 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/moai.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = "The Moai"
+approach = "A stone face listens."
+listen = "The stone waits for your words."
+approach_choice_1 = "Talk"
+approach_choice_2 = "Destroy"
+approach_choice_3 = "Leave"
+listen_choice_1 = "Plead"
+listen_choice_2 = "Reason"
+listen_choice_3 = "Threaten"
+destroyed = "Something far below opens its eyes."
+reward = "+1 {stat}"

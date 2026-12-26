@@ -1,5 +1,10 @@
 extends Control
 
+const WORDS = preload("res://game/dialogue/narrative/conversation.tres")
+const END = preload("res://game/dialogue/narrative/game_over.tres")
+const LOOT = preload("res://game/dialogue/narrative/treasure.tres")
+const GIFTS = preload("res://game/dialogue/narrative/boss_reward.tres")
+
 var run
 @onready var slot_picker = $Relic/SlotPicker
 var _had_overlay_draw := false
@@ -82,6 +87,20 @@ func _weapon_preview() -> Node:
 
 func bind(controller):
 	run=controller
+	$Title/DevWarning.text = run.OPENING.development_warning
+	$Death/Heading.text = END.heading
+	$Death/Restart.text = END.restart
+	$DevEnd/Eyebrow.text = END.victory
+	$DevEnd/Heading.text = END.ending
+	$DevEnd/Message.text = END.message
+	$DevEnd/Restart.text = END.again
+	$Treasure/Heading.text = LOOT.chest
+	$Treasure/Question.text = LOOT.question
+	$Treasure/BottomRow/Open.text = LOOT.open_chest
+	$Treasure/BottomRow/Leave.text = LOOT.leave_chest
+	$BossReward/Heading.text = GIFTS.heading
+	$BossReward/Back.text = WORDS.back
+	$PageHint.text = WORDS.advance
 	slot_picker.bind_button($Play/Talk, run.begin_talk)
 	$Title/Descend.pressed.connect(run.request_run)
 	$Death/Restart.pressed.connect(run.request_run)
@@ -143,6 +162,10 @@ func _pick_dev_item(kind: String):
 	run.dev_offer_item(kind)
 
 func refresh():
+	var paging: bool = run.paging()
+	$PageHint.visible = paging and not run.paused
+	$Play/BottomRow.visible = not paging
+	$Play/Speaker.hide()
 	$Title.visible=run.state=="title"
 	$Relic.visible=run.state.begins_with("weapon_") or run.state in ["wraps_offer", "prosthetic_offer"]
 	$Death.visible=run.state=="dead"
@@ -165,7 +188,7 @@ func refresh():
 		var talking: bool = run.state in ["talk", "talk_reply"]
 		var fight_enemy = run.tiles[run.fight].obj if (run.fight >= 0 and run.tiles.has(run.fight)) else null
 		_play_talk.visible = run.state == "talk" or (run.state == "run" and fight_enemy != null and fight_enemy.can_talk and not fight_enemy.talked)
-		var talk_txt: String = "Back" if run.state == "talk" else "Talk"
+		var talk_txt: String = WORDS.back if run.state == "talk" else WORDS.talk
 		if _play_talk.text != talk_txt:
 			_play_talk.text = talk_txt
 		_play_boss_bar.visible = fight_enemy != null and fight_enemy.is_boss and not talking and run.state != "defeat_farewell"
@@ -176,6 +199,12 @@ func refresh():
 			_play_boss_fill.anchor_right = clampf(float(fight_enemy.hp) / float(maxi(1, fight_enemy.max_hp)), 0.0, 1.0)
 		_play_dialogue.visible = talking or run.state == "defeat_farewell"
 		if _play_dialogue.visible:
+			if paging: _play_talk.hide()
+			if run.tiles.has(run.talk_enemy):
+				var actor = run.tiles[run.talk_enemy].obj
+				var who: String = actor.dialogue_book.speaker if run.speaker_override == null else run.speaker_override
+				$Play/Speaker.text = who
+				$Play/Speaker.visible = not who.is_empty()
 			if _last_dialogue_text != run.dialogue:
 				_last_dialogue_text = run.dialogue
 				_play_dialogue.text = run.dialogue
@@ -186,7 +215,7 @@ func refresh():
 		_play_branch_prompt.visible = run.pending == 9 and run.choices().size() > 1
 		if _play_branch_prompt.visible:
 			var dir: int = run.travelers.guide_direction(run.jt)
-			_play_branch_prompt.text = "Your path diverges..." if dir == 9 else "Follow the light   " + ["Left","Ahead","Right"][dir+1]
+			_play_branch_prompt.text = run.PATHS.fork if dir == 9 else run.PATHS.guided.format({"direction":[run.PATHS.left,run.PATHS.ahead,run.PATHS.right][dir+1]})
 			_play_branch_prompt.modulate = Color.WHITE if dir == 9 else Color("ffcf67")
 
 		var steps: int = run.steps_taken()
@@ -210,13 +239,14 @@ func refresh():
 			if frame.self_modulate != tint:
 				frame.self_modulate = tint
 			if talking:
-				var tcap: String = ["Plead", "Reason", "Threaten"][i]
+				var tcap: String = [WORDS.plead, WORDS.reason, WORDS.threaten][i]
+				var icon_id: String = ["Plead", "Reason", "Threaten"][i]
 				if _last_slot_captions[i] != tcap:
 					_last_slot_captions[i] = tcap
 					caption.text = tcap
 				_play_icons[i].visible = true
-				if _play_icons[i].action != tcap:
-					_play_icons[i].action = tcap
+				if _play_icons[i].action != icon_id:
+					_play_icons[i].action = icon_id
 				_play_cooldowns[i].visible = false
 				slot.modulate = Color.WHITE
 				continue
@@ -248,14 +278,19 @@ func refresh():
 		refresh_pickup()
 	elif $Merchant.visible:
 		refresh_merchant()
+		run.Book.place_stats($Merchant/Dialogue, $Merchant/Stats)
+		if run.speaker_override != null: $Merchant/Name.text = run.speaker_override
+		if paging:
+			$Merchant/BottomRow.hide()
+			$Merchant/Leave.hide()
 	elif $BossReward.visible:
 		refresh_boss_reward()
 	elif $Death.visible:
-		$Death/Summary.text="%d steps   ·   %d foes slain"%[run.steps_taken(),run.kills]
-		$Death/Best.text="Best descent   /   %d steps"%run.best
+		$Death/Summary.text=END.summary.format({"steps":run.steps_taken(),"kills":run.kills})
+		$Death/Best.text=END.best.format({"best":run.best})
 	elif $DevEnd.visible:
-		$DevEnd/Summary.text="%d steps   ·   %d foes slain"%[run.steps_taken(),run.kills]
-		$DevEnd/Best.text="Best descent   /   %d steps"%run.best
+		$DevEnd/Summary.text=END.summary.format({"steps":run.steps_taken(),"kills":run.kills})
+		$DevEnd/Best.text=END.best.format({"best":run.best})
 	if $TitleCard.visible:
 		refresh_title_card()
 	var wp := _weapon_preview() as CanvasItem
@@ -721,6 +756,15 @@ func _handle_joy_motion(event: InputEventJoypadMotion):
 
 func _input(event):
 	if not run: return
+	if run.paging() and not run.paused:
+		var tap: bool = event is InputEventScreenTouch and event.pressed
+		var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
+		if tap or click or event.is_action_pressed("ui_accept"):
+			get_viewport().set_input_as_handled()
+			if event.device != InputEvent.DEVICE_ID_EMULATION:
+				run.next_page()
+			return
+		if not event.is_action_pressed("ui_cancel"): return
 	if event is InputEventKey:
 		_handle_key_input(event)
 	elif event is InputEventJoypadButton:
@@ -766,80 +810,80 @@ func refresh_pickup():
 		return
 	var is_wraps: bool = run.state == "wraps_offer"
 	var is_prosthetic: bool = run.state == "prosthetic_offer"
-	$Relic/Heading.text="WORN WRAPS FOUND" if is_wraps else ("PROSTHETIC FOUND" if is_prosthetic else "WEAPON FOUND")
+	$Relic/Heading.text=LOOT.wraps if is_wraps else (LOOT.prosthetic if is_prosthetic else LOOT.weapon)
 	$Relic/Offer.text=run.offer
-	$Relic/Description.text=("Restores +%d HP" % run.offered_heal_amount) if is_wraps else ("Restores your left arm" if is_prosthetic else run.weapon_summary(run.offered_weapon))
+	$Relic/Description.text=(LOOT.restores.format({"amount":run.offered_heal_amount})) if is_wraps else (LOOT.arm_description if is_prosthetic else run.weapon_summary(run.offered_weapon))
 	$Relic/Leave.visible=false
 	var labels: Array = []
 	var disabled := [false,false,false]
 	match run.state:
 		"wraps_offer":
-			$Relic/Instruction.text="Bind wounds or scrap?"
+			$Relic/Instruction.text=LOOT.bind_prompt
 			var can_heal: bool = run.hp < run.maximum
-			labels=[("Bind (+%d)" % run.offered_heal_amount) if can_heal else "Full HP","Scrap (+2)",""]
+			labels=[(LOOT.bind_label.format({"amount":run.offered_heal_amount})) if can_heal else LOOT.full,LOOT.scrap,""]
 			disabled[0]=not can_heal
 		"prosthetic_offer":
-			$Relic/Instruction.text="Restore your left arm?"
-			labels=["Take","Scrap (+2)",""]
+			$Relic/Instruction.text=LOOT.arm_prompt
+			labels=[LOOT.take,LOOT.scrap,""]
 		"weapon_offer":
-			$Relic/Instruction.text="Take this weapon?"
+			$Relic/Instruction.text=LOOT.take_prompt
 			var effect: String = run.offered_imbue()
-			var decline := "Scrap (+2)" if run.offer_from_chest else "Back"
+			var decline := LOOT.scrap if run.offer_from_chest else LOOT.back
 			if not run.travelers.gift.is_empty():
-				decline = "Leave"
-				$Relic/Heading.text = "AN OFFER"
+				decline = LOOT.leave
+				$Relic/Heading.text = LOOT.offer_heading
 			if run.travelers.gift == "curse":
-				$Relic/Instruction.text = "Random imbue. Bound for this run."
+				$Relic/Instruction.text = LOOT.curse
 			elif run.travelers.gift == "trade":
-				$Relic/Instruction.text = "Trade your " + run.held_weapon_name(run.travelers.trade_hand) + "?"
+				$Relic/Instruction.text = LOOT.trade.format({"weapon":run.held_weapon_name(run.travelers.trade_hand)})
 			if effect.is_empty():
-				labels = ["Take", decline, ""]
+				labels = [LOOT.take, decline, ""]
 			else:
-				labels = ["Take", "Imbue\n" + effect, decline]
+				labels = [LOOT.take, LOOT.imbue.format({"effect":effect}), decline]
 				disabled[1] = not (run.can_imbue(0) or run.can_imbue(1))
-				$Relic/Instruction.text = "No eligible weapons" if disabled[1] else "Imbuing consumes this weapon"
+				$Relic/Instruction.text = LOOT.ineligible if disabled[1] else LOOT.consumed
 			if run.offered_weapon == "branch" and run.travelers.hand_locked(0):
 				disabled[0] = true
-				$Relic/Instruction.text = "The cursed sword will not let go"
+				$Relic/Instruction.text = LOOT.locked
 		"weapon_imbue":
 			var effect: String = run.offered_imbue()
-			$Relic/Heading.text = "SACRIFICE " + run.offer.to_upper()
+			$Relic/Heading.text = LOOT.sacrifice.format({"weapon":run.offer.to_upper()})
 			$Relic/Offer.text = effect
 			$Relic/Description.text = {
-				"Flaming": "Burns foes, especially beasts",
-				"Heavy": "Extra damage and a chance to stun",
-				"Holy": "Devastating against undead",
+				"Flaming": LOOT.flaming,
+				"Heavy": LOOT.heavy,
+				"Holy": LOOT.holy,
 			}[effect]
-			$Relic/Instruction.text = "Choose a weapon to imbue"
+			$Relic/Instruction.text = LOOT.imbue_prompt
 			for hand in [1, 0]:
-				var side := "Left" if hand == 1 else "Right"
+				var side := LOOT.left if hand == 1 else LOOT.right
 				var kind: String = run.equipped[hand]
 				var title: String = run.held_weapon_name(hand)
 				if hand == 1 and not run.arm:
-					title = "No arm"
+					title = LOOT.no_arm
 				elif kind == "branch":
-					side = "Two hands" if run.arm else "Right"
+					side = LOOT.both if run.arm else LOOT.right
 				if not run.imbuements[hand].is_empty():
 					side += " / " + run.imbuements[hand]
 				elif run.can_imbue(hand) and kind == run.offered_weapon:
-					$Relic/Instruction.text = {"tome": "Tome gains larger, stronger fireballs", "cross": "Cross gains stronger Banish and Prayer", "branch": "Branch hits harder and always stuns"}[kind]
+					$Relic/Instruction.text = {"tome": LOOT.tome_bonus, "cross": LOOT.cross_bonus, "branch": LOOT.branch_bonus}[kind]
 				labels.append(side + "\n" + title)
 				disabled[1 - hand] = not run.can_imbue(hand)
 			labels.append("")
 			$Relic/Leave.visible = true
 			$Relic/Leave.disabled = false
-			$Relic/Leave.text = "Back"
+			$Relic/Leave.text = WORDS.back
 		"weapon_hand":
-			$Relic/Instruction.text="Which hand?"
+			$Relic/Instruction.text=LOOT.which_hand
 			for hand in [1, 0]:
 				var name_tag: String = run.held_weapon_name(hand)
 				if run.equipped[0] == "branch": name_tag = "Heavy Branch"
-				if hand == 1 and not run.arm: name_tag = "No arm"
-				labels.append(("Left" if hand == 1 else "Right") + "\n" + name_tag)
+				if hand == 1 and not run.arm: name_tag = LOOT.no_arm
+				labels.append((LOOT.left if hand == 1 else LOOT.right) + "\n" + name_tag)
 			labels.append("")
 			$Relic/Leave.visible=true
 			$Relic/Leave.disabled=false
-			$Relic/Leave.text="Back"
+			$Relic/Leave.text=WORDS.back
 			disabled[0]=not run.arm or run.travelers.hand_locked(1)
 			disabled[1]=run.travelers.hand_locked(0)
 	for i in 3:
@@ -883,8 +927,8 @@ func refresh_merchant():
 	if run.state == "merchant_farewell":
 		return
 	if run.state in ["merchant", "merchant_talk"]:
-		$Merchant/Leave.text = "Leave" if run.state == "merchant" else "Back"
-		var labels := ["Purchase", "Talk", ""] if run.state == "merchant" else ["Ask", "Threaten", ""]
+		$Merchant/Leave.text = WORDS.leave if run.state == "merchant" else WORDS.back
+		var labels := [WORDS.purchase, WORDS.talk, ""] if run.state == "merchant" else [WORDS.ask, WORDS.threaten, ""]
 		for i in 3:
 			var button: Button = get_node("Merchant/BottomRow/Item%d" % (i + 1))
 			_set_merchant_card_labels(button, false)
@@ -893,7 +937,7 @@ func refresh_merchant():
 			button.modulate = Color.WHITE
 			button.text = labels[i]
 		return
-	$Merchant/Leave.text = "Back"
+	$Merchant/Leave.text = WORDS.back
 	for i in 3:
 		var button: Button = get_node("Merchant/BottomRow/Item%d" % (i + 1))
 		if i >= run.active_merchant.stock.size():
@@ -913,43 +957,43 @@ func refresh_merchant():
 		var cost_lbl: Label = button.get_node("Cost")
 		title_lbl.text = item["name"]
 		if is_sold:
-			sub_lbl.text = "SOLD"
+			sub_lbl.text = WORDS.sold
 			cost_lbl.text = ""
 			button.modulate = Color(0.45, 0.45, 0.45)
 		else:
 			sub_lbl.text = item["subtitle"]
-			cost_lbl.text = "%d Dregs" % int(item["cost"])
+			cost_lbl.text = WORDS.cost.format({"price":int(item["cost"])})
 			button.modulate = Color.WHITE if (can_afford and not blocked_intact and not blocked_full_hp) else Color(0.6, 0.6, 0.6)
 
 func refresh_boss_reward():
-	var boss_title: String = run.last_boss_name if not str(run.last_boss_name).is_empty() else "BOSS"
+	var boss_title: String = run.last_boss_name if not str(run.last_boss_name).is_empty() else GIFTS.boss
 	$BossReward/Title.text = boss_title
 	$BossReward/Stats.text = run.stats_summary()
 	var items: Array = []
 	match run.state:
 		"boss_reward":
-			$BossReward/Instruction.text = "Upgrade a stat or rest"
+			$BossReward/Instruction.text = GIFTS.respite
 			$BossReward/Back.visible = false
 			var full_hp: bool = run.hp >= run.maximum
 			items = [
-				{"title": "Body", "sub": "ATK / HP / SPD", "disabled": false},
-				{"title": "Fortune", "sub": "Charm / Luck", "disabled": false},
-				{"title": "Rest", "sub": "Full HP" if not full_hp else "Already full", "disabled": full_hp},
+				{"title": GIFTS.body, "sub": GIFTS.physical, "disabled": false},
+				{"title": GIFTS.fortune, "sub": GIFTS.mental, "disabled": false},
+				{"title": GIFTS.rest, "sub": GIFTS.full_hp if not full_hp else GIFTS.full, "disabled": full_hp},
 			]
 		"boss_stat_might":
-			$BossReward/Instruction.text = "Choose a physical gift"
+			$BossReward/Instruction.text = GIFTS.body_prompt
 			$BossReward/Back.visible = true
 			items = [
-				{"title": "+1 ATK", "sub": "Harder strikes", "disabled": false},
-				{"title": "+1 Max HP", "sub": "And heal 1", "disabled": false},
-				{"title": "+1 Speed", "sub": "Quicker step", "disabled": false},
+				{"title": GIFTS.attack, "sub": GIFTS.strikes, "disabled": false},
+				{"title": GIFTS.health, "sub": GIFTS.heal, "disabled": false},
+				{"title": GIFTS.speed, "sub": GIFTS.step, "disabled": false},
 			]
 		"boss_stat_guile":
-			$BossReward/Instruction.text = "Choose a quiet gift"
+			$BossReward/Instruction.text = GIFTS.fortune_prompt
 			$BossReward/Back.visible = true
 			items = [
-				{"title": "+1 Charm", "sub": "Better talk", "disabled": false},
-				{"title": "+1 Luck", "sub": "Crits & loot", "disabled": false},
+				{"title": GIFTS.charm, "sub": GIFTS.talk, "disabled": false},
+				{"title": GIFTS.luck, "sub": GIFTS.crit, "disabled": false},
 			]
 	for i in 3:
 		var btn: Button = get_node("BossReward/BottomRow/Choice%d" % (i + 1))
@@ -964,9 +1008,9 @@ func refresh_boss_reward():
 		btn.modulate = Color(0.55, 0.55, 0.55) if btn.disabled else Color.WHITE
 
 func refresh_title_card():
-	var idx: int = clampi(int(run.layer_card_layer), 0, run.LAYER_TITLES.size() - 1)
+	var idx: int = clampi(int(run.layer_card_layer), 0, run.layer_titles.size() - 1)
 	var heading: Label = $TitleCard/Heading
-	heading.text = run.LAYER_TITLES[idx]
+	heading.text = run.layer_titles[idx]
 	var layer_font: Font = _layer_title_font(idx)
 	if layer_font != null:
 		heading.add_theme_font_override("font", layer_font)

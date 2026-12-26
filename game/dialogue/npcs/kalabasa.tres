@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/kalabasa.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = "Kalabasa"
+offer = "Kill the next {target} you face. Twelve Dregs. Break our pact and I collect in person."
+collection = "A life was promised. Yours will do."
+offer_choice_1 = "Accept"
+offer_choice_2 = "Decline"
+collection_choice_1 = "Fight"
+accepted = "Pact sealed. Next {target}."
+marked = "Kalabasa's mark"
+fulfilled = "Pact fulfilled. +12 Dregs"
+broken = "Kalabasa will collect."

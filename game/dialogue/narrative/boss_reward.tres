@@ -1,0 +1,28 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/boss_reward.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+heading = "FOE FELLED"
+boss = "BOSS"
+respite = "Upgrade a stat or rest"
+body = "Body"
+physical = "ATK / HP / SPD"
+fortune = "Fortune"
+mental = "Charm / Luck"
+rest = "Rest"
+full_hp = "Full HP"
+full = "Already full"
+body_prompt = "Choose a physical gift"
+attack = "+1 ATK"
+strikes = "Harder strikes"
+health = "+1 Max HP"
+heal = "And heal 1"
+speed = "+1 Speed"
+step = "Quicker step"
+fortune_prompt = "Choose a quiet gift"
+charm = "+1 Charm"
+talk = "Better talk"
+luck = "+1 Luck"
+crit = "Crits & loot"

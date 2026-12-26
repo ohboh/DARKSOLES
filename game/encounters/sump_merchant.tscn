@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://game/dialogue/merchants/sump.tres" id="speech"]
 [ext_resource type="Script" uid="uid://baheletqjc0ty" path="res://game/encounters/merchant.gd" id="1_script"]
 [ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="2_shader"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Friar.jpg" id="3_art"]
@@ -21,20 +22,11 @@ size = Vector2(2.4, 2.4)
 
 [node name="SumpMerchant" type="Node3D"]
 script = ExtResource("1_script")
-merchant_name = "The Sump Friar"
+dialogue_book = ExtResource("speech")
 voice_profile = "warrior"
 voice_pitch = 0.78
 layer_index = 1
 hostile_scene = ExtResource("5_hostile")
-greetings = PackedStringArray("Still dry?", "What drifted down?", "Coin before rot.", "Mind the current.")
-talk_lines = PackedStringArray("Everything sinks here.", "The plague festers by the sluice.", "Keep your boots high.", "Don't drink the run-off.")
-buy_lines = PackedStringArray("Kept dry for you.", "Fair salvage.", "Taken.")
-broke_lines = PackedStringArray("Wash along then.", "Dry purse.", "No credit in the sump.")
-leave_bought_lines = PackedStringArray("Watch the grates.", "Better you than the tide.", "Stay upright.")
-leave_empty_lines = PackedStringArray("Float away then.", "Nothing worth buying?", "The dark's wetter ahead.")
-full_hp_line = "No leak to patch."
-intact_arm_line = "Still got both."
-threaten_line = "Then burn in crimson."
 
 [node name="Illustration" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)

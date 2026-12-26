@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://x3m5j8u41ue8"]
 
+[ext_resource type="Resource" path="res://game/dialogue/enemies/wraith.tres" id="speech"]
 [ext_resource type="Texture2D" uid="uid://b642w3e63nwe" path="res://art/sprites/Identified Monster Ver.21/Wraith.jpg" id="art"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Ghost.jpg" id="art_ghost"]
 [ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
@@ -16,6 +17,7 @@ shader_parameter/hit_flash = 0.0
 shader_parameter/outline_width = 4.0
 
 [node name="Wraith" unique_id=452839480 instance=ExtResource("base")]
+dialogue_book = ExtResource("speech")
 sprite_variants = Array[Texture2D]([ExtResource("art"), ExtResource("art_ghost")])
 variant_y_offsets = PackedFloat32Array(1.11, 1.11)
 impact_material = "spectral"

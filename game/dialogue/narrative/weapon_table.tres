@@ -1,0 +1,30 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/weapon_table.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+start = "Choose your arms"
+both = "Both hands"
+replace_both = "Replace both hands?"
+two_handed = "Two-handed"
+left = "Left"
+right = "Right"
+hand = "Which hand?"
+tap = "Tap a weapon"
+action = "Choose an action"
+one = "One unused slot"
+two = "Two unused slots"
+warning = "Descend anyway?"
+go_back = "Go back"
+descend = "Descend"
+put_back = "Return weapon"
+confirm = "Confirm"
+back = "Back"
+tap_swap = "Tap to swap"
+keep = "Keep one slot per hand"
+pick = "Choose a slot"
+replace_slot = "Choose a slot to replace"
+swap = "Pick an action or swap slots"
+select = "Tap an action, then a slot"
+swap_slots = "Tap slots to swap"

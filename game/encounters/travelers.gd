@@ -15,15 +15,27 @@ extends Node
 @export_range(1, 5) var poison_ticks := 3
 @export_range(0.2, 2.0) var poison_interval := 0.8
 
-const NAMES := {
-	"rogue":"Crossbow Rogue", "blind":"The Blind Swordswoman", "knight":"A Friendly Knight",
-	"knight_sump":"A Familiar Knight", "knight_fallen":"The Crimson Knight",
-	"sister":"The Lost Sister", "doctor":"Plague Doctor", "flesh":"The Beggar",
-	"kalabasa":"Kalabasa", "guide":"The Lamplighter", "statue":"The Moai",
-	"ogre":"The Ogre", "vampire":"The Pale Lady", "peddler":"The Stranger",
-	"tree":"The Crimson Tree", "spore":"The Spore", "mushroom":"A Friendly Mushroom",
-	"bandit":"Highwayman"
+const BOOKS := {
+	"rogue": preload("res://game/dialogue/npcs/crossbow_rogue.tres"),
+	"blind": preload("res://game/dialogue/npcs/blind_sister.tres"),
+	"knight": preload("res://game/dialogue/npcs/friendly_knight.tres"),
+	"knight_sump": preload("res://game/dialogue/npcs/friendly_knight.tres"),
+	"knight_fallen": preload("res://game/dialogue/npcs/friendly_knight.tres"),
+	"sister": preload("res://game/dialogue/npcs/lost_sister.tres"),
+	"doctor": preload("res://game/dialogue/npcs/plague_doctor.tres"),
+	"flesh": preload("res://game/dialogue/npcs/flesh_beggar.tres"),
+	"kalabasa": preload("res://game/dialogue/npcs/kalabasa.tres"),
+	"guide": preload("res://game/dialogue/npcs/lamplighter.tres"),
+	"statue": preload("res://game/dialogue/npcs/moai.tres"),
+	"ogre": preload("res://game/dialogue/npcs/ogre.tres"),
+	"vampire": preload("res://game/dialogue/npcs/pale_lady.tres"),
+	"peddler": preload("res://game/dialogue/npcs/stranger.tres"),
+	"tree": preload("res://game/dialogue/npcs/crimson_tree.tres"),
+	"spore": preload("res://game/dialogue/npcs/spore.tres"),
+	"mushroom": preload("res://game/dialogue/npcs/mushroom.tres"),
+	"bandit": preload("res://game/dialogue/npcs/highwayman.tres"),
 }
+const SPEAKERS := {"knight": "gaol_speaker", "knight_sump": "sump_speaker", "knight_fallen": "undergloom_speaker"}
 const FACES := {"bandit":"res://game/enemies/bandit.tscn", "mushroom":"res://game/enemies/fungi.tscn"}
 const FOLLOWUPS := ["knight_sump","knight_fallen","sister","collector","return_visit","quarry"]
 static var club_save := "user://ogre_club.cfg"
@@ -91,7 +103,7 @@ func clear_offer():
 	trade_hand = -1
 
 func _available(pool: Array) -> Array:
-	return pool.filter(func(id): return NAMES.has(id) and not seen.has(id))
+	return pool.filter(func(id): return BOOKS.has(id) and not seen.has(id))
 
 func schedule(w, n: int) -> String:
 	var layer: int = w.gen_layer
@@ -153,72 +165,89 @@ func arrive(idx: int):
 	current = id
 	if id in ["collector","return_visit"]: current = "kalabasa"
 	if id == "quarry": current = "bandit"
-	speaker = NAMES[current]
+	speaker = words(SPEAKERS.get(current, "speaker"))
 	run.release_shield(false)
 	run.audio.play_enemy(tile.obj,"emerge")
 	match id:
 		"rogue":
-			var offers := {}
+			var offers := []
 			for h in [1,0]:
 				if can_trade(h):
-					offers[("Left" if h else "Right") + "\n" + run.held_weapon_name(h)] = "trade%d" % h
-			offers["Leave"] = "leave"
-			ask("Bolts are scarce. Trade me a blade or a club for my crossbow?", offers)
+					offers.append("trade%d" % h)
+			offers.append("leave")
+			ask("offer", offers, offers.map(func(code): return trade_label(code)))
 		"blind":
-			ask("I can defend myself. My sister wore a bell like this. Listen for it beneath the trees.", {"Take bell":"bell","Decline":"leave"})
+			ask("greeting", ["bell", "leave"])
 		"knight":
 			knight = 1
-			ask("Another soul heading down? Here. I've more than I can carry.", {"Sword":"sword","Tome":"tome","Heal":"heal"})
+			ask("gaol_offer", ["sword", "tome", "heal"])
 		"knight_sump":
 			knight = 2
-			ask("The CRIMSON... I put my hands in the water. It burns even beneath the water.", {"Reach out":"vanish"})
+			ask("sump_greeting", ["vanish"])
 		"knight_fallen":
 			knight = 3
-			tile.obj.defeat_farewells = PackedStringArray(["I've... more than I can carry."])
+			tile.obj.farewell_override = words("undergloom_farewell")
 			fight(true)
-			run.say("The Crimson Knight")
+			run.say(BOOKS["knight_fallen"].read("approach", context()))
 		"sister":
 			bell = false
 			fight(true)
-			run.say("A little bell answers yours.")
+			run.say(BOOKS["sister"].read("approach", context()))
 		"doctor":
-			ask("One measure of blood for a gift. Or I can take a gift and mend you.", {"Give 1 HP":"improve","Restore HP":"restore","Leave":"leave"})
+			ask("greeting", ["improve", "restore", "leave"])
 		"flesh","quarry":
 			fight(true)
 		"kalabasa","return_visit":
 			# Little Belle flees. Never promise a bounty the player cannot claim.
 			offered_job = "human" if contracts_done == 0 or tile.layer == 3 else "merchant"
-			ask("Kill the next %s you face. Twelve Dregs. Break our pact and I collect in person." % offered_job, {"Accept":"contract","Decline":"leave"})
+			ask("offer", ["contract", "leave"])
 		"collector":
 			collector = false
-			ask("A life was promised. Yours will do.", {"Fight":"fight"})
+			ask("collection", ["fight"])
 		"guide":
-			ask("Follow my light at the forks. You'll reach the trader and the old roots sooner.", {"%d Dregs"%guide_price:"guide","Leave":"leave"})
+			ask("offer", ["guide", "leave"])
 		"bandit":
 			mark_target(idx)
-			ask("Every last Dreg. Drop them and walk.", {"Pay all":"rob","Fight":"fight"})
+			ask("demand", ["rob", "fight"])
 		"statue":
-			ask("A stone face listens.", {"Talk":"statue","Destroy":"destroy","Leave":"leave"})
+			ask("approach", ["statue", "destroy", "leave"])
 		"ogre":
 			fight(true)
-			run.say("hmm a human?")
+			run.say(BOOKS["ogre"].read("approach", context()))
 		"vampire":
-			ask("One sip. Refuse and I shall take the rest.", {"Give 1 HP":"blood","Refuse":"fight"})
+			ask("demand", ["blood", "fight"])
 		"peddler":
-			ask("A sword for nothing. The hilt remembers the hand that takes it.", {"Inspect":"curse","Leave":"leave"})
+			ask("offer", ["curse", "leave"])
 		"tree":
-			ask("One blow fells lesser foes. Bosses bleed thrice as much. One wound ends you.", {"Accept":"crimson","Leave":"leave"})
+			ask("offer", ["crimson", "leave"])
 		"spore":
-			ask("Your strikes will poison. Each kill costs 1 HP unless my venom finishes it.", {"Accept":"spore","Leave":"leave"})
+			ask("offer", ["spore", "leave"])
 		"mushroom":
-			ask("A warm broth bubbles in its cap. Restore 3 HP?", {"%d Dregs"%healer_price:"broth","Leave":"leave"})
+			ask("offer", ["broth", "leave"])
 
-func ask(text: String, options: Dictionary):
+func context() -> Dictionary:
+	var price := guide_price if current == "guide" else healer_price
+	return {"price":price, "target":offered_job, "damage":1, "dregs":run.dregs,
+		"weapon":run.held_weapon_name(0), "hp":run.hp}
+
+func words(cue: String, values := {}) -> String:
+	return BOOKS[current].read(cue, context().merged(values, true))
+
+func trade_label(code: String) -> String:
+	if code == "leave": return words("leave")
+	var hand := int(code.right(1))
+	return words("trade_left" if hand else "trade_right", {"weapon":run.held_weapon_name(hand)})
+
+# Stable action IDs stay separate from the captions, even when two captions match.
+func ask(cue: String, actions: Array, captions := []):
 	run.state = "visitor"
-	line = text
+	line = run.start_pages(words(cue))
 	age = 0.0
-	labels = options.keys()
-	choices = options.values()
+	choices = actions
+	labels = captions
+	if labels.is_empty():
+		for i in choices.size():
+			labels.append(words(cue + "_choice_" + str(i+1)))
 
 func finish(message := ""):
 	var tile = run.tiles[index]
@@ -261,7 +290,7 @@ func offer(kind: String, source: String, h := -1):
 
 func pay(price: int) -> bool:
 	if run.spend_dregs(price): return true
-	ask("You don't have enough Dregs.",{"Leave":"leave"})
+	ask("broke", ["leave"])
 	return false
 
 func pick(i: int):
@@ -274,94 +303,101 @@ func pick(i: int):
 		"trade0","trade1": offer("crossbow","trade",int(action.right(1)))
 		"bell":
 			bell = true
-			finish("You take the little bell.")
+			finish(BOOKS["blind"].read("received", context()))
 		"sword","tome": offer(action,"knight")
 		"heal":
 			run.hp = run.maximum
-			finish("Wounds mended.")
+			finish(BOOKS["knight"].read("healed", context()))
 		"vanish":
-			ask("His gauntlets are empty before you touch them.", {"Continue":"leave"})
+			ask("sump_vanish", ["leave"])
 		"improve","restore":
-			var opts := {}
+			var opts := []
+			var buttons := []
 			for stat in ["ATK","SPD","CHARM","LUCK"]:
 				if action == "improve" or run.get(stat_key(stat)) > 0:
-					opts[stat] = action + stat
+					opts.append(action + stat)
+					buttons.append(words("label_" + stat.to_lower()))
 			if action == "improve" or opts.size() > 2:
-				ask("Give 1 HP for a skill." if action=="improve" else "Give a skill point to restore all HP.",{"Body":action+"_body","Fortune":action+"_fortune","Leave":"leave"})
+				ask(action, [action+"_body", action+"_fortune", "leave"], [words("label_body"), words("label_fortune"), words("label_leave")])
 				return
-			opts["Leave"] = "leave"
-			ask("No spare skills to trade." if opts.size()==1 else "Lose one skill point to restore all HP.",opts)
+			opts.append("leave")
+			buttons.append(words("label_leave"))
+			ask("no_skills" if opts.size()==1 else "one_skill", opts, buttons)
 		"improve_body","improve_fortune","restore_body","restore_fortune":
 			var parts := action.split("_")
-			var opts := {}
+			var opts := []
+			var buttons := []
 			for stat in (["ATK","SPD"] if parts[1]=="body" else ["CHARM","LUCK"]):
-				if parts[0]=="improve" or run.get(stat_key(stat))>0: opts[stat]=parts[0]+stat
-			opts["Back"]=parts[0]
-			ask("Which skill?" if opts.size()>1 else "You have nothing here to trade.",opts)
+				if parts[0]=="improve" or run.get(stat_key(stat))>0:
+					opts.append(parts[0]+stat)
+					buttons.append(words("label_" + stat.to_lower()))
+			opts.append(parts[0])
+			buttons.append(words("label_back"))
+			ask("pick_skill" if opts.size()>1 else "empty", opts, buttons)
 		"contract":
 			contract = offered_job
 			contract_start = index
-			finish("Pact sealed. Next %s."%contract)
+			finish(BOOKS["kalabasa"].read("accepted", context()))
 		"guide":
 			if pay(guide_price):
 				guided = true
-				finish("Follow the golden light.")
+				finish(BOOKS["guide"].read("hired", context()))
 		"rob":
 			settle(index,false)
 			run.dregs = 0
-			finish("You pass with empty pockets.")
-		"statue": ask("The stone waits for your words.", {"Plead":"SPD","Reason":"CHARM","Threaten":"ATK"})
-		"destroy": finish("Something far below opens its eyes.")
+			finish(BOOKS["bandit"].read("paid", context()))
+		"statue": ask("listen", ["SPD", "CHARM", "ATK"])
+		"destroy": finish(BOOKS["statue"].read("destroyed", context()))
 		"SPD","CHARM","ATK":
 			boost(action,1)
-			finish("+1 "+action)
+			finish(words("reward", {"stat":action}))
 		"blood":
-			finish("The lady drinks.")
+			finish(BOOKS["vampire"].read("paid", context()))
 			run.damage(1)
 		"curse": offer("sword","curse")
 		"crimson":
 			crimson = true
-			finish("CRIMSON runs through you.")
+			finish(BOOKS["tree"].read("accepted", context()))
 		"spore":
 			poison = true
-			finish("The spores take root.")
+			finish(BOOKS["spore"].read("accepted", context()))
 		"broth":
 			if run.hp == run.maximum:
-				finish("Already healthy.")
+				finish(BOOKS["mushroom"].read("full_health", context()))
 			elif pay(healer_price):
 				run.hp = mini(run.maximum,run.hp+3)
 				run.audio.play("heal")
-				finish("Warmth returns.")
-		"listen": ask("End... it... end... me.",{"End it":"mercy","Spare":"spare"})
+				finish(BOOKS["mushroom"].read("healed", context()))
+		"listen": ask("plea", ["mercy", "spare"])
 		"mercy":
 			run.hit(index,run.tiles[index].obj.hp)
 			if run.state == "visitor": run.state = "run"
-		"spare": finish("It falls silent.")
-		"pass_ogre": finish("The ogre steps aside.")
+		"spare": finish(BOOKS["flesh"].read("spared", context()))
+		"pass_ogre": finish(BOOKS["ogre"].read("pleaded", context()))
 		"reason_ogre":
 			var save := ConfigFile.new()
 			save.set_value("unlocks","branch",true)
 			var result := save.save(club_save)
-			ask("They expect a brute. I prefer verse. Take my club. I have a recital to attend.", {"Take club":"club","Leave":"leave"})
-			speaker = "Heavy Branch unlocked" if result == OK else "Unlock failed to save"
+			ask("reason", ["club", "leave"])
+			speaker = words("unlock" if result == OK else "save_error")
 		"club": offer("branch","ogre")
 		"reason_sister":
 			run.grant_dregs(8)
 			run.charm += 1
-			ask("She still looks for me? Tell her I died before the forest.", {"Continue":"sister_done"})
-		"sister_done": finish("+1 CHARM   +8 Dregs")
+			ask("reason", ["sister_done"])
+		"sister_done": finish(BOOKS["sister"].read("reward", context()))
 		"remember":
-			ask("I've... more than I can carry.", {"Fight":"fight"})
+			ask("last_words", ["fight"])
 		"improveATK","improveSPD","improveCHARM","improveLUCK","restoreATK","restoreSPD","restoreCHARM","restoreLUCK":
 			var gain := action.begins_with("improve")
 			var stat := action.trim_prefix("improve").trim_prefix("restore")
 			if gain and (run.hp<=1 or crimson):
-				ask("That would kill you.",{"Leave":"leave"})
+				ask("fatal_trade", ["leave"])
 				return
 			boost(stat,1 if gain else -1)
 			if gain: run.damage(1)
 			else: run.hp=run.maximum
-			finish(("+1 " if gain else "-1 ")+stat)
+			finish(words("result", {"change":"+1" if gain else "-1", "stat":stat}))
 
 func stat_key(stat: String) -> String:
 	return {"ATK":"bonus_damage","SPD":"speed","CHARM":"charm","LUCK":"luck"}[stat]
@@ -375,7 +411,8 @@ func special_talk(idx: int) -> bool:
 	var id: String = tile.get("visitor","")
 	if id not in ["flesh","ogre","sister","knight_fallen"]: return false
 	index = idx
-	speaker = NAMES[id]
+	current = id
+	speaker = words(SPEAKERS.get(current, "speaker"))
 	run.release_shield(false)
 	tile.obj.mode = "idle"
 	tile.obj.timer = 1.2
@@ -383,10 +420,10 @@ func special_talk(idx: int) -> bool:
 	run.projectile = -1
 	run.clear_bolts()
 	match id:
-		"flesh": ask("Don't... deal...",{"Listen":"listen"})
-		"ogre": ask("I know what they say about my kind. Do you believe them?",{"Plead":"pass_ogre","Reason":"reason_ogre","Threaten":"fight"})
-		"sister": ask("The heads snap at the sound of the bell.",{"Plead":"fight","Reason":"reason_sister","Threaten":"fight"})
-		"knight_fallen": ask("Crimson leaks through his visor. He lowers his sword.",{"Speak":"remember"})
+		"flesh": ask("greeting", ["listen"])
+		"ogre": ask("greeting", ["pass_ogre", "reason_ogre", "fight"])
+		"sister": ask("greeting", ["fight", "reason_sister", "fight"])
+		"knight_fallen": ask("confrontation", ["remember"])
 	return true
 
 
@@ -397,7 +434,7 @@ func mark_target(idx: int):
 		target_idx = idx
 	elif contract == "human" and (tile.kind == "foe" or tile.get("visitor","") == "bandit") and tile.obj.enemy_type == "human":
 		target_idx = idx
-	if target_idx == idx: run.say("Kalabasa's mark")
+	if target_idx == idx: run.say(BOOKS["kalabasa"].read("marked", context()))
 
 func settle(idx: int, slain: bool):
 	if idx < 0 or idx != target_idx or contract.is_empty(): return
@@ -408,10 +445,10 @@ func settle(idx: int, slain: bool):
 		contracts_done += 1
 		if contracts_done == 1:
 			next_visit = run.active_layer
-		run.say("Pact fulfilled. +12 Dregs")
+		run.say(BOOKS["kalabasa"].read("fulfilled", context()))
 	else:
 		collector = true
-		run.say("Kalabasa will collect.")
+		run.say(BOOKS["kalabasa"].read("broken", context()))
 
 func on_strike(tile):
 	if not poison or tile.obj.hp <= 0: return
@@ -427,7 +464,7 @@ func tick_poison(idx: int, tile, dt: float):
 	if tile.venom == 0:
 		tile.obj.sprite.material_override.set_shader_parameter("poisoned",false)
 	run.hit(idx,1,0.0,false,true)
-	if tile.obj.hp > 0: run.say("Poison -1")
+	if tile.obj.hp > 0: run.say(BOOKS["spore"].read("poison_damage", context()))
 
 func guide_direction(junction: int) -> int:
 	if not guided or run.active_layer != 2 or not run.tiles.has(junction): return 9
@@ -449,4 +486,4 @@ func follow(junction: int, direction: int):
 		if w.next_merchant_tile < w.next_boss_tile:
 			limit = maxi(limit,w.next_merchant_tile+24)
 		w.next_boss_tile = mini(w.next_boss_tile,maxi(limit,w.next_boss_tile-shortcut_tiles))
-	run.say("A shorter path")
+	run.say(BOOKS["guide"].read("shortcut", context()))

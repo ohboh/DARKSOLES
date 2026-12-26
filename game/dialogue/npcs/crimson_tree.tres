@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/crimson_tree.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = "The Crimson Tree"
+offer = "One blow fells lesser foes. Bosses bleed thrice as much. One wound ends you."
+offer_choice_1 = "Accept"
+offer_choice_2 = "Leave"
+accepted = "CRIMSON runs through you."

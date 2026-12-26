@@ -1,0 +1,24 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/friendly_knight.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+gaol_speaker = "A Friendly Knight"
+gaol_offer = "Another soul heading down? Here. I've more than I can carry."
+gaol_offer_choice_1 = "Sword"
+gaol_offer_choice_2 = "Tome"
+gaol_offer_choice_3 = "Heal"
+healed = "Wounds mended."
+sump_speaker = "A Familiar Knight"
+sump_greeting = "The CRIMSON... I put my hands in the water. It burns even beneath the water."
+sump_greeting_choice_1 = "Reach out"
+sump_vanish = "His gauntlets are empty before you touch them."
+sump_vanish_choice_1 = "Continue"
+undergloom_speaker = "The Crimson Knight"
+last_words = "I've... more than I can carry."
+last_words_choice_1 = "Fight"
+confrontation = "Crimson leaks through his visor. He lowers his sword."
+confrontation_choice_1 = "Speak"
+approach = "The Crimson Knight"
+undergloom_farewell = "I've... more than I can carry."

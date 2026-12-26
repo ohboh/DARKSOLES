@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://game/dialogue/enemies/forest_merchant_enemy.tres" id="speech"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Elder Tree.png" id="art"]
 [ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
@@ -15,6 +16,7 @@ shader_parameter/hit_flash = 0.0
 shader_parameter/outline_width = 4.0
 
 [node name="ForestMerchantEnemy" instance=ExtResource("base")]
+dialogue_book = ExtResource("speech")
 enemy_type = "construct"
 impact_material = "wood"
 voice_set = "beast"
@@ -33,7 +35,6 @@ recovery_range = Vector2(0.5, 0.76)
 fast_unblockable_chance = 0.34
 fast_unblockable_windup = 0.56
 feint_chance = 0.28
-defeat_farewells = PackedStringArray("My bark splits... the forest remembers.", "Bury my heartwood in the moss.", "Yggdrasil still waits beyond the ridge.")
 anger_attacks = 5
 anger_windup = 0.64
 anger_recovery = 0.54

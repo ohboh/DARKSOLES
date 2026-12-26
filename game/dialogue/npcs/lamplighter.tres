@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/lamplighter.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = "The Lamplighter"
+offer = "Follow my light at the forks. You'll reach the trader and the old roots sooner."
+broke = "You don't have enough Dregs."
+offer_choice_1 = "{price} Dregs"
+offer_choice_2 = "Leave"
+broke_choice_1 = "Leave"
+hired = "Follow the golden light."
+shortcut = "A shorter path"

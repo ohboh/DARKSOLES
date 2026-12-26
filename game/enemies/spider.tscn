@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bvrxg8d4yniel"]
 
+[ext_resource type="Resource" path="res://game/dialogue/enemies/spider.tres" id="speech"]
 [ext_resource type="Texture2D" uid="uid://drq57cyqfxl02" path="res://art/sprites/Identified Monster Ver.21/Tarantula.jpg" id="art"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Tarantula2.jpg" id="art2"]
 [ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
@@ -16,6 +17,7 @@ shader_parameter/hit_flash = 0.0
 shader_parameter/outline_width = 4.0
 
 [node name="Spider" unique_id=1244693036 instance=ExtResource("base")]
+dialogue_book = ExtResource("speech")
 sprite_variants = Array[Texture2D]([ExtResource("art"), ExtResource("art2")])
 variant_y_offsets = PackedFloat32Array(0.79, 0.79)
 enemy_type = "beast"

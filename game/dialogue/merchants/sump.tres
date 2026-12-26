@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/merchant.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+merchant_name = "The Sump Friar"
+greetings = "Still dry?\n===\nWhat drifted down?\n===\nCoin before rot.\n===\nMind the current."
+talk_lines = "Everything sinks here.\n===\nThe plague festers by the sluice.\n===\nKeep your boots high.\n===\nDon't drink the run-off."
+buy_lines = "Kept dry for you.\n===\nFair salvage.\n===\nTaken."
+broke_lines = "Wash along then.\n===\nDry purse.\n===\nNo credit in the sump."
+leave_bought_lines = "Watch the grates.\n===\nBetter you than the tide.\n===\nStay upright."
+leave_empty_lines = "Float away then.\n===\nNothing worth buying?\n===\nThe dark's wetter ahead."
+full_hp_line = "No leak to patch."
+intact_arm_line = "Still got both."
+threaten_line = "Then burn in crimson."

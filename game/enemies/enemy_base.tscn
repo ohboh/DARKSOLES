@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://jart7r5t3h6"]
 
+[ext_resource type="Resource" path="res://game/dialogue/enemies/enemy_base.tres" id="speech"]
 [ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="1_qm7ts"]
 [ext_resource type="Texture2D" uid="uid://b642w3e63nwe" path="res://art/sprites/Identified Monster Ver.21/Wraith.jpg" id="2_sjdbi"]
 [ext_resource type="Script" uid="uid://bsk6c7ybbrka1" path="res://game/enemies/enemy.gd" id="script"]
@@ -28,6 +29,7 @@ fill_to = Vector2(1, 0.5)
 
 [node name="Enemy" type="Node3D" unique_id=1918114722]
 script = ExtResource("script")
+dialogue_book = ExtResource("speech")
 
 [node name="Illustration" type="MeshInstance3D" parent="." unique_id=718635760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.11, 0)

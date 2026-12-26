@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://game/dialogue/enemies/mire_toad.tres" id="speech"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Doom Toad.jpg" id="art_p1"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Doom Toad2.jpg" id="art_p2"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Storm Seeker.jpg" id="art_storm"]
@@ -17,6 +18,7 @@ shader_parameter/hit_flash = 0.0
 shader_parameter/outline_width = 4.0
 
 [node name="MireToad" instance=ExtResource("base")]
+dialogue_book = ExtResource("speech")
 enemy_type = "beast"
 sprite_variants = Array[Texture2D]([ExtResource("art_p1"), ExtResource("art_p2"), ExtResource("art_storm")])
 variant_y_offsets = PackedFloat32Array(0.95, 0.95, 1.04)

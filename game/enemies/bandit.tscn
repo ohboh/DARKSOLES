@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dr7rq7fcay6nu"]
 
+[ext_resource type="Resource" path="res://game/dialogue/enemies/bandit.tres" id="speech"]
 [ext_resource type="Texture2D" uid="uid://df5xg2cmx6lbg" path="res://art/sprites/Identified Monster Ver.21/Thief.jpg" id="art"]
 [ext_resource type="Texture2D" uid="uid://bh57vma2dos03" path="res://art/sprites/Identified Monster Ver.21/Murder Jack.jpg" id="art_jack"]
 [ext_resource type="Texture2D" uid="uid://ceyspud5gmrem" path="res://art/sprites/Identified Monster Ver.21/Rogue.jpg" id="art_rogue"]
@@ -17,6 +18,7 @@ shader_parameter/hit_flash = 0.0
 shader_parameter/outline_width = 4.0
 
 [node name="Bandit" unique_id=748561147 instance=ExtResource("base")]
+dialogue_book = ExtResource("speech")
 enemy_type = "human"
 voice_set = "warrior"
 voice_pitch = 0.96
@@ -25,13 +27,7 @@ variant_y_offsets = PackedFloat32Array(1.11, 1.04, 1.12)
 dregs_reward = 2
 heavy_chance = 0.3
 talk_chances = Vector3(0.45, 0.8, 0.1)
-talk_greeting = "Steel or words, traveler? Choose carefully."
-peaceful_replies = PackedStringArray("Keep your head down. My mates are less forgiving.", "Aye. A fight brings the dead running. Get going.", "Easy. There\'s room for two on this road.")
-angry_replies = PackedStringArray("Save your breath. You\'ll need it.", "Funny how every traveler knows what\'s best for me.", "In my own passage? Draw.")
-wounded_greeting = "Now you want to talk? You drew blood."
 wounded_chances = Vector3(0.15, 0.35, 0.55)
-wounded_peaceful_replies = PackedStringArray("Put that blade away. Then walk.", "You\'re right. I\'ll need this hand tomorrow.", "Fine. You\'ve made your point. Pass.")
-wounded_angry_replies = PackedStringArray("Mercy? Look what you did to my hand.", "You had time for words before you swung.", "One lucky hit and you think I\'m beaten?")
 
 [node name="Illustration" parent="." index="0" unique_id=718635760]
 material_override = SubResource("EnemyInk")

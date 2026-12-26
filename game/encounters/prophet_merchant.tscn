@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://df05chgbx36te"]
 
+[ext_resource type="Resource" path="res://game/dialogue/merchants/prophet.tres" id="speech"]
 [ext_resource type="Script" uid="uid://baheletqjc0ty" path="res://game/encounters/merchant.gd" id="1_script"]
 [ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="2_shader"]
 [ext_resource type="Texture2D" uid="uid://da5247wspetnu" path="res://art/sprites/Identified Monster Ver.21/Prophet.jpg" id="3_art"]
@@ -20,6 +21,7 @@ size = Vector2(2.4, 2.4)
 
 [node name="ProphetMerchant" type="Node3D" unique_id=579711973]
 script = ExtResource("1_script")
+dialogue_book = ExtResource("speech")
 voice_profile = "warrior"
 voice_pitch = 0.88
 

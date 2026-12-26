@@ -6,7 +6,10 @@ const PROPHET_ENEMY_SCENE: PackedScene = preload("res://game/enemies/prophet_ene
 @export var dev_hotkeys_enabled := true
 ## Disable to test the Player node's starter actions directly.
 @export var use_weapon_table := true
-@export_multiline var opening_lines := "seek me\nat the bottom of the world"
+const OPENING = preload("res://game/dialogue/narrative/intro.tres")
+const PATHS = preload("res://game/dialogue/narrative/transitions.tres")
+const NOTICES = preload("res://game/dialogue/narrative/notices.tres")
+const Book = preload("res://game/dialogue/dialogue_book.gd")
 @export_range(0.1, 3.0, 0.05) var opening_fade := 0.65
 @export_range(0.1, 4.0, 0.05) var opening_hold := 1.0
 ## Play the bucket-donning cutscene between weapon preparation and entering the dungeon.
@@ -63,8 +66,9 @@ var merchant_line := ""
 var merchant_line_age := 0.0
 var merchant_bought_anything := false
 var merchant_farewell_wait := 0.0
+var merchant_turns_hostile := false
 var pending_merchant_item := -1
-const LAYER_TITLES: Array[String] = ["THE GAOL", "THE SUMP", "THE UNDERWOOD", "THE UNDERGLOOM"]
+var layer_titles: Array[String] = [PATHS.gaol, PATHS.sump, PATHS.underwood, PATHS.undergloom]
 var active_layer: int = 0
 var step_distance_offset: float = 0.0
 var layer_mood: float = 0.0
@@ -326,6 +330,7 @@ func fade_title_in():
 
 func _play_invocation():
 	var label: Label = $Transition/Invocation
+	var opening_lines := OPENING.read("invocation")
 	if opening_lines.strip_edges().is_empty(): return
 	label.modulate.a = 0.0
 	label.show()
@@ -504,6 +509,42 @@ func action_weapon_kind(action: String) -> String:
 			return kind
 	return "sword"
 
+var next_pages := PackedStringArray()
+var speaker_override = null
+
+func start_pages(text: String) -> String:
+	var values := {"dregs":dregs, "hp":hp, "weapon":held_weapon_name(0)}
+	next_pages = text.format(values).split(Book.PAGE)
+	return take_page()
+
+func take_page() -> String:
+	var text := next_pages[0]
+	next_pages.remove_at(0)
+	speaker_override = null
+	if text.begins_with("@") and text.contains("\n"):
+		speaker_override = text.get_slice("\n", 0).substr(1)
+		text = text.substr(text.find("\n")+1)
+	return text
+
+func paging() -> bool:
+	return not next_pages.is_empty() and state in ["visitor", "talk", "talk_reply", "defeat_farewell", "merchant", "merchant_talk", "merchant_shop", "merchant_farewell"]
+
+func next_page():
+	if paused or not paging(): return
+	var text := take_page()
+	if state == "visitor":
+		travelers.line = text
+		travelers.age = 0.0
+	elif state.begins_with("merchant"):
+		merchant_line = text
+		merchant_line_age = 0.0
+		merchant_farewell_wait = text.length()/30.0 + 1.0
+	else:
+		dialogue = text
+		dialogue_age = 0.0
+		dialogue_wait = text.length()/30.0 + 1.5
+	ui.refresh()
+
 func reset_run(with_music: bool = true, loadout: Dictionary = {}):
 	clear_bolts()
 	cd = [0., 0., 0.]
@@ -555,6 +596,9 @@ func _default_loadout():
 
 func _start_equipped_run(with_music: bool):
 	travelers.reset()
+	merchant_turns_hostile = false
+	next_pages.clear()
+	speaker_override = null
 	weapons.configure(equipped)
 	for hand in 2:
 		set_imbuement(hand, "")
@@ -585,7 +629,8 @@ func at(distance_:float):
 func generate(max_tiles:int=1):
 	world.generate(p,heading,at,max_tiles)
 func say(s):
-	notice=s; notice_t=1.1
+	notice = str(s).replace(Book.PAGE, " ")
+	notice_t = maxf(1.1, notice.length()/30.0 + 0.4)
 func grant_dregs(amount: int):
 	if amount <= 0:
 		return
@@ -655,7 +700,7 @@ func damage(n):
 			release_shield(false)
 		if guard_hand==1: guard=0.
 		if parry_hand==1: parry=0.
-		flash=.9; shake=.7; say("You lose your arm")
+		flash=.9; shake=.7; say(NOTICES.read("arm_lost"))
 # Resolve direct contact once. Burn ticks go straight to hit() and cannot reapply themselves.
 func weapon_hit(idx: int, amount: int, effect: String, kind: String, stun := 0.0):
 	if not tiles.has(idx) or tiles[idx].dead: return
@@ -742,7 +787,7 @@ func hit(idx,amount,stun=0.,is_burn:bool=false,is_poison:bool=false):
 		shake = maxf(shake, 0.36)
 		flash = maxf(flash, 0.18)
 		var rem: int = int(t.obj.swarm_remaining)
-		say("1 LARVA REMAINING" if rem == 1 else "%d LARVAE REMAINING" % rem)
+		say(NOTICES.read("last_larva") if rem == 1 else NOTICES.read("larvae", {"count":rem}))
 		if not audio.play_enemy(t.obj, "death"):
 			audio.play("enemy_defeated")
 		audio.play_enemy(t.obj, "emerge")
@@ -772,7 +817,7 @@ func hit(idx,amount,stun=0.,is_burn:bool=false,is_poison:bool=false):
 		var is_undergloom_boss: bool = bool(t.obj.is_boss) and int(t.get("layer", active_layer)) >= 3
 		if farewell.is_empty():
 			t.dead = true; t.obj.hide()
-			say("%s FELLED" % t.obj.boss_name if t.obj.is_boss else "Slain")
+			say(NOTICES.read("boss_felled", {"boss":t.obj.boss_name}) if t.obj.is_boss else NOTICES.read("slain"))
 			if fight == idx: fight = -1
 			if near == idx: near = -1
 			if is_undergloom_boss:
@@ -783,9 +828,9 @@ func hit(idx,amount,stun=0.,is_burn:bool=false,is_poison:bool=false):
 			t.obj.mode = "idle"
 			t.obj.talking = true
 			talk_enemy = idx
-			dialogue = farewell
+			dialogue = start_pages(farewell)
 			dialogue_age = 0.0
-			dialogue_wait = clampf(dialogue.length() / 30.0 + 1.2, 1.6, 2.4)
+			dialogue_wait = maxf(dialogue.length() / 30.0 + 1.2, 1.6)
 			pending_dev_end = is_undergloom_boss
 			pending_boss_reward = bool(t.obj.is_boss) and not is_undergloom_boss
 			state = "defeat_farewell"
@@ -808,7 +853,7 @@ func begin_talk():
 	audio.play("ui_hover")
 	talk_enemy = fight
 	var enemy = tiles[fight].obj
-	dialogue = enemy.wounded_greeting if enemy.was_attacked else enemy.talk_greeting
+	dialogue = start_pages(enemy.dialogue_book.read("wounded_greeting" if enemy.was_attacked else "greeting"))
 	dialogue_age = 0.0
 	state = "talk"
 
@@ -822,7 +867,7 @@ func talk_choice(index: int):
 	if talk_spared and index == 2 and enemy.enemy_type == "human":
 		grant_dregs(randi_range(1, 2) + (1 if charm > 0 else 0) + _roll_luck_dreg())
 	audio.play("talk_spared" if talk_spared else "ambush")
-	dialogue = enemy.talk_reply(index, talk_spared)
+	dialogue = start_pages(enemy.talk_reply(index, talk_spared))
 	dialogue_age = 0.0
 	dialogue_wait = dialogue.length() / 30.0 + 1.5
 	state = "talk_reply"
@@ -890,23 +935,23 @@ func act(i):
 			prayer_heal = cam.prayer_tick_healing + (cam.holy_prayer_bonus if imbuements[slot_hands[i]] == "Holy" else 0)
 			regen_ticks = cam.prayer_ticks
 			regen_timer = cam.prayer_interval
-			say("Blessed")
+			say(NOTICES.read("blessed"))
 		"Banish":
 			if fight<0: return
 			var foe=tiles[fight].obj
 			if foe.enemy_type == "undead":
 				if foe.is_boss:
 					hand_hit(fight, slot_hands[i], 4 + bonus_damage, 0.9)
-					say("Shattered!")
+					say(NOTICES.read("shattered"))
 				else:
 					hand_hit(fight, slot_hands[i], maxi(foe.hp, 1))
-					say("Banished")
+					say(NOTICES.read("banished"))
 				audio.play("banish")
 			elif imbuements[slot_hands[i]] == "Holy" and foe.enemy_type in ["demon", "spirit"]:
 				hand_hit(fight, slot_hands[i], 4 + bonus_damage, 0.9)
 				audio.play("banish")
 			else:
-				say("No effect")
+				say(NOTICES.read("no_effect"))
 				audio.play("banish_fail")
 	cd[i]=slot_cooldown(i)
 	weapons.cue(StringName(id.to_lower().replace(" ","_")),arm)
@@ -962,7 +1007,7 @@ func resolve_weapon_strike(action: StringName, hand: int):
 			return
 		&"mend":
 			hp = mini(maximum, hp + cam.flask_healing)
-			say("Mended")
+			say(NOTICES.read("mended"))
 			audio.play("mend")
 			return
 		&"fire", &"heavy_bolt":
@@ -981,7 +1026,7 @@ func resolve_weapon_strike(action: StringName, hand: int):
 			var crit: int = _roll_luck_bonus()
 			hand_hit(fight, hand, cam.sword_damage + bonus_damage + crit)
 			if crit > 0:
-				say("Critical!")
+				say(NOTICES.read("critical"))
 		&"shield_bash":
 			bash = .2
 			hand_hit(fight, hand, randi_range(0, cam.bash_max_damage), cam.bash_stun)
@@ -1021,7 +1066,7 @@ func combat(enemy,dt):
 	if parry>0:
 		success=.3
 		shake = maxf(shake, 0.15)
-		say("PARRY")
+		say(NOTICES.read("parry"))
 		audio.play("shield_parry" if parry_kind == "shield" else "parry")
 		weapons.cue(&"parry_success",arm)
 		if imbuements[parry_hand].is_empty():
@@ -1033,20 +1078,20 @@ func combat(enemy,dt):
 		duck = 0.0
 		duck_success = 0.26
 		shake = maxf(shake, 0.08)
-		say("DUCKED" if duck_dir == 0 else "EVADED")
+		say(NOTICES.read("ducked") if duck_dir == 0 else NOTICES.read("evaded"))
 		audio.play("dodge_success")
 	elif guard>0:
 		if enemy.fast_unblockable:
 			release_shield(true)
-			guard=0.; say("Unblockable!"); audio.play("break"); damage(enemy.heavy_damage)
+			guard=0.; say(NOTICES.read("unblockable")); audio.play("break"); damage(enemy.heavy_damage)
 			if hp>0: weapons.cue(&"guard_broken",arm)
 		elif enemy.heavy:
 			release_shield(true)
-			guard=0.; say("Guard broken"); audio.play("break"); damage(1)
+			guard=0.; say(NOTICES.read("guard_broken")); audio.play("break"); damage(1)
 			if hp>0: weapons.cue(&"guard_broken",arm)
 		else:
 			release_shield(true)
-			shake=.12; say("Blocked"); audio.play("block")
+			shake=.12; say(NOTICES.read("blocked")); audio.play("block")
 			if not imbuements[guard_hand].is_empty():
 				hand_hit(fight, guard_hand, 1)
 	else:
@@ -1081,7 +1126,7 @@ func decide_treasure(open:bool):
 		near = idx
 		shake = maxf(shake, 0.48)
 		flash = maxf(flash, 0.30)
-		say("AMBUSH!")
+		say(NOTICES.read("ambush"))
 		return
 	audio.play("chest")
 	var chest_reward_roll: float = randf()
@@ -1178,7 +1223,7 @@ func accept_slot_picker(layout: Array, owners: Array, origins: Array):
 		travelers.cursed[selected_hand] = true
 		var enchantment: String = IMBUE_SOURCES.values().pick_random()
 		set_imbuement(selected_hand,enchantment)
-		say("Bound to your hand. " + enchantment)
+		say(NOTICES.read("cursed", {"effect":enchantment}))
 	audio.play("relic")
 	finish_weapon_pickup()
 	ui.refresh()
@@ -1189,30 +1234,30 @@ func pickup_choice(index: int):
 			if index == 0:
 				if hp >= maximum:
 					audio.play("ui_cancel")
-					say("Already at full HP")
+					say(NOTICES.read("full_health"))
 					return
 				var healed: int = mini(maximum, hp + offered_heal_amount) - hp
 				hp += healed
-				say("Bound wounds (+%d HP)" % healed)
+				say(NOTICES.read("healed", {"amount":healed}))
 				audio.play("heal")
 			else:
 				audio.play("ui_cancel")
 				var scrap_dregs: int = 2 + _roll_luck_dreg()
 				grant_dregs(scrap_dregs)
-				say("Scrapped (+%d Dregs)" % scrap_dregs)
+				say(NOTICES.read("scrap_reward", {"amount":scrap_dregs}))
 			offer_from_chest = false
 			state = "run"
 		"prosthetic_offer":
 			if index == 0:
 				arm = true
 				prosthetic_arm = true
-				say("Iron arm fitted")
+				say(NOTICES.read("prosthetic"))
 				audio.play("relic")
 			else:
 				audio.play("ui_cancel")
 				var scrap_dregs: int = 2 + _roll_luck_dreg()
 				grant_dregs(scrap_dregs)
-				say("Scrapped (+%d Dregs)" % scrap_dregs)
+				say(NOTICES.read("scrap_reward", {"amount":scrap_dregs}))
 			offer_from_chest = false
 			state = "run"
 		"weapon_offer":
@@ -1231,7 +1276,7 @@ func pickup_choice(index: int):
 					return
 				if offer_from_chest:
 					grant_dregs(2 + _roll_luck_dreg())
-					say("Scrapped")
+					say(NOTICES.read("scrapped"))
 				offer_from_chest = false
 				travelers.clear_offer()
 				state = "run"
@@ -1244,7 +1289,7 @@ func pickup_choice(index: int):
 			if effect.is_empty() or not can_imbue(index): return
 			set_imbuement(index, effect)
 			audio.play({"Flaming": "cast", "Holy": "shrine", "Heavy": "crush_hit"}[effect])
-			say("%s imbued with %s" % [held_weapon_name(index), effect])
+			say(NOTICES.read("imbued", {"weapon":held_weapon_name(index), "effect":effect}))
 			finish_weapon_pickup()
 		"weapon_hand":
 			if index < 0:
@@ -1259,7 +1304,7 @@ func pickup_choice(index: int):
 			_start_slot_picker(index)
 
 func set_merchant_line(text: String):
-	merchant_line = text
+	merchant_line = start_pages(text)
 	merchant_line_age = 0.0
 
 func open_merchant(tile_idx: int):
@@ -1270,6 +1315,7 @@ func open_merchant(tile_idx: int):
 	active_merchant = tiles[tile_idx].obj
 	active_merchant.roll_stock(not arm)
 	merchant_bought_anything = false
+	merchant_turns_hostile = false
 	merchant_farewell_wait = 0.0
 	set_merchant_line(active_merchant.pick_greeting())
 	if active_merchant.voice_profile != "none":
@@ -1323,16 +1369,26 @@ func merchant_back_or_leave():
 func threaten_merchant():
 	if state != "merchant_talk" or merchant_index < 0 or not tiles.has(merchant_index):
 		return
-	var tile = tiles[merchant_index]
-	var threat_say: String = active_merchant.threaten_line if active_merchant else "Wrong choice."
+	var threat_say: String = active_merchant.dialogue_book.read("threaten_line").format({"weapon":held_weapon_name(0), "hp":hp, "dregs":dregs})
 	if active_merchant != null and active_merchant.flees_when_threatened:
 		travelers.settle(merchant_index,false)
 		set_merchant_line(threat_say)
-		merchant_farewell_wait = clampf(merchant_line.length() / 30.0 + 0.75, 1.0, 1.6)
+		merchant_farewell_wait = maxf(merchant_line.length() / 30.0 + 0.75, 1.0)
 		audio.play("dodge")
-		say("%s fled!" % active_merchant.merchant_name)
+		say(NOTICES.read("fled", {"merchant":active_merchant.merchant_name}))
 		state = "merchant_farewell"
 		return
+	if threat_say.contains(Book.PAGE) or threat_say.begins_with("@"):
+		set_merchant_line(threat_say)
+		merchant_farewell_wait = merchant_line.length()/30.0 + 1.0
+		merchant_turns_hostile = true
+		state = "merchant_farewell"
+		return
+	start_merchant_fight(threat_say)
+
+func start_merchant_fight(threat_say: String):
+	merchant_turns_hostile = false
+	var tile = tiles[merchant_index]
 	var hostile_res: PackedScene = active_merchant.hostile_scene if (active_merchant != null and active_merchant.hostile_scene != null) else PROPHET_ENEMY_SCENE
 	var prev_x: float = tile.obj.position.x if is_instance_valid(tile.obj) else 0.0
 	if is_instance_valid(tile.obj):
@@ -1361,7 +1417,7 @@ func threaten_merchant():
 	light_dirty = true
 	audio.play("ambush")
 	audio.play_enemy(foe, "emerge")
-	say(threat_say)
+	if not threat_say.is_empty(): say(threat_say)
 	state = "run"
 
 func buy_merchant_item(slot_idx: int):
@@ -1374,11 +1430,11 @@ func buy_merchant_item(slot_idx: int):
 		return
 	if item["kind"] == "supply":
 		if item["supply_id"] == "prosthetic" and arm:
-			set_merchant_line(active_merchant.intact_arm_line)
+			set_merchant_line(active_merchant.dialogue_book.read("intact_arm_line"))
 			audio.play("ui_cancel")
 			return
 		if item["supply_id"] == "heal" and hp >= maximum:
-			set_merchant_line(active_merchant.full_hp_line)
+			set_merchant_line(active_merchant.dialogue_book.read("full_hp_line"))
 			audio.play("ui_cancel")
 			return
 	var cost := int(item["cost"])
@@ -1400,33 +1456,33 @@ func buy_merchant_item(slot_idx: int):
 	match item["supply_id"]:
 		"heal":
 			hp = mini(maximum, hp + 2)
-			say("Bound wounds (+2 HP)")
+			say(NOTICES.read("purchased_heal"))
 			audio.play("heal")
 		"prosthetic":
 			arm = true
 			prosthetic_arm = true
-			say("Iron arm fitted")
+			say(NOTICES.read("prosthetic"))
 			audio.play("relic")
 		"max_hp":
 			maximum += 1
 			hp = mini(maximum, hp + 1)
-			say("Max HP +1")
+			say(NOTICES.read("vitality"))
 			audio.play("shrine")
 		"whetstone":
 			bonus_damage += 1
-			say("ATK +1")
+			say(NOTICES.read("attack"))
 			audio.play("relic")
 		"charm":
 			charm += 1
-			say("Charm +1 (Talk)")
+			say(NOTICES.read("charm"))
 			audio.play("relic")
 		"luck":
 			luck += 1
-			say("Luck +1 (Loot/Crit)")
+			say(NOTICES.read("luck"))
 			audio.play("relic")
 		"speed":
 			speed += 1
-			say("SPD +1")
+			say(NOTICES.read("speed"))
 			audio.play("relic")
 	merchant_bought_anything = true
 	set_merchant_line(active_merchant.pick_buy_line())
@@ -1435,7 +1491,7 @@ func leave_merchant():
 	travelers.settle(merchant_index,false)
 	if active_merchant != null and merchant_index >= 0 and tiles.has(merchant_index):
 		set_merchant_line(active_merchant.pick_leave_line(merchant_bought_anything))
-		merchant_farewell_wait = clampf(merchant_line.length() / 30.0 + 0.95, 1.25, 2.0)
+		merchant_farewell_wait = maxf(merchant_line.length() / 30.0 + 0.95, 1.25)
 		audio.play("ui_hover" if merchant_bought_anything else "ui_cancel")
 		state = "merchant_farewell"
 		return
@@ -1618,24 +1674,24 @@ func boss_reward_option(slot_idx: int):
 			elif slot_idx == 2:
 				if hp >= maximum:
 					audio.play("ui_cancel")
-					say("Already at full HP")
+					say(NOTICES.read("full_health"))
 					return
 				hp = maximum
 				audio.play("heal")
 				audio.play("shrine")
-				say("Restored to full HP")
+				say(NOTICES.read("rest"))
 				state = "run"
 		"boss_stat_might":
 			if slot_idx == 0:
 				bonus_damage += 1
-				say("+1 ATK")
+				say(NOTICES.read("gift_attack"))
 			elif slot_idx == 1:
 				maximum += 1
 				hp = mini(maximum, hp + 1)
-				say("+1 Max HP")
+				say(NOTICES.read("gift_vitality"))
 			elif slot_idx == 2:
 				speed += 1
-				say("+1 Speed")
+				say(NOTICES.read("gift_speed"))
 			else:
 				return
 			audio.play("relic")
@@ -1643,10 +1699,10 @@ func boss_reward_option(slot_idx: int):
 		"boss_stat_guile":
 			if slot_idx == 0:
 				charm += 1
-				say("+1 Charm")
+				say(NOTICES.read("gift_charm"))
 			elif slot_idx == 1:
 				luck += 1
-				say("+1 Luck")
+				say(NOTICES.read("gift_luck"))
 			else:
 				return
 			audio.play("relic")
@@ -1720,7 +1776,7 @@ func advance(dt):
 				pit_target_layer = int(tiles[pit_candidate].get("pit_target_layer", 3))
 				pit_landed = false
 				audio.play("dodge")
-				say("Into the dark...")
+				say(PATHS.read("descent"))
 				return
 	if fight < 0 and cur_tile_idx != last_boss_leadup_tile and tiles.has(cur_tile_idx):
 		var cur_tile = tiles[cur_tile_idx]
@@ -1733,29 +1789,29 @@ func advance(dt):
 			var in_undergloom: bool = lead_layer >= 3
 			if lead_step == 0:
 				if in_undergloom:
-					say("A familiar voice hums in the spores... 'Still breathing.'")
+					say(PATHS.read("undergloom_first"))
 					audio.play_monster_sound("ghost", "emerge", 0.76)
 				elif in_underwood:
-					say("Massive roots choke the trail ahead...")
+					say(PATHS.read("underwood_first"))
 					audio.play_monster_sound("behemoth", "step", 0.62)
 				else:
-					say("A sickening stench rises ahead..." if in_sump else "The bones rattle ahead...")
+					say(PATHS.read("sump_first") if in_sump else PATHS.read("gaol_first"))
 					audio.play_monster_sound("behemoth", "step", 0.66 if in_sump else 0.78)
 				shake = maxf(shake, 0.24)
 			elif lead_step == 2:
 				if in_undergloom:
-					say("Wax drips from the threads ahead... 'Dregs?'")
+					say(PATHS.read("undergloom_second"))
 					audio.play_monster_sound("ghost", "emerge", 0.72)
 				elif in_underwood:
-					say("The earth groans beneath ancient bark...")
+					say(PATHS.read("underwood_second"))
 					audio.play_monster_sound("behemoth", "step", 0.58)
 				else:
-					say("Something wet and swollen shifts..." if in_sump else "Something massive waits...")
+					say(PATHS.read("sump_second") if in_sump else PATHS.read("gaol_second"))
 					audio.play_monster_sound("behemoth", "step", 0.62 if in_sump else 0.74)
 				shake = maxf(shake, 0.28)
 			elif lead_step == 4:
 				if in_undergloom:
-					say("The weaver of the Gaol waits at the loom...")
+					say(PATHS.read("undergloom_third"))
 					audio.play_monster_sound("ghost", "emerge", 0.68)
 				else:
 					audio.play_monster_sound("behemoth", "step", 0.56 if in_underwood else (0.58 if in_sump else 0.70))
@@ -1822,9 +1878,12 @@ func _process(delta):
 	if state == "visitor": travelers.age += delta
 	if state in ["merchant", "merchant_shop", "merchant_talk", "merchant_farewell"]:
 		merchant_line_age += delta
-		if state == "merchant_farewell":
+		if state == "merchant_farewell" and not paging():
 			merchant_farewell_wait -= delta
-			if active_merchant != null and merchant_farewell_wait < RETREAT_FADE_SECONDS:
+			if merchant_turns_hostile and merchant_farewell_wait <= 0.0:
+				start_merchant_fight("")
+				return
+			if not merchant_turns_hostile and active_merchant != null and merchant_farewell_wait < RETREAT_FADE_SECONDS:
 				var fade := clampf(1.0 - merchant_farewell_wait / RETREAT_FADE_SECONDS, 0.0, 1.0)
 				if active_merchant.sprite and active_merchant.sprite.material_override:
 					active_merchant.sprite.material_override.set_shader_parameter("retreat_fade", fade)
@@ -1844,7 +1903,7 @@ func _process(delta):
 				state = "run"
 	if state in ["talk", "talk_reply"]:
 		dialogue_age += delta
-		if state == "talk_reply":
+		if state == "talk_reply" and not paging():
 			dialogue_wait -= delta
 			if talk_spared and dialogue_wait < RETREAT_FADE_SECONDS:
 				var retreating = tiles[talk_enemy].obj
@@ -1861,7 +1920,7 @@ func _process(delta):
 				state = "run"
 	elif state == "defeat_farewell":
 		dialogue_age += delta
-		dialogue_wait -= delta
+		if not paging(): dialogue_wait -= delta
 		if tiles.has(talk_enemy) and is_instance_valid(tiles[talk_enemy].obj):
 			var dying = tiles[talk_enemy].obj
 			if dialogue_wait < RETREAT_FADE_SECONDS:
@@ -1925,7 +1984,7 @@ func _process(delta):
 				if hp < maximum:
 					var restored := mini(maximum - hp, prayer_heal)
 					hp += restored
-					say("+%d HP" % restored)
+					say(NOTICES.read("restored", {"amount":restored}))
 					audio.play("heal")
 				if regen_ticks > 0:
 					regen_timer = cam.prayer_interval
@@ -1950,11 +2009,11 @@ func _process(delta):
 						shake = maxf(shake, 0.24)
 					if tiles.has(target) and not tiles[target].dead and tiles[target].obj.hp > 0:
 						if fire_weak:
-							say("Weak to fire! Critical!" if fcrit > 0 else "Weak to fire! Burning!")
+							say(NOTICES.read("weak_critical") if fcrit > 0 else NOTICES.read("weak_burning"))
 						else:
-							say("Critical! Burning!" if fcrit > 0 else "Burning!")
+							say(NOTICES.read("burn_critical") if fcrit > 0 else NOTICES.read("burning"))
 					elif fire_weak:
-						say("Weak to fire!")
+						say(NOTICES.read("weak"))
 					audio.play("fire_hit")
 		if state=="run": advance(frame_dt)
 		elif state=="pit_jump":
@@ -2099,7 +2158,7 @@ func _process(delta):
 					var had_notice_t: float = notice_t
 					hit(k, burn_dmg, 0.0, true)
 					if not t.dead and t.obj.hp > 0 and notice_t <= had_notice_t:
-						say("Burning -%d" % burn_dmg)
+						say(NOTICES.read("burn_damage", {"damage":burn_dmg}))
 			if t.dead: continue
 			t.obj.talking = (state == "visitor" and travelers.index == k) or (state in ["talk", "talk_reply", "defeat_farewell"] and talk_enemy == k)
 			t.obj.animate(dt, time)

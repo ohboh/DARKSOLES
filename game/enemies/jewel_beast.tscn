@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://game/dialogue/enemies/jewel_beast.tres" id="speech"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Jewel Beast.jpg" id="art"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Jewel Beast2.jpg" id="art_alt"]
 [ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
@@ -16,6 +17,7 @@ shader_parameter/hit_flash = 0.0
 shader_parameter/outline_width = 4.0
 
 [node name="JewelBeast" instance=ExtResource("base")]
+dialogue_book = ExtResource("speech")
 enemy_type = "beast"
 sprite_variants = Array[Texture2D]([ExtResource("art"), ExtResource("art_alt")])
 variant_y_offsets = PackedFloat32Array(1.02, 1.02)

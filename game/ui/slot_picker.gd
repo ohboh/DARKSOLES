@@ -1,5 +1,7 @@
 extends Control
 
+const PROMPTS = preload("res://game/dialogue/narrative/weapon_table.tres")
+
 signal accepted(actions: Array, bindings: Array, origins: Array)
 signal cancelled
 signal instruction(text: String)
@@ -20,6 +22,8 @@ var preparing := false
 var styles := []
 
 func _ready():
+	$Tools/Back.text = PROMPTS.back
+	$Tools/Confirm.text = PROMPTS.confirm
 	# Exported instances can lose their root anchors. Both rows use bottom offsets.
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for padding in [9, 26]:
@@ -93,7 +97,7 @@ func place(index: int):
 			pending = -1
 			target = -1
 			_refresh()
-			instruction.emit("Keep one slot per hand")
+			instruction.emit(PROMPTS.keep)
 			return
 		else:
 			if slots[index] != "" and vacancy >= 0:
@@ -152,11 +156,11 @@ func _refresh():
 		_display($Slots.get_child(i), slots[i], side, i == target, 1)
 	$Tools/Confirm.visible = pending < 0 and target < 0 and _new_count() > 0
 	if pending >= 0:
-		instruction.emit("Choose a slot" if "" in slots else "Choose a slot to replace")
+		instruction.emit(PROMPTS.pick if "" in slots else PROMPTS.replace_slot)
 	elif target >= 0:
-		instruction.emit("Pick an action or swap slots")
+		instruction.emit(PROMPTS.swap)
 	else:
-		instruction.emit("Tap an action, then a slot" if not $Tools/Confirm.visible else "Tap slots to swap")
+		instruction.emit(PROMPTS.select if not $Tools/Confirm.visible else PROMPTS.swap_slots)
 
 func _display(button: Button, action: String, suffix: String, highlighted: bool, style_index: int):
 	var label := action.replace("Sword Parry", "Parry").replace("Shield Parry", "Parry").replace("Shield Bash", "Bash")

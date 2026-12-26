@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://game/dialogue/enemies/sewer_crab.tres" id="speech"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Tide Bringer.jpg" id="art"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Coral Crab.jpg" id="art_coral"]
 [ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
@@ -16,6 +17,7 @@ shader_parameter/hit_flash = 0.0
 shader_parameter/outline_width = 4.0
 
 [node name="SewerCrab" instance=ExtResource("base")]
+dialogue_book = ExtResource("speech")
 enemy_type = "beast"
 sprite_variants = Array[Texture2D]([ExtResource("art"), ExtResource("art_coral")])
 variant_y_offsets = PackedFloat32Array(0.86, 0.92)

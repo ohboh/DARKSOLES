@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/blind_sister.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = "The Blind Swordswoman"
+greeting = "I can defend myself. My sister wore a bell like this. Listen for it beneath the trees."
+greeting_choice_1 = "Take bell"
+greeting_choice_2 = "Decline"
+received = "You take the little bell."

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/game_over.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+heading = "YOU DIED"
+restart = "Rise again"
+summary = "{steps} steps   ·   {kills} foes slain"
+best = "Best descent   /   {best} steps"
+victory = "FATE SPINNER FELLED"
+ending = "END OF DEV BUILD"
+message = "Thank you for playing this development build.\nMore depths await in future updates."
+again = "Descend again"

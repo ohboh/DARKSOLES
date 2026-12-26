@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://jv0524jdypuj"]
 
+[ext_resource type="Resource" path="res://game/dialogue/enemies/prophet_enemy.tres" id="speech"]
 [ext_resource type="Texture2D" uid="uid://cb4ois5ghx0df" path="res://art/sprites/Identified Monster Ver.21/Prophet2.jpg" id="art"]
 [ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
@@ -15,6 +16,7 @@ shader_parameter/hit_flash = 0.0
 shader_parameter/outline_width = 4.0
 
 [node name="ProphetEnemy" unique_id=842125903 instance=ExtResource("base")]
+dialogue_book = ExtResource("speech")
 enemy_type = "human"
 voice_set = "warrior"
 voice_pitch = 0.82
@@ -31,7 +33,6 @@ first_attack_delay = 0.4
 recovery_range = Vector2(0.48, 0.75)
 fast_unblockable_chance = 0.35
 fast_unblockable_windup = 0.56
-defeat_farewells = PackedStringArray("The dark keeps my share.", "My candles... out.", "You still walk alone.")
 anger_attacks = 5
 anger_windup = 0.65
 anger_recovery = 0.56

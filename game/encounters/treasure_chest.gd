@@ -7,6 +7,9 @@ extends Node3D
 ## Probability that a chest contains an iron prosthetic after the player loses their left arm.
 @export_range(0.0, 1.0, 0.01) var prosthetic_chance := 0.15
 @export_range(1, 10) var heal_amount := 2
-@export var heal_message := "Found Worn Wraps (+%d HP)"
+
+const LOOT = preload("res://game/dialogue/narrative/treasure.tres")
+var heal_message: String:
+	get: return LOOT.wrap_notice.format({"amount":heal_amount})
 
 @export var weapon_pool: Array[String] = ["sword", "shield", "tome", "cross", "crossbow", "branch"]

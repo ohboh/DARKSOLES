@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/merchant.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+merchant_name = "Little Belle"
+greetings = "Ring, ring... you fell a long way.\n===\nStill breathing? He said you would be.\n===\nGot Dregs for little Belle?"
+talk_lines = "He traded with you once, up in the cells.\n===\nNow he spins the end of your thread.\n===\nCrack the doom eggs before they bloom.\n===\nDo you hear the loom? Ding, ding..."
+buy_lines = "Pretty coin, pretty prize.\n===\nAll yours, little traveler.\n===\nHehe... good trade."
+broke_lines = "Nothing down here is free.\n===\nEmpty pockets.\n===\nNo bell rings for free."
+leave_bought_lines = "Hold your flame close.\n===\nMind the drifting spores.\n===\nTell the weaver Belle says hello."
+leave_empty_lines = "Then tread softly.\n===\nThe mushrooms watch.\n===\nOne thread left."
+full_hp_line = "No scratch on you."
+intact_arm_line = "Still got both hands."
+threaten_line = "Eek—! Don't hurt Belle!"

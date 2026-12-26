@@ -1,0 +1,30 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/enemy.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+speaker = ""
+greeting = "Steel or words, traveler? Choose carefully."
+plead_peaceful = "Keep your head down. My mates are less forgiving."
+reason_peaceful = "Aye. A fight brings the dead running. Get going."
+threaten_peaceful = "Easy. There's room for two on this road."
+plead_angry = "Save your breath. You'll need it."
+reason_angry = "Funny how every traveler knows what's best for me."
+threaten_angry = "In my own passage? Draw."
+wounded_greeting = "Now you want to talk? You drew blood."
+wounded_plead_peaceful = "Put that blade away. Then walk."
+wounded_reason_peaceful = "You're right. I'll need this hand tomorrow."
+wounded_threaten_peaceful = "Fine. You've made your point. Pass."
+wounded_plead_angry = "Mercy? Look what you did to my hand."
+wounded_reason_angry = "You had time for words before you swung."
+wounded_threaten_angry = "One lucky hit and you think I'm beaten?"
+farewells = ""
+boss_name = ""
+phase2_notice = "IT ENRAGES"
+phase2_swarm_name = ""
+phase3_notice = "IT ASCENDS"
+transform_notice = "IT BLOOMS!"
+summon_name = "STRANGLER VINE"
+summon_notice = "STRANGLER VINES ERUPT!"
+summon_defeat_notice = "VINES SEVERED"

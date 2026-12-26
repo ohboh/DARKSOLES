@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://game/dialogue/enemies/sump_ghoul.tres" id="speech"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Ghoul.jpg" id="art"]
 [ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="Shader" uid="uid://dp3gya3hn214w" path="res://game/rendering/shaders/illustration.gdshader" id="ink"]
@@ -16,6 +17,7 @@ shader_parameter/hue_shift = 1.35
 shader_parameter/outline_width = 4.0
 
 [node name="SumpGhoul" instance=ExtResource("base")]
+dialogue_book = ExtResource("speech")
 enemy_type = "undead"
 impact_material = "flesh"
 voice_set = "orc"
@@ -31,7 +33,6 @@ recovery_range = Vector2(0.55, 0.85)
 feint_chance = 0.15
 can_talk = true
 talk_chances = Vector3(0.1, 0.0, 0.4)
-talk_greeting = "Wet teeth click in the dark."
 
 [node name="Illustration" parent="." index="0"]
 transform = Transform3D(1.02, 0, 0, 0, 1.02, 0, 0, 0, 1, 0, 1.06, 0)

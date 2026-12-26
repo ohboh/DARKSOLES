@@ -1,52 +1,16 @@
 @tool
 extends Node3D
 
-@export var merchant_name := "The Prophet"
+const MerchantBook = preload("res://game/dialogue/types/merchant.gd")
+@export var dialogue_book: MerchantBook = preload("res://game/dialogue/merchants/prophet.tres")
+var merchant_name: String:
+	get: return dialogue_book.merchant_name
 @export_enum("none", "warrior", "beast") var voice_profile := "warrior"
 @export_range(0.5, 1.5, 0.02) var voice_pitch := 1.0
 @export var layer_index := 0
 @export var hostile_scene: PackedScene = preload("res://game/enemies/prophet_enemy.tscn")
 @export var flees_when_threatened := false
 @export var weapon_pool: Array[String] = ["sword", "shield", "tome", "cross", "crossbow", "branch"]
-
-@export_group("Eccentric Dialogue")
-@export var greetings := PackedStringArray([
-	"Dregs?",
-	"Still breathing.",
-	"Got coin?",
-	"Three left."
-])
-@export var talk_lines := PackedStringArray([
-	"The dark remembers.",
-	"Count your hands.",
-	"Nothing down here is free.",
-	"Keep walking."
-])
-@export var buy_lines := PackedStringArray([
-	"Yours.",
-	"Done.",
-	"Fair."
-])
-@export var broke_lines := PackedStringArray([
-	"Not enough.",
-	"Bring more.",
-	"Short."
-])
-@export var leave_bought_lines := PackedStringArray([
-	"Good trade.",
-	"Spend it well.",
-	"Don't waste it.",
-	"Keep moving."
-])
-@export var leave_empty_lines := PackedStringArray([
-	"Just looking.",
-	"Empty hands.",
-	"Waste of wax.",
-	"Go on then."
-])
-@export var full_hp_line := "Already whole."
-@export var intact_arm_line := "You have both."
-@export var threaten_line := "Wrong choice."
 
 var stock: Array[Dictionary] = []
 var stock_rolled := false
@@ -128,24 +92,21 @@ func roll_stock(missing_left_arm: bool):
 		stock.resize(3)
 
 func pick_greeting() -> String:
-	return greetings[randi_range(0, greetings.size() - 1)] if not greetings.is_empty() else "Dregs?"
+	return dialogue_book.read("greetings")
 
 func pick_talk_line() -> String:
-	if talk_lines.is_empty():
-		return "..."
-	var line := talk_lines[_talk_idx % talk_lines.size()]
+	var line := dialogue_book.read("talk_lines", {}, _talk_idx)
 	_talk_idx += 1
 	return line
 
 func pick_buy_line() -> String:
-	return buy_lines[randi_range(0, buy_lines.size() - 1)] if not buy_lines.is_empty() else "Sold."
+	return dialogue_book.read("buy_lines")
 
 func pick_broke_line() -> String:
-	return broke_lines[randi_range(0, broke_lines.size() - 1)] if not broke_lines.is_empty() else "Not enough dregs."
+	return dialogue_book.read("broke_lines")
 
 func pick_leave_line(bought: bool = false) -> String:
-	var pool := leave_bought_lines if bought else leave_empty_lines
-	return pool[randi_range(0, pool.size() - 1)] if not pool.is_empty() else "Go."
+	return dialogue_book.read("leave_bought_lines" if bought else "leave_empty_lines")
 
 func animate(_dt: float, clock: float):
 	if sprite == null:

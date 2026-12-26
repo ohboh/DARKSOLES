@@ -1,0 +1,26 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/types/transitions.gd" id="book"]
+
+[resource]
+script = ExtResource("book")
+gaol = "THE GAOL"
+sump = "THE SUMP"
+underwood = "THE UNDERWOOD"
+undergloom = "THE UNDERGLOOM"
+fork = "Your path diverges..."
+guided = "Follow the light   {direction}"
+left = "Left"
+ahead = "Ahead"
+right = "Right"
+shrine = "The wraps mend you"
+descent = "Into the dark..."
+undergloom_first = "A familiar voice hums in the spores... 'Still breathing.'"
+underwood_first = "Massive roots choke the trail ahead..."
+sump_first = "A sickening stench rises ahead..."
+gaol_first = "The bones rattle ahead..."
+undergloom_second = "Wax drips from the threads ahead... 'Dregs?'"
+underwood_second = "The earth groans beneath ancient bark..."
+sump_second = "Something wet and swollen shifts..."
+gaol_second = "Something massive waits..."
+undergloom_third = "The weaver of the Gaol waits at the loom..."

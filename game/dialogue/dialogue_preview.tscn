@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/dialogue/dialogue_preview.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.055, 0.051, 0.048, 1)
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.48, 0.38, 0.23, 1)
+content_margin_left = 20.0
+content_margin_right = 20.0
+content_margin_top = 16.0
+content_margin_bottom = 16.0
+
+[node name="DialoguePreview" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.018, 0.015, 0.018, 1)
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchor_left = 0.055
+anchor_right = 0.945
+anchor_top = 0.49
+anchor_bottom = 0.49
+grow_vertical = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Controls" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Header" type="Label" parent="Panel/Controls"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.75, 0.49, 1)
+text = "D A R K S O L E S    /    DIALOGUE"
+
+[node name="Source" type="HBoxContainer" parent="Panel/Controls"]
+layout_mode = 2
+
+[node name="Category" type="OptionButton" parent="Panel/Controls/Source"]
+custom_minimum_size = Vector2(150, 44)
+layout_mode = 2
+fit_to_longest_item = false
+
+[node name="Book" type="OptionButton" parent="Panel/Controls/Source"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
+
+[node name="Cue" type="OptionButton" parent="Panel/Controls"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+fit_to_longest_item = false
+
+[node name="Playback" type="HBoxContainer" parent="Panel/Controls"]
+layout_mode = 2
+
+[node name="Previous" type="Button" parent="Panel/Controls/Playback"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+size_flags_horizontal = 3
+text = "< Page"
+
+[node name="Next" type="Button" parent="Panel/Controls/Playback"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+size_flags_horizontal = 3
+text = "Page >"
+
+[node name="Variant" type="Button" parent="Panel/Controls/Playback"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+size_flags_horizontal = 3
+text = "Variant"
+
+[node name="Replay" type="Button" parent="Panel/Controls/Playback"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+size_flags_horizontal = 3
+text = "Replay"
+
+[node name="Reload" type="Button" parent="Panel/Controls/Playback"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+size_flags_horizontal = 3
+text = "Reload"
+
+[node name="Status" type="Label" parent="Panel/Controls"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1

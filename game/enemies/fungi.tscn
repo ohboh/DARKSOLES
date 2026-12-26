@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://game/dialogue/enemies/fungi.tres" id="speech"]
 [ext_resource type="Texture2D" path="res://art/sprites/Identified Monster Ver.21/Fungus.jpg" id="art"]
 [ext_resource type="PackedScene" uid="uid://jart7r5t3h6" path="res://game/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="Script" path="res://game/enemies/slime.gd" id="script"]
@@ -17,6 +18,7 @@ shader_parameter/outline_width = 4.0
 
 [node name="Fungi" instance=ExtResource("base")]
 script = ExtResource("script")
+dialogue_book = ExtResource("speech")
 squash = 0.09
 size_scale_range = Vector2(0.72, 1.38)
 hue_palette = PackedFloat32Array(0, 0.85, 1.75, -1.15, -2.2, 2.6)

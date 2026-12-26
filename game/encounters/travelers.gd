@@ -3,7 +3,8 @@ extends Node
 # Each regular visit consumes one slot. Promises and contracts have their own slots.
 @export_range(1, 2) var visits_per_layer := 2
 @export_range(0.0, 1.0) var wandering_chance := 0.35
-@export_range(1, 40) var first_visit_tile := 14
+## Earliest regular visitor in each layer. Merchants normally arrive around tile 94.
+@export_range(1, 150) var first_visit_tile := 70
 @export var gaol: Array[String] = ["rogue", "blind", "knight", "bandit"]
 @export var sump: Array[String] = ["doctor", "flesh"]
 @export var underwood: Array[String] = ["ogre", "tree", "guide"]
@@ -122,13 +123,13 @@ func schedule(w, n: int) -> String:
 		id = "quarry"
 	elif layer == 1 and knight == 1 and n >= w.next_boss_tile - 38:
 		id = "knight_sump"
-	elif layer == 2 and bell and local >= int(span * 0.29):
+	elif layer == 2 and bell and local > first_visit_tile and local >= int(span * 0.29):
 		id = "sister"
-	elif layer == 3 and knight == 2 and local >= int(span * 0.29):
+	elif layer == 3 and knight == 2 and local > first_visit_tile and local >= int(span * 0.29):
 		id = "knight_fallen"
-	elif next_visit >= 0 and layer >= next_visit and not seen.has("return_visit") and (layer == 3 or (n < w.next_merchant_tile - 14 and w.next_merchant_tile < w.next_boss_tile)):
+	elif next_visit >= 0 and layer >= next_visit and local > first_visit_tile and not seen.has("return_visit") and (layer == 3 or (n < w.next_merchant_tile - 8 and w.next_merchant_tile < w.next_boss_tile)):
 		id = "return_visit"
-	elif visits[layer] < visits_per_layer and local >= (first_visit_tile if visits[layer] == 0 else int(span * 0.63)):
+	elif visits[layer] < visits_per_layer and local >= (first_visit_tile + 1 if visits[layer] == 0 else int(span * 0.63)):
 		var locals := _available([gaol,sump,underwood,undergloom][layer])
 		if w.next_merchant_tile > w.next_boss_tile: locals.erase("guide")
 		var others := _available(wandering)
@@ -273,10 +274,10 @@ func fight(talkable := false):
 	mark_target(index)
 
 func can_trade(h: int) -> bool:
-	return not cursed[h] and (h == 0 or run.arm) and run.equipped[h] in ["sword","branch"]
+	return not cursed[h] and (h == 0 or run.arm) and run.equipped[h] in ["sword","branch","greatsword"]
 
 func hand_locked(h: int) -> bool:
-	if run.offered_weapon == "branch": return true in cursed
+	if run.offered_weapon in run.TWO_HANDED: return true in cursed
 	return cursed[h] or (trade_hand >= 0 and h != trade_hand)
 
 func offer(kind: String, source: String, h := -1):

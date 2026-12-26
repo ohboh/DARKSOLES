@@ -164,7 +164,11 @@ func _refresh():
 
 func _display(button: Button, action: String, suffix: String, highlighted: bool, style_index: int):
 	var label := action.replace("Sword Parry", "Parry").replace("Shield Parry", "Parry").replace("Shield Bash", "Bash")
-	button.icon = ICONS.get(action)
+	var icon_action := action
+	if "Cleave" in available:
+		if action == "Swing": icon_action = "Greatsword Swing"
+		elif action == "Brace": icon_action = "Greatsword Brace"
+	button.icon = ICONS.get(icon_action)
 	button.add_theme_font_size_override("font_size", 34 if action.is_empty() else 24)
 	button.text = "+" if action.is_empty() else label + suffix
 	button.modulate = GOLD if highlighted else IVORY

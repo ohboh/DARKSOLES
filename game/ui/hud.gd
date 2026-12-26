@@ -4,6 +4,7 @@ const WORDS = preload("res://game/dialogue/narrative/conversation.tres")
 const END = preload("res://game/dialogue/narrative/game_over.tres")
 const LOOT = preload("res://game/dialogue/narrative/treasure.tres")
 const GIFTS = preload("res://game/dialogue/narrative/boss_reward.tres")
+const TWO_HANDED_ACTIONS := ["Swing", "Crush", "Cleave", "Brace"]
 
 var run
 @onready var slot_picker = $Relic/SlotPicker
@@ -130,6 +131,7 @@ func bind(controller):
 	$Pause/DevPanel/ItemMenu/Margin/List/Shield.pressed.connect(_pick_dev_item.bind("shield"))
 	$Pause/DevPanel/ItemMenu/Margin/List/Tome.pressed.connect(_pick_dev_item.bind("tome"))
 	$Pause/DevPanel/ItemMenu/Margin/List/Crossbow.pressed.connect(_pick_dev_item.bind("crossbow"))
+	$Pause/DevPanel/ItemMenu/Margin/List/Greatsword.pressed.connect(_pick_dev_item.bind("greatsword"))
 	$Pause/DevPanel/ItemMenu/Margin/List/Branch.pressed.connect(_pick_dev_item.bind("branch"))
 	$Pause/DevPanel/ItemMenu/Margin/List/Cross.pressed.connect(_pick_dev_item.bind("cross"))
 	$Pause/DevPanel/ItemMenu/Margin/List/Wraps.pressed.connect(_pick_dev_item.bind("wraps"))
@@ -252,14 +254,18 @@ func refresh():
 				continue
 			_play_icons[i].visible = true
 			var action: String = str(run.slots[i])
-			var cap_txt: String = ("Parry" if action in ["Sword Parry", "Shield Parry"] else "Slash" if action == "Sword" else action) + (" · R" if run.slot_hands[i] == 0 else " · L") if not action.is_empty() else "Empty"
-			if action in ["Swing", "Crush", "Brace"]:
+			var cap_txt: String = ("Parry" if (action == "Sword Parry" or action == "Shield Parry") else "Slash" if action == "Sword" else action) + (" · R" if run.slot_hands[i] == 0 else " · L") if not action.is_empty() else "Empty"
+			if action in TWO_HANDED_ACTIONS:
 				cap_txt = action + (" · 2H" if run.arm else " · R")
 			if _last_slot_captions[i] != cap_txt:
 				_last_slot_captions[i] = cap_txt
 				caption.text = cap_txt
-			if _play_icons[i].action != action:
-				_play_icons[i].action = action
+			var icon_action := action
+			if run.equipped[0] == "greatsword":
+				if action == "Swing": icon_action = "Greatsword Swing"
+				elif action == "Brace": icon_action = "Greatsword Brace"
+			if _play_icons[i].action != icon_action:
+				_play_icons[i].action = icon_action
 			var cover: ColorRect = _play_cooldowns[i]
 			var remaining: float = run.cooldown_fraction(i)
 			cover.visible = remaining > 0
@@ -842,7 +848,7 @@ func refresh_pickup():
 				labels = [LOOT.take, LOOT.imbue.format({"effect":effect}), decline]
 				disabled[1] = not (run.can_imbue(0) or run.can_imbue(1))
 				$Relic/Instruction.text = LOOT.ineligible if disabled[1] else LOOT.consumed
-			if run.offered_weapon == "branch" and run.travelers.hand_locked(0):
+			if run.offered_weapon in run.TWO_HANDED and run.travelers.hand_locked(0):
 				disabled[0] = true
 				$Relic/Instruction.text = LOOT.locked
 		"weapon_imbue":
@@ -861,7 +867,7 @@ func refresh_pickup():
 				var title: String = run.held_weapon_name(hand)
 				if hand == 1 and not run.arm:
 					title = LOOT.no_arm
-				elif kind == "branch":
+				elif kind in run.TWO_HANDED:
 					side = LOOT.both if run.arm else LOOT.right
 				if not run.imbuements[hand].is_empty():
 					side += " / " + run.imbuements[hand]
@@ -877,7 +883,7 @@ func refresh_pickup():
 			$Relic/Instruction.text=LOOT.which_hand
 			for hand in [1, 0]:
 				var name_tag: String = run.held_weapon_name(hand)
-				if run.equipped[0] == "branch": name_tag = "Heavy Branch"
+				if run.equipped[0] in run.TWO_HANDED: name_tag = run.weapon_name(run.equipped[0])
 				if hand == 1 and not run.arm: name_tag = LOOT.no_arm
 				labels.append((LOOT.left if hand == 1 else LOOT.right) + "\n" + name_tag)
 			labels.append("")

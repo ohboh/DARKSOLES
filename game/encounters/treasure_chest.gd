@@ -12,4 +12,10 @@ const LOOT = preload("res://game/dialogue/narrative/treasure.tres")
 var heal_message: String:
 	get: return LOOT.wrap_notice.format({"amount":heal_amount})
 
+## Rolled only when the chest awards a weapon.
+@export_range(0.0, 1.0, 0.005) var greatsword_chance := 0.04
 @export var weapon_pool: Array[String] = ["sword", "shield", "tome", "cross", "crossbow", "branch"]
+
+func roll_weapon() -> String:
+	if randf() < greatsword_chance: return "greatsword"
+	return "sword" if weapon_pool.is_empty() else weapon_pool.pick_random()

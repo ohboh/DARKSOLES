@@ -85,7 +85,7 @@ var pit_jump_yaw: float = 0.0
 var pit_target_layer: int = 3
 var pit_landed: bool = false
 var equipped := ["sword", "shield"]
-# Indexed by hand, including duplicate weapons. Branch occupies index 0.
+# Indexed by hand, including duplicate weapons. Two-handed weapons occupy index 0.
 const IMBUE_SOURCES := {"tome": "Flaming", "cross": "Holy", "branch": "Heavy"}
 var imbuements: Array[String] = ["", ""]
 var projectile_imbue := ""
@@ -431,17 +431,21 @@ func request_run():
 	transitioning = false
 	show_layer_card(0)
 
+const RESPITE_STATES := ["merchant", "merchant_shop", "merchant_talk", "merchant_farewell", "boss_reward", "boss_stat_might", "boss_stat_guile"]
+
 func _current_step_surface() -> String:
 	var idx := roundi(p)
 	var tile = tiles.get(idx)
 	if tile == null:
 		tile = tiles.get(floori(p))
 	if tile != null and is_instance_valid(tile.node):
-		var surface = tile.node.get("step_surface")
-		if surface != null and not str(surface).is_empty():
-			return str(surface)
-	if tile != null and str(tile.get("terrain", "")) in ["river_mouth", "river_bridge"]:
-		return "stone"
+		var surface: String = tile.node.step_surface
+		if not surface.is_empty():
+			return surface
+	if tile != null:
+		var terrain := str(tile.get("terrain", ""))
+		if terrain == "river_mouth" or terrain == "river_bridge":
+			return "stone"
 	var layer_idx: int = int(tile.get("layer", active_layer)) if tile != null else active_layer
 	if layer_idx >= 3:
 		return "undergloom"
@@ -458,7 +462,7 @@ func _sync_gameplay_music() -> void:
 		audio.set_music_state("death")
 	elif state == "dev_end":
 		audio.set_music_state("victory")
-	elif state in ["merchant", "merchant_shop", "merchant_talk", "merchant_farewell", "boss_reward", "boss_stat_might", "boss_stat_guile"]:
+	elif state in RESPITE_STATES:
 		audio.set_music_state("respite")
 	elif (fight >= 0 and tiles.has(fight) and not tiles[fight].dead and tiles[fight].obj.is_boss) or (near >= 0 and tiles.has(near) and not tiles[near].dead and tiles[near].obj.is_boss and float(near) - p < 3.5):
 		audio.set_music_state("boss")
@@ -482,7 +486,9 @@ func clear_outgoing_corridor(immediate: bool = false):
 	light_dirty=true
 	outgoing_corridor.clear()
 
+const TWO_HANDED := ["branch", "greatsword"]
 const WEAPONS := {
+	"greatsword": {"name": "Forgotten Greatsword", "summary": "Two hands / Swing / Cleave / Brace", "actions": ["Swing", "Cleave", "Brace"]},
 	"crossbow": {"name": "Crossbow", "summary": "Fire / Heavy Bolt", "actions": ["Fire", "Heavy Bolt"]},
 	"branch": {"name": "Heavy Branch", "summary": "Two hands / Swing / Crush / Brace", "actions": ["Swing", "Crush", "Brace"]},
 	"sword": {"name": "Sword", "summary": "Slash / Parry", "actions": ["Slash", "Sword Parry"]},
@@ -511,6 +517,8 @@ func _offer_weapon(kind: String, stock: Dictionary = {}):
 		offered_model = stock["model"]
 	elif kind == "shield":
 		offered_model = DUNGEON_SHIELD
+	elif kind == "greatsword":
+		offered_model = weapons.GREATSWORD
 
 func held_weapon_name(hand: int) -> String:
 	if travelers.cursed[hand]: return "Cursed Sword"
@@ -528,6 +536,7 @@ func weapon_summary(kind: String) -> String:
 	return WEAPONS.get(kind, WEAPONS["sword"]).summary
 
 func action_weapon_kind(action: String) -> String:
+	if action in ["Swing", "Brace"]: return "branch"
 	for kind in WEAPONS:
 		if action in WEAPONS[kind].actions:
 			return kind
@@ -588,10 +597,10 @@ func _default_loadout():
 		var kind := action_weapon_kind(action)
 		if kind not in starting_kinds:
 			starting_kinds.append(kind)
-	if "branch" in starting_kinds:
-		equipped = ["branch", ""]
+	if "Cleave" in slots or "branch" in starting_kinds:
+		equipped = ["greatsword" if "Cleave" in slots else "branch", ""]
 		for i in 3:
-			if slots[i] not in WEAPONS.branch.actions:
+			if slots[i] not in WEAPONS[equipped[0]].actions:
 				slots[i] = ""
 	elif starting_kinds.all(func(k): return k in ["sword", "shield"]):
 		equipped = ["sword", "shield"]
@@ -690,7 +699,8 @@ func cooldown_fraction(i: int) -> float:
 func slot_cooldown(slot_index: int) -> float:
 	var action: String = slots[slot_index]
 	var base: float = cam.action_cooldown(action) / cooldown_speed_multiplier()
-	if action in WEAPONS.branch.actions and not arm:
+	if equipped[0] == "greatsword": base /= cam.greatsword_speed
+	if equipped[0] in TWO_HANDED and not arm:
 		return base * 1.6
 	if prosthetic_arm and slot_hands[slot_index] == 1:
 		return base * 1.45
@@ -933,16 +943,16 @@ func act(i):
 		return
 	if shield_held and slot_hands[i] == guard_hand:
 		release_shield(true)
-		if equipped[guard_hand] == "branch":
+		if equipped[guard_hand] in TWO_HANDED:
 			weapons.rigs[guard_hand].hold_idle(5)
 	weapons.active_hand = slot_hands[i]
-	if id in ["Swing", "Crush", "Fire", "Heavy Bolt", "Fireball", "Mend"] and weapons.rigs[weapons.active_hand].busy():
+	if id in ["Swing", "Crush", "Cleave", "Fire", "Heavy Bolt", "Fireball", "Mend"] and weapons.rigs[weapons.active_hand].busy():
 		return
 	match id:
 		"Fire", "Heavy Bolt":
 			weapons.rigs[weapons.active_hand].fire_crossbow(id == "Heavy Bolt", slot_cooldown(i), attack_speed_multiplier())
 			return
-		"Swing", "Crush": pass
+		"Swing", "Crush", "Cleave": pass
 		"Slash": pass
 		"Sword Parry", "Shield Parry":
 			parry_hand=slot_hands[i]
@@ -1040,8 +1050,10 @@ func resolve_weapon_strike(action: StringName, hand: int):
 	if fight < 0 or not tiles.has(fight) or tiles[fight].dead: return
 	match action:
 		&"swing":
-			audio.play("branch_hit")
+			if equipped[hand] == "branch": audio.play("branch_hit")
 			hand_hit(fight, hand, 2 + bonus_damage + _roll_luck_bonus())
+		&"cleave":
+			hand_hit(fight, hand, 3 + bonus_damage)
 		&"crush":
 			audio.play("crush_hit")
 			hand_hit(fight, hand, 3 + bonus_damage, cam.crush_stun)
@@ -1170,7 +1182,7 @@ func decide_treasure(open:bool):
 		pending_merchant_item = -1
 		state = "wraps_offer"
 		return
-	_offer_weapon(chest.obj.weapon_pool.pick_random() if not chest.obj.weapon_pool.is_empty() else "sword")
+	_offer_weapon(chest.obj.roll_weapon())
 	offer_from_chest = true
 	pending_merchant_item = -1
 	state = "weapon_offer"
@@ -1208,10 +1220,10 @@ func cancel_weapon_purchase():
 	state = "merchant_shop"
 
 func begin_weapon_assignment():
-	if offered_weapon == "branch" and travelers.hand_locked(0):
+	if offered_weapon in TWO_HANDED and travelers.hand_locked(0):
 		audio.play("ui_cancel")
 		return
-	if offered_weapon != "branch":
+	if offered_weapon not in TWO_HANDED:
 		state = "weapon_hand"
 		return
 	_start_slot_picker(0)
@@ -1220,12 +1232,12 @@ func _start_slot_picker(hand: int):
 	if travelers.hand_locked(hand) or (hand == 1 and not arm): return
 	selected_hand = hand
 	state = "weapon_actions"
-	ui.start_slot_picker(hand, offered_weapon == "branch" or equipped[0] == "branch")
+	ui.start_slot_picker(hand, offered_weapon in TWO_HANDED or equipped[0] in TWO_HANDED)
 
 func cancel_slot_picker():
 	if state != "weapon_actions": return
 	audio.play("ui_cancel")
-	state = "weapon_offer" if offered_weapon == "branch" else "weapon_hand"
+	state = "weapon_offer" if offered_weapon in TWO_HANDED else "weapon_hand"
 	ui.refresh()
 
 func accept_slot_picker(layout: Array, owners: Array, origins: Array):
@@ -1237,7 +1249,7 @@ func accept_slot_picker(layout: Array, owners: Array, origins: Array):
 	slots = layout
 	slot_hands = owners
 	cd = next_cd
-	if offered_weapon == "branch" or equipped[0] == "branch":
+	if offered_weapon in TWO_HANDED or equipped[0] in TWO_HANDED:
 		equipped = ["", ""]
 		set_imbuement(1 - selected_hand, "")
 	set_imbuement(selected_hand, "")

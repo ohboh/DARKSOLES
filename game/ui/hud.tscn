@@ -1413,6 +1413,12 @@ theme_override_font_sizes/font_size = 22
 text = "Crossbow"
 
 
+[node name="Greatsword" parent="Pause/DevPanel/ItemMenu/Margin/List" instance=ExtResource("action_button")]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 22
+text = "Forgotten Greatsword"
+
 [node name="Branch" parent="Pause/DevPanel/ItemMenu/Margin/List" instance=ExtResource("action_button")]
 layout_mode = 2
 size_flags_vertical = 3

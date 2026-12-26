@@ -1,4 +1,5 @@
 extends Node3D
+const GREATSWORD := preload("res://art/models/dungeon_gear/greatsword.res")
 signal strike(action: StringName, hand: int)
 @export var steps_per_tile := 1.6
 @onready var rigs = [$RightHand, $LeftHand]
@@ -18,7 +19,8 @@ func configure(kinds: Array, replaced_hand := -1, model: Mesh = null):
 		if replaced_hand >= 0 and hand != replaced_hand and rigs[hand].weapon_kind == equipped[hand]:
 			continue
 		rigs[hand].weapon_kind = equipped[hand]
-		rigs[hand].set_loot_model(model if hand == replaced_hand else null)
+		var loot := model if hand == replaced_hand else null
+		rigs[hand].set_loot_model(GREATSWORD if equipped[hand] == "greatsword" else loot)
 		var left_authored: bool = equipped[hand] in ["shield", "cross"]
 		var mirrored: bool = (hand == 1 and not left_authored) or (hand == 0 and left_authored)
 		rigs[hand].scale.x = -1 if mirrored else 1

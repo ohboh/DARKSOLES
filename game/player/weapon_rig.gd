@@ -16,6 +16,7 @@ var shield_material: ShaderMaterial
 var shield_outline: ShaderMaterial
 var loot_model: Mesh
 var _starter_meshes: Dictionary[MeshInstance3D, Mesh] = {}
+var _branch_mesh: MeshInstance3D
 const WEAPON_SHADER := preload("res://game/rendering/shaders/weapon.gdshader")
 const WEAPON_SHADER_LINEAR := preload("res://game/rendering/shaders/weapon_linear.gdshader")
 var outlined_materials: Array[Dictionary] = []
@@ -46,6 +47,8 @@ var players: Array[AnimationPlayer] = []
 		weapon_kind = value
 		if is_inside_tree():
 			_sync_visible_weapon()
+var rig_kind: String:
+	get: return "branch" if weapon_kind == "greatsword" else weapon_kind
 const SIDES := ["Sword", "Shield", "Cross", "Tome", "Crossbow", "Branch"]
 const IMPACTS := {
 	"Tome_Open": [&"fireball", 0.42],
@@ -90,7 +93,7 @@ func _ready():
 	if Engine.is_editor_hint():
 		_sync_visible_weapon()
 		var preview: AnimationPlayer = rig.get_node("AnimationPlayer")
-		preview.play(weapon_kind.capitalize() + "_Idle")
+		preview.play(rig_kind.capitalize() + "_Idle")
 		preview.seek(0, true)
 		preview.pause()
 		return
@@ -137,8 +140,10 @@ func _ready():
 	var tome_fallback_tex := preload("res://art/models/textures/Base_albedo.jpg")
 	for mesh in rig.find_children("*", "MeshInstance3D"):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if mesh.name in [&"Sword", &"Shield"]:
+		if mesh.name in [&"Sword", &"Shield", &"Branch"]:
 			_starter_meshes[mesh as MeshInstance3D] = mesh.mesh
+			if mesh.name == &"Branch":
+				_branch_mesh = mesh as MeshInstance3D
 		var original = mesh.get_active_material(0)
 		var material := ShaderMaterial.new()
 		material.shader = WEAPON_SHADER_LINEAR if bilinear_enabled else WEAPON_SHADER
@@ -169,8 +174,10 @@ func set_loot_model(model: Mesh):
 	# Replace only the geometry on the existing animated bone attachment.
 	loot_model = model
 	for node in _starter_meshes:
-		var use_loot := model != null and node.name == weapon_kind.capitalize()
-		node.mesh = model if use_loot else _starter_meshes[node]
+		var use_loot := model != null and node.name == rig_kind.capitalize()
+		var wanted: Mesh = model if use_loot else _starter_meshes[node]
+		if node.mesh == wanted: continue
+		node.mesh = wanted
 		if node.name == &"Shield":
 			# The round lid's idle pose is rolled. Keep the pointed shield upright.
 			node.rotation.x = deg_to_rad(54.0) if use_loot else 0.0
@@ -178,6 +185,24 @@ func set_loot_model(model: Mesh):
 		var material := node.material_override as ShaderMaterial
 		material.set_shader_parameter("atlas", source.albedo_texture)
 		material.set_shader_parameter("pigment", source.albedo_color)
+	_update_greatsword_edge()
+
+func _update_greatsword_edge():
+	if _branch_mesh == null:
+		return
+	if weapon_kind != "greatsword" or loot_model == null:
+		if _branch_mesh.rotation.y != 0.0:
+			_branch_mesh.rotation.y = 0.0
+		return
+	var brace_t := 0.0
+	if players.size() > 5:
+		var p := players[5]
+		var anim: StringName = p.assigned_animation
+		if anim == &"Branch_Brace" or anim == &"Branch_BraceLeft":
+			var length := maxf(0.001, p.get_animation(anim).length)
+			brace_t = 1.0 if (shield_holding and not p.is_playing()) else clampf(p.current_animation_position / length, 0.0, 1.0)
+	# Turn the broad flat face toward the camera/enemy while bracing; keep the sharp edge aligned otherwise.
+	_branch_mesh.rotation.y = lerpf(deg_to_rad(90.0), 0.0, smoothstep(0.0, 1.0, brace_t))
 
 func emit_strike(action: StringName):
 	if action == &"fire":
@@ -185,7 +210,7 @@ func emit_strike(action: StringName):
 		bolt_released = true
 		loaded_bolt.hide()
 		action = &"heavy_bolt" if heavy_bolt else &"fire"
-	strike.emit(action)
+	strike.emit(&"cleave" if action == &"crush" and weapon_kind == "greatsword" else action)
 
 func hold_idle(side: int):
 	var clip: StringName = SIDES[side] + "_Idle"
@@ -271,6 +296,8 @@ func finish_action(clip: StringName, side: int):
 		hold_idle(side)
 
 func play_weapon_sound(event: String):
+	if weapon_kind == "greatsword" and event in ["branch_swing", "branch_crush"]:
+		event = "swing"
 	get_tree().call_group("game_audio", "play", event)
 
 func play_clip(side: int, clip: StringName):
@@ -279,7 +306,11 @@ func play_clip(side: int, clip: StringName):
 		var blend := 0.04
 		if side == 5 and players[side].assigned_animation.ends_with("Left") != clip.ends_with("Left"):
 			blend = 0.0
-		players[side].play(clip, blend, 1.25 if clip in [&"Branch_Crush", &"Branch_CrushLeft"] else 1.0)
+		var rate := 1.25 if clip in [&"Branch_Crush", &"Branch_CrushLeft"] else 1.0
+		if weapon_kind == "greatsword" and side == 5:
+			var player = get_parent().get_parent()
+			rate *= player.greatsword_recovery if clip.begins_with("Branch_toIdle") else player.greatsword_speed
+		players[side].play(clip, blend, rate)
 		if clip in sword_slashes: play_weapon_sound("swing")
 		elif clip == shield_bash: play_weapon_sound("bash")
 		elif clip in [&"Tome_Open", &"Tome_Mend"]: play_weapon_sound("tome_open")
@@ -291,7 +322,7 @@ func _shield_hold_position() -> float:
 	return 0.0
 
 func set_shield_hold(holding: bool):
-	if weapon_kind == "branch":
+	if rig_kind == "branch":
 		shield_holding = holding
 		var clip := &"Branch_BraceLeft" if branch_left else &"Branch_Brace"
 		if holding:
@@ -299,7 +330,7 @@ func set_shield_hold(holding: bool):
 		else:
 			var player := players[5]
 			var elapsed := player.current_animation_position if player.is_playing() else player.get_animation(clip).length
-			player.play_backwards(clip, 0.0)
+			player.play(clip, 0.0, -get_parent().get_parent().greatsword_recovery if weapon_kind == "greatsword" else -1.0, true)
 			player.seek(elapsed, true)
 		return
 	if holding:
@@ -319,7 +350,7 @@ func set_shield_hold(holding: bool):
 			play_clip(1, shield_down)
 
 func busy() -> bool:
-	var side := SIDES.find(weapon_kind.capitalize())
+	var side := SIDES.find(rig_kind.capitalize())
 	return side >= 3 and players[side].is_playing()
 
 func cue(action: StringName, has_left: bool):
@@ -341,7 +372,7 @@ func cue(action: StringName, has_left: bool):
 		&"mend": play_clip(3, &"Tome_Mend")
 		&"swing":
 			play_clip(5, &"Branch_SwingLeft" if branch_left else &"Branch_Swing")
-		&"crush":
+		&"crush", &"cleave":
 			play_clip(5, &"Branch_CrushLeft" if branch_left else &"Branch_Crush")
 		&"banish":
 			if players.size() > 2: play_clip(2, cross_banish)
@@ -352,7 +383,7 @@ func _sync_visible_weapon():
 	for side in SIDES:
 		var root := get_node_or_null("Rig/" + side + "_armature") as Node3D
 		if root:
-			root.visible = side.to_lower() == weapon_kind
+			root.visible = side.to_lower() == rig_kind
 
 func set_shield_depth(depth: float):
 	if depth == current_shield_depth: return
@@ -404,6 +435,7 @@ func reset_playback():
 	for side in players.size():
 		hold_idle(side)
 	_sync_visible_weapon()
+	_update_greatsword_edge()
 
 func set_playback_speed(speed: float):
 	for player in players:
@@ -478,4 +510,5 @@ func animate(run, dt):
 	basis = rest_transform.basis * Basis(Vector3.BACK, lateral * deg_to_rad(walk_roll_degrees) * walk_strength)
 	var parrying: bool = players[0].is_playing() and players[0].current_animation == sword_parry
 	set_shield_depth(1.0 if parrying else 0.25)
+	_update_greatsword_edge()
 	update_loaded_bolt()

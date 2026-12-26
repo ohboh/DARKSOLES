@@ -158,6 +158,19 @@ const JUNCTION_HALF_WIDTH := 2.0
 @onready var transition_overlay: ColorRect = $Transition/Black
 @export_range(0.1, 2.0, 0.05) var fade_duration := 0.45
 var transitioning := false
+signal cinematic_done(skipped: bool)
+var _watching_cinematic := false
+
+func _input(event: InputEvent):
+	if not _watching_cinematic or not event.is_pressed() or event.is_echo(): return
+	if event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT) or event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_end_cinematic(true)
+
+func _end_cinematic(skipped: bool):
+	if not _watching_cinematic: return
+	_watching_cinematic = false
+	cinematic_done.emit(skipped)
 
 func _ready():
 	direct_post.shader = preload("res://game/rendering/shaders/world_display.gdshader")
@@ -319,7 +332,10 @@ func _boot_warmup_and_fade():
 		bolt.reset()
 	if burn_node != null and is_instance_valid(burn_node):
 		burn_node.queue_free()
+	ui.set_process_input(false)
+	await _play_invocation()
 	await fade_title_in()
+	ui.set_process_input(true)
 
 func fade_title_in():
 	transitioning = true
@@ -341,13 +357,28 @@ func _play_invocation():
 		sequence.tween_property(label, "modulate:a", 1.0, opening_fade)
 		sequence.tween_interval(opening_hold)
 		sequence.tween_property(label, "modulate:a", 0.0, opening_fade)
-	var skip := func(event: InputEvent):
-		if event.is_pressed() and (event is InputEventScreenTouch or event is InputEventMouseButton):
-			sequence.custom_step(100.0)
-	label.gui_input.connect(skip)
-	await sequence.finished
-	label.gui_input.disconnect(skip)
+	_watching_cinematic = true
+	sequence.finished.connect(_end_cinematic.bind(false), CONNECT_ONE_SHOT)
+	if await cinematic_done:
+		sequence.kill()
 	label.hide()
+
+func _play_bucket_scene() -> bool:
+	var cutscene = load("res://game/preparation/bucket_cutscene.tscn").instantiate()
+	cutscene.autoplay = false
+	add_child(cutscene)
+	# Listen before playback so a skip during the hold or fade cannot strand the run.
+	_watching_cinematic = true
+	cutscene.finished.connect(_end_cinematic.bind(false), CONNECT_ONE_SHOT)
+	var reveal := create_tween()
+	reveal.tween_interval(1.0)
+	reveal.tween_callback(cutscene.play_cutscene)
+	reveal.tween_property(transition_overlay, "color:a", 0.0, fade_duration)
+	var skipped: bool = await cinematic_done
+	reveal.kill()
+	transition_overlay.color.a = 1.0
+	cutscene.queue_free()
+	return skipped
 
 func request_run():
 	if transitioning: return
@@ -357,12 +388,12 @@ func request_run():
 	fade_out.tween_property(transition_overlay, "color:a", 1.0, fade_duration)
 	await fade_out.finished
 	var loadout := {}
+	var played_bucket := false
 	if use_weapon_table:
 		$Interface.hide()
 		ui.set_process_input(false)
 		world_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		audio.set_music_state("prep", 1.8)
-		await _play_invocation()
 		var table = load("res://game/preparation/weapon_table.tscn").instantiate()
 		table.locked = true
 		add_child(table)
@@ -376,15 +407,8 @@ func request_run():
 		# Release the table meshes before loading the cinematic.
 		await get_tree().process_frame
 		if use_bucket_cutscene:
-			var cutscene = load("res://game/preparation/bucket_cutscene.tscn").instantiate()
-			cutscene.autoplay = false
-			add_child(cutscene)
-			await get_tree().create_timer(1.0).timeout
-			cutscene.play_cutscene()
-			await create_tween().tween_property(transition_overlay, "color:a", 0.0, fade_duration).finished
-			await cutscene.finished
-			transition_overlay.color.a = 1.0
-			cutscene.queue_free()
+			var skipped := await _play_bucket_scene()
+			played_bucket = not skipped
 		world_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		ui.set_process_input(true)
 		$Interface.show()
@@ -395,7 +419,7 @@ func request_run():
 	weapons.set_playback_speed(0.0)
 	audio.reset()
 	ui.refresh()
-	var black_hold := 1.0 if (use_weapon_table and use_bucket_cutscene) else 0.2
+	var black_hold := 1.0 if played_bucket else 0.2
 	var elapsed_black := (Time.get_ticks_msec() - black_start_ms) / 1000.0
 	if elapsed_black < black_hold:
 		await get_tree().create_timer(black_hold - elapsed_black).timeout
